@@ -1,0 +1,2668 @@
+{
+  "blender": {
+    "group": "blender",
+    "repo": "blender/blender",
+    "commit": "ec6e62d40fa9e9d1bea33ad5d00148c99a4f0832",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "README.md",
+    "evidence_blob": "9d4ae1be161642c99b738b55b616a5937d61c30d",
+    "role": "UX reference",
+    "tag": "v5.1.2"
+  },
+  "cad-sketcher": {
+    "group": "blender",
+    "repo": "hlorus/CAD_Sketcher",
+    "commit": "6cba5414f20b0f9852edc645fe12bd954d09425a",
+    "license_summary": "GPL-3.0+",
+    "evidence_path": "blender_manifest.toml",
+    "evidence_blob": "10364ddf8fe3c0a90e62f050a5d75bdba32b8f5a",
+    "role": "reference"
+  },
+  "sverchok": {
+    "group": "blender",
+    "repo": "nortikin/sverchok",
+    "commit": "7bcbb77c284e2f24acc87228551f0ec177dea34a",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "4d1fa1a1722e0103a554fdc6c278c3f48e7ea6d7",
+    "role": "reference"
+  },
+  "measureit-arch": {
+    "group": "blender",
+    "repo": "kevancress/MeasureIt_ARCH",
+    "commit": "a7d649ed5eae29ac3fb6bbc5e8384eb9956e04bb",
+    "license_summary": "GPL-3.0+",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "a0ae1990dcbd2d7ad9dade7eabb4e9368ecaca40",
+    "role": "reference"
+  },
+  "step2blend": {
+    "group": "blender",
+    "repo": "BlueLazyFish/step2blend",
+    "commit": "4a0a170fff7dc137327a8512777d570694fb9b50",
+    "license_summary": "GPL-3.0+",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "9947a8fc3db9d3a9685b369b92a0ab97f9d56583",
+    "role": "reference"
+  },
+  "import-step": {
+    "group": "blender",
+    "repo": "postsilver/import_step",
+    "commit": "05bf9a737f796006b61ff995115ea2dde4fab7a7",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7",
+    "role": "reference"
+  },
+  "fabex": {
+    "group": "blender",
+    "repo": "vilemduha/blendercam",
+    "commit": "831dd8954601d2a427e0d0db04e11defcd3fe124",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7",
+    "role": "reference"
+  },
+  "ucupaint": {
+    "group": "blender",
+    "repo": "ucupumar/ucupaint",
+    "commit": "cc8ed81552f1b69de4f21ff35d88c5af61518436",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "COPYING",
+    "evidence_blob": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7",
+    "role": "reference"
+  },
+  "retopoflow": {
+    "group": "blender",
+    "repo": "CGCookie/retopoflow",
+    "commit": "ac2570c5292c1dd90190fd3641b4dbc42cf4bd63",
+    "license_summary": "GPL-3.0+",
+    "evidence_path": "RetopoFlow.LICENSE",
+    "evidence_blob": "378dc2b70b1450d78f57d9621797b73f029de9f0",
+    "role": "reference"
+  },
+  "pcb2blender": {
+    "group": "blender",
+    "repo": "30350n/pcb2blender",
+    "commit": "2a2ac8282d22978dda0debb66e1fa31aa485bd1d",
+    "license_summary": "GPL-3.0+",
+    "evidence_path": "pcb2blender_importer/blender_manifest.toml",
+    "evidence_blob": "d20d595fd0d236b641fbfdb54a764b7ea8f1a4ba",
+    "role": "reference"
+  },
+  "ifcopenshell": {
+    "group": "blender",
+    "repo": "IfcOpenShell/IfcOpenShell",
+    "commit": "510465189c405f57e7222d2dee3fa4494c1e1327",
+    "license_summary": "GPL-3.0+ / LGPL-3.0",
+    "evidence_path": "README.md",
+    "evidence_blob": "e21f8f9a3d871608af3a64361bd3eebc52bddb88",
+    "role": "reference"
+  },
+  "sverchok-extra": {
+    "group": "blender",
+    "repo": "portnov/sverchok-extra",
+    "commit": "ce575844c318b1e5ef5b981620af3d1ff864c039",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "4d1fa1a1722e0103a554fdc6c278c3f48e7ea6d7",
+    "role": "reference"
+  },
+  "blender-addon-photogrammetry-importer": {
+    "group": "blender",
+    "repo": "SBCV/Blender-Addon-Photogrammetry-Importer",
+    "commit": "665d460ed2d2239d8876b69bff3013067b58ac46",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "1d79c7b9185c16d750a9c341994f424ff599f832",
+    "role": "reference"
+  },
+  "blendergis": {
+    "group": "blender",
+    "repo": "domlysz/BlenderGIS",
+    "commit": "2add45ffec547f419cc77563a7fe976fd6c8f0c4",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7",
+    "role": "reference"
+  },
+  "curve-cad": {
+    "group": "blender",
+    "repo": "Lichtso/curve_cad",
+    "commit": "94e5b4e6fd691016e333b7152504a6713ad4f3bc",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "9cecc1d4669ee8af2ca727a5d8cde10cd8b2d7cc",
+    "role": "legacy reference"
+  },
+  "precision-drawing-tools": {
+    "group": "blender",
+    "repo": "Clockmender/Precision-Drawing-Tools",
+    "commit": "bfa21059f3d427296b88ea53bf6480ba85a323e2",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7",
+    "role": "legacy reference"
+  },
+  "blendluxcore": {
+    "group": "blender",
+    "repo": "LuxCoreRender/BlendLuxCore",
+    "commit": "9768e51eddbc87dca21b40a882fb3f09c2947f5a",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "94a9ed024d3859793618152ea559a168bbcbb5e2",
+    "role": "reference"
+  },
+  "malt": {
+    "group": "blender",
+    "repo": "bnpr/Malt",
+    "commit": "0346b1781b808715db24344674c89d4aaf237091",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "a70c66ec9d6188e7765e634a1ee5c2484f207b66",
+    "role": "reference"
+  },
+  "blenderproc": {
+    "group": "blender",
+    "repo": "DLR-RM/BlenderProc",
+    "commit": "76bd8b82ee19489843578ff045298642197bf883",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "94a9ed024d3859793618152ea559a168bbcbb5e2",
+    "role": "reference"
+  },
+  "bforartists": {
+    "group": "blender",
+    "repo": "Bforartists/Bforartists",
+    "commit": "3e69a24499fd9e1b4dc198ad9c0bcca12c517884",
+    "license_summary": "GPL",
+    "evidence_path": "COPYING",
+    "evidence_blob": "e969a110dfa28099d07144d356549fdacb8e1511",
+    "role": "reference"
+  },
+  "freecad": {
+    "group": "cad",
+    "repo": "FreeCAD/FreeCAD",
+    "commit": "b3859be719d1b332cc0da58bc7a9f90cf8a4ff60",
+    "license_summary": "LGPL-2.1",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "bc0390e98c98f2ad3ab7decdb82b4d57d7f850d4",
+    "role": "standalone"
+  },
+  "solvespace": {
+    "group": "cad",
+    "repo": "solvespace/solvespace",
+    "commit": "5c190bb5d5b36b7ac27fc6ea95c3cbc1b8b6f45c",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "COPYING.txt",
+    "evidence_blob": "a737dcfed5db21fb99a8fcb812e995937d38401b",
+    "role": "standalone"
+  },
+  "dune3d": {
+    "group": "cad",
+    "repo": "dune3d/dune3d",
+    "commit": "016dc0d06938a0e576da5585dd4399238b2329af",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "9cecc1d4669ee8af2ca727a5d8cde10cd8b2d7cc",
+    "role": "standalone"
+  },
+  "openscad": {
+    "group": "cad",
+    "repo": "openscad/openscad",
+    "commit": "bd45a510d17b4e9ea9598e0217e0420011f81b2a",
+    "license_summary": "GPL-2.0 with exception",
+    "evidence_path": "COPYING",
+    "evidence_blob": "627c964a841a48896bf9c779e7b051dd3cbfd2d7",
+    "role": "separate review"
+  },
+  "qcad": {
+    "group": "cad",
+    "repo": "qcad/qcad",
+    "commit": "5f6dfd081352cc6cc11dd6c83b736cd2a9ba2d87",
+    "license_summary": "GPL-3.0 with exception",
+    "evidence_path": "LICENSE.txt",
+    "evidence_blob": "284db06093d0f1bfbcae61fa48b9fe1f02f7599c",
+    "role": "standalone"
+  },
+  "librecad": {
+    "group": "cad",
+    "repo": "LibreCAD/LibreCAD",
+    "commit": "6e53a747686fab30c4157a421be62239961f6862",
+    "license_summary": "GPL-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "e3cb9f298dbcf63ee7174e5cd74a08e755f6cf42",
+    "role": "separate review"
+  },
+  "brlcad": {
+    "group": "cad",
+    "repo": "BRL-CAD/brlcad",
+    "commit": "492bd313ccf361a6d27ec84440c91bec4835eed3",
+    "license_summary": "LGPL + others",
+    "evidence_path": "COPYING",
+    "evidence_blob": "da4d5e283cca992aec3cadcb76c2d5c64026d834",
+    "role": "standalone"
+  },
+  "cq-editor": {
+    "group": "cad",
+    "repo": "CadQuery/CQ-editor",
+    "commit": "f06fd84d0021ef4b227232f559a1ab7df6c8e61f",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+    "role": "standalone"
+  },
+  "chili3d": {
+    "group": "cad",
+    "repo": "xiangechen/chili3d",
+    "commit": "a7a176bab5706cb2376635ba7c070e37efbbd69e",
+    "license_summary": "AGPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "0ad25db4bd1d86c452db3f9602ccdbe172438f52",
+    "role": "separate review"
+  },
+  "openjscad.org": {
+    "group": "cad",
+    "repo": "jscad/OpenJSCAD.org",
+    "commit": "4375468d31b1c9c5ff612360ff9b71c1d664509f",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "3d2ab6c08c95147c797dc8fbdbebf3d60695196b",
+    "role": "standalone"
+  },
+  "solidcraft": {
+    "group": "cad",
+    "repo": "tangency-labs/solidcraft",
+    "commit": "b150f86b4e2fdff6c3d68dec47c10ffe980c0a60",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE-APACHE",
+    "evidence_blob": "f433b1a53f5b830a205fd2df78e2b34974656c7b",
+    "role": "standalone"
+  },
+  "seamly2d": {
+    "group": "cad",
+    "repo": "FashionFreedom/Seamly2D",
+    "commit": "c243a35d8885549f591551f48603372fd83392b7",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7",
+    "role": "standalone"
+  },
+  "occt": {
+    "group": "kernels",
+    "repo": "Open-Cascade-SAS/OCCT",
+    "commit": "a016080bf6738d6aeae020badee4e888ad1540a5",
+    "license_summary": "LGPL-2.1 with exception",
+    "evidence_path": "README.md",
+    "evidence_blob": "13ee509951f99bf331305e352c196c2017f3bd9e",
+    "role": "kernel source",
+    "tag": "V7_9_3"
+  },
+  "cadquery": {
+    "group": "kernels",
+    "repo": "CadQuery/cadquery",
+    "commit": "037c089c891b346ef7522dafad7cbea5d933f960",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "6d3e10842660defd5ce3f2e024a4ca82c70acca8",
+    "role": "candidate"
+  },
+  "build123d": {
+    "group": "kernels",
+    "repo": "build123d/build123d",
+    "commit": "1b696a95e791140e7546b49b4eb3717601f9bca3",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "384cd38681a7a060848e573ab9b97dc0562ebc38",
+    "role": "candidate"
+  },
+  "ocp": {
+    "group": "kernels",
+    "repo": "CadQuery/OCP",
+    "commit": "c69f1947c48c639d39a0e8a3fe1cba064c9915de",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "973d76657112f210a900b1e6986cff0963747753",
+    "role": "candidate"
+  },
+  "pythonocc-core": {
+    "group": "kernels",
+    "repo": "tpaviot/pythonocc-core",
+    "commit": "d36fdbca551be2eb42ba60da6c9d00556e86513f",
+    "license_summary": "LGPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "6600f1c98d995efe077a253b2314cf26e633f32e",
+    "role": "candidate"
+  },
+  "ondsel-solver": {
+    "group": "kernels",
+    "repo": "FreeCAD/OndselSolver",
+    "commit": "4be80eef02a3486cda0d78f3ccbb308d207a9639",
+    "license_summary": "LGPL-2.1",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "9f9b88d3f864d826c634b40fe9ac9045292f4fdc",
+    "role": "candidate"
+  },
+  "ceres-solver": {
+    "group": "kernels",
+    "repo": "ceres-solver/ceres-solver",
+    "commit": "7a28e0ba6188dbcf8624b1bb7b38402fd2b09e52",
+    "license_summary": "BSD-3-Clause",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "7817da53f6e91076d03f259a658d857efaa60adc",
+    "role": "candidate"
+  },
+  "nurbs-python": {
+    "group": "kernels",
+    "repo": "orbingol/NURBS-Python",
+    "commit": "2d19713a5e097ae99fda38b02b9b35d58c2aeb13",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "1d82953a4b02902ebcd09a4b866cb2af4b5562c7",
+    "role": "candidate"
+  },
+  "gotools": {
+    "group": "kernels",
+    "repo": "SINTEF-Geometry/GoTools",
+    "commit": "5e847f1054e16b526241dc67bb9ad237ac132c9b",
+    "license_summary": "AGPL-3.0",
+    "evidence_path": "COPYING",
+    "evidence_blob": "dba13ed2ddf783ee8118c6a581dbf75305f816a3",
+    "role": "separate review"
+  },
+  "truck": {
+    "group": "kernels",
+    "repo": "ricosjp/truck",
+    "commit": "f635820ab7e4bbdaeaf8eca44586fd7ef6b8d0c4",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+    "role": "candidate"
+  },
+  "usd-brep": {
+    "group": "kernels",
+    "repo": "NVIDIA-Omniverse/usd-brep",
+    "commit": "9701dd0cf4b8f4fe379290b3032e9407deb220df",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "6f461b24eea363327136f7594b59cdce0a8e06ad",
+    "role": "candidate"
+  },
+  "replicad": {
+    "group": "kernels",
+    "repo": "sgenoud/replicad",
+    "commit": "7904f46d3f08f16198c8a218ae5df37cbb23d20d",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "8c561c95c827aa10cae582785d6b7c632b36bc06",
+    "role": "candidate"
+  },
+  "opencascade.js": {
+    "group": "kernels",
+    "repo": "donalffons/opencascade.js",
+    "commit": "5ff2b750ba4b9a9fdfbff8842712cbb562e78ce7",
+    "license_summary": "LGPL-2.1",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "8000a6faacf471c537530805ab29523c7732e11a",
+    "role": "legacy reference"
+  },
+  "jsxcad": {
+    "group": "kernels",
+    "repo": "jsxcad/JSxCAD",
+    "commit": "fe87458bd19916bf40715306e0c7c58dd775a8e9",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "8f753a45ded61eda360a883942fffa3137b3b278",
+    "role": "candidate"
+  },
+  "maker.js": {
+    "group": "kernels",
+    "repo": "microsoft/maker.js",
+    "commit": "88eede39a1dfeb61be4c697fad14bf838eff4e97",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "9b146dbdc85fc23ec2d6ecfd0a2b4d3653253565",
+    "role": "candidate"
+  },
+  "cq-warehouse": {
+    "group": "kernels",
+    "repo": "gumyr/cq_warehouse",
+    "commit": "a57bb7a24762d367d66369f280a24c38a64e73dd",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+    "role": "candidate"
+  },
+  "bosl2": {
+    "group": "kernels",
+    "repo": "BelfrySCAD/BOSL2",
+    "commit": "653e1b875ccce51804d5f911e0c3abec1ad19fc5",
+    "license_summary": "BSD-2-Clause",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "d66591fbb430129a8ffd289d29e24627f21f1d9b",
+    "role": "candidate"
+  },
+  "mcad": {
+    "group": "kernels",
+    "repo": "openscad/MCAD",
+    "commit": "bd0a7ba3f042bfbced5ca1894b236cea08904e26",
+    "license_summary": "LGPL-2.1",
+    "evidence_path": "lgpl-2.1.txt",
+    "evidence_blob": "4362b49151d7b34ef83b3067a8f9c9f877d72a0e",
+    "role": "candidate"
+  },
+  "partcad": {
+    "group": "kernels",
+    "repo": "partcad/partcad",
+    "commit": "36ded88df6f20a81e46432d516b6f958358c3836",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE.txt",
+    "evidence_blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+    "role": "candidate"
+  },
+  "sheetmetal": {
+    "group": "freecad",
+    "repo": "shaise/FreeCAD_SheetMetal",
+    "commit": "fdb37c35780a9544238ad12448953fc1098a48d7",
+    "license_summary": "LGPL-2.1",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "73984fcef394abc2441474e72fbaac017867b035",
+    "role": "reference"
+  },
+  "fasteners": {
+    "group": "freecad",
+    "repo": "shaise/FreeCAD_FastenersWB",
+    "commit": "f11965c1b800790f458609f241ebba6f61848827",
+    "license_summary": "LGPL-2.1",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "73984fcef394abc2441474e72fbaac017867b035",
+    "role": "reference"
+  },
+  "gears": {
+    "group": "freecad",
+    "repo": "looooo/freecad.gears",
+    "commit": "1c2704284f38fc7e72dcc0504546e52467627f66",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7",
+    "role": "reference"
+  },
+  "curveswb": {
+    "group": "freecad",
+    "repo": "tomate44/CurvesWB",
+    "commit": "304dec2999b252d04a03ce0976675f84b9636c9b",
+    "license_summary": "LGPL-2.1+ + Apache-2.0",
+    "evidence_path": "LICENSE-CODE",
+    "evidence_blob": "ee9ed415ee14252a64a1bba6d73c85deb6551dc7",
+    "role": "reference"
+  },
+  "a2plus": {
+    "group": "freecad",
+    "repo": "kbwbe/A2plus",
+    "commit": "62496b102224dc469d8fda3c4c1146baaf760efd",
+    "license_summary": "LGPL-2.1",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "3bc7272acdedc5c001350828a63132a123db9d60",
+    "role": "reference"
+  },
+  "freecad-assembly3": {
+    "group": "freecad",
+    "repo": "realthunder/FreeCAD_assembly3",
+    "commit": "773b9772e072ce84b2fef75daa2445656e4e11ae",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "9cecc1d4669ee8af2ca727a5d8cde10cd8b2d7cc",
+    "role": "reference"
+  },
+  "freecad-render": {
+    "group": "freecad",
+    "repo": "FreeCAD/FreeCAD-render",
+    "commit": "08be2fe94b8a998323c8a5443f7f0afd0d05bed5",
+    "license_summary": "LGPL-2.1+ / GPL-3.0+",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "5aa2d357184f95f0ea333234d43a2fdf02be9b88",
+    "role": "reference"
+  },
+  "cfdof": {
+    "group": "freecad",
+    "repo": "jaheyns/CfdOF",
+    "commit": "fcc3766059118fd893b1a99fa61e0b2a3326003a",
+    "license_summary": "LGPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "153d416dc8d2d60076698ec3cbfce34d91436a03",
+    "role": "reference"
+  },
+  "fem-frontistr": {
+    "group": "freecad",
+    "repo": "FrontISTR/FEM_FrontISTR",
+    "commit": "ec0f0796fb950759d34bf95f01c6d9a59d9c2a70",
+    "license_summary": "LGPL-2.1",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "e5ab03e1238af66de157fae2e6270d7e8f967f93",
+    "role": "reference"
+  },
+  "marzworkbench": {
+    "group": "freecad",
+    "repo": "mnesarco/MarzWorkbench",
+    "commit": "0156d28388f02da1d857fbfabb99ce65cf535172",
+    "license_summary": "GPL / LGPL",
+    "evidence_path": "LICENSE-GPL",
+    "evidence_blob": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7",
+    "role": "reference"
+  },
+  "libfive": {
+    "group": "generative",
+    "repo": "libfive/libfive",
+    "commit": "918387a9220dbac2f7ab32fb35e274c6794439cf",
+    "license_summary": "MPL-2.0 / GPL-2.0+",
+    "evidence_path": "README.md",
+    "evidence_blob": "db0998ca2d852e7ab3cc3aebc6a91c4af177a3ad",
+    "role": "candidate"
+  },
+  "picogk": {
+    "group": "generative",
+    "repo": "leap71/PicoGK",
+    "commit": "fcf97dffa0ba8ae7446a7a80a3b9d148924d63cb",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "b09cd7856d58590578ee1a4f3ad45d1310a97f87",
+    "role": "candidate"
+  },
+  "leap71-shapekernel": {
+    "group": "generative",
+    "repo": "leap71/LEAP71_ShapeKernel",
+    "commit": "09545ba15eacb64fb12a5707056dbe95b605e52d",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "b09cd7856d58590578ee1a4f3ad45d1310a97f87",
+    "role": "candidate"
+  },
+  "leap71-latticelibrary": {
+    "group": "generative",
+    "repo": "leap71/LEAP71_LatticeLibrary",
+    "commit": "81c3c7b2064c19e573c38d76ac09bf1cd2f562d5",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+    "role": "candidate"
+  },
+  "compas": {
+    "group": "generative",
+    "repo": "compas-dev/compas",
+    "commit": "ec180e7d01c23a33e59c55c255163a7203b392e7",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "74849048008c67a4348df6db25b8af890936c9ea",
+    "role": "candidate"
+  },
+  "compas-occ": {
+    "group": "generative",
+    "repo": "compas-dev/compas_occ",
+    "commit": "f6227b9af7f932f79e6716220345ecfbebf39037",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "94d95eacb0cb58c09af0b488168dcffa37caa18a",
+    "role": "candidate"
+  },
+  "pygem": {
+    "group": "generative",
+    "repo": "mathLab/PyGeM",
+    "commit": "18abffc9dc442ef1e911571fa1ccfa5497eb72df",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE.rst",
+    "evidence_blob": "8d9d519b33951c6afb2266d883b4f0aa8962d2c7",
+    "role": "candidate"
+  },
+  "topopt.jl": {
+    "group": "generative",
+    "repo": "JuliaTopOpt/TopOpt.jl",
+    "commit": "6c21e1f8e70235c246155a99cef76d1f0307ad0d",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE.md",
+    "evidence_blob": "964d5ae5b9a4335a269c3c2f076687d43f51a011",
+    "role": "candidate"
+  },
+  "beso": {
+    "group": "generative",
+    "repo": "calculix/beso",
+    "commit": "5056d301c2675df9ac1af771af4f1cbea642e4ad",
+    "license_summary": "LGPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "65c5ca88a67c30becee01c5a8816d964b03862f9",
+    "role": "candidate"
+  },
+  "dl4to": {
+    "group": "generative",
+    "repo": "dl4to/dl4to",
+    "commit": "e30484e32716488c496c5c2e0ccc911a859064cd",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+    "role": "candidate"
+  },
+  "openmdao": {
+    "group": "generative",
+    "repo": "OpenMDAO/OpenMDAO",
+    "commit": "b5aa436ec5eac7590c683f5cb84f221be310a6a3",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE.txt",
+    "evidence_blob": "3f7e7388174a3e3a13d41e2dc40bb3a397d33ca8",
+    "role": "candidate"
+  },
+  "scipy": {
+    "group": "generative",
+    "repo": "scipy/scipy",
+    "commit": "fff2bfef13471502e60f4a93a221accf518e309f",
+    "license_summary": "BSD-3-Clause",
+    "evidence_path": "LICENSE.txt",
+    "evidence_blob": "1032aece8a8109d67f238de6865d8b08e750a8c0",
+    "role": "candidate"
+  },
+  "pyoptsparse": {
+    "group": "generative",
+    "repo": "mdolab/pyoptsparse",
+    "commit": "ad162644e27d42ed839ff22bfbed29b0eac1912b",
+    "license_summary": "LGPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "0a041280bd00a9d068f503b8ee7ce35214bd24a1",
+    "role": "candidate"
+  },
+  "pygeo": {
+    "group": "generative",
+    "repo": "mdolab/pygeo",
+    "commit": "c3dc89f78add0aa040e6647512a164c0c91076c3",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+    "role": "candidate"
+  },
+  "manifold": {
+    "group": "mesh",
+    "repo": "elalish/manifold",
+    "commit": "39b24b7c0bc4f6148f0aeca2e81f1d5cf9dbe29c",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+    "role": "candidate"
+  },
+  "trimesh": {
+    "group": "mesh",
+    "repo": "mikedh/trimesh",
+    "commit": "b185452cfbb1059bb17349df0f5f41c30d44d582",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE.md",
+    "evidence_blob": "d0571124dc68ee63553001f17f043d19250159cc",
+    "role": "candidate"
+  },
+  "meshlab": {
+    "group": "mesh",
+    "repo": "cnr-isti-vclab/meshlab",
+    "commit": "71e7b0b53cd98f520f84cb17b31bac6f1ef947cc",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "LICENSE.txt",
+    "evidence_blob": "9cecc1d4669ee8af2ca727a5d8cde10cd8b2d7cc",
+    "role": "standalone"
+  },
+  "vcglib": {
+    "group": "mesh",
+    "repo": "cnr-isti-vclab/vcglib",
+    "commit": "c3410d88322d43a84b312620bf372f14afaebf86",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "LICENSE.txt",
+    "evidence_blob": "9cecc1d4669ee8af2ca727a5d8cde10cd8b2d7cc",
+    "role": "candidate"
+  },
+  "cgal": {
+    "group": "mesh",
+    "repo": "CGAL/cgal",
+    "commit": "172aae39f218cfe9bb05b58dc1190b9f40b8f9b8",
+    "license_summary": "GPL-3.0+ / LGPL-3.0+",
+    "evidence_path": "Installation/LICENSE",
+    "evidence_blob": "858658468a5dcabdf64b6dd7de0d6d723c0f23cd",
+    "role": "candidate"
+  },
+  "libigl": {
+    "group": "mesh",
+    "repo": "libigl/libigl",
+    "commit": "fef4d6da6a192c91eed6b269c3e9c420c495907a",
+    "license_summary": "MPL-2.0 / GPL-3.0",
+    "evidence_path": "LICENSE.MPL2",
+    "evidence_blob": "14e2f777f6c395e7e04ab4aa306bbcc4b0c1120e",
+    "role": "candidate"
+  },
+  "pmp-library": {
+    "group": "mesh",
+    "repo": "pmp-library/pmp-library",
+    "commit": "c1a7b04f6af4725870bde0c6ab474cb8661a72d8",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE.txt",
+    "evidence_blob": "8999891aca5b2251250ab99253617630339454de",
+    "role": "candidate"
+  },
+  "geogram": {
+    "group": "mesh",
+    "repo": "BrunoLevy/geogram",
+    "commit": "a768d5a27eaf69f3cdadb7e76bb65ebddadfc792",
+    "license_summary": "BSD-3-Clause",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "066294b0a17cce998cd048ecae33847567319f1c",
+    "role": "candidate"
+  },
+  "geometry-central": {
+    "group": "mesh",
+    "repo": "nmwsharp/geometry-central",
+    "commit": "d30963c14a74365a5de5501fcf1d231e9152e235",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "1dacdc9958acbf57dd07077d6fa7a47222984525",
+    "role": "candidate"
+  },
+  "geometry3sharp": {
+    "group": "mesh",
+    "repo": "gradientspace/geometry3Sharp",
+    "commit": "ece336493111ffe372a4bfc7fee5026d4127dade",
+    "license_summary": "BSL-1.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "36b7cd93cdfbac762f5be4c6ce276df2ea6305c2",
+    "role": "candidate"
+  },
+  "instant-meshes": {
+    "group": "mesh",
+    "repo": "wjakob/instant-meshes",
+    "commit": "7b3160864a2e1025af498c84cfed91cbfb613698",
+    "license_summary": "BSD-3-Clause",
+    "evidence_path": "LICENSE.txt",
+    "evidence_blob": "22f98a32f4806f1682b15435949ba06a310fa868",
+    "role": "legacy reference"
+  },
+  "quadriflow": {
+    "group": "mesh",
+    "repo": "hjwdzh/QuadriFlow",
+    "commit": "810b7a0967c35b0dc85b4464e3835e26a756c967",
+    "license_summary": "BSD-3-Clause + others",
+    "evidence_path": "LICENSE.txt",
+    "evidence_blob": "5e963f42ca79c69f991d19f81c408ecc4c594207",
+    "role": "legacy reference"
+  },
+  "xatlas": {
+    "group": "mesh",
+    "repo": "jpcy/xatlas",
+    "commit": "f700c7790aaa030e794b52ba7791a05c085faf0c",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "7af8b33238802fccddb9b24de9229d2bc95c7032",
+    "role": "candidate"
+  },
+  "directxmesh": {
+    "group": "mesh",
+    "repo": "microsoft/DirectXMesh",
+    "commit": "e7265b13be07af36f1d2bbf5e3260ac9b610bb62",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "9e841e7a26e4eb057b24511e7b92d42b257a80e5",
+    "role": "candidate"
+  },
+  "admesh": {
+    "group": "mesh",
+    "repo": "admesh/admesh",
+    "commit": "17b5f24aaa079b839a2b86c3e728f4cb92ce31bc",
+    "license_summary": "GPL-2.0",
+    "evidence_path": "COPYING",
+    "evidence_blob": "d159169d1050894d3ea3b98e1c965c4058208fe1",
+    "role": "separate review"
+  },
+  "pymeshfix": {
+    "group": "mesh",
+    "repo": "pyvista/pymeshfix",
+    "commit": "e8b67cb4485bab55d1c80e518b62c556c636d40e",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "94a9ed024d3859793618152ea559a168bbcbb5e2",
+    "role": "candidate"
+  },
+  "shapely": {
+    "group": "mesh",
+    "repo": "shapely/shapely",
+    "commit": "6a6f8c27f3378e39a9e378e279c0c7600ef36c37",
+    "license_summary": "BSD-3-Clause",
+    "evidence_path": "LICENSE.txt",
+    "evidence_blob": "c2da06d68d2beb4b807017c876d03230051bc630",
+    "role": "candidate"
+  },
+  "geos": {
+    "group": "mesh",
+    "repo": "libgeos/geos",
+    "commit": "2c43533cc0b939e819b89ef52e5df601e743e937",
+    "license_summary": "LGPL-2.1",
+    "evidence_path": "COPYING",
+    "evidence_blob": "4362b49151d7b34ef83b3067a8f9c9f877d72a0e",
+    "role": "candidate"
+  },
+  "clipper2": {
+    "group": "mesh",
+    "repo": "openscad/Clipper2",
+    "commit": "7ee8173d2483501799daf84bba14758313af771b",
+    "license_summary": "BSL-1.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "36b7cd93cdfbac762f5be4c6ce276df2ea6305c2",
+    "role": "candidate"
+  },
+  "earcut.hpp": {
+    "group": "mesh",
+    "repo": "mapbox/earcut.hpp",
+    "commit": "2fbafada15dbe5350c606426e17111b91a964e55",
+    "license_summary": "ISC",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "8bafb577305e2ade52a4f75a7c589f9db8a4e5eb",
+    "role": "candidate"
+  },
+  "cdt": {
+    "group": "mesh",
+    "repo": "artem-ogre/CDT",
+    "commit": "2a67cbd0493f6162534f321599689a95a7b91461",
+    "license_summary": "MPL-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "14e2f777f6c395e7e04ab4aa306bbcc4b0c1120e",
+    "role": "candidate"
+  },
+  "ezdxf": {
+    "group": "exchange",
+    "repo": "mozman/ezdxf",
+    "commit": "aa64a27b38efce32af0a696d817efce61eb3e516",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "33a77673a9100f1f8553745ac6c924a6b8e58410",
+    "role": "candidate"
+  },
+  "libredwg": {
+    "group": "exchange",
+    "repo": "LibreDWG/libredwg",
+    "commit": "d613631303af6599e1c36ef3a45c581c95fcc96c",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "COPYING",
+    "evidence_blob": "94a9ed024d3859793618152ea559a168bbcbb5e2",
+    "role": "separate review"
+  },
+  "libdxfrw": {
+    "group": "exchange",
+    "repo": "LibreCAD/libdxfrw",
+    "commit": "d68fb1ed937ad2a74a54f6208277ec10a1b031b0",
+    "license_summary": "GPL-2.0",
+    "evidence_path": "COPYING",
+    "evidence_blob": "d159169d1050894d3ea3b98e1c965c4058208fe1",
+    "role": "separate review"
+  },
+  "dxf-parser": {
+    "group": "exchange",
+    "repo": "gdsestimating/dxf-parser",
+    "commit": "0df7a37a4207a1f925b8d0bfffc270ff121446b4",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "5b3a8a8a96d067685045232481205b4941f26b9d",
+    "role": "candidate"
+  },
+  "stepcode": {
+    "group": "exchange",
+    "repo": "stepcode/stepcode",
+    "commit": "24783b448511b8f6bce2829286a3f00015430236",
+    "license_summary": "BSD-3-Clause",
+    "evidence_path": "COPYING",
+    "evidence_blob": "48d3fd17618d4f89e50c4a386b055e3bfb5c8383",
+    "role": "candidate"
+  },
+  "lib3mf": {
+    "group": "exchange",
+    "repo": "3MFConsortium/lib3mf",
+    "commit": "bfb5df00057fae7e306c511fa7c6ff476dfaad28",
+    "license_summary": "BSD-2-Clause",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "297bb8eaa0fd99d568325bacfde2ade581c46ff7",
+    "role": "candidate"
+  },
+  "assimp": {
+    "group": "exchange",
+    "repo": "assimp/assimp",
+    "commit": "3c9628a900af839f4b776ec9c0de3d87d704e4ae",
+    "license_summary": "BSD-3-Clause",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "f7ff71e8c4d397e928c1488ade2e522cbf1e7771",
+    "role": "candidate"
+  },
+  "openusd": {
+    "group": "exchange",
+    "repo": "PixarAnimationStudios/OpenUSD",
+    "commit": "114ff24e4917c914f4d7d9eb413f597e39eb33dd",
+    "license_summary": "TOSL-1.0",
+    "evidence_path": "LICENSE.txt",
+    "evidence_blob": "f27246f07de4faa447b5099039aeb1ac304f9556",
+    "role": "candidate"
+  },
+  "gltf-blender-io": {
+    "group": "exchange",
+    "repo": "KhronosGroup/glTF-Blender-IO",
+    "commit": "18ed65a97898dd0d45f31ffca26513cf3460c2a6",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE.txt",
+    "evidence_blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+    "role": "reference"
+  },
+  "gltf-transform": {
+    "group": "exchange",
+    "repo": "donmccurdy/glTF-Transform",
+    "commit": "c5cfdeb0d57162b4d920104d2e8c203331f2810b",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE.md",
+    "evidence_blob": "066192ec0b90d3f593a83fcb0a694c2055269087",
+    "role": "candidate"
+  },
+  "tinygltf": {
+    "group": "exchange",
+    "repo": "syoyo/tinygltf",
+    "commit": "1a86212a13e5e863d7ce72f88c3dc2987351c492",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "34398adf07246224f14a9059a83bbbbbab008c9c",
+    "role": "candidate"
+  },
+  "draco": {
+    "group": "exchange",
+    "repo": "google/draco",
+    "commit": "d6c1acf366a9c8745e6f1e96d94c2ddcad279e21",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "30109545483a9b9889532c2bd5254c6fee4eb121",
+    "role": "candidate"
+  },
+  "meshoptimizer": {
+    "group": "exchange",
+    "repo": "zeux/meshoptimizer",
+    "commit": "67a14bf4845963b35b67f857234ab3baf62260d9",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE.md",
+    "evidence_blob": "468827f4b86ef754465396a9e163db25af406626",
+    "role": "candidate"
+  },
+  "f3d": {
+    "group": "exchange",
+    "repo": "f3d-app/f3d",
+    "commit": "30fb28e110fb5f0a37392227d4e01e33919e0b14",
+    "license_summary": "BSD-3-Clause",
+    "evidence_path": "LICENSE.md",
+    "evidence_blob": "f3893842e06fe7a22365d4cd6e6d0ab0161fdba9",
+    "role": "standalone"
+  },
+  "ocp-tessellate": {
+    "group": "exchange",
+    "repo": "bernhard-42/ocp-tessellate",
+    "commit": "4139fda618b17e29a143e42e6b46049ce8c07d02",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "c382a9ce3ed89ad156e8a6ec8f259ba790d3d303",
+    "role": "candidate"
+  },
+  "three-cad-viewer": {
+    "group": "exchange",
+    "repo": "bernhard-42/three-cad-viewer",
+    "commit": "bfa649a42995e02b8d195a14b2a18fa3db3e2cbb",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "f7a6f07e548dfbafaba89572190ba118ac8848cc",
+    "role": "candidate"
+  },
+  "vscode-ocp-cad-viewer": {
+    "group": "exchange",
+    "repo": "bernhard-42/vscode-ocp-cad-viewer",
+    "commit": "4bc83bb6d3fd61b769a559e4ac502db580d768f9",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "c382a9ce3ed89ad156e8a6ec8f259ba790d3d303",
+    "role": "candidate"
+  },
+  "open3d": {
+    "group": "scan",
+    "repo": "isl-org/Open3D",
+    "commit": "d40a92d1f0631093bb624a79da2f56242b1be72b",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "c3c3641b204724f8b1deabf68f689b46e3a2ce54",
+    "role": "candidate"
+  },
+  "cloudcompare": {
+    "group": "scan",
+    "repo": "CloudCompare/CloudCompare",
+    "commit": "8c5b9e8dcab59d3972429f77d879363136baf24f",
+    "license_summary": "GPL-2.0+",
+    "evidence_path": "license.txt",
+    "evidence_blob": "6c00b1d181020d6c14e6a45f63a80c663ca0191f",
+    "role": "standalone"
+  },
+  "pcl": {
+    "group": "scan",
+    "repo": "PointCloudLibrary/pcl",
+    "commit": "c4cd7d4b8223559a8a33199184ed091ff8d4e3ed",
+    "license_summary": "BSD-3-Clause",
+    "evidence_path": "LICENSE.txt",
+    "evidence_blob": "ca7374b94873715331db5b6d665478ac16bd0fad",
+    "role": "candidate"
+  },
+  "colmap": {
+    "group": "scan",
+    "repo": "colmap/colmap",
+    "commit": "328eb5dfecd681649f961358cf753a970af7e750",
+    "license_summary": "BSD-3-Clause",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "9750cb7c927d8258f66749580536fb8bba5623fc",
+    "role": "standalone"
+  },
+  "meshroom": {
+    "group": "scan",
+    "repo": "alicevision/Meshroom",
+    "commit": "3a02589a14a76a63c874b3a7ad505438718cea34",
+    "license_summary": "MPL-2.0",
+    "evidence_path": "COPYING.md",
+    "evidence_blob": "6a168fc669e692ae6c4fa5bb4e3a8e2360633ed2",
+    "role": "standalone"
+  },
+  "alicevision": {
+    "group": "scan",
+    "repo": "alicevision/AliceVision",
+    "commit": "fd2149bbaadeb8d738c86e239ae63bd4e0b62034",
+    "license_summary": "MPL-2.0",
+    "evidence_path": "COPYING.md",
+    "evidence_blob": "c20e2a355e571985c17c70a31d272767d8d167f7",
+    "role": "candidate"
+  },
+  "openmvg": {
+    "group": "scan",
+    "repo": "openMVG/openMVG",
+    "commit": "64508e39032b9edba649c20e6065b725b77317e9",
+    "license_summary": "MPL-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "14e2f777f6c395e7e04ab4aa306bbcc4b0c1120e",
+    "role": "candidate"
+  },
+  "openmvs": {
+    "group": "scan",
+    "repo": "cdcseacave/openMVS",
+    "commit": "663dfe49549cbca15194f91345b942c0d20ed61c",
+    "license_summary": "AGPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "e2aaab20c551182830c517afbb1d64ce29aac334",
+    "role": "separate review"
+  },
+  "poissonrecon": {
+    "group": "scan",
+    "repo": "mkazhdan/PoissonRecon",
+    "commit": "e4e4698bdb7085147cfbb8aadc3e74d1d3dbc888",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "f6aa2661a78519a32cc032c75e13b37b2723d5b1",
+    "role": "candidate"
+  },
+  "opencv": {
+    "group": "scan",
+    "repo": "opencv/opencv",
+    "commit": "4964a8b699b0ed0037a31b3c9eda621d2d55680c",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+    "role": "candidate"
+  },
+  "pdal": {
+    "group": "scan",
+    "repo": "PDAL/PDAL",
+    "commit": "7a7f3e3b31fd042e24e8648705346bd4e1ad6416",
+    "license_summary": "BSD-3-Clause",
+    "evidence_path": "LICENSE.txt",
+    "evidence_blob": "02eb0070417fb1244e0f2800b21a3a4a7ada6e8c",
+    "role": "candidate"
+  },
+  "laspy": {
+    "group": "scan",
+    "repo": "laspy/laspy",
+    "commit": "b4e14088d24e7e23f72fd9d33d61f63a9668cb74",
+    "license_summary": "BSD-2-Clause",
+    "evidence_path": "LICENSE.txt",
+    "evidence_blob": "032341ec6a8b48dda49a7478b893489de7a84aba",
+    "role": "candidate"
+  },
+  "pyntcloud": {
+    "group": "scan",
+    "repo": "daavoo/pyntcloud",
+    "commit": "8368c6a22f8060aeafacf2964276e8704d732145",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE.md",
+    "evidence_blob": "51bdca54366f36774d53672c2906fadce6f0df5c",
+    "role": "candidate"
+  },
+  "odm": {
+    "group": "scan",
+    "repo": "OpenDroneMap/ODM",
+    "commit": "57b7e6a41076bb3ddd1fdb8521629a47fe4b8137",
+    "license_summary": "AGPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "29ebfa545f5580919a4e884d7014d7a3eb2df762",
+    "role": "separate review"
+  },
+  "opensfm": {
+    "group": "scan",
+    "repo": "OpenDroneMap/OpenSfM",
+    "commit": "a851e8d2c76bafa4e37f1b522feb9b372f6b2b50",
+    "license_summary": "BSD-2-Clause",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "a8aa44255b8a0d69513ad0b9f7406306eb4cbdf9",
+    "role": "candidate"
+  },
+  "slicer": {
+    "group": "scan",
+    "repo": "Slicer/Slicer",
+    "commit": "68c53a076dd5e7c30555b45ec7a344290510be2c",
+    "license_summary": "3D Slicer License",
+    "evidence_path": "License.txt",
+    "evidence_blob": "eef693232a65a5b1582f7190f59e6da6b21d706c",
+    "role": "standalone"
+  },
+  "gmsh": {
+    "group": "meshing",
+    "repo": "live-clones/gmsh",
+    "commit": "28a0beedd3d3083d1130a7bed6e53ecdb931c66e",
+    "license_summary": "GPL-2.0+ with exception",
+    "evidence_path": "LICENSE.txt",
+    "evidence_blob": "7d3ef6738d30b57ee9b6b0b909bcbe5d5173f28c",
+    "role": "standalone"
+  },
+  "netgen": {
+    "group": "meshing",
+    "repo": "NGSolve/netgen",
+    "commit": "281d55a7d752826b3d28eab0ed7435fe1c5d5bba",
+    "license_summary": "LGPL-2.1",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "b1e3f5a2638797271cbc9b91b856c05ed6942c8f",
+    "role": "candidate"
+  },
+  "ftetwild": {
+    "group": "meshing",
+    "repo": "wildmeshing/fTetWild",
+    "commit": "8118f810478e0e65a7bf2d8cecdc5e203a876e97",
+    "license_summary": "MPL-2.0",
+    "evidence_path": "LICENSE.MPL2",
+    "evidence_blob": "14e2f777f6c395e7e04ab4aa306bbcc4b0c1120e",
+    "role": "candidate"
+  },
+  "tetgen": {
+    "group": "meshing",
+    "repo": "libigl/tetgen",
+    "commit": "e05aca7df74e3f531bc35733ed87d36d437266c5",
+    "license_summary": "AGPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "e253c3d965ddda3797c1ce80fedde3c84c54ecd4",
+    "role": "separate review"
+  },
+  "pygmsh": {
+    "group": "meshing",
+    "repo": "nschloe/pygmsh",
+    "commit": "5415fb97cb07df9846c7bb178be2fc494f1f4ca3",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "LICENSE.txt",
+    "evidence_blob": "94a9ed024d3859793618152ea559a168bbcbb5e2",
+    "role": "legacy reference"
+  },
+  "meshio": {
+    "group": "meshing",
+    "repo": "nschloe/meshio",
+    "commit": "b2ee99842e119901349fdeee06b5bf61e01f450a",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE.txt",
+    "evidence_blob": "7121bb83f04bc5c981367e4240e777c5e76797ca",
+    "role": "candidate"
+  },
+  "pyvista": {
+    "group": "meshing",
+    "repo": "pyvista/pyvista",
+    "commit": "025023c40f7be4cec4dc47882ee467525d127a66",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "9133bef22164de5a6ec24510d3fe883b7c36e978",
+    "role": "candidate"
+  },
+  "vtk": {
+    "group": "meshing",
+    "repo": "Kitware/VTK",
+    "commit": "8a59c849cd0c00aa59a86fae8739a2561b703003",
+    "license_summary": "BSD-3-Clause",
+    "evidence_path": "Copyright.txt",
+    "evidence_blob": "42f1028a1d075d437f0a23b247cdf52fcf14e886",
+    "role": "candidate"
+  },
+  "paraview": {
+    "group": "meshing",
+    "repo": "Kitware/ParaView",
+    "commit": "43cc01ce4aa51ee40a08e8968f7a000b7f8d25e3",
+    "license_summary": "BSD-3-Clause",
+    "evidence_path": "Copyright.txt",
+    "evidence_blob": "9034642a6f17c1bae19601dac99725ff5407d6bf",
+    "role": "standalone"
+  },
+  "calculix": {
+    "group": "simulation",
+    "repo": "Dhondtguido/CalculiX",
+    "commit": "34e1f8afb0cbba5ca7e87db1c8a70328d9f388a6",
+    "license_summary": "GPL-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "d159169d1050894d3ea3b98e1c965c4058208fe1",
+    "role": "separate review"
+  },
+  "elmerfem": {
+    "group": "simulation",
+    "repo": "ElmerCSC/elmerfem",
+    "commit": "c38d04c84dad562a4493dfa995169d2ebb2662b9",
+    "license_summary": "GPL-2.0 + others",
+    "evidence_path": "LICENSE.md",
+    "evidence_blob": "1a9c58a708619ca2566ea7df1240d55e8f94af78",
+    "role": "separate review"
+  },
+  "dolfinx": {
+    "group": "simulation",
+    "repo": "FEniCS/dolfinx",
+    "commit": "1c8defcd4f36c46217d62d3f8d61ac3d002f4355",
+    "license_summary": "LGPL-3.0",
+    "evidence_path": "COPYING",
+    "evidence_blob": "85f73fd70a9c642529e8aeb726c3109eab8c6fea",
+    "role": "candidate"
+  },
+  "mfem": {
+    "group": "simulation",
+    "repo": "mfem/mfem",
+    "commit": "4ff7e0571454563788eb8caa7755b614da2499bc",
+    "license_summary": "BSD-3-Clause",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "6cc7854bf74d6a3bc154de3301186e603b1655db",
+    "role": "candidate"
+  },
+  "ngsolve": {
+    "group": "simulation",
+    "repo": "NGSolve/ngsolve",
+    "commit": "a39d39657c0a2c2d21341fa3e10c314ac52c7740",
+    "license_summary": "LGPL-2.1",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "b1e3f5a2638797271cbc9b91b856c05ed6942c8f",
+    "role": "candidate"
+  },
+  "sfepy": {
+    "group": "simulation",
+    "repo": "sfepy/sfepy",
+    "commit": "ca441ddc1097b081d2b81428da9916e689fd8fc1",
+    "license_summary": "BSD-3-Clause",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "2e59dadf1e768808880d0a50dcff8bd1c46123a7",
+    "role": "candidate"
+  },
+  "dealii": {
+    "group": "simulation",
+    "repo": "dealii/dealii",
+    "commit": "6077761f1edeaf2dac87d1b4d60de0be763f2ebe",
+    "license_summary": "LGPL-2.1+ OR Apache with exception",
+    "evidence_path": "LICENSE.md",
+    "evidence_blob": "df632244e3d066508d2c204131a1890f2ca17dcb",
+    "role": "candidate"
+  },
+  "kratos": {
+    "group": "simulation",
+    "repo": "KratosMultiphysics/Kratos",
+    "commit": "3043d47b5708c8e12a74d6340edfc616f0ece6f4",
+    "license_summary": "BSD-4-Clause",
+    "evidence_path": "kratos/license.txt",
+    "evidence_blob": "7c47ab7b4665f0d55192b038c9d3f1e75fe8b54b",
+    "role": "separate review"
+  },
+  "frontistr": {
+    "group": "simulation",
+    "repo": "FrontISTR/FrontISTR",
+    "commit": "4e2283aa3206472e73785e90512e62811751c9d9",
+    "license_summary": "MIT",
+    "evidence_path": "License.txt",
+    "evidence_blob": "a44093b50f6483830d5fec0a7c2d8907790cbb61",
+    "role": "standalone"
+  },
+  "felupe": {
+    "group": "simulation",
+    "repo": "adtzlr/felupe",
+    "commit": "d4b016d7f100789d593df9729a083b65721c7378",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "39cd834eea5d7abcf31d94bd35518d18dcb8f80d",
+    "role": "candidate"
+  },
+  "pynite": {
+    "group": "simulation",
+    "repo": "JWock82/Pynite",
+    "commit": "2e6d5084f842a4ac01ab4cfeb089633dd605bb87",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "b4baa8aa0b5697e61ea741ecbba81e595241977e",
+    "role": "candidate"
+  },
+  "section-properties": {
+    "group": "simulation",
+    "repo": "robbievanleeuwen/section-properties",
+    "commit": "1e12d48b3ccb9ee1b7df8e2ac357c633cc004bdf",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "3bd158a2cf6d87e2442a8832bf8ce738763d9bcb",
+    "role": "candidate"
+  },
+  "ferrite.jl": {
+    "group": "simulation",
+    "repo": "Ferrite-FEM/Ferrite.jl",
+    "commit": "e53a236d6af2ae82776bb702b13af104c1061d96",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "4084b0801748d9c3cfa529ac821abd92043489c7",
+    "role": "candidate"
+  },
+  "moose": {
+    "group": "simulation",
+    "repo": "idaholab/moose",
+    "commit": "922d00f9387f66f51bf975c5fddd7bcdfd93abba",
+    "license_summary": "LGPL-2.1",
+    "evidence_path": "COPYING",
+    "evidence_blob": "4362b49151d7b34ef83b3067a8f9c9f877d72a0e",
+    "role": "candidate"
+  },
+  "compas-fea2": {
+    "group": "simulation",
+    "repo": "compas-dev/compas_fea2",
+    "commit": "4c1aca223221774433d4026eab24aca2a91b4523",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "e2f91fca3e681d8061a03b04d1f692dbdd7dc153",
+    "role": "candidate"
+  },
+  "openfoam": {
+    "group": "simulation",
+    "repo": "OpenFOAM/OpenFOAM-dev",
+    "commit": "63b9132341f29a087aa8cc20513631e17f9203e4",
+    "license_summary": "GPL-3.0+",
+    "evidence_path": "COPYING",
+    "evidence_blob": "7d136509e0408ed3a9b45ab85a173431d3b24614",
+    "role": "standalone"
+  },
+  "su2": {
+    "group": "simulation",
+    "repo": "su2code/SU2",
+    "commit": "2360b8c70b3f22f1a9180f700acd1a9f03e7ecbf",
+    "license_summary": "LGPL-2.1",
+    "evidence_path": "COPYING",
+    "evidence_blob": "20fb9c7da21cb5a29e10f614a03661a935181652",
+    "role": "standalone"
+  },
+  "mfc": {
+    "group": "simulation",
+    "repo": "MFlowCode/MFC",
+    "commit": "7e75f522df053841d23c867024048b44ea1c855a",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "e7e475f79a8047dd23cf8394c0b566d92d465165",
+    "role": "standalone"
+  },
+  "precice": {
+    "group": "simulation",
+    "repo": "precice/precice",
+    "commit": "11b447d0bb3d6b29a6b037923dbee42be069bd20",
+    "license_summary": "LGPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "65c5ca88a67c30becee01c5a8816d964b03862f9",
+    "role": "candidate"
+  },
+  "chrono": {
+    "group": "motion",
+    "repo": "projectchrono/chrono",
+    "commit": "7311b697e55513558974fe0214ea6a1014ae3d5b",
+    "license_summary": "BSD-3-Clause",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "735638c80f2a3c7fc92284461f905000871046bf",
+    "role": "candidate"
+  },
+  "bullet3": {
+    "group": "motion",
+    "repo": "bulletphysics/bullet3",
+    "commit": "d3afe76132fc76b0f9b2359cbaef47a3766e7fbb",
+    "license_summary": "zlib with exceptions",
+    "evidence_path": "LICENSE.txt",
+    "evidence_blob": "319c84e349f6df4b8b1aa83163fcc54aa9233efc",
+    "role": "candidate"
+  },
+  "joltphysics": {
+    "group": "motion",
+    "repo": "jrouwe/JoltPhysics",
+    "commit": "e1e237ba59550369145b8f05b0e81a909d8d9e2c",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "4f0976848529e8243687918193e0742032aef7dc",
+    "role": "candidate"
+  },
+  "mujoco": {
+    "group": "motion",
+    "repo": "google-deepmind/mujoco",
+    "commit": "17331d854c4b36ef2ba5eadba42169b40420b75e",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+    "role": "candidate"
+  },
+  "drake": {
+    "group": "motion",
+    "repo": "RobotLocomotion/drake",
+    "commit": "51e81dfaf233a8f93763a29aa043f3c040faab0f",
+    "license_summary": "BSD-3-Clause",
+    "evidence_path": "LICENSE.TXT",
+    "evidence_blob": "9b7cff6cb9080ab477377f6b643323aab4f654a9",
+    "role": "candidate"
+  },
+  "ompl": {
+    "group": "motion",
+    "repo": "ompl/ompl",
+    "commit": "a5dbe9eea87202cf8c4164abb11547081dc0d81c",
+    "license_summary": "BSD-3-Clause",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "a5dc6d9c6752796ae57397e9632bf3286e6de5ed",
+    "role": "candidate"
+  },
+  "gz-sim": {
+    "group": "motion",
+    "repo": "gazebosim/gz-sim",
+    "commit": "af8aac79fdb410e4fa9c23f00a5e16e350052b3b",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "d9a10c0d8e868ebf8da0b3dc95bb0be634c34bfe",
+    "role": "standalone"
+  },
+  "compas-fab": {
+    "group": "motion",
+    "repo": "compas-dev/compas_fab",
+    "commit": "25d522bc11a3d7ab06dee1dc6098b43e3b7049ad",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "1639c388c0d5ca33a9d18aed0a436fa298127f3a",
+    "role": "candidate"
+  },
+  "compas-robots": {
+    "group": "motion",
+    "repo": "compas-dev/compas_robots",
+    "commit": "f96671e1a7a0634f648b626a95db2703e9afd77f",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "4f217c61b6d428a2b9ac1ca610b354514d141cfa",
+    "role": "candidate"
+  },
+  "positionbaseddynamics": {
+    "group": "motion",
+    "repo": "InteractiveComputerGraphics/PositionBasedDynamics",
+    "commit": "10a70bc146a97873dc3c8fef372f5217e010542e",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "f14280d6e0ebf61ca22541ea915e7aff84e15e9f",
+    "role": "candidate"
+  },
+  "splishsplash": {
+    "group": "motion",
+    "repo": "InteractiveComputerGraphics/SPlisHSPlasH",
+    "commit": "043c373094728d599f4b3999a043fe6520bae662",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "d8e39f9739fb2c1466251b5eae7e0f442894a216",
+    "role": "candidate"
+  },
+  "sofa": {
+    "group": "motion",
+    "repo": "sofa-framework/sofa",
+    "commit": "65d188c1ce28e8bf36e1dafee26752243e1163af",
+    "license_summary": "LGPL-2.1",
+    "evidence_path": "LICENSE-LGPL.md",
+    "evidence_blob": "8000a6faacf471c537530805ab29523c7732e11a",
+    "role": "candidate"
+  },
+  "box2d": {
+    "group": "motion",
+    "repo": "erincatto/box2d",
+    "commit": "1b7aa84014e40caeb90cd80523d08f1473a2ebbc",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "e32198ea937cdcfb5028c149b97ea211d8064da6",
+    "role": "candidate"
+  },
+  "dymos": {
+    "group": "motion",
+    "repo": "OpenMDAO/dymos",
+    "commit": "daeee14c451694fc29f0f510457e2d5eac967efc",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "55da29e11b1fb2465936598779085f1cbcdf2908",
+    "role": "candidate"
+  },
+  "aerosandbox": {
+    "group": "motion",
+    "repo": "peterdsharpe/AeroSandbox",
+    "commit": "edad83dd8bb6108dbb1b54aa76a6b34695844613",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE.txt",
+    "evidence_blob": "8abab163b9f515a7cad69826a42bfb2450ac6bbc",
+    "role": "candidate"
+  },
+  "openaerostruct": {
+    "group": "motion",
+    "repo": "mdolab/OpenAeroStruct",
+    "commit": "011f43c8b79af91c1bbb50e27b0a242b8f5f1b98",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE.md",
+    "evidence_blob": "d9a10c0d8e868ebf8da0b3dc95bb0be634c34bfe",
+    "role": "candidate"
+  },
+  "sharpy": {
+    "group": "motion",
+    "repo": "ImperialCollegeLondon/sharpy",
+    "commit": "3659903672484356ce56d73c727c74b7f629b900",
+    "license_summary": "BSD-3-Clause",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "3892a75321a3d15bc0deb5ce88cce37a1fd06f88",
+    "role": "candidate"
+  },
+  "openfast": {
+    "group": "motion",
+    "repo": "OpenFAST/openfast",
+    "commit": "2895884d2be01862173c88d70f86b358d2f1a50a",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "8dada3edaf50dbc082c9a125058f25def75e625a",
+    "role": "standalone"
+  },
+  "opencamlib": {
+    "group": "cam",
+    "repo": "aewallin/opencamlib",
+    "commit": "1a450b7c3d3b669224a2a5d09aab7f319794574c",
+    "license_summary": "LGPL-2.1",
+    "evidence_path": "COPYING",
+    "evidence_blob": "4362b49151d7b34ef83b3067a8f9c9f877d72a0e",
+    "role": "candidate"
+  },
+  "camotics": {
+    "group": "cam",
+    "repo": "CauldronDevelopmentLLC/CAMotics",
+    "commit": "e84665f2fa9d1151f03282ac7e01320bc65e015b",
+    "license_summary": "GPL-2.0+",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "164eae008ecb620d3cd626405717f612e33e82d4",
+    "role": "separate review"
+  },
+  "grid-apps": {
+    "group": "cam",
+    "repo": "GridSpace/grid-apps",
+    "commit": "d138275bbe9d4e4030d8cb8b2dcf66607da9295a",
+    "license_summary": "MIT",
+    "evidence_path": "license.md",
+    "evidence_blob": "687d517b4320541517b5a16a5c38b09385652fe6",
+    "role": "standalone"
+  },
+  "packingsolver": {
+    "group": "cam",
+    "repo": "fontanf/packingsolver",
+    "commit": "34e4179086cd945d583679f98c9aa30a7d7b43e0",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "0f766cd9f55f0d9b83f482756e60f8664dcb1da7",
+    "role": "candidate"
+  },
+  "libnest2d": {
+    "group": "cam",
+    "repo": "tamasmeszaros/libnest2d",
+    "commit": "663daa69e1d7478669f714218e27681edbc96640",
+    "license_summary": "LGPL-3.0",
+    "evidence_path": "LICENSE.txt",
+    "evidence_blob": "07b1d92c0e9e07904bdf81c332b69a7df54bf127",
+    "role": "candidate"
+  },
+  "svgnest": {
+    "group": "cam",
+    "repo": "Jack000/SVGnest",
+    "commit": "1248dc21efd3f90d1aa52ba5785e27e5217ed2c9",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE.txt",
+    "evidence_blob": "885e060289f32c870a4bb97a5078300eb2211dbe",
+    "role": "candidate"
+  },
+  "meerk40t": {
+    "group": "cam",
+    "repo": "meerk40t/meerk40t",
+    "commit": "d511944e08788e88077727f682957759884ff5ca",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "e29c708527f5d21274825bb059c2a15e7c05747e",
+    "role": "standalone"
+  },
+  "lasergrbl": {
+    "group": "cam",
+    "repo": "arkypita/LaserGRBL",
+    "commit": "1f9337b3af27133f8b1696e41cc110f2af74d04f",
+    "license_summary": "GPL-3.0+",
+    "evidence_path": "LICENSE.md",
+    "evidence_blob": "46dc674c12fb4604185564bdd8bd808c275dd5ab",
+    "role": "standalone"
+  },
+  "laserweb4": {
+    "group": "cam",
+    "repo": "LaserWeb/LaserWeb4",
+    "commit": "002a754c04d87e192db7ac74ffac2f81bbe7b372",
+    "license_summary": "AGPL-3.0",
+    "evidence_path": "LICENSE.md",
+    "evidence_blob": "dba13ed2ddf783ee8118c6a581dbf75305f816a3",
+    "role": "separate review"
+  },
+  "openbuilds-cam": {
+    "group": "cam",
+    "repo": "OpenBuilds/OpenBuilds-CAM",
+    "commit": "7369478adfe6ac9fe154cebfe7ff1945ef90c409",
+    "license_summary": "AGPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "0ad25db4bd1d86c452db3f9602ccdbe172438f52",
+    "role": "separate review"
+  },
+  "jscut": {
+    "group": "cam",
+    "repo": "tbfleming/jscut",
+    "commit": "e22fb34b01e946a808b03bce959a80b25719c822",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "COPYING",
+    "evidence_blob": "94a9ed024d3859793618152ea559a168bbcbb5e2",
+    "role": "legacy reference"
+  },
+  "gcode-parser": {
+    "group": "cam",
+    "repo": "cncjs/gcode-parser",
+    "commit": "0df4f3dce3f9a27a5293828f741736e0e88ec0e5",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "4af0ee511a52cd8832bd01c2717181e60070d9ad",
+    "role": "candidate"
+  },
+  "gcode-toolpath": {
+    "group": "cam",
+    "repo": "cncjs/gcode-toolpath",
+    "commit": "1dc75a188c0e56f3a7732614b6801ce231654830",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "4af0ee511a52cd8832bd01c2717181e60070d9ad",
+    "role": "candidate"
+  },
+  "universal-g-code-sender": {
+    "group": "cam",
+    "repo": "winder/Universal-G-Code-Sender",
+    "commit": "abb28a0a83f6a7401f29e9949ae4dce42a9c9553",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "COPYING",
+    "evidence_blob": "b90abfba6514d8e6086a9f8e15e6e22e58bd5399",
+    "role": "standalone"
+  },
+  "cncjs": {
+    "group": "cam",
+    "repo": "cncjs/cncjs",
+    "commit": "b2a1b800c4419cdd1e94367609ea2e68afd47fe1",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "581044045112a331418c545a7dd9a29a97c3822f",
+    "role": "standalone"
+  },
+  "linuxcnc": {
+    "group": "cam",
+    "repo": "LinuxCNC/linuxcnc",
+    "commit": "19dafec5045673de957ddcf9ce6ed9e17cf5a885",
+    "license_summary": "GPL / LGPL",
+    "evidence_path": "COPYING.more",
+    "evidence_blob": "26fd46e3651c8ba59e666abe0a09ce62213995dd",
+    "role": "separate review"
+  },
+  "cura": {
+    "group": "additive",
+    "repo": "Ultimaker/Cura",
+    "commit": "8169ee22b0a4a6d7b9c740586c6d35ada726cca4",
+    "license_summary": "LGPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "07b1d92c0e9e07904bdf81c332b69a7df54bf127",
+    "role": "standalone"
+  },
+  "curaengine": {
+    "group": "additive",
+    "repo": "Ultimaker/CuraEngine",
+    "commit": "51b1a7d6dbd9ba0ba390ec2d3edf5186d090213b",
+    "license_summary": "AGPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "dba13ed2ddf783ee8118c6a581dbf75305f816a3",
+    "role": "separate review"
+  },
+  "prusaslicer": {
+    "group": "additive",
+    "repo": "prusa3d/PrusaSlicer",
+    "commit": "e45e1e9d08781ef3aac1bfaed6af4be1e14b23fb",
+    "license_summary": "AGPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "70eec1ee036bb3d375349df21457cb1d149731d5",
+    "role": "separate review"
+  },
+  "orcaslicer": {
+    "group": "additive",
+    "repo": "OrcaSlicer/OrcaSlicer",
+    "commit": "73b509bae6e2c43388be1c17ec69117b35bbc3fa",
+    "license_summary": "AGPL-3.0",
+    "evidence_path": "LICENSE.txt",
+    "evidence_blob": "dba13ed2ddf783ee8118c6a581dbf75305f816a3",
+    "role": "separate review"
+  },
+  "slic3r": {
+    "group": "additive",
+    "repo": "slic3r/Slic3r",
+    "commit": "026c1380e0ad12176dd2fc8cdf8f6f181deeb071",
+    "license_summary": "AGPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "dba13ed2ddf783ee8118c6a581dbf75305f816a3",
+    "role": "separate review"
+  },
+  "compas-slicer": {
+    "group": "additive",
+    "repo": "compas-dev/compas_slicer",
+    "commit": "680d1749a4b7c3b1300ebb447257d6af44e19324",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "2e2f0789e695466011dc146b1399242db30dcba7",
+    "role": "candidate"
+  },
+  "octoprint": {
+    "group": "additive",
+    "repo": "OctoPrint/OctoPrint",
+    "commit": "7ec56f4b563c3d410651f188ddf71403fae34764",
+    "license_summary": "AGPL-3.0",
+    "evidence_path": "LICENSE.txt",
+    "evidence_blob": "dba13ed2ddf783ee8118c6a581dbf75305f816a3",
+    "role": "separate review"
+  },
+  "klipper": {
+    "group": "additive",
+    "repo": "Klipper3d/klipper",
+    "commit": "9ef7a5b018ce7e5c35ea1a5f25ffe332d9bf9247",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "COPYING",
+    "evidence_blob": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7",
+    "role": "standalone"
+  },
+  "marlin": {
+    "group": "additive",
+    "repo": "MarlinFirmware/Marlin",
+    "commit": "240820921b7ed65641ecba52067f0e161a1ab202",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "6c0e10f3b80256332e24868cd9e6a727bc8d9708",
+    "role": "standalone"
+  },
+  "kicad": {
+    "group": "electronics",
+    "repo": "KiCad/kicad-source-mirror",
+    "commit": "920f5f72e656fd99b261e68480d79827396de0e4",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7",
+    "role": "standalone"
+  },
+  "librepcb": {
+    "group": "electronics",
+    "repo": "LibrePCB/LibrePCB",
+    "commit": "bf5dcac1042a1eb189b79db251c04a3f9fb27fbd",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "LICENSE.txt",
+    "evidence_blob": "bc08fe2e41e331fcf35fe07812c5f68f637f79ae",
+    "role": "standalone"
+  },
+  "horizon": {
+    "group": "electronics",
+    "repo": "horizon-eda/horizon",
+    "commit": "79e3422646262e982ab6d2b870857490270fc875",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "9cecc1d4669ee8af2ca727a5d8cde10cd8b2d7cc",
+    "role": "standalone"
+  },
+  "atopile": {
+    "group": "electronics",
+    "repo": "atopile/atopile",
+    "commit": "619eda7f777558a3e500dbad9cc2941712881495",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "83a6d8495200e79f6f0f1eff096b01d55dcc79ae",
+    "role": "candidate"
+  },
+  "tscircuit": {
+    "group": "electronics",
+    "repo": "tscircuit/tscircuit",
+    "commit": "74ec34068a2c58f53fdad2eac9479f6ec5ac5a21",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "705942dcfd1d15aa7ff584589d86f7f519aab3d5",
+    "role": "candidate"
+  },
+  "skidl": {
+    "group": "electronics",
+    "repo": "devbisme/skidl",
+    "commit": "efff5d71fe1297c48497266071b27043be476f06",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "5d3fb8f6836efc5a297489db3e4a489ba1defcfe",
+    "role": "candidate"
+  },
+  "kikit": {
+    "group": "electronics",
+    "repo": "yaqwsx/KiKit",
+    "commit": "2aa564ff6019560e18553b2c7d16c875fa417d63",
+    "license_summary": "MIT",
+    "evidence_path": "LICENCE",
+    "evidence_blob": "6df4163de4d0ac52d0be3608d23158e487c1b4fa",
+    "role": "candidate"
+  },
+  "pcbdraw": {
+    "group": "electronics",
+    "repo": "yaqwsx/PcbDraw",
+    "commit": "c1791488973f1ee7ec43953460cdf7acaecc4fd9",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "d47458752765fe350352ebecf3446c663678475d",
+    "role": "candidate"
+  },
+  "gerber2blend": {
+    "group": "electronics",
+    "repo": "antmicro/gerber2blend",
+    "commit": "3ff5733e8db2590aac7df27049a3f25dee1e6e1c",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "57bc88a15a0ee8266c259b2667e64608d3f7e292",
+    "role": "candidate"
+  },
+  "gerbv": {
+    "group": "electronics",
+    "repo": "gerbv/gerbv",
+    "commit": "b941a4a562f99127684198658dcd22d97c530d0c",
+    "license_summary": "GPL-2.0",
+    "evidence_path": "COPYING",
+    "evidence_blob": "a43ea2126fb6b114bff5f8e003ee118e045dacf1",
+    "role": "separate review"
+  },
+  "librepcb-parts-generator": {
+    "group": "electronics",
+    "repo": "LibrePCB/librepcb-parts-generator",
+    "commit": "8c742ae9b730b0d63d77e403f24a1d99cc8c0b38",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "fa51c003f7c1a2ea52a329a6119f0988a9cc779a",
+    "role": "candidate"
+  },
+  "krita": {
+    "group": "imaging",
+    "repo": "KDE/krita",
+    "commit": "53c31c60669ede8954d5770d94cf33bf7eae7e9e",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "COPYING",
+    "evidence_blob": "94a9ed024d3859793618152ea559a168bbcbb5e2",
+    "role": "standalone"
+  },
+  "gimp": {
+    "group": "imaging",
+    "repo": "GNOME/gimp",
+    "commit": "b744ee0e601bfe7ddaa20d65bcb8c7ad41a2aacc",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "COPYING",
+    "evidence_blob": "e60008693e017bec1b4eb49c84be3898e26fcf2a",
+    "role": "standalone"
+  },
+  "graphite": {
+    "group": "imaging",
+    "repo": "GraphiteEditor/Graphite",
+    "commit": "9f2d350366d74b38252fdaa111c01a9821cfcb4c",
+    "license_summary": "Apache-2.0 OR MIT",
+    "evidence_path": "LICENSE-APACHE",
+    "evidence_blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+    "role": "standalone"
+  },
+  "penpot": {
+    "group": "imaging",
+    "repo": "penpot/penpot",
+    "commit": "7ab63a1ca464ee3585ca5d95ced3dd65cf53b29c",
+    "license_summary": "MPL-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "a612ad9813b006ce81d1ee438dd784da99a54007",
+    "role": "standalone"
+  },
+  "scribus": {
+    "group": "imaging",
+    "repo": "scribusproject/scribus",
+    "commit": "0684fddadab8a5ffbdebb443fc164d6e5adac93f",
+    "license_summary": "GPL-2.0+",
+    "evidence_path": "COPYING",
+    "evidence_blob": "c1d3f222853c32549cc2b3c94096823e4a68ce37",
+    "role": "standalone"
+  },
+  "pixieditor": {
+    "group": "imaging",
+    "repo": "PixiEditor/PixiEditor",
+    "commit": "14e9caadfa5fb0ee05c4a1d127bbea55372dcbab",
+    "license_summary": "LGPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "f2f81d6d301775147da827d2b75e478ed24ffaec",
+    "role": "standalone"
+  },
+  "pinta": {
+    "group": "imaging",
+    "repo": "PintaProject/Pinta",
+    "commit": "774b7a0d3c5de9a361580a3dfceb0ac30783ca9c",
+    "license_summary": "MIT",
+    "evidence_path": "license-mit.txt",
+    "evidence_blob": "81a8a3acd3cb0f23b7929f9a1f80f0d33056f57c",
+    "role": "standalone"
+  },
+  "mypaint": {
+    "group": "imaging",
+    "repo": "mypaint/mypaint",
+    "commit": "fb6f7d6b12238d125294496b105f5f36e658bc61",
+    "license_summary": "GPL-2.0",
+    "evidence_path": "COPYING",
+    "evidence_blob": "d511905c1647a1e311e8b20d5930a37a9c2531cd",
+    "role": "separate review"
+  },
+  "libmypaint": {
+    "group": "imaging",
+    "repo": "mypaint/libmypaint",
+    "commit": "d5a88fbe6649d5ec776bc42ec8c1f4bb29d7fd7f",
+    "license_summary": "ISC",
+    "evidence_path": "COPYING",
+    "evidence_blob": "542c9a6209f1719f011051f5d85c06379ad08faa",
+    "role": "candidate"
+  },
+  "darktable": {
+    "group": "imaging",
+    "repo": "darktable-org/darktable",
+    "commit": "e962029571ebf4f2fd6dc8db2180a4aeb54cd512",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "94a9ed024d3859793618152ea559a168bbcbb5e2",
+    "role": "standalone"
+  },
+  "rawtherapee": {
+    "group": "imaging",
+    "repo": "RawTherapee/RawTherapee",
+    "commit": "ed85e6628fdc7a7ef305cb8c32c7075f70111abf",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "e963df8294069543e782fd72aa71832dca1571ca",
+    "role": "standalone"
+  },
+  "gegl": {
+    "group": "imaging",
+    "repo": "GNOME/gegl",
+    "commit": "766adf092702efab148d48c9c2e81c12b19ba463",
+    "license_summary": "LGPL-3.0",
+    "evidence_path": "COPYING",
+    "evidence_blob": "76525e7c7dc2d01bcd73ad7d3b3a8fdae9741a39",
+    "role": "candidate"
+  },
+  "babl": {
+    "group": "imaging",
+    "repo": "GNOME/babl",
+    "commit": "7419e33cb155d732b31e17e295df4bdbc661d2a4",
+    "license_summary": "LGPL-3.0",
+    "evidence_path": "COPYING",
+    "evidence_blob": "fc8a5de7edf437cdc98a216370faf7c757279bcb",
+    "role": "candidate"
+  },
+  "libvips": {
+    "group": "imaging",
+    "repo": "libvips/libvips",
+    "commit": "e84de9e14e655128bbaa03f08fe3a40d328979cd",
+    "license_summary": "LGPL-2.1",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "4362b49151d7b34ef83b3067a8f9c9f877d72a0e",
+    "role": "candidate"
+  },
+  "pixelorama": {
+    "group": "imaging",
+    "repo": "Orama-Interactive/Pixelorama",
+    "commit": "6e00a8a4138d9ad8824f1a19db396c5c6961f5c3",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "4baf05ee8fc00add66ef378713ec00f50940bab3",
+    "role": "standalone"
+  },
+  "libresprite": {
+    "group": "imaging",
+    "repo": "LibreSprite/LibreSprite",
+    "commit": "c8009f7046958bd316b6a9432049d9426e235f2b",
+    "license_summary": "GPL-2.0",
+    "evidence_path": "LICENSE.txt",
+    "evidence_blob": "d159169d1050894d3ea3b98e1c965c4058208fe1",
+    "role": "separate review"
+  },
+  "inkstitch": {
+    "group": "imaging",
+    "repo": "inkstitch/inkstitch",
+    "commit": "577e034001dae52d7f5299cfb2813c8e14ce5dc5",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7",
+    "role": "candidate"
+  },
+  "fontforge": {
+    "group": "imaging",
+    "repo": "fontforge/fontforge",
+    "commit": "8a005c7dc7a4a19e805944f0bbddec8a8ab9b973",
+    "license_summary": "GPL-3.0+",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "2d8a006ba7ed0e9ec1e05e3076214fe38b296e05",
+    "role": "standalone"
+  },
+  "harfbuzz": {
+    "group": "imaging",
+    "repo": "harfbuzz/harfbuzz",
+    "commit": "9e53d0be81a747ebf8385652e5b7a95b1a45ffa1",
+    "license_summary": "Old MIT",
+    "evidence_path": "COPYING",
+    "evidence_blob": "808ffd84e7118d9904d71a77123fa2f63859980d",
+    "role": "candidate"
+  },
+  "freetype": {
+    "group": "imaging",
+    "repo": "freetype/freetype",
+    "commit": "e907734096c3c0d4c6eff8774e71d28338d059b7",
+    "license_summary": "FTL OR GPL-2.0",
+    "evidence_path": "LICENSE.TXT",
+    "evidence_blob": "0f9df2177a47a3e463e45d295afdcc783766836e",
+    "role": "candidate"
+  },
+  "fonttools": {
+    "group": "imaging",
+    "repo": "fonttools/fonttools",
+    "commit": "b3c6c2dbbca5a4bc9ea9b2956c33df187769777a",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "cc633905d333c4b42c1a0c8b34e9f734adeb6e1e",
+    "role": "candidate"
+  },
+  "svgedit": {
+    "group": "vector",
+    "repo": "SVG-Edit/svgedit",
+    "commit": "e6088422840858c1d6d2c4f2e894a38facd2f570",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE-MIT.txt",
+    "evidence_blob": "c74d25356c21bc1bc50e079fa0f301972726a08a",
+    "role": "standalone"
+  },
+  "paper.js": {
+    "group": "vector",
+    "repo": "paperjs/paper.js",
+    "commit": "1ea8efc7398e687c55473981deba52cb1c584430",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE.txt",
+    "evidence_blob": "2ec3c838bbe73fc9b99a0569eea2c95c17616502",
+    "role": "candidate"
+  },
+  "resvg": {
+    "group": "vector",
+    "repo": "linebender/resvg",
+    "commit": "d08bae066591076d8a77abf5b834ad19b91ea9c2",
+    "license_summary": "Apache-2.0 OR MIT",
+    "evidence_path": "LICENSE-APACHE",
+    "evidence_blob": "d9a10c0d8e868ebf8da0b3dc95bb0be634c34bfe",
+    "role": "candidate"
+  },
+  "thorvg": {
+    "group": "vector",
+    "repo": "thorvg/thorvg",
+    "commit": "7ce4c3e06c6b2d875d3a2c5d3f797c87b775c613",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "bb1f9b63702379c3997999e640277100e369d0fe",
+    "role": "candidate"
+  },
+  "vello": {
+    "group": "vector",
+    "repo": "linebender/vello",
+    "commit": "237b71a3e096c648a704bae0c2608747e66e6f30",
+    "license_summary": "Apache-2.0 OR MIT",
+    "evidence_path": "LICENSE-APACHE",
+    "evidence_blob": "d9a10c0d8e868ebf8da0b3dc95bb0be634c34bfe",
+    "role": "candidate"
+  },
+  "lunasvg": {
+    "group": "vector",
+    "repo": "sammycage/lunasvg",
+    "commit": "470e78e2953dcf0d4b46322d64eed6ca84156fec",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "f535cea8181ffb191af5710242ec67c160e3f9c6",
+    "role": "candidate"
+  },
+  "plutovg": {
+    "group": "vector",
+    "repo": "sammycage/plutovg",
+    "commit": "557a81886f082cd57532cab0a9880e8393ecf52c",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "f535cea8181ffb191af5710242ec67c160e3f9c6",
+    "role": "candidate"
+  },
+  "excalidraw": {
+    "group": "vector",
+    "repo": "excalidraw/excalidraw",
+    "commit": "0d0121807d4ba7ec50b87f70f2cfcb9dc8817a91",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "8a844bc750a313db95d147bea9e4c9537b2cebc0",
+    "role": "standalone"
+  },
+  "fabric.js": {
+    "group": "vector",
+    "repo": "fabricjs/fabric.js",
+    "commit": "a70326bd82ccf36670713a4fac3d10dc1f6db029",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "94cbfebf065dd7cc97a358ca3583e9828ef89415",
+    "role": "candidate"
+  },
+  "material-maker": {
+    "group": "rendering",
+    "repo": "RodZill4/material-maker",
+    "commit": "8ab66fa760e241a125cfcacf54a204778d349f51",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE.md",
+    "evidence_blob": "253332f02700092287ed8a0d15bc5c6e4edc163c",
+    "role": "standalone"
+  },
+  "materialx": {
+    "group": "rendering",
+    "repo": "AcademySoftwareFoundation/MaterialX",
+    "commit": "0cea7c652bf29b85401724e179c798a15dfa7389",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "d9a10c0d8e868ebf8da0b3dc95bb0be634c34bfe",
+    "role": "candidate"
+  },
+  "openpbr": {
+    "group": "rendering",
+    "repo": "AcademySoftwareFoundation/OpenPBR",
+    "commit": "51b14a8afa42441881254d22a5fe807a95f35591",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+    "role": "candidate"
+  },
+  "standard-surface": {
+    "group": "rendering",
+    "repo": "Autodesk/standard-surface",
+    "commit": "34b1d5bd3a234c54354808d8308eb88409f5960c",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE.txt",
+    "evidence_blob": "a2a7285a5f27ebb1f742303529cbc83b18309f54",
+    "role": "legacy reference"
+  },
+  "opencolorio": {
+    "group": "rendering",
+    "repo": "AcademySoftwareFoundation/OpenColorIO",
+    "commit": "056325d88424627381572baa039c297ec9411de3",
+    "license_summary": "BSD-3-Clause",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "a934d463c1526d2dfe3ba72fb18f1e455d416995",
+    "role": "candidate"
+  },
+  "openimageio": {
+    "group": "rendering",
+    "repo": "AcademySoftwareFoundation/OpenImageIO",
+    "commit": "3c394c7000368a5ca7bf89bb4219fff11d5f500d",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE.md",
+    "evidence_blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+    "role": "candidate"
+  },
+  "openexr": {
+    "group": "rendering",
+    "repo": "AcademySoftwareFoundation/openexr",
+    "commit": "9e0383ccfff51451c6b7521ca20758830c11a1c2",
+    "license_summary": "BSD-3-Clause",
+    "evidence_path": "LICENSE.md",
+    "evidence_blob": "b2a016ed195d6493eaa8db7251dc83fba466d223",
+    "role": "candidate"
+  },
+  "openshadinglanguage": {
+    "group": "rendering",
+    "repo": "AcademySoftwareFoundation/OpenShadingLanguage",
+    "commit": "81c6fa49dfa04e815876672465e1e1e5e6ad9138",
+    "license_summary": "BSD-3-Clause",
+    "evidence_path": "LICENSE.md",
+    "evidence_blob": "a7b3c6275fd7c368358a3be32723bddf6143ee9d",
+    "role": "candidate"
+  },
+  "openvdb": {
+    "group": "rendering",
+    "repo": "AcademySoftwareFoundation/openvdb",
+    "commit": "90212f3554cfb12f8ba87060ffeb39ea336b0471",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "d9a10c0d8e868ebf8da0b3dc95bb0be634c34bfe",
+    "role": "candidate"
+  },
+  "opensubdiv": {
+    "group": "rendering",
+    "repo": "PixarAnimationStudios/OpenSubdiv",
+    "commit": "86b1a462e50e25017c6e5b23fada23d42d644d62",
+    "license_summary": "TOSL-1.0",
+    "evidence_path": "LICENSE.txt",
+    "evidence_blob": "aa357669b831a0bc7ebb827181b060782b580f24",
+    "role": "candidate"
+  },
+  "cycles": {
+    "group": "rendering",
+    "repo": "blender/cycles",
+    "commit": "21981b16bd43ffe5012c689155d9c470d7ab811c",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "6b0b1270ff0ca8f03867efcd09ba6ddb6392b1e1",
+    "role": "candidate"
+  },
+  "embree": {
+    "group": "rendering",
+    "repo": "RenderKit/embree",
+    "commit": "f611b2d25283e87f6bbc40182db3f9c343ab314a",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE.txt",
+    "evidence_blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+    "role": "candidate"
+  },
+  "oidn": {
+    "group": "rendering",
+    "repo": "RenderKit/oidn",
+    "commit": "6602ee2ca38a1a2a02135beed8f6e68eed630180",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE.txt",
+    "evidence_blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+    "role": "candidate"
+  },
+  "luxcore": {
+    "group": "rendering",
+    "repo": "LuxCoreRender/LuxCore",
+    "commit": "15de605d3c3f77df0b93564bc67d60d5914b8de2",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "COPYING.txt",
+    "evidence_blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+    "role": "candidate"
+  },
+  "mitsuba3": {
+    "group": "rendering",
+    "repo": "mitsuba-renderer/mitsuba3",
+    "commit": "c174d23dd15e6761da0c4575788c1b90041301d0",
+    "license_summary": "BSD-3-Clause",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "6a13fac92689a9d831f28cdc15e3b8822c582561",
+    "role": "candidate"
+  },
+  "filament": {
+    "group": "rendering",
+    "repo": "google/filament",
+    "commit": "470a58acdf9a93f097221a52161245ad2e239593",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "73774b41cafc7ca9171fa50ea9fd95da343be320",
+    "role": "candidate"
+  },
+  "basis-universal": {
+    "group": "rendering",
+    "repo": "BinomialLLC/basis_universal",
+    "commit": "c9891ef68870d5e9e46b4ba73a9d7be960e2a019",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "94ea880430871f065fc4d9aef92fb5854003bd01",
+    "role": "candidate"
+  },
+  "synfig": {
+    "group": "animation",
+    "repo": "synfig/synfig",
+    "commit": "8fc69edc8f4e3280d75af9bd82afb424448a70b4",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7",
+    "role": "standalone"
+  },
+  "opentoonz": {
+    "group": "animation",
+    "repo": "opentoonz/opentoonz",
+    "commit": "017bafd0d859a20a08a66de329881c54287a6586",
+    "license_summary": "BSD-3-Clause + others",
+    "evidence_path": "LICENSE.txt",
+    "evidence_blob": "fe02697de11649abcb64fd797a03bd1ddc24ef32",
+    "role": "standalone"
+  },
+  "glaxnimate": {
+    "group": "animation",
+    "repo": "KDE/glaxnimate",
+    "commit": "cf016dc5ea18ded0a6c64617d1ecfaaf82a2f8b2",
+    "license_summary": "GPL-3.0+",
+    "evidence_path": "README.md",
+    "evidence_blob": "5346b361328d5fd4da75a0e0870d8d59988a3781",
+    "role": "standalone"
+  },
+  "pencil": {
+    "group": "animation",
+    "repo": "pencil2d/pencil",
+    "commit": "25ad41272f7a9aa1ce12a9b57c0c97e9fe318b9d",
+    "license_summary": "GPL-2.0",
+    "evidence_path": "LICENSE.TXT",
+    "evidence_blob": "9efa6fbc962836e243e20f7f23db062e2c077d28",
+    "role": "separate review"
+  },
+  "natron": {
+    "group": "animation",
+    "repo": "NatronGitHub/Natron",
+    "commit": "6b5d127f2c4a2ba71fd087a40520823c80f462ba",
+    "license_summary": "GPL-2.0",
+    "evidence_path": "LICENSE.txt",
+    "evidence_blob": "d159169d1050894d3ea3b98e1c965c4058208fe1",
+    "role": "separate review"
+  },
+  "kdenlive": {
+    "group": "animation",
+    "repo": "KDE/kdenlive",
+    "commit": "e1b55efde8d758c11d926284d086ba482f310f5c",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "COPYING",
+    "evidence_blob": "d41c0bd98feb776ef7d81efbc1b5447e0284a187",
+    "role": "standalone"
+  },
+  "shotcut": {
+    "group": "animation",
+    "repo": "mltframework/shotcut",
+    "commit": "e47e1f57665ddcec0f2d1aad44fffe19b1317b9f",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "COPYING",
+    "evidence_blob": "94a9ed024d3859793618152ea559a168bbcbb5e2",
+    "role": "standalone"
+  },
+  "mlt": {
+    "group": "animation",
+    "repo": "mltframework/mlt",
+    "commit": "9307c764a876fb3277e758c17b8cdfd84aecdc9e",
+    "license_summary": "LGPL-2.1",
+    "evidence_path": "COPYING",
+    "evidence_blob": "e5ab03e1238af66de157fae2e6270d7e8f967f93",
+    "role": "candidate"
+  },
+  "libopenshot": {
+    "group": "animation",
+    "repo": "OpenShot/libopenshot",
+    "commit": "714dac60dd02a1c384867b5c0675753f717b6c67",
+    "license_summary": "LGPL-3.0",
+    "evidence_path": "COPYING",
+    "evidence_blob": "02bbb60bc49afc2d6a1bedf96288eab236d80fbd",
+    "role": "candidate"
+  },
+  "openshot-qt": {
+    "group": "animation",
+    "repo": "OpenShot/openshot-qt",
+    "commit": "9c047ff78b0f269928a23d492f7808d7b92aaa2c",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "COPYING",
+    "evidence_blob": "6fb900284ecb27b6b7c2ce88479513282ee0b4bc",
+    "role": "standalone"
+  },
+  "opentimelineio": {
+    "group": "animation",
+    "repo": "AcademySoftwareFoundation/OpenTimelineIO",
+    "commit": "fc952d1749909d79824249453f9e65fa505562af",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE.txt",
+    "evidence_blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+    "role": "candidate"
+  },
+  "openfx": {
+    "group": "animation",
+    "repo": "AcademySoftwareFoundation/openfx",
+    "commit": "51de5a7e26d2e1c47c14fa28785a5216158d2199",
+    "license_summary": "BSD-3-Clause",
+    "evidence_path": "LICENSE.md",
+    "evidence_blob": "8fcd2ea13b5edd8865013ac0b7b91c52728c684f",
+    "role": "candidate"
+  },
+  "godot": {
+    "group": "realtime",
+    "repo": "godotengine/godot",
+    "commit": "d7d1032fc6fa5c47be38441704dcbcc6fbad22fc",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE.txt",
+    "evidence_blob": "0e3ba08d6b2e8cf435241829c96f10b74e4356fe",
+    "role": "standalone"
+  },
+  "three.js": {
+    "group": "realtime",
+    "repo": "mrdoob/three.js",
+    "commit": "0755c975b72d8c43baf90714d72659d6676c8471",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "8ada2a5f982916b0ba4b7a0aa7de347587e745d7",
+    "role": "candidate"
+  },
+  "babylon.js": {
+    "group": "realtime",
+    "repo": "BabylonJS/Babylon.js",
+    "commit": "58396f9fc275ebd0231e60ec3018923e764deaa5",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "license.md",
+    "evidence_blob": "7853ac1b7b32819fb9b2182d65649e3f7d488566",
+    "role": "candidate"
+  },
+  "model-viewer": {
+    "group": "realtime",
+    "repo": "google/model-viewer",
+    "commit": "b4f3cd85088ddbc398179c85c15f94afb4494c17",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+    "role": "candidate"
+  },
+  "gltf-sample-viewer": {
+    "group": "realtime",
+    "repo": "KhronosGroup/glTF-Sample-Viewer",
+    "commit": "570195acbde2fa77c4647e0f54d3310b7a323a40",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE.md",
+    "evidence_blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+    "role": "standalone"
+  },
+  "three-gltf-viewer": {
+    "group": "realtime",
+    "repo": "donmccurdy/three-gltf-viewer",
+    "commit": "e10c599170ae0552fd74660bce15fbbe93f7f11a",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "1dd1d1d14ca66fdf33d2902a9f7befcb3be46392",
+    "role": "standalone"
+  },
+  "three-bvh-csg": {
+    "group": "realtime",
+    "repo": "gkjohnson/three-bvh-csg",
+    "commit": "7d33b1885fce105694196af65ed9e9ba814b882a",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "8a8c70c7a41d7e1e9c6fa5b7bdcb16fa6872dba3",
+    "role": "candidate"
+  },
+  "three-mesh-bvh": {
+    "group": "realtime",
+    "repo": "gkjohnson/three-mesh-bvh",
+    "commit": "37ea8d772c9260e73df9f9731a4935d6b015836d",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "1ef1648d29324453fcd04a27bb8c6e385f6807c8",
+    "role": "candidate"
+  },
+  "three-gpu-pathtracer": {
+    "group": "realtime",
+    "repo": "gkjohnson/three-gpu-pathtracer",
+    "commit": "398074a75a0c3ea91d87579c518eb99082c49d4b",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "950920d1ed4a3e831659b71933311725b40e1787",
+    "role": "candidate"
+  },
+  "openxr-sdk-source": {
+    "group": "realtime",
+    "repo": "KhronosGroup/OpenXR-SDK-Source",
+    "commit": "040046ba7934bf01265b6e95b8a2bd674a2f20f9",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+    "role": "candidate"
+  },
+  "stereokit": {
+    "group": "realtime",
+    "repo": "StereoKit/StereoKit",
+    "commit": "422752b4b2ec02b2933ae7959acb687b71f17f20",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "16402ff8ea3d56eecb573ec716839ee4de795cc1",
+    "role": "candidate"
+  },
+  "godot-xr-tools": {
+    "group": "realtime",
+    "repo": "GodotVR/godot-xr-tools",
+    "commit": "6c6189bdfcdf855052ef1aeb9f3e0ec4c7a7eb60",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "f8f1c828e1f378fa279cb2d739d704114045a501",
+    "role": "candidate"
+  },
+  "engine-web-ifc": {
+    "group": "bim",
+    "repo": "ThatOpen/engine_web-ifc",
+    "commit": "c30911539a26d5e4714c805bc6c30189a23a966c",
+    "license_summary": "MPL-2.0",
+    "evidence_path": "LICENSE.md",
+    "evidence_blob": "a612ad9813b006ce81d1ee438dd784da99a54007",
+    "role": "candidate"
+  },
+  "bimserver": {
+    "group": "bim",
+    "repo": "opensourceBIM/BIMserver",
+    "commit": "54ee2abc6966775fb54413927f2c95e5638462d8",
+    "license_summary": "AGPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "dbbe3558157f5861bff35dcb37b328b679b0ccfd",
+    "role": "separate review"
+  },
+  "qgis": {
+    "group": "bim",
+    "repo": "qgis/QGIS",
+    "commit": "fc7e9fb2d0d7d16661c352bd8da1ad82fbc46f72",
+    "license_summary": "GPL-2.0",
+    "evidence_path": "COPYING",
+    "evidence_blob": "8e2daf6bc046673223b197d859fa9609255ef13c",
+    "role": "separate review"
+  },
+  "compas-tna": {
+    "group": "bim",
+    "repo": "BlockResearchGroup/compas_tna",
+    "commit": "df01b179222fc297225c35c709cbef900ddedff4",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "54a2e609fbd070ad831f160a56ac9efae3251732",
+    "role": "candidate"
+  },
+  "compas-ags": {
+    "group": "bim",
+    "repo": "BlockResearchGroup/compas_ags",
+    "commit": "1a6801e0b8e4735cc0125d406816ccc592569e25",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "f4d217b69b47be712be56307fc82db8f800c09db",
+    "role": "candidate"
+  },
+  "ladybug": {
+    "group": "bim",
+    "repo": "ladybug-tools/ladybug",
+    "commit": "c33e99738528aeff11b38f5585383940007be09b",
+    "license_summary": "AGPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "0ad25db4bd1d86c452db3f9602ccdbe172438f52",
+    "role": "separate review"
+  },
+  "honeybee-core": {
+    "group": "bim",
+    "repo": "ladybug-tools/honeybee-core",
+    "commit": "d5cdd1166b889a2fe962d17d24ad1600ca4c93c9",
+    "license_summary": "AGPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "0ad25db4bd1d86c452db3f9602ccdbe172438f52",
+    "role": "separate review"
+  },
+  "honeybee-energy": {
+    "group": "bim",
+    "repo": "ladybug-tools/honeybee-energy",
+    "commit": "04b7f720e91e1830fe3575837838725caabb0acd",
+    "license_summary": "AGPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "0ad25db4bd1d86c452db3f9602ccdbe172438f52",
+    "role": "separate review"
+  },
+  "joinable": {
+    "group": "research",
+    "repo": "AutodeskAILab/JoinABLe",
+    "commit": "5a3b9933e91269d19b6cc733b244a879eb4bfc30",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "6d774c320646886780813392522eea6a57735f9c",
+    "role": "legacy reference"
+  },
+  "deepcad": {
+    "group": "research",
+    "repo": "rundiwu/DeepCAD",
+    "commit": "f7b350790a3bce0267a5345339fd09be0250c8cb",
+    "license_summary": "MIT",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "1703ee4a4b6e295b08defbdc8468ede51126e19e",
+    "role": "research"
+  },
+  "gsplat": {
+    "group": "research",
+    "repo": "nerfstudio-project/gsplat",
+    "commit": "512d366b67073d77ca099ede742683c165dfc23b",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "1dc520ba6aa1ff169e95250cf0398beb3757590a",
+    "role": "research"
+  },
+  "nerfstudio": {
+    "group": "research",
+    "repo": "nerfstudio-project/nerfstudio",
+    "commit": "50e0e3c70c775e89333256213363badbf074f29d",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "ee561dfbe4221ad290556ceca885affdd2281dbe",
+    "role": "research"
+  },
+  "warp": {
+    "group": "research",
+    "repo": "NVIDIA/warp",
+    "commit": "b35503f5c0c131d51de085861f065f587578b422",
+    "license_summary": "Apache-2.0",
+    "evidence_path": "LICENSE.md",
+    "evidence_blob": "9663cb93274dc1ea7b50262345cc4f2a1fd337ff",
+    "role": "research"
+  },
+  "krita-ai-diffusion": {
+    "group": "research",
+    "repo": "Acly/krita-ai-diffusion",
+    "commit": "76feb9a9dfd565d7c3412526a6c305611c5a129c",
+    "license_summary": "GPL-3.0",
+    "evidence_path": "LICENSE",
+    "evidence_blob": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7",
+    "role": "research"
+  }
+}

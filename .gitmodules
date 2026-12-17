@@ -1,0 +1,1184 @@
+[submodule "blender"]
+	path = sources/blender/blender
+	url = https://github.com/blender/blender.git
+	shallow = true
+[submodule "cad-sketcher"]
+	path = sources/blender/cad-sketcher
+	url = https://github.com/hlorus/CAD_Sketcher.git
+	shallow = true
+[submodule "sverchok"]
+	path = sources/blender/sverchok
+	url = https://github.com/nortikin/sverchok.git
+	shallow = true
+[submodule "measureit-arch"]
+	path = sources/blender/measureit-arch
+	url = https://github.com/kevancress/MeasureIt_ARCH.git
+	shallow = true
+[submodule "step2blend"]
+	path = sources/blender/step2blend
+	url = https://github.com/BlueLazyFish/step2blend.git
+	shallow = true
+[submodule "import-step"]
+	path = sources/blender/import-step
+	url = https://github.com/postsilver/import_step.git
+	shallow = true
+[submodule "fabex"]
+	path = sources/blender/fabex
+	url = https://github.com/vilemduha/blendercam.git
+	shallow = true
+[submodule "ucupaint"]
+	path = sources/blender/ucupaint
+	url = https://github.com/ucupumar/ucupaint.git
+	shallow = true
+[submodule "retopoflow"]
+	path = sources/blender/retopoflow
+	url = https://github.com/CGCookie/retopoflow.git
+	shallow = true
+[submodule "pcb2blender"]
+	path = sources/blender/pcb2blender
+	url = https://github.com/30350n/pcb2blender.git
+	shallow = true
+[submodule "ifcopenshell"]
+	path = sources/blender/ifcopenshell
+	url = https://github.com/IfcOpenShell/IfcOpenShell.git
+	shallow = true
+[submodule "sverchok-extra"]
+	path = sources/blender/sverchok-extra
+	url = https://github.com/portnov/sverchok-extra.git
+	shallow = true
+[submodule "blender-addon-photogrammetry-importer"]
+	path = sources/blender/blender-addon-photogrammetry-importer
+	url = https://github.com/SBCV/Blender-Addon-Photogrammetry-Importer.git
+	shallow = true
+[submodule "blendergis"]
+	path = sources/blender/blendergis
+	url = https://github.com/domlysz/BlenderGIS.git
+	shallow = true
+[submodule "curve-cad"]
+	path = sources/blender/curve-cad
+	url = https://github.com/Lichtso/curve_cad.git
+	shallow = true
+[submodule "precision-drawing-tools"]
+	path = sources/blender/precision-drawing-tools
+	url = https://github.com/Clockmender/Precision-Drawing-Tools.git
+	shallow = true
+[submodule "blendluxcore"]
+	path = sources/blender/blendluxcore
+	url = https://github.com/LuxCoreRender/BlendLuxCore.git
+	shallow = true
+[submodule "malt"]
+	path = sources/blender/malt
+	url = https://github.com/bnpr/Malt.git
+	shallow = true
+[submodule "blenderproc"]
+	path = sources/blender/blenderproc
+	url = https://github.com/DLR-RM/BlenderProc.git
+	shallow = true
+[submodule "bforartists"]
+	path = sources/blender/bforartists
+	url = https://github.com/Bforartists/Bforartists.git
+	shallow = true
+[submodule "freecad"]
+	path = sources/cad/freecad
+	url = https://github.com/FreeCAD/FreeCAD.git
+	shallow = true
+[submodule "solvespace"]
+	path = sources/cad/solvespace
+	url = https://github.com/solvespace/solvespace.git
+	shallow = true
+[submodule "dune3d"]
+	path = sources/cad/dune3d
+	url = https://github.com/dune3d/dune3d.git
+	shallow = true
+[submodule "openscad"]
+	path = sources/cad/openscad
+	url = https://github.com/openscad/openscad.git
+	shallow = true
+[submodule "qcad"]
+	path = sources/cad/qcad
+	url = https://github.com/qcad/qcad.git
+	shallow = true
+[submodule "librecad"]
+	path = sources/cad/librecad
+	url = https://github.com/LibreCAD/LibreCAD.git
+	shallow = true
+[submodule "brlcad"]
+	path = sources/cad/brlcad
+	url = https://github.com/BRL-CAD/brlcad.git
+	shallow = true
+[submodule "cq-editor"]
+	path = sources/cad/cq-editor
+	url = https://github.com/CadQuery/CQ-editor.git
+	shallow = true
+[submodule "chili3d"]
+	path = sources/cad/chili3d
+	url = https://github.com/xiangechen/chili3d.git
+	shallow = true
+[submodule "openjscad.org"]
+	path = sources/cad/openjscad.org
+	url = https://github.com/jscad/OpenJSCAD.org.git
+	shallow = true
+[submodule "solidcraft"]
+	path = sources/cad/solidcraft
+	url = https://github.com/tangency-labs/solidcraft.git
+	shallow = true
+[submodule "seamly2d"]
+	path = sources/cad/seamly2d
+	url = https://github.com/FashionFreedom/Seamly2D.git
+	shallow = true
+[submodule "occt"]
+	path = sources/kernels/occt
+	url = https://github.com/Open-Cascade-SAS/OCCT.git
+	shallow = true
+[submodule "cadquery"]
+	path = sources/kernels/cadquery
+	url = https://github.com/CadQuery/cadquery.git
+	shallow = true
+[submodule "build123d"]
+	path = sources/kernels/build123d
+	url = https://github.com/build123d/build123d.git
+	shallow = true
+[submodule "ocp"]
+	path = sources/kernels/ocp
+	url = https://github.com/CadQuery/OCP.git
+	shallow = true
+[submodule "pythonocc-core"]
+	path = sources/kernels/pythonocc-core
+	url = https://github.com/tpaviot/pythonocc-core.git
+	shallow = true
+[submodule "ondsel-solver"]
+	path = sources/kernels/ondsel-solver
+	url = https://github.com/FreeCAD/OndselSolver.git
+	shallow = true
+[submodule "ceres-solver"]
+	path = sources/kernels/ceres-solver
+	url = https://github.com/ceres-solver/ceres-solver.git
+	shallow = true
+[submodule "nurbs-python"]
+	path = sources/kernels/nurbs-python
+	url = https://github.com/orbingol/NURBS-Python.git
+	shallow = true
+[submodule "gotools"]
+	path = sources/kernels/gotools
+	url = https://github.com/SINTEF-Geometry/GoTools.git
+	shallow = true
+[submodule "truck"]
+	path = sources/kernels/truck
+	url = https://github.com/ricosjp/truck.git
+	shallow = true
+[submodule "usd-brep"]
+	path = sources/kernels/usd-brep
+	url = https://github.com/NVIDIA-Omniverse/usd-brep.git
+	shallow = true
+[submodule "replicad"]
+	path = sources/kernels/replicad
+	url = https://github.com/sgenoud/replicad.git
+	shallow = true
+[submodule "opencascade.js"]
+	path = sources/kernels/opencascade.js
+	url = https://github.com/donalffons/opencascade.js.git
+	shallow = true
+[submodule "jsxcad"]
+	path = sources/kernels/jsxcad
+	url = https://github.com/jsxcad/JSxCAD.git
+	shallow = true
+[submodule "maker.js"]
+	path = sources/kernels/maker.js
+	url = https://github.com/microsoft/maker.js.git
+	shallow = true
+[submodule "cq-warehouse"]
+	path = sources/kernels/cq-warehouse
+	url = https://github.com/gumyr/cq_warehouse.git
+	shallow = true
+[submodule "bosl2"]
+	path = sources/kernels/bosl2
+	url = https://github.com/BelfrySCAD/BOSL2.git
+	shallow = true
+[submodule "mcad"]
+	path = sources/kernels/mcad
+	url = https://github.com/openscad/MCAD.git
+	shallow = true
+[submodule "partcad"]
+	path = sources/kernels/partcad
+	url = https://github.com/partcad/partcad.git
+	shallow = true
+[submodule "sheetmetal"]
+	path = sources/freecad/sheetmetal
+	url = https://github.com/shaise/FreeCAD_SheetMetal.git
+	shallow = true
+[submodule "fasteners"]
+	path = sources/freecad/fasteners
+	url = https://github.com/shaise/FreeCAD_FastenersWB.git
+	shallow = true
+[submodule "gears"]
+	path = sources/freecad/gears
+	url = https://github.com/looooo/freecad.gears.git
+	shallow = true
+[submodule "curveswb"]
+	path = sources/freecad/curveswb
+	url = https://github.com/tomate44/CurvesWB.git
+	shallow = true
+[submodule "a2plus"]
+	path = sources/freecad/a2plus
+	url = https://github.com/kbwbe/A2plus.git
+	shallow = true
+[submodule "freecad-assembly3"]
+	path = sources/freecad/freecad-assembly3
+	url = https://github.com/realthunder/FreeCAD_assembly3.git
+	shallow = true
+[submodule "freecad-render"]
+	path = sources/freecad/freecad-render
+	url = https://github.com/FreeCAD/FreeCAD-render.git
+	shallow = true
+[submodule "cfdof"]
+	path = sources/freecad/cfdof
+	url = https://github.com/jaheyns/CfdOF.git
+	shallow = true
+[submodule "fem-frontistr"]
+	path = sources/freecad/fem-frontistr
+	url = https://github.com/FrontISTR/FEM_FrontISTR.git
+	shallow = true
+[submodule "marzworkbench"]
+	path = sources/freecad/marzworkbench
+	url = https://github.com/mnesarco/MarzWorkbench.git
+	shallow = true
+[submodule "libfive"]
+	path = sources/generative/libfive
+	url = https://github.com/libfive/libfive.git
+	shallow = true
+[submodule "picogk"]
+	path = sources/generative/picogk
+	url = https://github.com/leap71/PicoGK.git
+	shallow = true
+[submodule "leap71-shapekernel"]
+	path = sources/generative/leap71-shapekernel
+	url = https://github.com/leap71/LEAP71_ShapeKernel.git
+	shallow = true
+[submodule "leap71-latticelibrary"]
+	path = sources/generative/leap71-latticelibrary
+	url = https://github.com/leap71/LEAP71_LatticeLibrary.git
+	shallow = true
+[submodule "compas"]
+	path = sources/generative/compas
+	url = https://github.com/compas-dev/compas.git
+	shallow = true
+[submodule "compas-occ"]
+	path = sources/generative/compas-occ
+	url = https://github.com/compas-dev/compas_occ.git
+	shallow = true
+[submodule "pygem"]
+	path = sources/generative/pygem
+	url = https://github.com/mathLab/PyGeM.git
+	shallow = true
+[submodule "topopt.jl"]
+	path = sources/generative/topopt.jl
+	url = https://github.com/JuliaTopOpt/TopOpt.jl.git
+	shallow = true
+[submodule "beso"]
+	path = sources/generative/beso
+	url = https://github.com/calculix/beso.git
+	shallow = true
+[submodule "dl4to"]
+	path = sources/generative/dl4to
+	url = https://github.com/dl4to/dl4to.git
+	shallow = true
+[submodule "openmdao"]
+	path = sources/generative/openmdao
+	url = https://github.com/OpenMDAO/OpenMDAO.git
+	shallow = true
+[submodule "scipy"]
+	path = sources/generative/scipy
+	url = https://github.com/scipy/scipy.git
+	shallow = true
+[submodule "pyoptsparse"]
+	path = sources/generative/pyoptsparse
+	url = https://github.com/mdolab/pyoptsparse.git
+	shallow = true
+[submodule "pygeo"]
+	path = sources/generative/pygeo
+	url = https://github.com/mdolab/pygeo.git
+	shallow = true
+[submodule "manifold"]
+	path = sources/mesh/manifold
+	url = https://github.com/elalish/manifold.git
+	shallow = true
+[submodule "trimesh"]
+	path = sources/mesh/trimesh
+	url = https://github.com/mikedh/trimesh.git
+	shallow = true
+[submodule "meshlab"]
+	path = sources/mesh/meshlab
+	url = https://github.com/cnr-isti-vclab/meshlab.git
+	shallow = true
+[submodule "vcglib"]
+	path = sources/mesh/vcglib
+	url = https://github.com/cnr-isti-vclab/vcglib.git
+	shallow = true
+[submodule "cgal"]
+	path = sources/mesh/cgal
+	url = https://github.com/CGAL/cgal.git
+	shallow = true
+[submodule "libigl"]
+	path = sources/mesh/libigl
+	url = https://github.com/libigl/libigl.git
+	shallow = true
+[submodule "pmp-library"]
+	path = sources/mesh/pmp-library
+	url = https://github.com/pmp-library/pmp-library.git
+	shallow = true
+[submodule "geogram"]
+	path = sources/mesh/geogram
+	url = https://github.com/BrunoLevy/geogram.git
+	shallow = true
+[submodule "geometry-central"]
+	path = sources/mesh/geometry-central
+	url = https://github.com/nmwsharp/geometry-central.git
+	shallow = true
+[submodule "geometry3sharp"]
+	path = sources/mesh/geometry3sharp
+	url = https://github.com/gradientspace/geometry3Sharp.git
+	shallow = true
+[submodule "instant-meshes"]
+	path = sources/mesh/instant-meshes
+	url = https://github.com/wjakob/instant-meshes.git
+	shallow = true
+[submodule "quadriflow"]
+	path = sources/mesh/quadriflow
+	url = https://github.com/hjwdzh/QuadriFlow.git
+	shallow = true
+[submodule "xatlas"]
+	path = sources/mesh/xatlas
+	url = https://github.com/jpcy/xatlas.git
+	shallow = true
+[submodule "directxmesh"]
+	path = sources/mesh/directxmesh
+	url = https://github.com/microsoft/DirectXMesh.git
+	shallow = true
+[submodule "admesh"]
+	path = sources/mesh/admesh
+	url = https://github.com/admesh/admesh.git
+	shallow = true
+[submodule "pymeshfix"]
+	path = sources/mesh/pymeshfix
+	url = https://github.com/pyvista/pymeshfix.git
+	shallow = true
+[submodule "shapely"]
+	path = sources/mesh/shapely
+	url = https://github.com/shapely/shapely.git
+	shallow = true
+[submodule "geos"]
+	path = sources/mesh/geos
+	url = https://github.com/libgeos/geos.git
+	shallow = true
+[submodule "clipper2"]
+	path = sources/mesh/clipper2
+	url = https://github.com/openscad/Clipper2.git
+	shallow = true
+[submodule "earcut.hpp"]
+	path = sources/mesh/earcut.hpp
+	url = https://github.com/mapbox/earcut.hpp.git
+	shallow = true
+[submodule "cdt"]
+	path = sources/mesh/cdt
+	url = https://github.com/artem-ogre/CDT.git
+	shallow = true
+[submodule "ezdxf"]
+	path = sources/exchange/ezdxf
+	url = https://github.com/mozman/ezdxf.git
+	shallow = true
+[submodule "libredwg"]
+	path = sources/exchange/libredwg
+	url = https://github.com/LibreDWG/libredwg.git
+	shallow = true
+[submodule "libdxfrw"]
+	path = sources/exchange/libdxfrw
+	url = https://github.com/LibreCAD/libdxfrw.git
+	shallow = true
+[submodule "dxf-parser"]
+	path = sources/exchange/dxf-parser
+	url = https://github.com/gdsestimating/dxf-parser.git
+	shallow = true
+[submodule "stepcode"]
+	path = sources/exchange/stepcode
+	url = https://github.com/stepcode/stepcode.git
+	shallow = true
+[submodule "lib3mf"]
+	path = sources/exchange/lib3mf
+	url = https://github.com/3MFConsortium/lib3mf.git
+	shallow = true
+[submodule "assimp"]
+	path = sources/exchange/assimp
+	url = https://github.com/assimp/assimp.git
+	shallow = true
+[submodule "openusd"]
+	path = sources/exchange/openusd
+	url = https://github.com/PixarAnimationStudios/OpenUSD.git
+	shallow = true
+[submodule "gltf-blender-io"]
+	path = sources/exchange/gltf-blender-io
+	url = https://github.com/KhronosGroup/glTF-Blender-IO.git
+	shallow = true
+[submodule "gltf-transform"]
+	path = sources/exchange/gltf-transform
+	url = https://github.com/donmccurdy/glTF-Transform.git
+	shallow = true
+[submodule "tinygltf"]
+	path = sources/exchange/tinygltf
+	url = https://github.com/syoyo/tinygltf.git
+	shallow = true
+[submodule "draco"]
+	path = sources/exchange/draco
+	url = https://github.com/google/draco.git
+	shallow = true
+[submodule "meshoptimizer"]
+	path = sources/exchange/meshoptimizer
+	url = https://github.com/zeux/meshoptimizer.git
+	shallow = true
+[submodule "f3d"]
+	path = sources/exchange/f3d
+	url = https://github.com/f3d-app/f3d.git
+	shallow = true
+[submodule "ocp-tessellate"]
+	path = sources/exchange/ocp-tessellate
+	url = https://github.com/bernhard-42/ocp-tessellate.git
+	shallow = true
+[submodule "three-cad-viewer"]
+	path = sources/exchange/three-cad-viewer
+	url = https://github.com/bernhard-42/three-cad-viewer.git
+	shallow = true
+[submodule "vscode-ocp-cad-viewer"]
+	path = sources/exchange/vscode-ocp-cad-viewer
+	url = https://github.com/bernhard-42/vscode-ocp-cad-viewer.git
+	shallow = true
+[submodule "open3d"]
+	path = sources/scan/open3d
+	url = https://github.com/isl-org/Open3D.git
+	shallow = true
+[submodule "cloudcompare"]
+	path = sources/scan/cloudcompare
+	url = https://github.com/CloudCompare/CloudCompare.git
+	shallow = true
+[submodule "pcl"]
+	path = sources/scan/pcl
+	url = https://github.com/PointCloudLibrary/pcl.git
+	shallow = true
+[submodule "colmap"]
+	path = sources/scan/colmap
+	url = https://github.com/colmap/colmap.git
+	shallow = true
+[submodule "meshroom"]
+	path = sources/scan/meshroom
+	url = https://github.com/alicevision/Meshroom.git
+	shallow = true
+[submodule "alicevision"]
+	path = sources/scan/alicevision
+	url = https://github.com/alicevision/AliceVision.git
+	shallow = true
+[submodule "openmvg"]
+	path = sources/scan/openmvg
+	url = https://github.com/openMVG/openMVG.git
+	shallow = true
+[submodule "openmvs"]
+	path = sources/scan/openmvs
+	url = https://github.com/cdcseacave/openMVS.git
+	shallow = true
+[submodule "poissonrecon"]
+	path = sources/scan/poissonrecon
+	url = https://github.com/mkazhdan/PoissonRecon.git
+	shallow = true
+[submodule "opencv"]
+	path = sources/scan/opencv
+	url = https://github.com/opencv/opencv.git
+	shallow = true
+[submodule "pdal"]
+	path = sources/scan/pdal
+	url = https://github.com/PDAL/PDAL.git
+	shallow = true
+[submodule "laspy"]
+	path = sources/scan/laspy
+	url = https://github.com/laspy/laspy.git
+	shallow = true
+[submodule "pyntcloud"]
+	path = sources/scan/pyntcloud
+	url = https://github.com/daavoo/pyntcloud.git
+	shallow = true
+[submodule "odm"]
+	path = sources/scan/odm
+	url = https://github.com/OpenDroneMap/ODM.git
+	shallow = true
+[submodule "opensfm"]
+	path = sources/scan/opensfm
+	url = https://github.com/OpenDroneMap/OpenSfM.git
+	shallow = true
+[submodule "slicer"]
+	path = sources/scan/slicer
+	url = https://github.com/Slicer/Slicer.git
+	shallow = true
+[submodule "gmsh"]
+	path = sources/meshing/gmsh
+	url = https://github.com/live-clones/gmsh.git
+	shallow = true
+[submodule "netgen"]
+	path = sources/meshing/netgen
+	url = https://github.com/NGSolve/netgen.git
+	shallow = true
+[submodule "ftetwild"]
+	path = sources/meshing/ftetwild
+	url = https://github.com/wildmeshing/fTetWild.git
+	shallow = true
+[submodule "tetgen"]
+	path = sources/meshing/tetgen
+	url = https://github.com/libigl/tetgen.git
+	shallow = true
+[submodule "pygmsh"]
+	path = sources/meshing/pygmsh
+	url = https://github.com/nschloe/pygmsh.git
+	shallow = true
+[submodule "meshio"]
+	path = sources/meshing/meshio
+	url = https://github.com/nschloe/meshio.git
+	shallow = true
+[submodule "pyvista"]
+	path = sources/meshing/pyvista
+	url = https://github.com/pyvista/pyvista.git
+	shallow = true
+[submodule "vtk"]
+	path = sources/meshing/vtk
+	url = https://github.com/Kitware/VTK.git
+	shallow = true
+[submodule "paraview"]
+	path = sources/meshing/paraview
+	url = https://github.com/Kitware/ParaView.git
+	shallow = true
+[submodule "calculix"]
+	path = sources/simulation/calculix
+	url = https://github.com/Dhondtguido/CalculiX.git
+	shallow = true
+[submodule "elmerfem"]
+	path = sources/simulation/elmerfem
+	url = https://github.com/ElmerCSC/elmerfem.git
+	shallow = true
+[submodule "dolfinx"]
+	path = sources/simulation/dolfinx
+	url = https://github.com/FEniCS/dolfinx.git
+	shallow = true
+[submodule "mfem"]
+	path = sources/simulation/mfem
+	url = https://github.com/mfem/mfem.git
+	shallow = true
+[submodule "ngsolve"]
+	path = sources/simulation/ngsolve
+	url = https://github.com/NGSolve/ngsolve.git
+	shallow = true
+[submodule "sfepy"]
+	path = sources/simulation/sfepy
+	url = https://github.com/sfepy/sfepy.git
+	shallow = true
+[submodule "dealii"]
+	path = sources/simulation/dealii
+	url = https://github.com/dealii/dealii.git
+	shallow = true
+[submodule "kratos"]
+	path = sources/simulation/kratos
+	url = https://github.com/KratosMultiphysics/Kratos.git
+	shallow = true
+[submodule "frontistr"]
+	path = sources/simulation/frontistr
+	url = https://github.com/FrontISTR/FrontISTR.git
+	shallow = true
+[submodule "felupe"]
+	path = sources/simulation/felupe
+	url = https://github.com/adtzlr/felupe.git
+	shallow = true
+[submodule "pynite"]
+	path = sources/simulation/pynite
+	url = https://github.com/JWock82/Pynite.git
+	shallow = true
+[submodule "section-properties"]
+	path = sources/simulation/section-properties
+	url = https://github.com/robbievanleeuwen/section-properties.git
+	shallow = true
+[submodule "ferrite.jl"]
+	path = sources/simulation/ferrite.jl
+	url = https://github.com/Ferrite-FEM/Ferrite.jl.git
+	shallow = true
+[submodule "moose"]
+	path = sources/simulation/moose
+	url = https://github.com/idaholab/moose.git
+	shallow = true
+[submodule "compas-fea2"]
+	path = sources/simulation/compas-fea2
+	url = https://github.com/compas-dev/compas_fea2.git
+	shallow = true
+[submodule "openfoam"]
+	path = sources/simulation/openfoam
+	url = https://github.com/OpenFOAM/OpenFOAM-dev.git
+	shallow = true
+[submodule "su2"]
+	path = sources/simulation/su2
+	url = https://github.com/su2code/SU2.git
+	shallow = true
+[submodule "mfc"]
+	path = sources/simulation/mfc
+	url = https://github.com/MFlowCode/MFC.git
+	shallow = true
+[submodule "precice"]
+	path = sources/simulation/precice
+	url = https://github.com/precice/precice.git
+	shallow = true
+[submodule "chrono"]
+	path = sources/motion/chrono
+	url = https://github.com/projectchrono/chrono.git
+	shallow = true
+[submodule "bullet3"]
+	path = sources/motion/bullet3
+	url = https://github.com/bulletphysics/bullet3.git
+	shallow = true
+[submodule "joltphysics"]
+	path = sources/motion/joltphysics
+	url = https://github.com/jrouwe/JoltPhysics.git
+	shallow = true
+[submodule "mujoco"]
+	path = sources/motion/mujoco
+	url = https://github.com/google-deepmind/mujoco.git
+	shallow = true
+[submodule "drake"]
+	path = sources/motion/drake
+	url = https://github.com/RobotLocomotion/drake.git
+	shallow = true
+[submodule "ompl"]
+	path = sources/motion/ompl
+	url = https://github.com/ompl/ompl.git
+	shallow = true
+[submodule "gz-sim"]
+	path = sources/motion/gz-sim
+	url = https://github.com/gazebosim/gz-sim.git
+	shallow = true
+[submodule "compas-fab"]
+	path = sources/motion/compas-fab
+	url = https://github.com/compas-dev/compas_fab.git
+	shallow = true
+[submodule "compas-robots"]
+	path = sources/motion/compas-robots
+	url = https://github.com/compas-dev/compas_robots.git
+	shallow = true
+[submodule "positionbaseddynamics"]
+	path = sources/motion/positionbaseddynamics
+	url = https://github.com/InteractiveComputerGraphics/PositionBasedDynamics.git
+	shallow = true
+[submodule "splishsplash"]
+	path = sources/motion/splishsplash
+	url = https://github.com/InteractiveComputerGraphics/SPlisHSPlasH.git
+	shallow = true
+[submodule "sofa"]
+	path = sources/motion/sofa
+	url = https://github.com/sofa-framework/sofa.git
+	shallow = true
+[submodule "box2d"]
+	path = sources/motion/box2d
+	url = https://github.com/erincatto/box2d.git
+	shallow = true
+[submodule "dymos"]
+	path = sources/motion/dymos
+	url = https://github.com/OpenMDAO/dymos.git
+	shallow = true
+[submodule "aerosandbox"]
+	path = sources/motion/aerosandbox
+	url = https://github.com/peterdsharpe/AeroSandbox.git
+	shallow = true
+[submodule "openaerostruct"]
+	path = sources/motion/openaerostruct
+	url = https://github.com/mdolab/OpenAeroStruct.git
+	shallow = true
+[submodule "sharpy"]
+	path = sources/motion/sharpy
+	url = https://github.com/ImperialCollegeLondon/sharpy.git
+	shallow = true
+[submodule "openfast"]
+	path = sources/motion/openfast
+	url = https://github.com/OpenFAST/openfast.git
+	shallow = true
+[submodule "opencamlib"]
+	path = sources/cam/opencamlib
+	url = https://github.com/aewallin/opencamlib.git
+	shallow = true
+[submodule "camotics"]
+	path = sources/cam/camotics
+	url = https://github.com/CauldronDevelopmentLLC/CAMotics.git
+	shallow = true
+[submodule "grid-apps"]
+	path = sources/cam/grid-apps
+	url = https://github.com/GridSpace/grid-apps.git
+	shallow = true
+[submodule "packingsolver"]
+	path = sources/cam/packingsolver
+	url = https://github.com/fontanf/packingsolver.git
+	shallow = true
+[submodule "libnest2d"]
+	path = sources/cam/libnest2d
+	url = https://github.com/tamasmeszaros/libnest2d.git
+	shallow = true
+[submodule "svgnest"]
+	path = sources/cam/svgnest
+	url = https://github.com/Jack000/SVGnest.git
+	shallow = true
+[submodule "meerk40t"]
+	path = sources/cam/meerk40t
+	url = https://github.com/meerk40t/meerk40t.git
+	shallow = true
+[submodule "lasergrbl"]
+	path = sources/cam/lasergrbl
+	url = https://github.com/arkypita/LaserGRBL.git
+	shallow = true
+[submodule "laserweb4"]
+	path = sources/cam/laserweb4
+	url = https://github.com/LaserWeb/LaserWeb4.git
+	shallow = true
+[submodule "openbuilds-cam"]
+	path = sources/cam/openbuilds-cam
+	url = https://github.com/OpenBuilds/OpenBuilds-CAM.git
+	shallow = true
+[submodule "jscut"]
+	path = sources/cam/jscut
+	url = https://github.com/tbfleming/jscut.git
+	shallow = true
+[submodule "gcode-parser"]
+	path = sources/cam/gcode-parser
+	url = https://github.com/cncjs/gcode-parser.git
+	shallow = true
+[submodule "gcode-toolpath"]
+	path = sources/cam/gcode-toolpath
+	url = https://github.com/cncjs/gcode-toolpath.git
+	shallow = true
+[submodule "universal-g-code-sender"]
+	path = sources/cam/universal-g-code-sender
+	url = https://github.com/winder/Universal-G-Code-Sender.git
+	shallow = true
+[submodule "cncjs"]
+	path = sources/cam/cncjs
+	url = https://github.com/cncjs/cncjs.git
+	shallow = true
+[submodule "linuxcnc"]
+	path = sources/cam/linuxcnc
+	url = https://github.com/LinuxCNC/linuxcnc.git
+	shallow = true
+[submodule "cura"]
+	path = sources/additive/cura
+	url = https://github.com/Ultimaker/Cura.git
+	shallow = true
+[submodule "curaengine"]
+	path = sources/additive/curaengine
+	url = https://github.com/Ultimaker/CuraEngine.git
+	shallow = true
+[submodule "prusaslicer"]
+	path = sources/additive/prusaslicer
+	url = https://github.com/prusa3d/PrusaSlicer.git
+	shallow = true
+[submodule "orcaslicer"]
+	path = sources/additive/orcaslicer
+	url = https://github.com/OrcaSlicer/OrcaSlicer.git
+	shallow = true
+[submodule "slic3r"]
+	path = sources/additive/slic3r
+	url = https://github.com/slic3r/Slic3r.git
+	shallow = true
+[submodule "compas-slicer"]
+	path = sources/additive/compas-slicer
+	url = https://github.com/compas-dev/compas_slicer.git
+	shallow = true
+[submodule "octoprint"]
+	path = sources/additive/octoprint
+	url = https://github.com/OctoPrint/OctoPrint.git
+	shallow = true
+[submodule "klipper"]
+	path = sources/additive/klipper
+	url = https://github.com/Klipper3d/klipper.git
+	shallow = true
+[submodule "marlin"]
+	path = sources/additive/marlin
+	url = https://github.com/MarlinFirmware/Marlin.git
+	shallow = true
+[submodule "kicad"]
+	path = sources/electronics/kicad
+	url = https://github.com/KiCad/kicad-source-mirror.git
+	shallow = true
+[submodule "librepcb"]
+	path = sources/electronics/librepcb
+	url = https://github.com/LibrePCB/LibrePCB.git
+	shallow = true
+[submodule "horizon"]
+	path = sources/electronics/horizon
+	url = https://github.com/horizon-eda/horizon.git
+	shallow = true
+[submodule "atopile"]
+	path = sources/electronics/atopile
+	url = https://github.com/atopile/atopile.git
+	shallow = true
+[submodule "tscircuit"]
+	path = sources/electronics/tscircuit
+	url = https://github.com/tscircuit/tscircuit.git
+	shallow = true
+[submodule "skidl"]
+	path = sources/electronics/skidl
+	url = https://github.com/devbisme/skidl.git
+	shallow = true
+[submodule "kikit"]
+	path = sources/electronics/kikit
+	url = https://github.com/yaqwsx/KiKit.git
+	shallow = true
+[submodule "pcbdraw"]
+	path = sources/electronics/pcbdraw
+	url = https://github.com/yaqwsx/PcbDraw.git
+	shallow = true
+[submodule "gerber2blend"]
+	path = sources/electronics/gerber2blend
+	url = https://github.com/antmicro/gerber2blend.git
+	shallow = true
+[submodule "gerbv"]
+	path = sources/electronics/gerbv
+	url = https://github.com/gerbv/gerbv.git
+	shallow = true
+[submodule "librepcb-parts-generator"]
+	path = sources/electronics/librepcb-parts-generator
+	url = https://github.com/LibrePCB/librepcb-parts-generator.git
+	shallow = true
+[submodule "krita"]
+	path = sources/imaging/krita
+	url = https://github.com/KDE/krita.git
+	shallow = true
+[submodule "gimp"]
+	path = sources/imaging/gimp
+	url = https://github.com/GNOME/gimp.git
+	shallow = true
+[submodule "graphite"]
+	path = sources/imaging/graphite
+	url = https://github.com/GraphiteEditor/Graphite.git
+	shallow = true
+[submodule "penpot"]
+	path = sources/imaging/penpot
+	url = https://github.com/penpot/penpot.git
+	shallow = true
+[submodule "scribus"]
+	path = sources/imaging/scribus
+	url = https://github.com/scribusproject/scribus.git
+	shallow = true
+[submodule "pixieditor"]
+	path = sources/imaging/pixieditor
+	url = https://github.com/PixiEditor/PixiEditor.git
+	shallow = true
+[submodule "pinta"]
+	path = sources/imaging/pinta
+	url = https://github.com/PintaProject/Pinta.git
+	shallow = true
+[submodule "mypaint"]
+	path = sources/imaging/mypaint
+	url = https://github.com/mypaint/mypaint.git
+	shallow = true
+[submodule "libmypaint"]
+	path = sources/imaging/libmypaint
+	url = https://github.com/mypaint/libmypaint.git
+	shallow = true
+[submodule "darktable"]
+	path = sources/imaging/darktable
+	url = https://github.com/darktable-org/darktable.git
+	shallow = true
+[submodule "rawtherapee"]
+	path = sources/imaging/rawtherapee
+	url = https://github.com/RawTherapee/RawTherapee.git
+	shallow = true
+[submodule "gegl"]
+	path = sources/imaging/gegl
+	url = https://github.com/GNOME/gegl.git
+	shallow = true
+[submodule "babl"]
+	path = sources/imaging/babl
+	url = https://github.com/GNOME/babl.git
+	shallow = true
+[submodule "libvips"]
+	path = sources/imaging/libvips
+	url = https://github.com/libvips/libvips.git
+	shallow = true
+[submodule "pixelorama"]
+	path = sources/imaging/pixelorama
+	url = https://github.com/Orama-Interactive/Pixelorama.git
+	shallow = true
+[submodule "libresprite"]
+	path = sources/imaging/libresprite
+	url = https://github.com/LibreSprite/LibreSprite.git
+	shallow = true
+[submodule "inkstitch"]
+	path = sources/imaging/inkstitch
+	url = https://github.com/inkstitch/inkstitch.git
+	shallow = true
+[submodule "fontforge"]
+	path = sources/imaging/fontforge
+	url = https://github.com/fontforge/fontforge.git
+	shallow = true
+[submodule "harfbuzz"]
+	path = sources/imaging/harfbuzz
+	url = https://github.com/harfbuzz/harfbuzz.git
+	shallow = true
+[submodule "freetype"]
+	path = sources/imaging/freetype
+	url = https://github.com/freetype/freetype.git
+	shallow = true
+[submodule "fonttools"]
+	path = sources/imaging/fonttools
+	url = https://github.com/fonttools/fonttools.git
+	shallow = true
+[submodule "svgedit"]
+	path = sources/vector/svgedit
+	url = https://github.com/SVG-Edit/svgedit.git
+	shallow = true
+[submodule "paper.js"]
+	path = sources/vector/paper.js
+	url = https://github.com/paperjs/paper.js.git
+	shallow = true
+[submodule "resvg"]
+	path = sources/vector/resvg
+	url = https://github.com/linebender/resvg.git
+	shallow = true
+[submodule "thorvg"]
+	path = sources/vector/thorvg
+	url = https://github.com/thorvg/thorvg.git
+	shallow = true
+[submodule "vello"]
+	path = sources/vector/vello
+	url = https://github.com/linebender/vello.git
+	shallow = true
+[submodule "lunasvg"]
+	path = sources/vector/lunasvg
+	url = https://github.com/sammycage/lunasvg.git
+	shallow = true
+[submodule "plutovg"]
+	path = sources/vector/plutovg
+	url = https://github.com/sammycage/plutovg.git
+	shallow = true
+[submodule "excalidraw"]
+	path = sources/vector/excalidraw
+	url = https://github.com/excalidraw/excalidraw.git
+	shallow = true
+[submodule "fabric.js"]
+	path = sources/vector/fabric.js
+	url = https://github.com/fabricjs/fabric.js.git
+	shallow = true
+[submodule "material-maker"]
+	path = sources/rendering/material-maker
+	url = https://github.com/RodZill4/material-maker.git
+	shallow = true
+[submodule "materialx"]
+	path = sources/rendering/materialx
+	url = https://github.com/AcademySoftwareFoundation/MaterialX.git
+	shallow = true
+[submodule "openpbr"]
+	path = sources/rendering/openpbr
+	url = https://github.com/AcademySoftwareFoundation/OpenPBR.git
+	shallow = true
+[submodule "standard-surface"]
+	path = sources/rendering/standard-surface
+	url = https://github.com/Autodesk/standard-surface.git
+	shallow = true
+[submodule "opencolorio"]
+	path = sources/rendering/opencolorio
+	url = https://github.com/AcademySoftwareFoundation/OpenColorIO.git
+	shallow = true
+[submodule "openimageio"]
+	path = sources/rendering/openimageio
+	url = https://github.com/AcademySoftwareFoundation/OpenImageIO.git
+	shallow = true
+[submodule "openexr"]
+	path = sources/rendering/openexr
+	url = https://github.com/AcademySoftwareFoundation/openexr.git
+	shallow = true
+[submodule "openshadinglanguage"]
+	path = sources/rendering/openshadinglanguage
+	url = https://github.com/AcademySoftwareFoundation/OpenShadingLanguage.git
+	shallow = true
+[submodule "openvdb"]
+	path = sources/rendering/openvdb
+	url = https://github.com/AcademySoftwareFoundation/openvdb.git
+	shallow = true
+[submodule "opensubdiv"]
+	path = sources/rendering/opensubdiv
+	url = https://github.com/PixarAnimationStudios/OpenSubdiv.git
+	shallow = true
+[submodule "cycles"]
+	path = sources/rendering/cycles
+	url = https://github.com/blender/cycles.git
+	shallow = true
+[submodule "embree"]
+	path = sources/rendering/embree
+	url = https://github.com/RenderKit/embree.git
+	shallow = true
+[submodule "oidn"]
+	path = sources/rendering/oidn
+	url = https://github.com/RenderKit/oidn.git
+	shallow = true
+[submodule "luxcore"]
+	path = sources/rendering/luxcore
+	url = https://github.com/LuxCoreRender/LuxCore.git
+	shallow = true
+[submodule "mitsuba3"]
+	path = sources/rendering/mitsuba3
+	url = https://github.com/mitsuba-renderer/mitsuba3.git
+	shallow = true
+[submodule "filament"]
+	path = sources/rendering/filament
+	url = https://github.com/google/filament.git
+	shallow = true
+[submodule "basis-universal"]
+	path = sources/rendering/basis-universal
+	url = https://github.com/BinomialLLC/basis_universal.git
+	shallow = true
+[submodule "synfig"]
+	path = sources/animation/synfig
+	url = https://github.com/synfig/synfig.git
+	shallow = true
+[submodule "opentoonz"]
+	path = sources/animation/opentoonz
+	url = https://github.com/opentoonz/opentoonz.git
+	shallow = true
+[submodule "glaxnimate"]
+	path = sources/animation/glaxnimate
+	url = https://github.com/KDE/glaxnimate.git
+	shallow = true
+[submodule "pencil"]
+	path = sources/animation/pencil
+	url = https://github.com/pencil2d/pencil.git
+	shallow = true
+[submodule "natron"]
+	path = sources/animation/natron
+	url = https://github.com/NatronGitHub/Natron.git
+	shallow = true
+[submodule "kdenlive"]
+	path = sources/animation/kdenlive
+	url = https://github.com/KDE/kdenlive.git
+	shallow = true
+[submodule "shotcut"]
+	path = sources/animation/shotcut
+	url = https://github.com/mltframework/shotcut.git
+	shallow = true
+[submodule "mlt"]
+	path = sources/animation/mlt
+	url = https://github.com/mltframework/mlt.git
+	shallow = true
+[submodule "libopenshot"]
+	path = sources/animation/libopenshot
+	url = https://github.com/OpenShot/libopenshot.git
+	shallow = true
+[submodule "openshot-qt"]
+	path = sources/animation/openshot-qt
+	url = https://github.com/OpenShot/openshot-qt.git
+	shallow = true
+[submodule "opentimelineio"]
+	path = sources/animation/opentimelineio
+	url = https://github.com/AcademySoftwareFoundation/OpenTimelineIO.git
+	shallow = true
+[submodule "openfx"]
+	path = sources/animation/openfx
+	url = https://github.com/AcademySoftwareFoundation/openfx.git
+	shallow = true
+[submodule "godot"]
+	path = sources/realtime/godot
+	url = https://github.com/godotengine/godot.git
+	shallow = true
+[submodule "three.js"]
+	path = sources/realtime/three.js
+	url = https://github.com/mrdoob/three.js.git
+	shallow = true
+[submodule "babylon.js"]
+	path = sources/realtime/babylon.js
+	url = https://github.com/BabylonJS/Babylon.js.git
+	shallow = true
+[submodule "model-viewer"]
+	path = sources/realtime/model-viewer
+	url = https://github.com/google/model-viewer.git
+	shallow = true
+[submodule "gltf-sample-viewer"]
+	path = sources/realtime/gltf-sample-viewer
+	url = https://github.com/KhronosGroup/glTF-Sample-Viewer.git
+	shallow = true
+[submodule "three-gltf-viewer"]
+	path = sources/realtime/three-gltf-viewer
+	url = https://github.com/donmccurdy/three-gltf-viewer.git
+	shallow = true
+[submodule "three-bvh-csg"]
+	path = sources/realtime/three-bvh-csg
+	url = https://github.com/gkjohnson/three-bvh-csg.git
+	shallow = true
+[submodule "three-mesh-bvh"]
+	path = sources/realtime/three-mesh-bvh
+	url = https://github.com/gkjohnson/three-mesh-bvh.git
+	shallow = true
+[submodule "three-gpu-pathtracer"]
+	path = sources/realtime/three-gpu-pathtracer
+	url = https://github.com/gkjohnson/three-gpu-pathtracer.git
+	shallow = true
+[submodule "openxr-sdk-source"]
+	path = sources/realtime/openxr-sdk-source
+	url = https://github.com/KhronosGroup/OpenXR-SDK-Source.git
+	shallow = true
+[submodule "stereokit"]
+	path = sources/realtime/stereokit
+	url = https://github.com/StereoKit/StereoKit.git
+	shallow = true
+[submodule "godot-xr-tools"]
+	path = sources/realtime/godot-xr-tools
+	url = https://github.com/GodotVR/godot-xr-tools.git
+	shallow = true
+[submodule "engine-web-ifc"]
+	path = sources/bim/engine-web-ifc
+	url = https://github.com/ThatOpen/engine_web-ifc.git
+	shallow = true
+[submodule "bimserver"]
+	path = sources/bim/bimserver
+	url = https://github.com/opensourceBIM/BIMserver.git
+	shallow = true
+[submodule "qgis"]
+	path = sources/bim/qgis
+	url = https://github.com/qgis/QGIS.git
+	shallow = true
+[submodule "compas-tna"]
+	path = sources/bim/compas-tna
+	url = https://github.com/BlockResearchGroup/compas_tna.git
+	shallow = true
+[submodule "compas-ags"]
+	path = sources/bim/compas-ags
+	url = https://github.com/BlockResearchGroup/compas_ags.git
+	shallow = true
+[submodule "ladybug"]
+	path = sources/bim/ladybug
+	url = https://github.com/ladybug-tools/ladybug.git
+	shallow = true
+[submodule "honeybee-core"]
+	path = sources/bim/honeybee-core
+	url = https://github.com/ladybug-tools/honeybee-core.git
+	shallow = true
+[submodule "honeybee-energy"]
+	path = sources/bim/honeybee-energy
+	url = https://github.com/ladybug-tools/honeybee-energy.git
+	shallow = true
+[submodule "joinable"]
+	path = sources/research/joinable
+	url = https://github.com/AutodeskAILab/JoinABLe.git
+	shallow = true
+[submodule "deepcad"]
+	path = sources/research/deepcad
+	url = https://github.com/rundiwu/DeepCAD.git
+	shallow = true
+[submodule "gsplat"]
+	path = sources/research/gsplat
+	url = https://github.com/nerfstudio-project/gsplat.git
+	shallow = true
+[submodule "nerfstudio"]
+	path = sources/research/nerfstudio
+	url = https://github.com/nerfstudio-project/nerfstudio.git
+	shallow = true
+[submodule "warp"]
+	path = sources/research/warp
+	url = https://github.com/NVIDIA/warp.git
+	shallow = true
+[submodule "krita-ai-diffusion"]
+	path = sources/research/krita-ai-diffusion
+	url = https://github.com/Acly/krita-ai-diffusion.git
+	shallow = true
