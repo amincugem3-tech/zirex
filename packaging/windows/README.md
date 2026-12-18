@@ -1,0 +1,107 @@
+# Building the Windows 11 x64 portable package
+
+Run these commands from a checkout of the matching Zirex revision. The host
+is Debian 13 on x86-64. The target uses the Windows Universal C Runtime.
+Use a new, private build directory outside the checkout, with a path free
+of spaces. Allow several GiB for downloaded archives and the toolchain.
+The build needs HTTPS access to Debian, MSYS2, FFmpeg and OSGeo mirrors.
+
+Install host prerequisites once with a system package manager. On Debian,
+the following command requires administrator privileges.
+
+```sh
+apt-get install build-essential cmake python3 curl ca-certificates xz-utils zstd \
+    perl pkg-config file libisl23 libmpc3 libmpfr6 libgmp10 zlib1g libzstd1
+```
+
+As a regular user, run
+
+```sh
+export WIN_HOME="$(mktemp -d)"
+echo "$WIN_HOME"
+JOBS=2 bash packaging/windows/build.sh all
+(cd "$WIN_HOME/dist" && sha256sum -c Zirex-windows-x64.zip.sha256)
+(cd "$WIN_HOME/dist/Zirex" && sha256sum -c SHA256SUMS.txt)
+```
+
+Keep the path printed above. In the same environment, use
+`JOBS=2 bash packaging/windows/build.sh rebuild` for changes to Zirex
+alone. It reuses the toolchain, Qt, Open CASCADE, FFmpeg and TIFF. Use a
+fresh directory and `all` after changing those inputs. The build replaces
+previous package outputs in `$WIN_HOME/dist`.
+
+## What the scripts do
+
+1. `prepare.py` downloads the inputs in `dependencies.lock.json`, checks each
+   SHA-256 including cached files, and extracts them under `$WIN_HOME`.
+   Debian packages provide the MinGW-w64 UCRT cross compiler, binutils and
+   Ninja. MSYS2 UCRT64 packages provide Qt 6, OCCT, SQLite and DLL dependencies.
+2. `build.sh` builds shared FFmpeg and libtiff from the locked release sources.
+   FFmpeg uses a reduced image configuration with networking disabled. Its
+   GPL and nonfree configurations are disabled. The TIFF build disables
+   optional external codecs. Exact flags are in the script.
+3. CMake builds Zirex in Release mode with `toolchain.cmake`. The reference
+   host used CMake 3.31.6. Build times, timestamps, paths and host tools can
+   vary, so compare functional results across rebuilds.
+4. `package.py` installs the executables and data into a staging directory,
+   adds the Windows and offscreen Qt platform plugins, then checks PE x64
+   imports recursively with objdump. Unknown DLL providers fail packaging.
+   It copies OCCT data, notices and recipes, hashes the contents, and checks
+   the final archive CRCs. Optional services and dynamically loaded features
+   need separate runtime tests. Blender and FreeCADCmd are separate installations. The
+   package includes the integration scripts only.
+
+## Testing on Windows
+
+Compare the archive hash with the value published by your distributor.
+Extract the entire ZIP into a writable directory and keep the layout intact.
+Use PowerShell from the download directory.
+
+```powershell
+Get-FileHash .\Zirex-windows-x64.zip -Algorithm SHA256
+Expand-Archive .\Zirex-windows-x64.zip -DestinationPath .\ZirexTest
+Set-Location .\ZirexTest\Zirex
+.\zirex-cli.exe self-test
+if ($LASTEXITCODE -ne 0) { throw "CLI check failed" }
+$env:QT_QPA_PLATFORM = 'offscreen'
+$check = Start-Process .\Zirex.exe -ArgumentList '--self-test' -Wait -PassThru
+Remove-Item Env:QT_QPA_PLATFORM
+if ($check.ExitCode -ne 0) { throw "Desktop check failed" }
+.\Zirex.exe
+```
+
+Also exercise interactive rendering, STEP export and reopening a saved
+project on a clean Windows machine. The scripts produce unsigned binaries.
+A hash checks file integrity. Authenticate the hash or archive through a
+trusted distribution channel.
+
+## Source and redistribution checklist
+
+* Keep the complete `licenses` directory. It contains per-library notices,
+  Qt license texts and its upstream SPDX inventory, the actual DLL provider
+  map in `packages.json`, source locations in `SOURCES.txt`, and the Windows
+  build recipes. Use the complete Zirex checkout to rebuild the application.
+* Publish the matching library sources, including patches and build scripts,
+  alongside the binary downloads and keep them available for the required
+  periods. Check the source contents and the applicable licenses before
+  redistribution. A link to an upstream server can expire.
+* Preserve users' ability to replace compatible shared libraries and debug
+  their changes. Keep the OCCT, Qt, FreeImage, FFmpeg and other notices in
+  the distribution. Check any future codec or linkage changes for new
+  obligations. Apply code signing separately if needed and regenerate hashes
+  after any changes to the archive.
+
+To prepare the matching DLL source downloads for a distributor, run the
+following commands on the build host with Python 3.11 or newer. This step
+is independent of the application build. It fetches 36 distinct archives
+(about 620 MB) and verifies them against the source SHA-256 values in the
+lock. It does not publish anything.
+
+```sh
+python3 packaging/windows/prepare.py --sources-only
+(cd "$WIN_HOME/sources" && sha256sum -c SHA256SUMS.txt)
+```
+
+Include the source downloads and their checksums with the matching
+revision of the application, recipes and notices. SDK build tools are
+separate from the DLL sources. Document any downstream modifications.

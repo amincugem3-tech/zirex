@@ -1,0 +1,165 @@
+"""One-shot FreeCADCmd 1.0+ worker for an inspected native Zirex part."""
+
+import json
+import math
+import os
+from pathlib import Path
+import shutil
+import tempfile
+import zipfile
+
+import FreeCAD as App
+import Part
+
+
+def number(value, lower, upper):
+    if type(value) not in (int, float) or not lower <= value <= upper:
+        raise ValueError("Invalid numeric value in part description")
+    return value
+
+
+def read_part(path):
+    if not path.is_absolute() or path.stat().st_size > 16384:
+        raise ValueError("Expected a small JSON file at an absolute path")
+    data = json.loads(path.read_text(encoding="utf-8-sig"))
+    if any(data.get(k) is not True for k in ("ok", "editable", "geometryValid")):
+        raise ValueError("Use the inspect response for an editable Zirex project")
+    p = data["part"]
+    if p["profile"] not in ("plate", "cylinder"):
+        raise ValueError("Unsupported profile")
+    for field in ("length", "width", "thickness", "diameter", "pitch"):
+        number(p[field], 0.1, 10000)
+    count = number(p["holes"], 0, 64)
+    if type(count) is not int:
+        raise ValueError("Invalid hole count")
+    r = number(p["fillet"], 0, 5000)
+    width = p["width"]
+    if p["profile"] == "cylinder":
+        if r or count > 1:
+            raise ValueError("Cylinders support one bore and no edge radius")
+        width = p["length"]
+    if r and (r < 0.01 or 2*r + 0.0001 >= min(width, p["length"])):
+        raise ValueError("Invalid corner radius")
+    if count > 1 and p["pitch"] <= p["diameter"] + 0.0001:
+        raise ValueError("Overlapping holes")
+    if count and (p["diameter"] + 0.0002 >= width or
+                  (count - 1)*p["pitch"] + p["diameter"] + 0.0002 >= p["length"]):
+        raise ValueError("Hole pattern exceeds the stock")
+    return p, number(data["volumeMm3"], 0, 1.00001e12)
+
+
+def build(doc, p):
+    # Native FreeCAD properties and expressions remain live after the transfer.
+    dims = doc.addObject("App::VarSet", "Dimensions")
+
+    def dimension(name, key):
+        dims.addProperty("App::PropertyLength", name, "Zirex")
+        setattr(dims, name, p[key])
+
+    dimension("Thickness", "thickness")
+    if p["profile"] == "cylinder":
+        dimension("OuterDiameter", "length")
+        body = doc.addObject("Part::Cylinder", "Pad")
+        mid_x = mid_y = "Dimensions.OuterDiameter / 2"
+        body.setExpression("Radius", mid_x)
+        body.setExpression("Placement.Base.x", mid_x)
+        body.setExpression("Placement.Base.y", mid_y)
+    else:
+        dimension("StockLength", "length")
+        dimension("StockWidth", "width")
+        body = doc.addObject("Part::Box", "Pad")
+        mid_x, mid_y = "Dimensions.StockLength / 2", "Dimensions.StockWidth / 2"
+        body.setExpression("Length", "Dimensions.StockLength")
+        body.setExpression("Width", "Dimensions.StockWidth")
+    body.setExpression("Height", "Dimensions.Thickness")
+    doc.recompute()
+
+    radius = p["fillet"]
+    if radius:
+        corners = doc.addObject("Part::Fillet", "Corners")
+        corners.Base = body
+        # The unmodified rectangular pad has exactly four vertical edges.
+        corners.Edges = [(i, radius, radius) for i, edge in enumerate(body.Shape.Edges, 1)
+                         if edge.BoundBox.ZLength > 0]
+        body = corners
+
+    count = p["holes"]
+    if count:
+        dimension("HoleDiameter", "diameter")
+        if count > 1:
+            dimension("Pitch", "pitch")
+        drills = []
+        for i in range(count):
+            drill = doc.addObject("Part::Cylinder", "Drill")
+            drill.setExpression("Radius", "Dimensions.HoleDiameter / 2")
+            drill.setExpression("Height", "Dimensions.Thickness + 2 mm")
+            x = mid_x
+            if count > 1:
+                x += f" + ({2*i - count + 1} * Dimensions.Pitch / 2)"
+            drill.setExpression("Placement.Base.x", x)
+            drill.setExpression("Placement.Base.y", mid_y)
+            drill.setExpression("Placement.Base.z", "-1 mm")
+            drills.append(drill)
+        tool = drills[0]
+        if count > 1:
+            tool = doc.addObject("Part::Compound", "Pattern")
+            tool.Links = drills
+        pocket = doc.addObject("Part::Cut", "Pocket")
+        pocket.Base, pocket.Tool = body, tool
+        body = pocket
+
+    doc.recompute()
+    for feature in doc.Objects:
+        feature.Visibility = feature == body
+    body.Label = "Zirex part"
+    return body
+
+
+def write_part(source, output):
+    if App.GuiUp:
+        raise ValueError("Use the FreeCADCmd console executable")
+    if os.path.lexists(output):
+        raise FileExistsError("Choose a new output file")
+    p, expected = read_part(source)
+    with tempfile.TemporaryDirectory(prefix="zx-", dir=output.parent) as temp:
+        stage = Path(temp) / "part.FCStd"
+        doc = App.newDocument("Zirex")
+        try:
+            body = build(doc, p)
+            shape = body.Shape
+            if shape.isNull() or not shape.isValid() or len(shape.Solids) != 1:
+                raise ValueError("Expected a single valid solid")
+            volume = shape.Volume
+            if volume <= 0 or not math.isclose(volume, expected, rel_tol=1e-8, abs_tol=1e-9):
+                raise ValueError("FreeCAD and Zirex volumes disagree")
+            doc.saveAs(str(stage))
+        finally:
+            App.closeDocument(doc.Name)
+        with zipfile.ZipFile(stage) as archive:
+            if "Document.xml" not in archive.namelist() or archive.testzip() is not None:
+                raise ValueError("Incomplete FreeCAD document")
+        # Never replace the caller's file, even if it appeared during the build.
+        with stage.open("rb") as src, output.open("xb") as dst:
+            shutil.copyfileobj(src, dst)
+    return volume
+
+
+def main():
+    source = Path(os.environ["ZIREX_INPUT"])
+    output = Path(os.environ["ZIREX_OUTPUT"])
+    if not output.is_absolute() or output.suffix.lower() != ".fcstd":
+        raise ValueError("Expected an absolute .FCStd output path")
+    status = Path(str(output) + ".status.json")
+    if os.path.lexists(status):
+        raise FileExistsError("Choose a fresh working directory")
+    try:
+        result = {"ok": True, "volumeMm3": write_part(source, output)}
+    except Exception as error:
+        result = {"ok": False, "error": str(error)[:512]}
+    with status.open("x", encoding="utf-8") as stream:
+        json.dump(result, stream, allow_nan=False)
+    if not result["ok"]:
+        raise RuntimeError(result["error"])
+
+
+main()

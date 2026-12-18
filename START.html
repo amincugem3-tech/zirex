@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شروع کار با زیرکس</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:17px/2 Tahoma,"Segoe UI",sans-serif;background:#f2f6fa;color:#192f43}main{max-width:980px;margin:auto;background:white;padding:clamp(18px,5vw,54px)}header{display:flex;align-items:center;gap:15px;border-bottom:1px solid #dfe7ed;padding-bottom:20px}header img{width:50px}header b{margin-right:auto;letter-spacing:3px;color:#427492}h1,h2{line-height:1.55;margin:.8em 0 .45em}h2{font-size:21px;color:#146580}p{margin:.5em 0}figure{margin:26px 0}figure img{width:100%;border-radius:8px}kbd,bdi{direction:ltr;unicode-bidi:isolate}kbd{font:600 .94em "Segoe UI",sans-serif;background:#e6f3f8;color:#175369;padding:3px 6px;border-radius:4px}li{margin:8px 0}a{color:#00658b}footer{margin-top:24px;padding-top:16px;border-top:1px solid #dfe7ed;font-size:14px;color:#53697a}
+</style>
+<main><header><img src="assets/zirex.png" alt=""><strong>راهنمای نسخهٔ آزمایشی</strong><b>ZIREX 0.1</b></header>
+<h1>اولین قطعه را ویرایش کنید</h1>
+<p>در همین پوشه روی <kbd>Zirex.exe</kbd> دوبار کلیک کنید. برنامه با یک صفحهٔ سوراخ‌دار باز می‌شود. برای طراحی به نصب برنامهٔ دیگری نیاز ندارید.</p>
+<figure><img src="docs/zirex.png" alt="قطعهٔ سه‌سوراخه در فضای طراحی زیرکس"></figure>
+<ol><li>در بخش سمت راست، عدد <kbd>Thickness</kbd> را از ۱۰ به ۱۲ تغییر دهید و کلید Enter را بزنید. اثر تغییر روی مدل و حجم آن نمایش داده می‌شود.</li>
+<li>با <kbd>Apply</kbd> تغییر را ثبت کنید. اگر نتیجه را نخواستید، پیش از ثبت <kbd>Reset</kbd> را بزنید.</li>
+<li>با <kbd>Ctrl + S</kbd> فایل خود را با پسوند <bdi>.zirex</bdi> ذخیره کنید. تاریخچهٔ تغییرات داخل همین فایل می‌ماند. برای برگشت از <kbd>Ctrl + Z</kbd> استفاده کنید.</li></ol>
+<h2>قطعه را از زاویه‌های مختلف ببینید</h2>
+<p>برای چرخاندن مدل، دکمهٔ چپ ماوس را نگه دارید و بکشید. با دکمهٔ راست نما را جابه‌جا کنید. چرخ ماوس اندازهٔ نمایش را تغییر می‌دهد. کلید <kbd>F</kbd> مدل را در قاب جا می‌دهد. برای فاصلهٔ تقریبی، <kbd>Measure</kbd> و سپس دو نقطه روی قطعه را انتخاب کنید.</p>
+<h2>یک دستور فارسی بدهید</h2>
+<p>از منوی <kbd>File → New plate</kbd> یک صفحهٔ ساده بسازید. در کادر <kbd>LOCAL</kbd> بنویسید «ضخامت را به ۱۲ میلی‌متر برسان» و <kbd>Propose</kbd> را بزنید. افزایش ۲۰ درصدی حجم را می‌بینید. این نسخه فقط عبارت‌های مشخص مربوط به ضخامت را می‌فهمد.</p>
+<h2>از روی قطعه خروجی بگیرید</h2>
+<p>از منوی <kbd>Export</kbd> برای انتقال مدل دقیق گزینهٔ STEP، برای چاپ سه‌بعدی 3MF و برای پروفیل دوبعدی DXF را انتخاب کنید. دکمهٔ <kbd>Drawing</kbd> نقشهٔ اندازه‌گذاری‌شده می‌سازد. فایل‌های آماده در پوشهٔ <kbd>examples</kbd> قرار دارند. فایل STEP واردشده فقط برای مشاهده، سنجش و تبدیل است.</p>
+<p>برای رندر، <kbd>Render</kbd> را بزنید و فایل <bdi>blender.exe</bdi> نصب‌شده را انتخاب کنید. برای مدل قابل ویرایش در FreeCAD از <kbd>Export → FreeCAD document</kbd> استفاده کنید و مسیر <bdi>FreeCADCmd.exe</bdi> نسخهٔ ۱ یا بالاتر را بدهید. خروجی OpenSCAD مستقیماً ساخته می‌شود.</p>
+<figure><img src="docs/render.png" alt="رندر قطعه در بلندر"></figure>
+<footer>این نسخه آزمایشی است و امضای دیجیتال ندارد. ابعاد و تلرانس‌ها را پیش از ساخت بررسی کنید. <a href="https://github.com/amincugem3-tech/zirex">مخزن زیرکس در گیت‌هاب</a></footer></main></html>

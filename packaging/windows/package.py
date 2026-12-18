@@ -1,0 +1,165 @@
+"""Install a private Windows portable tree and check its native import closure."""
+
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tempfile
+import zipfile
+
+HERE = Path(__file__).resolve().parent
+HOME = Path(os.environ["WIN_HOME"]).resolve()
+SDK = HOME / "ucrt64"
+TRIPLET = "x86_64-w64-mingw32ucrt"
+LOCK = json.loads((HERE / "dependencies.lock.json").read_text(encoding="utf-8"))
+PROVIDERS = {dll.lower(): package for package, record in LOCK.items()
+             for dll in record.get("dlls", [])}
+# DLLs supplied by Windows 11 itself. Fail on any unrecognized external dependency.
+SYSTEM = set("""
+advapi32 authz bcrypt bcryptprimitives comctl32 comdlg32 crypt32 d3d11 d3d12 d3d9
+dwmapi dwrite dxgi gdi32 imm32 kernel32 mpr mscms netapi32 ntdll ole32 oleaut32
+rpcrt4 setupapi shcore shell32 shlwapi user32 userenv usp10 uxtheme version winmm
+ws2_32 wsock32 wtsapi32
+""".split())
+
+
+def pe_imports(path):
+    out = subprocess.check_output(
+        [HOME / "tc/usr/bin" / (TRIPLET + "-objdump"), "-p", path],
+        text=True, errors="replace")
+    if "file format pei-x86-64" not in out:
+        raise ValueError(f"{path} isn't a PE32+ x86-64 executable")
+    for imp in re.findall(r"DLL Name:\s*(\S+)", out):
+        lib = imp.lower()
+        if lib.startswith("api-ms-win-") or lib.removesuffix(".dll") in SYSTEM:
+            continue
+        if lib not in PROVIDERS:
+            raise ValueError(f"Unresolved dependency of {path.name}: {imp}")
+        yield lib
+
+
+def copy_libraries(stage):
+    dlls = {}
+    for folder in (SDK / "bin", HOME / "ffmpeg/bin", HOME / "extra/bin"):
+        for path in folder.glob("*.dll"):
+            dlls[path.name.lower()] = path
+    pending = list(stage.glob("*.exe"))
+    for name in ("qwindows.dll", "qoffscreen.dll"):
+        dest = stage / "platforms" / name
+        dest.parent.mkdir(exist_ok=True)
+        shutil.copy2(SDK / "share/qt6/plugins/platforms" / name, dest)
+        pending.append(dest)
+    copied = set()
+    while pending:
+        path = pending.pop()
+        for lib in pe_imports(path):
+            if lib in copied:
+                continue
+            src = dlls[lib]
+            # Do not silently substitute the default optional codec builds.
+            if PROVIDERS[lib] == "tiff" and src.parent != HOME / "extra/bin":
+                raise ValueError("Missing standalone TIFF build")
+            if PROVIDERS[lib] == "ffmpeg" and src.parent != HOME / "ffmpeg/bin":
+                raise ValueError("Missing local FFmpeg build")
+            dest = stage / src.name
+            shutil.copy2(src, dest)
+            copied.add(lib)
+            pending.append(dest)
+    for folder in ("XSTEPResource", "XSMessage", "SHMessage"):
+        shutil.copytree(SDK / "share/opencascade/resources" / folder,
+                        stage / "resources" / folder)
+    (stage / "qt.conf").write_text("[Paths]\nPrefix=.\nPlugins=.\n", encoding="ascii")
+
+
+def copy_notices(stage):
+    licenses = stage / "licenses"
+    licenses.mkdir(exist_ok=True)
+    recipes = licenses / "windows-build"
+    recipes.mkdir()
+    for name in ("build.sh", "dependencies.lock.json", "package.py", "prepare.py",
+                 "README.md", "toolchain.cmake", "NOTICES.txt"):
+        shutil.copy2(HERE / name, recipes)
+    records = {}
+    for path in sorted(stage.rglob("*.dll")):
+        name = PROVIDERS[path.name.lower()]
+        record = records.setdefault(name, LOCK[name].copy())
+        record.setdefault("installed", []).append(str(path.relative_to(stage)))
+    for name, record in records.items():
+        dest = licenses / name
+        dest.mkdir(exist_ok=True)
+        if name == "icu":
+            shutil.copy2(next((SDK / "share/icu").glob("*/LICENSE")), dest)
+        elif name == "jxrlib":
+            header = (SDK / "include/jxrlib/JXRGlue.h").read_text(encoding="utf-8")
+            (dest / "LICENSE.txt").write_text(header.split("#pragma once")[0], encoding="utf-8")
+        elif name == "ffmpeg":
+            shutil.copy2(HOME / "ffmpeg-9.0.3/COPYING.LGPLv2.1", dest)
+            shutil.copy2(HOME / "ffmpeg-9.0.3/LICENSE.md", dest)
+        elif name == "tiff":
+            shutil.copy2(HOME / "tiff-4.7.2/LICENSE.md", dest)
+        else:
+            for folder in record["licenses"]:
+                shutil.copytree(SDK / "share/licenses" / folder, dest, dirs_exist_ok=True)
+            if name == "qt6-base":
+                shutil.copy2(next((SDK / "share/qt6/sbom").glob("qtbase-*.spdx")), dest)
+        if not any(dest.iterdir()):
+            raise ValueError("Missing notice for " + name)
+    (licenses / "packages.json").write_text(
+        json.dumps(records, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    (licenses / "SOURCES.txt").write_text(
+        (HERE / "NOTICES.txt").read_text(encoding="utf-8") + "\n\n"
+        + "\n\n".join(f"{key} {rec['version']}\n{rec['source']}"
+                       for key, rec in sorted(records.items())) + "\n", encoding="utf-8")
+
+
+def archive(stage):
+    files = sorted(path for path in stage.rglob("*") if path.is_file())
+    hashes = [f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.relative_to(stage)}"
+              for path in files]
+    manifest = stage / "SHA256SUMS.txt"
+    manifest.write_text("\n".join(hashes) + "\n", encoding="utf-8")
+    target = stage.parent / "Zirex-windows-x64.zip"
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as out:
+        for path in files + [manifest]:
+            out.write(path, "Zirex/" + path.relative_to(stage).as_posix())
+    with zipfile.ZipFile(target) as packed:
+        if packed.testzip() is not None:
+            raise RuntimeError("Zip integrity test failed")
+    return target
+
+
+def main():
+    dist = HOME / "dist"
+    dist.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=dist) as temp:
+        stage = Path(temp) / "Zirex"
+        subprocess.run(["cmake", "--install", HOME / "build", "--strip", "--prefix", stage],
+                       check=True)
+        for file in ("Zirex.exe", "zirex-cli.exe", "assets/zirex.png",
+                     "services/blender/studio.py", "services/freecad/part.FCMacro",
+                     "examples/mount.zirex", "licenses/TinyGLTF.txt",
+                     "licenses/TinyGLTF-NOTICE.txt"):
+            if not (stage / file).is_file():
+                raise RuntimeError(f"Required file missing: {file}")
+        copy_libraries(stage)
+        copy_notices(stage)
+        target = archive(stage)
+        dest = dist / "Zirex"
+        if dest.exists():
+            if not (dest / "SHA256SUMS.txt").is_file() or not (dest / "Zirex.exe").is_file():
+                raise RuntimeError("Refusing to overwrite an unrelated directory")
+            dest.rename(Path(temp) / "previous-build")
+        stage.rename(dest)
+        output = target.replace(dist / target.name)
+        print(f"{output.name}  {output.stat().st_size} bytes")
+        digest = hashlib.sha256(output.read_bytes()).hexdigest()
+        output.with_suffix(".zip.sha256").write_text(
+            f"{digest}  {output.name}\n", encoding="ascii")
+        print(f"SHA256 {digest}")
+
+
+if __name__ == "__main__":
+    main()

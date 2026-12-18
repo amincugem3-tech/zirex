@@ -1,0 +1,8 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='80mm' height='50mm' viewBox='0 0 80 50' overflow='visible' fill='none'>
+<g stroke='black' stroke-width='0.1'>
+<rect class='profile' x='0' y='0' width='80' height='50' rx='6'/>
+<circle class='profile' cx='19' cy='25' r='4.5'/>
+<circle class='profile' cx='40' cy='25' r='4.5'/>
+<circle class='profile' cx='61' cy='25' r='4.5'/>
+</g>
+</svg>

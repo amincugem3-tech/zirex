@@ -1,0 +1,8 @@
+*.zirex binary
+*.glb binary
+*.3mf binary
+*.dxf -text -diff
+*.step -text -diff
+*.png binary
+*.ico binary
+*.sh text eol=lf

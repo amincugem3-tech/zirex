@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Zirex CLI thickness proposal",
+  "description": "Review only. The caller selects a native document outside the request. The runtime verifies the document basename and current revision.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "doc", "baseRevision", "op", "args"],
+  "properties": {
+    "schema": {"const": "zenix.command/1"},
+    "id": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "\\S"},
+    "doc": {"type": "string", "minLength": 1},
+    "baseRevision": {"type": "integer", "minimum": 0, "maximum": 9223372036854775807},
+    "op": {"const": "parameter.set"},
+    "args": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "value", "unit"],
+      "properties": {
+        "path": {"const": "Pad.1.length"},
+        "value": {"type": "number", "exclusiveMinimum": 0},
+        "unit": {"enum": ["mm", "cm", "m", "in"]}
+      }
+    }
+  },
+  "examples": [
+    {
+      "schema": "zenix.command/1",
+      "id": "cmd-07",
+      "doc": "plate",
+      "baseRevision": 0,
+      "op": "parameter.set",
+      "args": {"path": "Pad.1.length", "value": 12, "unit": "mm"}
+    }
+  ]
+}
