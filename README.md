@@ -2,7 +2,7 @@
 
 برنامهٔ مستقل طراحی قطعه برای ویندوز ۶۴ بیتی، نسخهٔ آزمایشی **0.1.0 Alpha 1**. یک قطعهٔ پارامتری بسازید، اثر تغییر ابعاد را قبل از ثبت ببینید و از همان قطعه نقشه، مدل سه‌بعدی یا صحنهٔ رندر بگیرید.
 
-**[دانلود بستهٔ ویندوز](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.1.0-win64.1/Zirex-windows-x64.zip)** · [یادداشت انتشار و SHA-256](https://github.com/amincugem3-tech/zirex/releases/tag/v0.1.0-alpha.1) · [برنامهٔ توسعه](docs/roadmap.md) · [فهرست ۲۹۶ منبع](sources/catalog.md)
+**[دانلود بستهٔ ویندوز](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.1.0-win64.1/Zirex-windows-x64.zip)** · [یادداشت انتشار و SHA-256](https://github.com/amincugem3-tech/zirex/releases/tag/v0.1.0-alpha.1) · [نتایج آزمون](docs/validation.md) · [برنامهٔ توسعه](docs/roadmap.md) · [فهرست ۲۹۶ منبع](sources/catalog.md)
 
 ![نمای واقعی ویرایش قطعه در زیرکس](docs/zirex.png)
 
@@ -52,6 +52,6 @@ cd zirex
 ```
 
 - [ساخت و آزمون روی لینوکس و ویندوز](docs/build.md) و [دستور ساخت بستهٔ قابل حمل](packaging/windows/README.md)
-- [۳۴ آرشیو منتخب](https://github.com/amincugem3-tech/zirex/tree/v0.1.0-sources.1) و [راهنمای دریافت انتخابی](sources/README.md)
+- [دانلود جداگانهٔ ۳۴ آرشیو منتخب](sources/archives.md) و [راهنمای دریافت انتخابی](sources/README.md)
 - [سورس کتابخانه‌های بستهٔ ویندوز](https://github.com/amincugem3-tech/zirex/tree/v0.1.0-winlibs.1) و [شرایط استفاده از منابع](THIRD_PARTY.md)
 - [۴۳ کار مهندسی، وضعیت فعلی و آزمون پیشنهادی](docs/roadmap.md) و [قرارداد ورودی پیشنهاد تغییر](schemas/command-v1.schema.json)
