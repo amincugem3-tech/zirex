@@ -1,5 +1,9 @@
-آرشیو سورس‌های منتخب برای توسعهٔ زیرکس. برای اجرای برنامه به دانلود این فایل‌ها نیازی نیست.
+# سورس‌های منتخب برای توسعهٔ زیرکس
 
-This collection preserves selected upstream source snapshots and the corresponding library sources for Zirex 0.1.0 Alpha 1. Each work retains its own notices and terms. A reference here does not imply runtime integration, endorsement or a common license.
+آرشیو ۳۴ پروژهٔ مرجع از مخازن عمومی گیت‌هاب در این شاخه نگهداری می‌شود. برای اجرای برنامه به دانلود این فایل‌ها نیازی نیست. کد اصلی زیرکس و راهنمای فارسی در [شاخهٔ اصلی](https://github.com/amincugem3-tech/zirex) قرار دارند.
 
-* The [pinned catalog](https://github.com/amincugem3-tech/zirex/blob/185e20196a30ca3066494bca917df8a930ee4c62/sources/catalog.md) links to the upstream projects. Named Git archives are unmodified tracked snapshots. Nested submodules, LFS object payloads and non-source build dependencies may require separate retrieval.
+Each upstream work retains its own terms. Inclusion indicates a technical reference. Runtime integrations are documented on the main branch. See [the catalog](https://github.com/amincugem3-tech/zirex/blob/185e20196a30ca3066494bca917df8a930ee4c62/sources/catalog.md) for links to upstream repositories, licenses and intended uses.
+
+* Git archives use the revisions in lock.json. The suffix in each filename is the first 12 hexadecimal characters of its upstream commit. The Fabex archive excludes the prebuilt wheels and test_data assets. To fetch these separately, follow the upstream Git link. Nested submodules and large file storage may require additional downloads.
+* Check each archive against SHA256SUMS.txt. For any files ending in .part000, .part001 and so forth, concatenate the parts in numeric order before checking their combined hash.
+* The matching [Windows library source packages](https://github.com/amincugem3-tech/zirex/tree/v0.1.0-winlibs.1) are kept separately.
