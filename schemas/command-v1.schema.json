@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Zirex CLI thickness proposal",
+  "title": "Zerix CLI thickness proposal",
   "description": "Review only. The caller selects a native document outside the request. The runtime verifies the document basename and current revision.",
   "type": "object",
   "additionalProperties": false,

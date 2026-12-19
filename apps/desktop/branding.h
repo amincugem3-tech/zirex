@@ -19,7 +19,14 @@ inline QIcon icon(QString k) {
     auto disc=[&](double x,double y,double r){p.drawEllipse(QPointF(x,y),r,r);};
     auto box=[&](double x,double y,double w,double h){p.drawRoundedRect(QRectF(x,y,w,h),1.2,1.2);};
     auto tint=[&](QColor c){p.setPen(QPen(c,1.65,Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin));};
-    if(k=="new"){fill("#ffffff");box(5,3,14,18);tint(blue);line(9,12,15,12);line(12,9,12,15);}
+    if(k=="gear"){
+        fill(pale);
+        for(int i=0;i<8;i++){p.save();p.translate(12,12);p.rotate(45*i);p.drawRect(QRectF(-1.6,-10,3.2,3.6));p.restore();}
+        disc(12,12,7.5);tint(blue);fill(Qt::white);disc(12,12,3);
+    }
+    else if(k=="cross"){fill(pale);disc(9,10,6);fill(QColor(246,190,115,180));disc(15,14,6);}
+    else if(k=="bolt"){fill(pale);box(5,3,14,5);box(9,8,6,13);tint(blue);line(9,13,15,12);line(9,17,15,16);}
+    else if(k=="new"){fill("#ffffff");box(5,3,14,18);tint(blue);line(9,12,15,12);line(12,9,12,15);}
     else if(k=="open"){fill(pale);box(2,5,9,7);box(2,8,18,11);fill("#ffca7b");p.drawPolygon(QPolygonF{{2,19},{6,11},{22,11},{19,19}});}
     else if(k=="save"){fill(pale);box(3,3,18,18);fill("#ffffff");box(7,3,9,6);box(7,14,10,7);line(14,5,14,7);}
     else if(k=="undo"||k=="redo"){if(k=="redo"){p.translate(24,0);p.scale(-1,1);}QPainterPath path({4,9});path.cubicTo(16,3,22,10,19,18);p.drawPath(path);line(4,9,5,3);line(4,9,10,11);}

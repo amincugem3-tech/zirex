@@ -1,22 +1,30 @@
 <!doctype html>
 <html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>شروع کار با زیرکس</title>
+<title>شروع کار با زریکس</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:17px/2 Tahoma,"Segoe UI",sans-serif;background:#f2f6fa;color:#192f43}main{max-width:980px;margin:auto;background:white;padding:clamp(18px,5vw,54px)}header{display:flex;align-items:center;gap:15px;border-bottom:1px solid #dfe7ed;padding-bottom:20px}header img{width:50px}header b{margin-right:auto;letter-spacing:3px;color:#427492}h1,h2{line-height:1.55;margin:.8em 0 .45em}h2{font-size:21px;color:#146580}p{margin:.5em 0}figure{margin:26px 0}figure img{width:100%;border-radius:8px}kbd,bdi{direction:ltr;unicode-bidi:isolate}kbd{font:600 .94em "Segoe UI",sans-serif;background:#e6f3f8;color:#175369;padding:3px 6px;border-radius:4px}li{margin:8px 0}a{color:#00658b}footer{margin-top:24px;padding-top:16px;border-top:1px solid #dfe7ed;font-size:14px;color:#53697a}
 </style>
-<main><header><img src="assets/zirex.png" alt=""><strong>راهنمای نسخهٔ آزمایشی</strong><b>ZIREX 0.1</b></header>
-<h1>اولین قطعه را ویرایش کنید</h1>
-<p>در همین پوشه روی <kbd>Zirex.exe</kbd> دوبار کلیک کنید. برنامه با یک صفحهٔ سوراخ‌دار باز می‌شود. برای طراحی به نصب برنامهٔ دیگری نیاز ندارید.</p>
-<figure><img src="docs/zirex.png" alt="قطعهٔ سه‌سوراخه در فضای طراحی زیرکس"></figure>
-<ol><li>در بخش سمت راست، عدد <kbd>Thickness</kbd> را از ۱۰ به ۱۲ تغییر دهید و کلید Enter را بزنید. اثر تغییر روی مدل و حجم آن نمایش داده می‌شود.</li>
-<li>با <kbd>Apply</kbd> تغییر را ثبت کنید. اگر نتیجه را نخواستید، پیش از ثبت <kbd>Reset</kbd> را بزنید.</li>
-<li>با <kbd>Ctrl + S</kbd> فایل خود را با پسوند <bdi>.zirex</bdi> ذخیره کنید. تاریخچهٔ تغییرات داخل همین فایل می‌ماند. برای برگشت از <kbd>Ctrl + Z</kbd> استفاده کنید.</li></ol>
-<h2>قطعه را از زاویه‌های مختلف ببینید</h2>
-<p>برای چرخاندن مدل، دکمهٔ چپ ماوس را نگه دارید و بکشید. با دکمهٔ راست نما را جابه‌جا کنید. چرخ ماوس اندازهٔ نمایش را تغییر می‌دهد. کلید <kbd>F</kbd> مدل را در قاب جا می‌دهد. برای فاصلهٔ تقریبی، <kbd>Measure</kbd> و سپس دو نقطه روی قطعه را انتخاب کنید.</p>
-<h2>یک دستور فارسی بدهید</h2>
-<p>از منوی <kbd>File → New plate</kbd> یک صفحهٔ ساده بسازید. در کادر <kbd>LOCAL</kbd> بنویسید «ضخامت را به ۱۲ میلی‌متر برسان» و <kbd>Propose</kbd> را بزنید. افزایش ۲۰ درصدی حجم را می‌بینید. این نسخه فقط عبارت‌های مشخص مربوط به ضخامت را می‌فهمد.</p>
-<h2>از روی قطعه خروجی بگیرید</h2>
-<p>از منوی <kbd>Export</kbd> برای انتقال مدل دقیق گزینهٔ STEP، برای چاپ سه‌بعدی 3MF و برای پروفیل دوبعدی DXF را انتخاب کنید. دکمهٔ <kbd>Drawing</kbd> نقشهٔ اندازه‌گذاری‌شده می‌سازد. فایل‌های آماده در پوشهٔ <kbd>examples</kbd> قرار دارند. فایل STEP واردشده فقط برای مشاهده، سنجش و تبدیل است.</p>
-<p>برای رندر، <kbd>Render</kbd> را بزنید و فایل <bdi>blender.exe</bdi> نصب‌شده را انتخاب کنید. برای مدل قابل ویرایش در FreeCAD از <kbd>Export → FreeCAD document</kbd> استفاده کنید و مسیر <bdi>FreeCADCmd.exe</bdi> نسخهٔ ۱ یا بالاتر را بدهید. خروجی OpenSCAD مستقیماً ساخته می‌شود.</p>
-<figure><img src="docs/render.png" alt="رندر قطعه در بلندر"></figure>
-<footer>این نسخه آزمایشی است و امضای دیجیتال ندارد. ابعاد و تلرانس‌ها را پیش از ساخت بررسی کنید. <a href="https://github.com/amincugem3-tech/zirex">مخزن زیرکس در گیت‌هاب</a></footer></main></html>
+<main><header><img src="assets/zerix.png" alt=""><strong>راهنمای فارسی زریکس</strong><b>ZERIX 0.2</b></header>
+<h1>یک مجموعهٔ مکانیکی را امتحان کنید</h1>
+<p>در همین پوشه روی <kbd>Zerix.exe</kbd> دوبار کلیک کنید. زریکس با یک محرک شامل ۱۵ قطعه باز می‌شود. طراحی و بررسی قطعات به اینترنت و نصب برنامهٔ دیگری نیاز ندارد.</p>
+<figure><img src="docs/zerix.png" alt="چرخ‌دنده‌ها و پنل‌های زریکس"></figure>
+<h2>حرکت و درگیری چرخ‌دنده‌ها</h2>
+<ol><li><kbd>Motion</kbd> را بزنید تا حرکت دو چرخ‌دنده با نسبت ۳۰ به ۱۸ را ببینید. دوباره روی دکمه کلیک کنید تا مدل به موقعیت طراحی برگردد.</li>
+<li>از ستون سمت چپ قطعهٔ ۰۳ را انتخاب کنید. در <kbd>Inspect</kbd> قطعهٔ ۰۶ را برای مقایسه انتخاب کنید و <kbd>Check gap or interference</kbd> را بزنید. در وضعیت اولیه دو چرخ تماس دارند و حجم تداخل صفر است.</li>
+<li>قطعهٔ ۰۶ را انتخاب کنید. در <kbd>Position</kbd> چرخش Z در بخش <kbd>Rotation</kbd> را از ۱۰ درجه به صفر برسانید. <kbd>Preview</kbd> و سپس <kbd>Apply</kbd> را بزنید. حالا مقایسهٔ دو چرخ حدود ۲۹۸ میلی‌متر مکعب تداخل را نشان می‌دهد. با <kbd>Ctrl + Z</kbd> تغییر را برگردانید.</li></ol>
+<h2>داخل مجموعه را ببینید</h2>
+<p>با کشیدن دکمهٔ چپ نما را بچرخانید و با دکمهٔ راست حرکت دهید. چرخ ماوس برای بزرگ‌نمایی است و کلید <kbd>F</kbd> کل مدل را در قاب جا می‌دهد. پایین پنجره، لغزندهٔ <kbd>Explode</kbd> اجزا را در ارتفاع از هم جدا می‌کند. گزینهٔ <kbd>X cut</kbd> را انتخاب کنید و با لغزندهٔ سمت راست محل برش را تعیین کنید. <kbd>Flip</kbd> سمت برش را عوض می‌کند. برش و جداسازی فقط روی نمایش اثر دارند.</p>
+<h2>یک قطعهٔ جدید بسازید</h2>
+<p><kbd>New</kbd> را بزنید و اولین قطعه را انتخاب کنید. برای رسم شکل دلخواه <kbd>Sketch</kbd> را انتخاب کنید. روی شبکه دست‌کم سه گوشه بگذارید تا چندضلعی شکل بگیرد. در جدول، مختصات را تنظیم کنید و شکل را بپذیرید. ارتفاع قطعه در <kbd>Design</kbd> قابل تغییر است.</p>
+<p>با <kbd>Insert</kbd> قطعهٔ بعدی را اضافه کنید. در <kbd>Move</kbd> جای قطعه را نسبت به مبدأ، بالای قطعهٔ دیگر یا سوراخ فلنج تعیین کنید. با <kbd>Apply</kbd> تغییر را ثبت کنید. برای لغو ویرایش ثبت‌نشده <kbd>Reset</kbd> را بزنید.</p>
+<h2>نمونهٔ دوم و لقی پیچ</h2>
+<p>از منوی <kbd>File → Flange coupling</kbd> مجموعهٔ فلنج را باز کنید. در <kbd>Inspect</kbd> قطعات ۰۴ و ۰۱ را مقایسه کنید. لقی شعاعی پیچ در سوراخ فلنج ۰٫۵ میلی‌متر است. در این نمونه پیچ و مهره رزوه ندارند.</p>
+<figure><img src="docs/flange.png" alt="مونتاژ فلنج و محور"></figure>
+<h2>ذخیره، نقشه و رندر</h2>
+<p>با <kbd>Ctrl + S</kbd> مجموعه را در فایل <bdi>.zasm</bdi> ذخیره کنید. <kbd>Drawing</kbd> نقشهٔ A3 می‌سازد و <kbd>BOM</kbd> فهرست قطعات را به صورت CSV صادر می‌کند. برای انتقال هندسهٔ دقیق گزینهٔ <kbd>STEP</kbd> و برای انتقال رنگ و اجزای جداگانه، <kbd>Export → GLB</kbd> را انتخاب کنید.</p>
+<figure><img src="docs/drawing.png" alt="نقشهٔ مجموعه"></figure>
+<p>برای رندر استودیویی <kbd>Render</kbd> را بزنید و مسیر <bdi>blender.exe</bdi> نصب‌شده را انتخاب کنید. با <kbd>Export → Blender scene</kbd> صحنه‌ای با قطعات مجزا می‌گیرید.</p>
+<figure><img src="docs/drive.png" alt="رندر مجموعه در بلندر"></figure>
+<h2>فایل‌های قبلی و فرمان فارسی</h2>
+<p>از <kbd>File → Part editor</kbd> برای کار با پروژه‌های <bdi>.zirex</bdi> استفاده کنید. یک صفحهٔ ساده با <kbd>Ctrl + N</kbd> بسازید. در کادر <kbd>LOCAL</kbd> بنویسید «ضخامت را به ۱۲ میلی‌متر برسان» و <kbd>Propose</kbd> را بزنید. حجم از ۴۰ هزار به ۴۸ هزار میلی‌متر مکعب می‌رسد. این فرمان به چند الگوی متنی محدود است.</p>
+<footer>این نسخه آزمایشی و بدون امضای دیجیتال است. پیش از ساخت واقعی، ابعاد و تلرانس‌ها را مستقل بررسی کنید. <a href="https://github.com/amincugem3-tech/zirex">مخزن زریکس</a></footer></main></html>

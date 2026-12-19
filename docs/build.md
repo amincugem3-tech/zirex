@@ -1,6 +1,6 @@
-# Building and testing Zirex
+# Building and testing Zerix
 
-The desktop and CLI share a C++20 core. The core owns parameter validation, document revisions, review and undo. Open CASCADE builds a fresh solid for each edit. SQLite stores parameters and history. The Qt Widgets viewport draws the tessellation in software. Picking and two-point measurements operate on triangles. The editable file is independent of the display mesh.
+Zerix 0.2.0 uses C++20, Qt Widgets and Open CASCADE. Both the desktop editor and CLI rebuild exact geometry from dimensions. The viewport draws a tessellation in software. Two-point picking uses triangles, while assembly interference checks use the underlying solids. Single-part projects (`.zirex`) store parameters and edit history in SQLite. Assembly projects (`.zasm`) store the current components, parent relationships, offsets and embedded STEP geometry in JSON. Assembly undo history lasts for the session.
 
 ## Linux build
 
@@ -13,10 +13,10 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel 2
 ctest --test-dir build --output-on-failure
 cmake --install build --prefix "$PWD/out"
-./out/Zirex
+./out/Zerix
 ```
 
-Launch the installed copy to use the logo, example files and external workers. No checkout of the reference submodules is required. The Windows cross-build uses [the locked UCRT toolchain](../packaging/windows/README.md) with runtime source packages and notices.
+Launch the installed copy to use its included assets, examples and external workers. The default window opens the gear assembly. Use `./out/Zerix --part` for the single-part editor or pass a project path. No checkout of the reference submodules is required. The Windows cross-build uses [the locked UCRT toolchain](../packaging/windows/README.md) with runtime source packages and notices.
 
 ## Additional checks
 
@@ -24,17 +24,19 @@ The reference run used Blender 4.3.2, FreeCADCmd 1.0.0, OpenSCAD 2021.01, lib3mf
 
 ```sh
 python3 sources/fetch.py check
-python3 tests/cli.py ./out/zirex-cli
-python3 tests/drawing.py ./out/zirex-cli
-python3 tests/three_mf.py ./out/zirex-cli
-python3 tests/openscad.py ./out/zirex-cli
-ZIREX_CLI="$PWD/out/zirex-cli" FREECAD_CMD=/usr/bin/freecadcmd python3 tests/freecad/test_transfer.py -v
-QT_QPA_PLATFORM=offscreen ./out/Zirex --self-test /usr/bin/freecadcmd
+python3 tests/cli.py ./out/zerix-cli
+python3 tests/assembly_cli.py ./out/zerix-cli
+python3 tests/drawing.py ./out/zerix-cli
+python3 tests/three_mf.py ./out/zerix-cli
+python3 tests/openscad.py ./out/zerix-cli
+ZIREX_CLI="$PWD/out/zerix-cli" FREECAD_CMD=/usr/bin/freecadcmd python3 tests/freecad/test_transfer.py -v
+QT_QPA_PLATFORM=offscreen ./out/Zerix --self-test /usr/bin/freecadcmd
 python3 tests/blender/test_studio.py -v
+python3 tests/scene.py ./out/zerix-cli
 ```
 
-Four CTest cases and 21 additional Python cases passed on Linux. Tests cover invalid dimensions, stale proposals, history across save and reload, STEP volume, independent DXF and 3MF readers, live dimensional changes in OpenSCAD and FreeCAD, and actual Blender output. The reference Windows executables were exercised in Wine with the offscreen Qt plugin. Native Windows display, input devices, code signing, integrations with Windows installations of external programs and industrial qualification remain unverified.
+CTest exercises geometry, mechanical features, placement, document history, the single-part CLI workflow and both desktop environments. The two desktop cases run with the offscreen Qt plugin. To isolate the assembly and sketch checks, run `QT_QPA_PLATFORM=offscreen ./out/Zerix --test-assembly`. Additional Python tests cover invalid dimensions, stale proposals, STEP round trips, parent and hole references, Boolean operations, independent DXF and 3MF readers, live dimensional changes in OpenSCAD and FreeCAD, and single-part and multi-object Blender output. See [the validation record](validation.md) for tested configurations and limitations.
 
 ## Host contract
 
-Use [the CLI](cli.md) without a desktop session. Native project files store editable design history. A proposal reports expected changes and never writes to the original. The host should keep track of the exact file and revision and request user review. The schema covers a single parameter change. Import of STEP preserves solids without reconstructing the original design history.
+Use [the CLI](cli.md) without a desktop session. For an assembly, use the [assembly commands](assembly.md) to inspect components, compare a pair or generate a drawing and parts list. The proposal interface applies only to single-part projects. A proposal reports expected changes and never writes to the original. The host should keep track of the exact file and revision and request user review. The schema covers a single parameter change. Import of STEP preserves solids without reconstructing the original design history.

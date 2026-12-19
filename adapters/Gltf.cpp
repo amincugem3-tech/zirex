@@ -84,7 +84,7 @@ void writeGlb(const Geometry& geometry, const std::filesystem::path& path, unsig
     mesh.primitives = &primitive;
     mesh.primitives_count = 1;
     tg3_node node{};
-    node.name = {"Zirex Part", 10};
+    node.name = {"Zerix Part", 10};
     node.camera = node.skin = node.light = node.emitter = -1;
     node.rotation[3] = 1;
     std::fill_n(node.scale, 3, 1.);
@@ -94,7 +94,7 @@ void writeGlb(const Geometry& geometry, const std::filesystem::path& path, unsig
     scene.nodes_count = 1;
 
     tg3_model model{};
-    model.asset.generator = {"Zirex", 5};
+    model.asset.generator = {"Zerix", 5};
     model.asset.version = {"2.0", 3};
     model.buffers = &buffer;
     model.buffer_views = &view;

@@ -1,11 +1,11 @@
 # خروجی 3MF برای چاپ سه‌بعدی
 
-در منوی **Export** گزینهٔ **3MF** را انتخاب کنید. از خط فرمان هم می‌توانید فایل جدید بسازید یا یک قطعهٔ ذخیره‌شده را به مش چاپ تبدیل کنید. برای هر خروجی یک نام تازه انتخاب کنید.
+از **File → Part editor** وارد ویرایشگر تک‌قطعه‌ای شوید. در منوی **Export** گزینهٔ **3MF** را انتخاب کنید. برای چاپ یک قطعه از مونتاژ، از آن با **Selected component as STEP** خروجی بگیرید و فایل STEP را به 3MF تبدیل کنید. از خط فرمان هم می‌توانید فایل جدید بسازید یا یک قطعهٔ ذخیره‌شده را به مش چاپ تبدیل کنید. برای هر خروجی یک نام تازه انتخاب کنید.
 
 ```powershell
-.\zirex-cli.exe create plate.3mf --length 80 --width 50 --thickness 10
-.\zirex-cli.exe convert examples\mount.zirex mount.3mf
-.\zirex-cli.exe convert examples\mount.step from-step.3mf
+.\zerix-cli.exe create plate.3mf --length 80 --width 50 --thickness 10
+.\zerix-cli.exe convert examples\mount.zirex mount.3mf
+.\zerix-cli.exe convert examples\mount.step from-step.3mf
 ```
 
 فایل را در نرم‌افزار برش لایه باز کنید. ابعاد صفحهٔ اول باید ۸۰ × ۵۰ × ۱۰ میلی‌متر باشد. جهت قرارگیری، پشتیبان‌ها، ضخامت دیواره و تلرانس مناسب دستگاه را پیش از چاپ بررسی کنید.
@@ -23,7 +23,7 @@
 
 ```sh
 python -m pip install lib3mf==2.5.0
-python tests/three_mf.py ./build/zirex-cli
+python tests/three_mf.py ./build/zerix-cli
 ```
 
 آزمون‌ها صحت آرشیو، واحد، جهت سطح، بسته بودن مش، تعداد سوراخ‌های عبوری، ابعاد و حجم را برای صفحه، بوش و صفحهٔ سوراخ‌دار در دو قالب اصلی و STEP کنترل می‌کنند. حد اختلاف ۰٫۲ درصدی حجم برای نمونه‌های منحنی به همین نمونه‌ها اختصاص دارد.

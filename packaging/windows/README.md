@@ -1,6 +1,6 @@
 # Building the Windows 11 x64 portable package
 
-Run these commands from a checkout of the matching Zirex revision. The host
+Run these commands from a checkout of the matching Zerix revision. The host
 is Debian 13 on x86-64. The target uses the Windows Universal C Runtime.
 Use a new, private build directory outside the checkout, with a path free
 of spaces. Allow several GiB for downloaded archives and the toolchain.
@@ -20,12 +20,12 @@ As a regular user, run
 export WIN_HOME="$(mktemp -d)"
 echo "$WIN_HOME"
 JOBS=2 bash packaging/windows/build.sh all
-(cd "$WIN_HOME/dist" && sha256sum -c Zirex-windows-x64.zip.sha256)
-(cd "$WIN_HOME/dist/Zirex" && sha256sum -c SHA256SUMS.txt)
+(cd "$WIN_HOME/dist" && sha256sum -c Zerix-windows-x64.zip.sha256)
+(cd "$WIN_HOME/dist/Zerix" && sha256sum -c SHA256SUMS.txt)
 ```
 
 Keep the path printed above. In the same environment, use
-`JOBS=2 bash packaging/windows/build.sh rebuild` for changes to Zirex
+`JOBS=2 bash packaging/windows/build.sh rebuild` for changes to Zerix
 alone. It reuses the toolchain, Qt, Open CASCADE, FFmpeg and TIFF. Use a
 fresh directory and `all` after changing those inputs. The build replaces
 previous package outputs in `$WIN_HOME/dist`.
@@ -40,7 +40,7 @@ previous package outputs in `$WIN_HOME/dist`.
    FFmpeg uses a reduced image configuration with networking disabled. Its
    GPL and nonfree configurations are disabled. The TIFF build disables
    optional external codecs. Exact flags are in the script.
-3. CMake builds Zirex in Release mode with `toolchain.cmake`. The reference
+3. CMake builds Zerix in Release mode with `toolchain.cmake`. The reference
    host used CMake 3.31.6. Build times, timestamps, paths and host tools can
    vary, so compare functional results across rebuilds.
 4. `package.py` installs the executables and data into a staging directory,
@@ -58,16 +58,18 @@ Extract the entire ZIP into a writable directory and keep the layout intact.
 Use PowerShell from the download directory.
 
 ```powershell
-Get-FileHash .\Zirex-windows-x64.zip -Algorithm SHA256
-Expand-Archive .\Zirex-windows-x64.zip -DestinationPath .\ZirexTest
-Set-Location .\ZirexTest\Zirex
-.\zirex-cli.exe self-test
+Get-FileHash .\Zerix-windows-x64.zip -Algorithm SHA256
+Expand-Archive .\Zerix-windows-x64.zip -DestinationPath .\ZerixTest
+Set-Location .\ZerixTest\Zerix
+.\zerix-cli.exe self-test
 if ($LASTEXITCODE -ne 0) { throw "CLI check failed" }
 $env:QT_QPA_PLATFORM = 'offscreen'
-$check = Start-Process .\Zirex.exe -ArgumentList '--self-test' -Wait -PassThru
-Remove-Item Env:QT_QPA_PLATFORM
+$check = Start-Process .\Zerix.exe -ArgumentList '--self-test' -Wait -PassThru
 if ($check.ExitCode -ne 0) { throw "Desktop check failed" }
-.\Zirex.exe
+$check = Start-Process .\Zerix.exe -ArgumentList '--test-assembly' -Wait -PassThru
+Remove-Item Env:QT_QPA_PLATFORM
+if ($check.ExitCode -ne 0) { throw "Assembly check failed" }
+.\Zerix.exe
 ```
 
 Also exercise interactive rendering, STEP export and reopening a saved
@@ -80,7 +82,7 @@ trusted distribution channel.
 * Keep the complete `licenses` directory. It contains per-library notices,
   Qt license texts and its upstream SPDX inventory, the actual DLL provider
   map in `packages.json`, source locations in `SOURCES.txt`, and the Windows
-  build recipes. Use the complete Zirex checkout to rebuild the application.
+  build recipes. Use the complete Zerix checkout to rebuild the application.
 * Publish the matching library sources, including patches and build scripts,
   alongside the binary downloads and keep them available for the required
   periods. Check the source contents and the applicable licenses before

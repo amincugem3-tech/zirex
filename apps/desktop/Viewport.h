@@ -23,6 +23,11 @@ public:
     void setPreview(bool);
     void setMeasure(bool);
     void setColor(QColor);
+    // Call after setGeometryData. Faces are one-based, colours use face - 1.
+    void setFaceColors(const std::vector<QColor>&);
+    void setHighlight(int firstFace,int lastFace);
+    // Keep coordinates <= the plane unless reversed. Pass -1 to restore all.
+    void setSection(int axis,double fraction,bool reverse=false);
     void setSelected(bool);
     void setDimensions(bool);
     void setPerspective(bool);

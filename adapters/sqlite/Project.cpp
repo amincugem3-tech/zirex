@@ -22,7 +22,7 @@ constexpr char history[] =
     "holes INTEGER NOT NULL,diameter REAL NOT NULL,pitch REAL NOT NULL) STRICT";
 
 void require(bool ok) {
-    if (!ok) throw std::runtime_error("Invalid or unsupported Zirex project. File left unchanged.");
+    if (!ok) throw std::runtime_error("Invalid or unsupported Zerix project. File left unchanged.");
 }
 
 void check(sqlite3* db, int rc) {

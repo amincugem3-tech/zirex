@@ -201,7 +201,7 @@ Potential roadmap areas — Z35 Z36
 | [`meshio`](https://github.com/nschloe/meshio/tree/b2ee99842e119901349fdeee06b5bf61e01f450a) | candidate | [MIT](https://github.com/nschloe/meshio/blob/b2ee99842e119901349fdeee06b5bf61e01f450a/LICENSE.txt) | تبدیل قالب‌های مش و دادهٔ عددی بین حل‌گرها |
 | [`pyvista`](https://github.com/pyvista/pyvista/tree/025023c40f7be4cec4dc47882ee467525d127a66) | candidate | [MIT](https://github.com/pyvista/pyvista/blob/025023c40f7be4cec4dc47882ee467525d127a66/LICENSE) | نمایش تنش، جابه‌جایی، میدان دما و برش در پایتون |
 | [`vtk`](https://github.com/Kitware/VTK/tree/8a59c849cd0c00aa59a86fae8739a2561b703003) | candidate | [BSD-3-Clause](https://github.com/Kitware/VTK/blob/8a59c849cd0c00aa59a86fae8739a2561b703003/Copyright.txt) | زیرساخت نمایش داده‌های عددی و حجمی |
-| [`paraview`](https://github.com/Kitware/ParaView/tree/43cc01ce4aa51ee40a08e8968f7a000b7f8d25e3) | standalone | [BSD-3-Clause](https://github.com/Kitware/ParaView/blob/43cc01ce4aa51ee40a08e8968f7a000b7f8d25e3/Copyright.txt) | بازبینی نتایج حجیم و مقایسه با نمایش داخل Zirex |
+| [`paraview`](https://github.com/Kitware/ParaView/tree/43cc01ce4aa51ee40a08e8968f7a000b7f8d25e3) | standalone | [BSD-3-Clause](https://github.com/Kitware/ParaView/blob/43cc01ce4aa51ee40a08e8968f7a000b7f8d25e3/Copyright.txt) | بازبینی نتایج حجیم و مقایسه با نمایش داخل Zerix |
 
 ## Physics and analysis  ·  `simulation`
 

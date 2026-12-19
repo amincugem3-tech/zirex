@@ -18,7 +18,7 @@ std::string decimal(double value) {
 }
 
 std::string script(const Part& p) {
-    std::string source = R"(// Zirex | Standalone parametric part in millimetres
+    std::string source = R"(// Zerix | Standalone parametric part in millimetres
 // Edit with the OpenSCAD Customizer or override parameters with -D.
 
 /* [Body] */

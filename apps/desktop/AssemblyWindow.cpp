@@ -1,0 +1,649 @@
+#include "AssemblyWindow.h"
+#include "Viewport.h"
+#include "SketchPad.h"
+#include "branding.h"
+#include "adapters/Assembly.h"
+#include "adapters/Exchange.h"
+#include <QtWidgets>
+#include <algorithm>
+#include <cmath>
+#include <numbers>
+#include <stdexcept>
+
+namespace zx {
+namespace {
+QString fmt(double n,int decimals=2){return QLocale(QLocale::English).toString(n,'f',decimals);}
+QLabel* text(QString t,QString style={}){
+    auto l=new QLabel(t);l->setTextFormat(Qt::PlainText);if(!style.isEmpty())l->setObjectName(style);return l;
+}
+QString numbered(const Component& c,int i){return QString("%1   %2").arg(i+1,2,10,QChar('0')).arg(c.name);}
+QVBoxLayout* column(QWidget* host,int margin=12){
+    auto l=new QVBoxLayout(host);l->setContentsMargins(margin,margin,margin,margin);l->setSpacing(6);return l;
+}
+QHBoxLayout* row(QWidget* host=nullptr){
+    auto l=new QHBoxLayout(host);l->setContentsMargins(0,0,0,0);l->setSpacing(6);return l;
+}
+struct Record {Assembly data;int selection;quint64 id;};
+class Studio final : public QMainWindow {
+    Assembly data;
+    Build model;
+    QString file;
+    int selected=0;
+    Component draft;
+    bool pending=false,loading=false,busy=false;
+    quint64 id=0,checkpoint=0,serial=0;
+    std::vector<Record> undoStack,redoStack;
+    QTreeWidget* list=new QTreeWidget;
+    Viewport* view=new Viewport;
+    QTabWidget* tabs=new QTabWidget;
+    QLabel *title=text("","heading"),*stats=text("","muted"),*hint=text("","note"),
+        *status=text("","status"),*mass=text("","stat"),*info=text("","muted"),*type=text("","section");
+    QPushButton *applyButton=new QPushButton("Apply"),*previewButton=new QPushButton("Preview"),
+        *resetButton=new QPushButton("Reset");
+    QSlider *explode=new QSlider(Qt::Horizontal),*slice=new QSlider(Qt::Horizontal);
+    QComboBox* section=new QComboBox;
+    QCheckBox* reverse=new QCheckBox("Flip");
+    QAction *undoAction=nullptr,*redoAction=nullptr,*isolate=nullptr;
+    QTimer motion;
+    int driveA=-1,driveB=-1;
+    double phase=0;
+    QAction* spin=nullptr;
+    std::vector<std::pair<int,int>> ranges;
+    QComboBox* second=nullptr;
+    QLabel* checkResult=nullptr;
+    QToolBar* toolbar=nullptr;
+
+    void message(const QString& msg){status->setText(msg);status->setToolTip(msg);}
+    void note(const QString& msg,bool error=false){
+        hint->setObjectName(error?"error":"note");hint->style()->unpolish(hint);
+        hint->style()->polish(hint);hint->setText(msg);hint->setToolTip(msg);
+    }
+    template<typename Fn>void safe(Fn fn){
+        if(busy)return;
+        try{fn();}catch(const std::exception& e){note(QString::fromUtf8(e.what()),true);message("Operation cancelled. The saved design has not changed.");}
+    }
+    template<typename Fn>QAction* tool(QMenu* menu,QString name,QString icon,QString key,Fn fn,bool onBar=false){
+        auto a=menu->addAction(art::icon(icon),name);
+        if(!key.isEmpty())a->setShortcut(QKeySequence(key));
+        connect(a,&QAction::triggered,this,[this,fn]{safe(fn);});if(onBar)toolbar->addAction(a);return a;
+    }
+    template<typename Fn>QAction* toggle(QMenu* m,QString name,QString icon,Fn f,bool bar=true){
+        auto a=m->addAction(art::icon(icon),name);a->setCheckable(true);if(bar)toolbar->addAction(a);
+        connect(a,&QAction::toggled,this,[this,f](bool b){safe([&]{f(b);});});return a;
+    }
+    template<typename Fn>QPushButton* button(QString label,Fn fn){
+        auto b=new QPushButton(label);connect(b,&QPushButton::clicked,this,[this,fn]{safe(fn);});return b;
+    }
+    void commands(){
+        auto f=menuBar()->addMenu("&File"),e=menuBar()->addMenu("&Edit"),add=menuBar()->addMenu("&Insert"),
+             v=menuBar()->addMenu("&View"),tools=menuBar()->addMenu("&Analysis"),ex=menuBar()->addMenu("E&xport"),
+             help=menuBar()->addMenu("&Help");
+        toolbar=addToolBar("Mechanical design");toolbar->setMovable(false);toolbar->setFloatable(false);
+        toolbar->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);toolbar->setIconSize({24,24});
+        auto logo=text("");logo->setPixmap(windowIcon().pixmap(32,32));toolbar->addWidget(logo);
+        toolbar->addWidget(text("ZERIX","brand"));toolbar->addSeparator();
+        tool(f,"New","new","Ctrl+N",[this]{
+            bool ok=false;auto options=kinds();options.removeLast();
+            auto choice=QInputDialog::getItem(this,"New assembly","First component",options,0,false,&ok);
+            if(!ok)return;
+            auto c=preset(Kind(options.indexOf(choice)));
+            if(c.shape.kind==Kind::Sketch&&!editSketch(this,c.shape.points))return;
+            Assembly a;a.parts={c};replace(a);
+        },true);
+        tool(f,"Open","open","Ctrl+O",[this]{
+            auto p=QFileDialog::getOpenFileName(this,"Open design",{},"Zerix designs (*.zasm *.zirex *.step *.stp *.STEP *.STP)");
+            if(p.isEmpty())return;
+            if(p.endsWith(".zasm",Qt::CaseInsensitive)){auto next=loadAssembly(p);replace(next,p);}
+            else launchPart(p);
+        },true);
+        tool(f,"Save","save","Ctrl+S",[this]{save(false);},true);
+        tool(f,"Save as…","save","Ctrl+Shift+S",[this]{save(true);});
+        tool(f,"Rename assembly…","draw","",[this]{
+            if(!ready())return;bool ok=false;
+            auto n=QInputDialog::getText(this,"Assembly","Title",QLineEdit::Normal,data.title,&ok).trimmed();
+            if(ok&&!n.isEmpty()&&n.size()<=120){auto next=data;next.title=n;change(std::move(next),selected);}
+        });
+        f->addSeparator();
+        tool(f,"Twin gear drive","gear","",[this]{replace(driveDemo(),{},2);});
+        tool(f,"Flange coupling","hole","",[this]{replace(flangeDemo(),{},1);});
+        tool(f,"Part editor · .zirex","cube","Ctrl+P",[]{launchPart();});
+        tool(f,"Close","out","Ctrl+Q",[this]{close();});
+        toolbar->addSeparator();
+        undoAction=tool(e,"Undo","undo","Ctrl+Z",[this]{history(false);},true);
+        redoAction=tool(e,"Redo","redo","Ctrl+Y",[this]{history(true);},true);
+        tool(e,"Duplicate","new","Ctrl+D",[this]{duplicate();});
+        tool(e,"Remove component","out","Ctrl+Delete",[this]{removePart();});
+        toolbar->addSeparator();
+        for(int i=0;i<int(Kind::Step);++i)
+            tool(add,kinds()[i],QStringList{"cube","cyl","hole","bolt","bolt","gear","sketch","cyl"}[i],"",
+                 [this,i]{insert(Kind(i));});
+        add->addSeparator();
+        tool(add,"From STEP or .zirex…","open","Ctrl+I",[this]{insert(Kind::Step);});
+        auto menu=new QToolButton;menu->setText("Insert");menu->setIcon(art::icon("new"));menu->setMenu(add);
+        menu->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);menu->setIconSize({24,24});
+        menu->setPopupMode(QToolButton::InstantPopup);toolbar->addWidget(menu);
+        tool(e,"Sketch","sketch","",[this]{if(draft.shape.kind==Kind::Sketch)editProfile();else insert(Kind::Sketch);},true);
+        tool(e,"Move","axes","",[this]{tabs->setCurrentIndex(1);},true);
+        toolbar->addSeparator();
+        tool(v,"Fit","fit","F",[this]{view->fitAll();},true);
+        for(QString name:{"Iso","Front","Right","Top","Back","Bottom","Left"})
+            tool(v,name,"cube","",[this,name]{view->orient(name);});
+        toggle(v,"Wire","wire",[this](bool b){view->setWireframe(b);});
+        toggle(v,"Grid","grid",[this](bool b){view->setGrid(b);},false)->setChecked(true);
+        toggle(v,"Dimensions","dim",[this](bool b){view->setDimensions(b);},false);
+        toggle(v,"Perspective","cube",[this](bool b){view->setPerspective(b);},false);
+        isolate=toggle(v,"Isolate","cyl",[this](bool){showModel(model,data,true);});
+        toolbar->addSeparator();
+        toggle(tools,"Measure","measure",[this](bool b){view->setMeasure(b);message(b?"Pick two points on the displayed mesh.":"Measurement off");});
+        tool(tools,"Inspect","cross","",[this]{tabs->setCurrentIndex(2);},true);
+        spin=toggle(tools,"Motion","gear",[this](bool b){play(b);});
+        toolbar->addSeparator();
+        tool(ex,"STEP","out","Ctrl+E",[this]{exportAs("step");},true);
+        tool(ex,"GLB","cube","",[this]{exportAs("glb");});
+        tool(ex,"STL mesh","wire","",[this]{exportAs("stl");});
+        tool(ex,"Drawing","draw","",[this]{exportAs("svg");},true);
+        tool(ex,"BOM","grid","",[this]{exportAs("csv");},true);
+        tool(ex,"Selected component as STEP…","out","",[this]{
+            if(!ready())return;auto p=destination("step","Component");if(!p.isEmpty())writeStep(*model.world[selected],nativePath(p));});
+        tool(ex,"Viewport image…","render","",[this]{
+            auto p=destination("png","Viewport");if(!p.isEmpty()&&!view->grab().save(p))throw std::runtime_error("Image export failed.");});
+        tool(ex,"Blender scene…","cube","",[this]{studio("blend");});
+        tool(ex,"Render","render","",[this]{studio("png");},true);
+        tool(ex,"Choose Blender executable…","open","",[this]{chooseBlender();});
+        tool(help,"Assembly basics","measure","F1",[this]{QMessageBox::information(this,"Zerix 0.2   /   زریکس",
+            "Insert a part or a custom XY sketch. Pick a component to edit it.\n"
+            "Use Move to set a position or follow an earlier component.\n"
+            "Preview before applying. Ctrl+S saves the assembly as .zasm.\n\n"
+            "Inspect compares two solids. Explode and Section only change the view.\n"
+            "Motion previews two matching gears. It does not simulate forces.\n"
+            "Exports use the full assembly at its saved design positions.\n\n"
+            "File > Part editor opens the original .zirex environment.\n"
+            "Drag to orbit · Right drag to pan · Wheel to zoom · F to fit");});
+    }
+    QWidget* explorer(){
+        auto host=new QWidget;host->setObjectName("panel");auto l=column(host);host->setMinimumWidth(175);
+        l->addWidget(text("COMPONENTS","section"));
+        list->setRootIsDecorated(false);list->setHeaderHidden(true);list->setIconSize({15,15});
+        list->setIndentation(0);list->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);l->addWidget(list,1);
+        connect(list,&QTreeWidget::currentItemChanged,this,[this](QTreeWidgetItem* item){
+            if(!loading&&item)safe([&]{select(list->indexOfTopLevelItem(item));});
+        });
+        auto ops=row();ops->addWidget(button("Duplicate",[this]{duplicate();}));ops->addWidget(button("Remove",[this]{removePart();}));
+        l->addLayout(ops);l->addSpacing(8);l->addWidget(text("ASSEMBLY MASS","section"));l->addWidget(mass);l->addWidget(info);
+        return host;
+    }
+    QWidget* scene(){
+        auto host=new QWidget;auto l=column(host,0);l->setSpacing(0);
+        auto h=new QWidget;h->setObjectName("bar");auto line=row(h);line->setContentsMargins(12,7,10,7);
+        line->addWidget(title,1);title->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
+        auto orientation=new QComboBox;orientation->addItems({"View…","Iso","Front","Top","Right","Left","Back","Bottom"});
+        connect(orientation,&QComboBox::activated,this,[this,orientation](int i){if(i){view->orient(orientation->itemText(i));orientation->setCurrentIndex(0);}});
+        line->addWidget(stats);line->addWidget(orientation);l->addWidget(h);l->addWidget(view,1);
+        view->setDimensions(false);
+        view->onStatus=[this](QString s){message(s);};
+        view->onPick=[this](int face){
+            if(!face||busy)return;
+            for(int i=0;i<int(ranges.size());++i)if(face>=ranges[i].first&&face<=ranges[i].second){
+                safe([&]{select(i);});break;
+            }
+        };
+        auto dock=new QWidget;dock->setObjectName("dock");auto bottom=row(dock);bottom->setContentsMargins(12,9,12,9);
+        bottom->addWidget(text("Explode"));explode->setRange(0,60);bottom->addWidget(explode,1);
+        connect(explode,&QSlider::valueChanged,this,[this]{if(!loading)safe([&]{
+            if(pending){note("Apply or reset the edit first.",true);QSignalBlocker b(explode);explode->setValue(0);return;}
+            stopMotion();showModel(model,data,true);});});
+        bottom->addSpacing(12);section->addItems({"Section off","X cut","Y cut","Z cut"});bottom->addWidget(section);
+        slice->setRange(0,100);slice->setValue(50);bottom->addWidget(slice,1);bottom->addWidget(reverse);
+        auto update=[this]{
+            slice->setEnabled(section->currentIndex()!=0);reverse->setEnabled(slice->isEnabled());
+            view->setSection(section->currentIndex()-1,slice->value()/100.,reverse->isChecked());};
+        connect(section,&QComboBox::currentIndexChanged,this,update);connect(slice,&QSlider::valueChanged,this,update);
+        connect(reverse,&QCheckBox::toggled,this,update);update();l->addWidget(dock);return host;
+    }
+    QWidget* properties(){
+        auto host=new QWidget;host->setObjectName("panel");host->setMinimumWidth(265);auto l=column(host);
+        l->addWidget(type);l->addWidget(tabs,1);tabs->setDocumentMode(true);
+        hint->setWordWrap(true);hint->setMinimumHeight(52);l->addWidget(hint);
+        auto r=row();applyButton->setObjectName("primary");
+        for(auto b:{resetButton,previewButton,applyButton})r->addWidget(b);
+        connect(applyButton,&QPushButton::clicked,this,[this]{safe([this]{apply();});});
+        connect(previewButton,&QPushButton::clicked,this,[this]{safe([this]{preview();});});
+        connect(resetButton,&QPushButton::clicked,this,[this]{safe([this]{refresh();});});
+        l->addLayout(r);return host;
+    }
+    QFormLayout* page(QString name){
+        auto scroll=new QScrollArea;scroll->setWidgetResizable(true);scroll->setFrameShape(QFrame::NoFrame);
+        auto content=new QWidget;content->setObjectName("sidebody");auto form=new QFormLayout(content);
+        form->setContentsMargins(3,10,5,8);form->setHorizontalSpacing(8);form->setVerticalSpacing(7);
+        form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
+        scroll->setWidget(content);tabs->addTab(scroll,name);return form;
+    }
+    void changeField(){
+        if(loading)return;
+        if(!pending){
+            stopMotion();QSignalBlocker block(explode);explode->setValue(0);
+            pending=true;buttons();
+        }
+        showModel(model,data);
+        note("Preview the edited solid or apply the change.");
+    }
+    template<typename T>void field(QFormLayout* form,QString label,T& value,double low=0,double high=10000){
+        auto b=new QDoubleSpinBox;b->setDecimals(std::is_same_v<T,int>?0:4);b->setRange(low,high);b->setValue(value);
+        b->setKeyboardTracking(false);b->setMinimumWidth(80);b->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Fixed);
+        connect(b,&QDoubleSpinBox::valueChanged,this,[this,ptr=&value](double n){*ptr=T(n);changeField();});
+        form->addRow(label,b);
+    }
+    void panel(){
+        int tab=std::max(0,tabs->currentIndex());
+        while(tabs->count()){auto w=tabs->widget(0);tabs->removeTab(0);w->deleteLater();}
+        auto& f=draft.shape;type->setText(QString("%1    /    %2").arg(selected+1,2,10,QChar('0')).arg(kinds().value(int(f.kind)).toUpper()));
+        auto design=page("Design");auto name=new QLineEdit(draft.name);name->setMaxLength(120);
+        connect(name,&QLineEdit::textEdited,this,[this](QString v){draft.name=v;changeField();});
+        design->addRow(name);
+        design->addRow(text("DIMENSIONS   /   mm","section"));
+        auto drill=[&]{field(design,"Hole Ø",f.diameter);field(design,"Circle Ø",f.pitch);};
+        switch(f.kind){
+        case Kind::Plate:
+            field(design,"Length",f.length);field(design,"Width",f.width);field(design,"Height",f.height);
+            field(design,"Corner R",f.fillet);field(design,"Holes",f.count,0,64);field(design,"Hole Ø",f.diameter);field(design,"Pitch",f.pitch);break;
+        case Kind::Cylinder:case Kind::Shaft:case Kind::Flange:
+            field(design,"Outer Ø",f.length);field(design,"Height",f.height);field(design,"Bore Ø",f.bore);
+            if(f.kind!=Kind::Cylinder){field(design,"Hub Ø",f.hub);field(design,"Hub height",f.rise);}
+            if(f.kind==Kind::Flange){field(design,"Holes",f.count,0,64);drill();}break;
+        case Kind::Bolt:
+            field(design,"Shank Ø",f.length);field(design,"Length",f.height);field(design,"Head AF",f.hub);field(design,"Head height",f.rise);break;
+        case Kind::Nut:
+            field(design,"Across flats",f.length);field(design,"Bore Ø",f.bore);field(design,"Height",f.height);break;
+        case Kind::Gear:
+            field(design,"Teeth",f.count,12,96);field(design,"Module",f.module,.1,50);field(design,"Face width",f.height);
+            field(design,"Bore Ø",f.bore);field(design,"Web holes",f.webHoles,0,64);drill();
+            design->addRow(text(QString("Pitch Ø %1 mm    /    20°").arg(fmt(f.count*f.module)),"muted"));break;
+        case Kind::Sketch:
+            field(design,"Height",f.height);
+            design->addRow(button("Edit XY profile…",[this]{editProfile();}));break;
+        case Kind::Step:design->addRow(text("Imported solid  /  STEP","muted"));break;
+        }
+        design->addRow(text("MATERIAL","section"));
+        auto colors=row();
+        auto swatch=button("Finish…",[this]{
+            auto next=QColorDialog::getColor(QColor::fromRgb(draft.rgb),this,"Choose finish");
+            if(next.isValid()){draft.rgb=next.rgb()&0xffffff;changeField();panel();preview();}});
+        auto icon=text("");icon->setStyleSheet("background:"+QColor::fromRgb(draft.rgb).name()+";border-radius:4px;");icon->setFixedSize(26,26);
+        colors->addWidget(icon);colors->addWidget(swatch);design->addRow(colors);
+        field(design,"g/cm³",draft.density,.001,30);
+        auto move=page("Position");
+        auto parent=new QComboBox;parent->addItem("World origin");
+        for(int i=0;i<selected;++i)parent->addItem(numbered(data.parts[i],i));
+        parent->setCurrentIndex(draft.parent+1);parent->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Fixed);
+        move->addRow(text("ATTACH TO","section"));move->addRow(parent);
+        auto mate=new QComboBox;mate->addItems({"Local origin","Stack on top","Flange hole"});mate->setCurrentIndex(draft.mate);
+        mate->setEnabled(draft.parent>=0);move->addRow(mate);
+        auto index=new QSpinBox;index->setRange(1,64);index->setValue(draft.hole+1);index->setEnabled(draft.mate==2);move->addRow("Hole number",index);
+        connect(parent,&QComboBox::currentIndexChanged,this,[this,mate](int i){
+            draft.parent=i-1;mate->setEnabled(i!=0);if(!i)mate->setCurrentIndex(0);changeField();});
+        connect(mate,&QComboBox::currentIndexChanged,this,[this,index](int i){
+            draft.mate=i;index->setEnabled(i==2);changeField();});
+        connect(index,&QSpinBox::valueChanged,this,[this](int i){draft.hole=i-1;changeField();});
+        move->addRow(text("OFFSET   /   mm","section"));
+        field(move,"X",draft.offset.x,-1e6,1e6);field(move,"Y",draft.offset.y,-1e6,1e6);field(move,"Z",draft.offset.z,-1e6,1e6);
+        move->addRow(text("ROTATION   /   degrees","section"));
+        field(move,"X",draft.angles.x,-1e6,1e6);field(move,"Y",draft.angles.y,-1e6,1e6);field(move,"Z",draft.angles.z,-1e6,1e6);
+        auto analysis=page("Inspect");analysis->addRow(text("COMPARE WITH","section"));
+        second=new QComboBox;
+        for(int i=0;i<int(data.parts.size());++i)if(i!=selected)second->addItem(numbered(data.parts[i],i),i);
+        second->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Fixed);analysis->addRow(second);
+        if(f.kind==Kind::Gear)for(int j=0;j<second->count();++j)
+            if(data.parts[second->itemData(j).toInt()].shape.kind==Kind::Gear){second->setCurrentIndex(j);break;}
+        auto test=button("Check gap or interference",[this]{inspect();});test->setObjectName("primary");analysis->addRow(test);
+        checkResult=text("Select two different solids.","muted");checkResult->setWordWrap(true);analysis->addRow(checkResult);
+        connect(second,&QComboBox::currentIndexChanged,this,[this]{checkResult->setText("Ready to check the selected pair.");});
+        analysis->addRow(text("BOOLEAN OUTPUT   /   STEP","section"));
+        auto tip=text("A is the selected component. B is the comparison. Save a separate result and keep both sources.","muted");tip->setWordWrap(true);analysis->addRow(tip);
+        for(auto op:QStringList{"Cut   A − B","Fuse   A ∪ B","Common   A ∩ B"})
+            analysis->addRow(button(op,[this,op]{booleanOut(op.section(' ',0,0).toLower());}));
+        auto item=model.world[selected];
+        analysis->addRow(text("SELECTED COMPONENT","section"));
+        analysis->addRow(text(fmt(item->volume)+" mm³\n"+fmt(item->area)+" mm²\n"+fmt(item->volume*draft.density/1000.)+" g","stat"));
+        tabs->setCurrentIndex(tab);
+    }
+    void buttons(){
+        for(auto b:{resetButton,previewButton,applyButton})b->setEnabled(pending);
+        undoAction->setEnabled(!undoStack.empty()&&!pending);redoAction->setEnabled(!redoStack.empty()&&!pending);
+    }
+    void showModel(const Build& b,const Assembly& a,bool fit=false){
+        auto parts=explode->value()?exploded(b,explode->value()):std::vector<Geometry>{};
+        std::vector<const Geometry*> list;
+        std::vector<QColor> colors;
+        ranges.assign(a.parts.size(),{0,0});int face=1;
+        for(int i=0;i<int(a.parts.size());++i){
+            if(isolate->isChecked()&&selected!=i)continue;
+            auto& g=parts.empty()?*b.world[i]:parts[i];
+            list.push_back(&g);
+            colors.insert(colors.end(),g.faces,QColor::fromRgb(a.parts[i].rgb));
+            ranges[i]={face,face+g.faces-1};face+=g.faces;
+        }
+        auto g=std::make_shared<Geometry>(compound(list));
+        view->setGeometryData(g,fit);view->setFaceColors(colors);
+        if(!isolate->isChecked()&&!motion.isActive())view->setHighlight(ranges[selected].first,ranges[selected].second);
+        stats->setText(QString("%1 parts   /   %2 faces").arg(list.size()).arg(g->faces));
+        mass->setText(fmt(b.mass)+" g");
+        info->setText(QString("%1 components   /   %2 solids").arg(a.parts.size()).arg(g->solids));
+    }
+    void refresh(bool fit=false){
+        loading=true;
+        selected=std::clamp(selected,0,int(data.parts.size())-1);
+        pending=false;draft=data.parts[selected];
+        list->clear();
+        for(int i=0;i<int(data.parts.size());++i){
+            auto& c=data.parts[i];QPixmap swatch(14,14);swatch.fill(Qt::transparent);
+            QPainter p(&swatch);p.setPen(QColor::fromRgb(c.rgb).darker(120));p.setBrush(QColor::fromRgb(c.rgb));p.drawRoundedRect(1,1,12,12,3,3);p.end();
+            auto item=new QTreeWidgetItem(list);item->setIcon(0,QIcon(swatch));item->setText(0,numbered(c,i));
+            item->setToolTip(0,kinds()[int(c.shape.kind)]+(c.parent<0?" • World":QString(" • Parent %1").arg(c.parent+1)));
+        }
+        list->setCurrentItem(list->topLevelItem(selected));
+        panel();buttons();loading=false;
+        title->setText(data.title+(id==checkpoint?"":" *"));setWindowTitle(title->text()+"   —   Zerix  /  Assembly  •  زریکس");
+        showModel(model,data,fit);
+        note("Edit a dimension, then preview or apply.");
+        message("Drag to orbit   /   Right drag to pan   /   Wheel to zoom   /   F to fit");
+    }
+    void resetCameraModes(){
+        QSignalBlocker ex(explode),iso(isolate);explode->setValue(0);isolate->setChecked(false);section->setCurrentIndex(0);
+    }
+    void select(int i){
+        if(i==selected)return;
+        if(!ready()){QSignalBlocker block(list);list->setCurrentItem(list->topLevelItem(selected));return;}
+        selected=i;
+        QSignalBlocker block(list);list->setCurrentItem(list->topLevelItem(i));
+        draft=data.parts[i];panel();
+        if(isolate->isChecked())showModel(model,data,true);
+        else view->setHighlight(ranges[i].first,ranges[i].second);
+        note("Edit a dimension, then preview or apply.");
+    }
+    bool ready(){
+        stopMotion();
+        if(!pending)return true;
+        note("Apply or reset your current edit first.",true);return false;
+    }
+    void change(Assembly next,int item,bool fit=false){
+        auto result=rebuild(next,&model);
+        if(undoStack.size()>=48)undoStack.erase(undoStack.begin());
+        undoStack.push_back({std::move(data),selected,id});redoStack.clear();
+        model=std::move(result);data=std::move(next);id=++serial;selected=item;
+        refresh(fit);
+    }
+    void history(bool redo){
+        if(!ready())return;
+        auto& from=redo?redoStack:undoStack;auto& to=redo?undoStack:redoStack;
+        if(from.empty())return;
+        auto b=rebuild(from.back().data,&model);
+        to.push_back({std::move(data),selected,id});
+        auto next=std::move(from.back());from.pop_back();
+        data=std::move(next.data);selected=next.selection;id=next.id;model=std::move(b);refresh(true);
+    }
+    void editProfile(){
+        if(editSketch(this,draft.shape.points)){changeField();preview();}
+    }
+    void apply(){
+        if(!pending)return;
+        auto next=data;next.parts[selected]=draft;
+        change(std::move(next),selected);
+        note("Edit applied. Save to keep the new assembly.");
+    }
+    void preview(){
+        if(!pending)return;
+        auto next=data;next.parts[selected]=draft;
+        try{
+            auto b=rebuild(next,&model);
+            showModel(b,next);
+            note(QString("Preview   /   Mass %1 → %2 g").arg(fmt(model.mass),fmt(b.mass)));
+        }catch(...){showModel(model,data);throw;}
+    }
+    void insert(Kind k){
+        if(!ready())return;
+        Component c=preset(k);
+        if(k==Kind::Step){
+            auto path=QFileDialog::getOpenFileName(this,"Insert component",{},"STEP or Zerix (*.zirex *.step *.stp *.STEP *.STP)");
+            if(path.isEmpty())return;
+            c=path.endsWith(".zirex",Qt::CaseInsensitive)?fromProject(path):embedStep(path);
+        }
+        if(k==Kind::Sketch&&!editSketch(this,c.shape.points))return;
+        if(k!=Kind::Step){c.parent=selected;c.mate=1;}
+        auto next=data;next.parts.push_back(c);int i=int(next.parts.size())-1;
+        change(std::move(next),i,true);tabs->setCurrentIndex(0);
+    }
+    void duplicate(){
+        if(!ready())return;
+        auto next=data;auto c=data.parts[selected];auto g=model.local[selected];
+        c.offset.x+=g->high.x-g->low.x+4;
+        next.parts.push_back(c);int i=int(next.parts.size())-1;
+        change(std::move(next),i,true);tabs->setCurrentIndex(1);
+    }
+    void removePart(){
+        if(!ready())return;
+        if(data.parts.size()<2)throw std::runtime_error("Keep at least one component.");
+        auto next=data;
+        for(auto& c:next.parts){
+            if(c.parent==selected)throw std::runtime_error("Reattach dependent components before removal.");
+            if(c.parent>selected)--c.parent;
+        }
+        next.parts.erase(next.parts.begin()+selected);
+        change(std::move(next),std::min(selected,int(data.parts.size())-2),true);
+    }
+    // Keep expensive kernel operations out of the editor process. The worker
+    // receives a snapshot of the applied document, never the user's own path.
+    QJsonObject runAnalysis(const QString& op={},const QString& out={}){
+        if(!second->count())throw std::runtime_error("Insert another component first.");
+        QTemporaryDir tmp;
+        if(!tmp.isValid())throw std::runtime_error("Temporary folder unavailable.");
+        QString input=tmp.filePath("assembly.zasm"),result=tmp.filePath("output.step");
+        saveAssembly(data,input);
+        auto exe=QCoreApplication::applicationDirPath()+"/zerix-cli";
+#ifdef _WIN32
+        exe+=".exe";
+#endif
+        QStringList args{"assembly",op.isEmpty()?"pair":"boolean",input,
+                         QString::number(selected+1),QString::number(second->currentData().toInt()+1)};
+        if(!op.isEmpty())args<<op<<result;
+        QProgressDialog task(op.isEmpty()?"Checking the selected solids…":"Building the Boolean result…","Cancel",0,0,this);
+        task.setWindowModality(Qt::ApplicationModal);task.setMinimumDuration(300);task.setWindowTitle("Zerix");
+        task.setAutoClose(false);task.setValue(0);
+        QProcess worker;worker.setStandardInputFile(QProcess::nullDevice());
+        QScopedValueRollback<bool> lock(busy,true);
+        worker.start(exe,args);
+        if(!worker.waitForStarted(8000))throw std::runtime_error("Keep zerix-cli beside the editor.");
+        while(worker.state()!=QProcess::NotRunning){
+            worker.waitForFinished(50);qApp->processEvents();
+            if(task.wasCanceled()){
+                worker.kill();worker.waitForFinished(3000);note("Operation cancelled.");return {};
+            }
+        }
+        auto reply=QJsonDocument::fromJson(worker.readAllStandardOutput()).object();
+        if(worker.exitStatus()!=QProcess::NormalExit||worker.exitCode()!=0||!reply["ok"].toBool()){
+            throw std::runtime_error(reply["error"].toString("Geometry analysis failed. The assembly was kept intact.").toStdString());
+        }
+        if(!op.isEmpty()){
+            QFile source(result);QSaveFile target(out);
+            if(!source.open(QIODevice::ReadOnly)||!source.size()||!target.open(QIODevice::WriteOnly))
+                throw std::runtime_error("Cannot save the resulting solid.");
+            while(!source.atEnd()){
+                auto block=source.read(1024*1024);
+                if(block.isEmpty()||target.write(block)!=block.size())throw std::runtime_error("Incomplete STEP output.");
+            }
+            if(target.pos()!=source.size()||!target.commit())throw std::runtime_error("Could not finish saving the result.");
+        }
+        return reply;
+    }
+    void inspect(){
+        if(!ready())return;
+        checkResult->setText("Checking both solids…");checkResult->repaint();
+        try{
+            auto c=runAnalysis();
+            if(c.isEmpty()){checkResult->setText("Cancelled.");return;}
+            checkResult->setText(c["state"].toString()+"\nGap  "+fmt(c["gapMm"].toDouble(),6)+
+                                 " mm\nOverlap  "+fmt(c["overlapMm3"].toDouble(),6)+" mm³");
+            note("Measured on the full assembled solids.");
+        }catch(...){checkResult->setText("Comparison failed.");throw;}
+    }
+    void booleanOut(const QString& op){
+        if(!ready())return;
+        if(!second->count())throw std::runtime_error("Insert another component first.");
+        auto p=destination("step",op);if(p.isEmpty())return;
+        auto r=runAnalysis(op,p);if(!r.isEmpty())
+            note(QString("Saved %1 solid(s), %2 mm³").arg(r["solids"].toInt()).arg(fmt(r["volumeMm3"].toDouble())));
+    }
+    QString destination(QString ext,QString purpose){
+        QFileDialog dialog(this,purpose);dialog.setAcceptMode(QFileDialog::AcceptSave);
+        dialog.setDefaultSuffix(ext);dialog.setNameFilter(purpose+" (*."+ext+")");
+        dialog.selectFile((file.isEmpty()?QString("Assembly"):QFileInfo(file).completeBaseName())+"."+ext);
+        if(dialog.exec()!=QDialog::Accepted)return {};
+        auto p=dialog.selectedFiles().first();
+        if(QFileInfo(p).suffix().toLower()!=ext)throw std::runtime_error("Use the requested file extension.");
+        return p;
+    }
+    void exportAs(QString ext){
+        if(!ready())return;
+        auto p=destination(ext,ext.toUpper()+" export");if(p.isEmpty())return;
+        outputAssembly(data,model,p);message("Exported complete assembly to "+p);
+    }
+    bool save(bool rename){
+        if(!ready())return false;
+        auto p=rename||file.isEmpty()?destination("zasm","Zerix assembly"):file;if(p.isEmpty())return false;
+        saveAssembly(data,p);file=p;checkpoint=id;refresh();message("Saved "+file);return true;
+    }
+    bool mayLeave(){
+        if(busy)return false;
+        stopMotion();
+        if(pending){
+            if(QMessageBox::question(this,"Unapplied edit","Discard this edit?",QMessageBox::Discard|QMessageBox::Cancel,QMessageBox::Cancel)!=QMessageBox::Discard)return false;
+            refresh();
+        }
+        if(id==checkpoint)return true;
+        auto answer=QMessageBox::question(this,"Unsaved assembly","Save this assembly before leaving?",
+            QMessageBox::Save|QMessageBox::Discard|QMessageBox::Cancel,QMessageBox::Save);
+        return answer==QMessageBox::Discard||(answer==QMessageBox::Save&&save(false));
+    }
+    void replace(Assembly a,QString path={},int selection=0){
+        if(!mayLeave())return;
+        auto b=rebuild(a,&model);model=std::move(b);data=std::move(a);
+        undoStack.clear();redoStack.clear();selected=selection;id=checkpoint=++serial;file=path;
+        resetCameraModes();tabs->setCurrentIndex(0);refresh(true);view->orient("Iso");
+    }
+    void stopMotion(){if(spin&&spin->isChecked())spin->setChecked(false);}
+    void play(bool on){
+        if(!on){motion.stop();showModel(model,data);message("Motion stopped. Original positions restored.");return;}
+        auto stop=[&](QString why){QSignalBlocker block(spin);spin->setChecked(false);note(why,true);};
+        if(pending){stop("Apply or reset the edit first.");return;}
+        if(explode->value()){stop("Return Explode to zero for the motion preview.");return;}
+        driveA=driveB=-1;
+        for(int i=0;i<int(data.parts.size());++i)if(data.parts[i].shape.kind==Kind::Gear){
+            if(driveA<0)driveA=i;else{driveB=i;break;}}
+        if(driveB<0){stop("Insert two gears to preview their ratio.");return;}
+        auto& a=data.parts[driveA].shape;auto& b=data.parts[driveB].shape;
+        auto& p=model.poses[driveA];auto& q=model.poses[driveB];
+        double d=std::hypot(p.origin.x-q.origin.x,p.origin.y-q.origin.y);
+        if(std::abs(a.module-b.module)>1e-6||std::abs(d-a.module*(a.count+b.count)/2.)>.01||
+            p.rotation[8]<.999999||q.rotation[8]<.999999||
+            p.origin.z+a.height<=q.origin.z||q.origin.z+b.height<=p.origin.z){
+            stop("Match gear modules, parallel Z axes and pitch circles first.");return;
+        }
+        phase=0;motion.start(70);
+        message(QString("Gear ratio  %1 : %2    /    Kinematic preview only. Click Motion to stop.").arg(a.count).arg(b.count));
+    }
+    void advance(){
+        phase=std::fmod(phase+2.,360.*data.parts[driveB].shape.count);
+        Build b=model;
+        for(int i:{driveA,driveB}){
+            double angle=i==driveA?phase:-phase*data.parts[driveA].shape.count/data.parts[driveB].shape.count;
+            Pose p=model.poses[i];auto& m=p.rotation;
+            double r=angle*std::numbers::pi/180.;
+            for(int j:{0,3,6}){double a=m[j],b0=m[j+1];m[j]=a*std::cos(r)+b0*std::sin(r);m[j+1]=b0*std::cos(r)-a*std::sin(r);}
+            b.world[i]=std::make_shared<Geometry>(placed(*b.local[i],p));
+        }
+        showModel(b,data);
+    }
+    QString chooseBlender(){
+        auto p=QFileDialog::getOpenFileName(this,"Select installed Blender",{},
+#ifdef _WIN32
+            "Blender (blender.exe)"
+#else
+            "Blender (blender)"
+#endif
+        );
+        if(!p.isEmpty())QSettings().setValue("studio/executable",p);
+        return p;
+    }
+    void studio(QString ext){
+        if(!ready())return;
+        auto exe=QSettings().value("studio/executable").toString();
+        if(exe.isEmpty()||!QFileInfo::exists(exe))exe=chooseBlender();if(exe.isEmpty())return;
+        auto out=destination(ext,"Blender "+ext.toUpper());if(out.isEmpty())return;
+        QTemporaryDir tmp;if(!tmp.isValid())throw std::runtime_error("Temporary folder unavailable.");
+        auto src=tmp.filePath("assembly.glb");outputAssembly(data,model,src);
+        auto script=QCoreApplication::applicationDirPath()+"/services/blender/assembly.py";
+        if(!QFileInfo::exists(script))throw std::runtime_error("Install the Blender worker beside Zerix.");
+        QProgressDialog task("Building your Blender scene…","Cancel",0,0,this);
+        task.setWindowModality(Qt::ApplicationModal);task.setMinimumDuration(0);
+        QProcess process;process.setProcessChannelMode(QProcess::MergedChannels);
+        busy=true;
+        process.start(exe,{"--background","--factory-startup","--disable-autoexec","--python-exit-code","1",
+                           "--python",script,"--","--input",src,"--output",out});
+        bool started=process.waitForStarted(8000);
+        while(started&&process.state()!=QProcess::NotRunning){
+            process.waitForFinished(80);qApp->processEvents();
+            if(task.wasCanceled()){process.kill();process.waitForFinished();break;}
+        }
+        busy=false;
+        if(task.wasCanceled()){message("Render cancelled.");return;}
+        if(!started||process.exitCode()!=0||process.exitStatus()!=QProcess::NormalExit||!QFileInfo::exists(out))
+            throw std::runtime_error("Blender export failed. "+process.readAll().right(500).toStdString());
+        message("Saved "+out);
+    }
+public:
+    explicit Studio(const QString& path){
+        setWindowIcon(QIcon(QCoreApplication::applicationDirPath()+"/assets/zerix.png"));
+        resize(1440,880);setMinimumSize(900,620);
+        commands();
+        auto host=new QWidget;setCentralWidget(host);auto l=column(host,0);l->setSpacing(0);
+        auto split=new QSplitter;split->setChildrenCollapsible(false);split->setHandleWidth(1);
+        split->addWidget(explorer());split->addWidget(scene());split->addWidget(properties());
+        split->setStretchFactor(0,0);split->setStretchFactor(1,1);split->setStretchFactor(2,0);
+        split->setSizes({235,906,297});l->addWidget(split,1);
+        status->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
+        auto footer=row();footer->setSpacing(0);footer->addWidget(status,1);footer->addWidget(text("ASSEMBLY    /    mm    /    0.2","status"));
+        l->addLayout(footer);
+        connect(&motion,&QTimer::timeout,this,[this]{try{advance();}catch(const std::exception& e){stopMotion();note(e.what(),true);}});
+        if(path.isEmpty())replace(driveDemo(),{},2);else replace(loadAssembly(path),path);
+        QTimer::singleShot(0,this,[this]{view->fitAll();});
+    }
+    void closeEvent(QCloseEvent* ev)override{
+        try{if(mayLeave())ev->accept();else ev->ignore();}
+        catch(const std::exception& e){note(e.what(),true);ev->ignore();}
+    }
+    void test(){
+        auto ensure=[](bool b){if(!b)throw std::runtime_error("Assembly UI validation failed.");};
+        ensure(data.parts.size()==15&&model.world.size()==15&&selected==2);
+        spin->setChecked(true);ensure(motion.isActive());advance();stopMotion();
+        section->setCurrentIndex(1);explode->setValue(12);
+        ensure(!view->grab().isNull());explode->setValue(0);section->setCurrentIndex(0);
+        duplicate();ensure(data.parts.size()==16);history(false);ensure(data.parts.size()==15);
+        history(true);ensure(data.parts.size()==16);removePart();ensure(data.parts.size()==15);
+        select(0);auto z=model.poses[1].origin.z;draft.shape.height+=4;changeField();preview();
+        ensure(model.poses[1].origin.z==z);apply();ensure(std::abs(model.poses[1].origin.z-z-4)<1.e-6);
+        history(false);ensure(std::abs(model.poses[1].origin.z-z)<1.e-6);
+        QTemporaryDir dir;file=dir.filePath("drive.zasm");ensure(save(false));
+        replace(loadAssembly(file),file);ensure(model.world.size()==15);
+        replace(flangeDemo(),{},1);select(3);tabs->setCurrentIndex(2);inspect();
+        ensure(checkResult->text().startsWith("Clearance"));
+        Assembly pair;pair.parts={preset(Kind::Plate),preset(Kind::Plate)};
+        pair.parts[0].shape.fillet=pair.parts[1].shape.fillet=0;pair.parts[1].offset.x=60;
+        replace(pair);
+        auto dest=dir.filePath("cut.step");auto output=runAnalysis("cut",dest);
+        ensure(std::abs(output["volumeMm3"].toDouble()-30000)<1.e-6&&QFileInfo(dest).size()>100);
+        testSketchPad();
+    }
+};
+}
+QMainWindow* assemblyWindow(const QString& path){return new Studio(path);}
+void testAssemblyWindow(){Studio w({});w.show();qApp->processEvents();w.test();}
+}

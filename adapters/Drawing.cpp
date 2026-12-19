@@ -171,7 +171,7 @@ text { font-family: 'Segoe UI', sans-serif; font-size: 3.2px; fill: #183143 }
     s.rect(10,9,277,192,"frame");
     s.line(10,25,287,25,"frame"); s.line(10,174,287,174,"frame");
     s.line(209,25,209,201,"frame");
-    s.label(16,19.5,"ZIREX","brand");
+    s.label(16,19.5,"ZERIX","brand");
     s.label(51,19,"PART DESIGN   /   ORTHOGRAPHIC VIEWS","small");
     s.label(281,19,"A4    /    01","value","end");
     s.top(shape,x,y,k);

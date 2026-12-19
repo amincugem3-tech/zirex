@@ -1,4 +1,4 @@
-"""One-shot Zirex product visualization worker. Run inside a fresh Blender process."""
+"""One-shot Zerix product visualization worker. Run inside a fresh Blender process."""
 
 import argparse
 import math
@@ -59,8 +59,8 @@ def import_part(source, color):
     obj = bpy.context.active_object
     if "FINISHED" not in status or not obj or obj.type != "MESH" or not obj.data.polygons:
         raise ValueError("No usable mesh in STL")
-    obj.name = "Zirex Part"
-    obj.data.name = "Zirex triangulated surface"
+    obj.name = "Zerix Part"
+    obj.data.name = "Zerix triangulated surface"
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     bpy.ops.object.shade_smooth_by_angle(angle=math.radians(35))
     obj.data.materials.append(material("Anodized finish", color, .57, .29))
@@ -133,7 +133,7 @@ def setup_studio(part):
 
     camera_data = bpy.data.cameras.new("Product orthographic")
     camera_data.type = 'ORTHO'
-    camera = bpy.data.objects.new("Zirex camera", camera_data)
+    camera = bpy.data.objects.new("Zerix camera", camera_data)
     scene.collection.objects.link(camera)
     camera.location = center + Vector((1.7, -2.7, 2.3)) * span
     aim(camera, center)

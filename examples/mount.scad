@@ -1,4 +1,4 @@
-// Zirex | Standalone parametric part in millimetres
+// Zerix | Standalone parametric part in millimetres
 // Edit with the OpenSCAD Customizer or override parameters with -D.
 
 /* [Body] */

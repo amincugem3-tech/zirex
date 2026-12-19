@@ -74,8 +74,8 @@ void validate(const Mesh& mesh) {
 QByteArray modelXml(const Mesh& mesh) {
     QByteArray xml = R"(<?xml version="1.0" encoding="UTF-8"?>
 <model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">
-<metadata name="Application">Zirex</metadata>
-<resources><object id="1" type="model" name="Zirex Part"><mesh><vertices>
+<metadata name="Application">Zerix</metadata>
+<resources><object id="1" type="model" name="Zerix Part"><mesh><vertices>
 )";
     for (auto v : mesh.points)
         xml += "<vertex x=\"" + QByteArray::number(v.x,'f',7) + "\" y=\"" +

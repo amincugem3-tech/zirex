@@ -1,0 +1,531 @@
+{
+    "parts": [
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 0,
+            "name": "Bed plate",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": -1,
+            "rgb": "345975",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 12,
+                "height": 10,
+                "hub": 35,
+                "kind": "Plate",
+                "length": 147,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 96
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 1,
+            "name": "Wheel spacer",
+            "offset": [
+                -20.4,
+                0,
+                0
+            ],
+            "parent": 0,
+            "rgb": "94a9bb",
+            "shape": {
+                "bore": 14.2,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 5,
+                "hub": 35,
+                "kind": "Cylinder",
+                "length": 52,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 1,
+            "name": "Gear · 30T",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 1,
+            "rgb": "d89336",
+            "shape": {
+                "bore": 14.2,
+                "count": 30,
+                "diameter": 10,
+                "fillet": 0,
+                "height": 13,
+                "hub": 35,
+                "kind": "Gear",
+                "length": 80,
+                "module": 2.25,
+                "pitch": 42,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 6,
+                "width": 50
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                30
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 0,
+            "name": "Wheel axle",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 1,
+            "rgb": "bac8d0",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 18.5,
+                "hub": 19,
+                "kind": "Bolt",
+                "length": 14,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 5,
+                "webHoles": 0,
+                "width": 50
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 1,
+            "name": "Pinion spacer",
+            "offset": [
+                33.6,
+                0,
+                0
+            ],
+            "parent": 0,
+            "rgb": "94a9bb",
+            "shape": {
+                "bore": 14.2,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 5,
+                "hub": 35,
+                "kind": "Cylinder",
+                "length": 32,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                10
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 1,
+            "name": "Pinion · 18T",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 4,
+            "rgb": "638da5",
+            "shape": {
+                "bore": 14.2,
+                "count": 18,
+                "diameter": 6,
+                "fillet": 0,
+                "height": 13,
+                "hub": 35,
+                "kind": "Gear",
+                "length": 80,
+                "module": 2.25,
+                "pitch": 30,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                30
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 0,
+            "name": "Pinion axle",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 4,
+            "rgb": "bac8d0",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 18.5,
+                "hub": 19,
+                "kind": "Bolt",
+                "length": 14,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 5,
+                "webHoles": 0,
+                "width": 50
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 1,
+            "name": "Mount washer",
+            "offset": [
+                -61,
+                -36,
+                0
+            ],
+            "parent": 0,
+            "rgb": "1d333e",
+            "shape": {
+                "bore": 8.2,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 2,
+                "hub": 35,
+                "kind": "Cylinder",
+                "length": 15,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                15
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 0,
+            "name": "M8 fixing",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 7,
+            "rgb": "b3c5d1",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 2,
+                "hub": 12,
+                "kind": "Bolt",
+                "length": 8,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 4,
+                "webHoles": 0,
+                "width": 50
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 1,
+            "name": "Mount washer",
+            "offset": [
+                -61,
+                36,
+                0
+            ],
+            "parent": 0,
+            "rgb": "1d333e",
+            "shape": {
+                "bore": 8.2,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 2,
+                "hub": 35,
+                "kind": "Cylinder",
+                "length": 15,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                15
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 0,
+            "name": "M8 fixing",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 9,
+            "rgb": "b3c5d1",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 2,
+                "hub": 12,
+                "kind": "Bolt",
+                "length": 8,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 4,
+                "webHoles": 0,
+                "width": 50
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 1,
+            "name": "Mount washer",
+            "offset": [
+                61,
+                -36,
+                0
+            ],
+            "parent": 0,
+            "rgb": "1d333e",
+            "shape": {
+                "bore": 8.2,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 2,
+                "hub": 35,
+                "kind": "Cylinder",
+                "length": 15,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                15
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 0,
+            "name": "M8 fixing",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 11,
+            "rgb": "b3c5d1",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 2,
+                "hub": 12,
+                "kind": "Bolt",
+                "length": 8,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 4,
+                "webHoles": 0,
+                "width": 50
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 1,
+            "name": "Mount washer",
+            "offset": [
+                61,
+                36,
+                0
+            ],
+            "parent": 0,
+            "rgb": "1d333e",
+            "shape": {
+                "bore": 8.2,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 2,
+                "hub": 35,
+                "kind": "Cylinder",
+                "length": 15,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                15
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 0,
+            "name": "M8 fixing",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 13,
+            "rgb": "b3c5d1",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 2,
+                "hub": 12,
+                "kind": "Bolt",
+                "length": 8,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 4,
+                "webHoles": 0,
+                "width": 50
+            }
+        }
+    ],
+    "schema": "zirex.assembly/1",
+    "title": "Twin gear drive"
+}

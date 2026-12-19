@@ -97,20 +97,32 @@ std::vector<Normals> smoothNormals(const Geometry& g) {
 }
 
 double light(Vec n,const Camera& cam) {
-    // Broad studio light, a cool upward fill and a narrow highlight.
+    // Two broad strip lights, an overhead key and a narrow grazing reflection.
     const double x=dot(n,cam.right), y=dot(n,cam.up), z=dot(n,cam.eye);
-    double key=std::max(0.,-.52*x+.76*y+.39*z);
-    double specular=std::pow(std::max(0.,-.38*x+.46*y+.8*z),22);
-    return .42+.57*key+.11*std::max(0.,n.z)+.31*specular+.1*std::abs(x);
+    const double key=std::max(0.,-.56*x+.68*y+.47*z);
+    const double softbox=std::pow(std::max(0.,-.34*x+.41*y+.845*z),24);
+    const double fill=std::pow(std::max(0.,.75*x+.18*y+.632*z),14);
+    const double rim=std::pow(std::max(0.,1.-std::abs(z)),3);
+    return .39+.57*key+.11*std::max(0.,n.z)+.49*softbox+.38*fill+.26*rim+.09*std::abs(x);
 }
 
 QRgb shade(QColor c, double value) {
-    auto channel=[&](int k){
+    auto channel=[&](int k, int ambient){
         double diffuse=k*std::min(1.,value), highlight=std::max(0.,value-1);
-        return std::clamp(int(diffuse+(255-k)*highlight+8),0,255);
+        return std::clamp(int(diffuse+(255-k)*highlight+ambient),0,255);
     };
-    return qRgb(channel(c.red()),channel(c.green()),channel(c.blue()));
+    return qRgb(channel(c.red(),5),channel(c.green(),7),channel(c.blue(),10));
 }
+
+struct Finish {
+    std::array<QRgb,512> palette{};
+    QRgb hatch,cut;
+    explicit Finish(QColor color) {
+        for(int i=0;i<512;i++) palette[i]=shade(color,i/300.);
+        cut=shade(color,1.35);
+        hatch=shade(color,.74);
+    }
+};
 
 QFont smallFont(const QPainter& painter, int px, bool bold=false) {
     QFont f=painter.font(); f.setPixelSize(px); f.setBold(bold); return f;
@@ -128,10 +140,19 @@ struct Viewport::State {
     bool grid=true, wire=false, visible=true, preview=false, selected=false;
     bool dimensions=true, perspective=false, measuring=false;
     std::optional<Vec> start,end;
-    int face=0;
+    int face=0, firstID=0, lastID=0;
+    std::vector<QColor> faceColors;
+    int section=-1;
+    double fraction=.5;
+    bool reverse=false;
+    bool highlighted(int id) const {return firstID>0 && id>=firstID && id<=lastID;}
+    double cutAt() const {
+        const auto axis=axes[section];
+        return dot(g->low,axis)+dot(g->high-g->low,axis)*fraction;
+    }
     QPointF press,last;
     bool dragging=false, panning=false, dirty=true;
-    QImage layer;
+    QImage layer,shadow;
     std::vector<float> depth;
     std::vector<int> ids;
 
@@ -198,6 +219,60 @@ struct Viewport::State {
         painter.restore();
     }
 
+    void groundShadow(const Camera& cam,QSize size) {
+        shadow={};
+        if(wire || dragging || section>=0 || cam.eye.z<.12 || cam.eye.z>.98 ||
+           g->triangles.size()>60000) return;
+        // Project onto the XY grid. A reduced-size footprint keeps the two
+        // separable blur passes inexpensive and allows holes to transmit light.
+        const int factor=std::max(3,std::max(size.width(),size.height())/650);
+        const int w=std::max(1,size.width()/factor),h=std::max(1,size.height()/factor);
+        QImage mask(w,h,QImage::Format_ARGB32_Premultiplied);
+        if(mask.isNull())return;
+        mask.fill(Qt::transparent);
+        QPainter p(&mask);
+        p.setPen(Qt::NoPen);
+        p.setBrush(Qt::black);
+        const Vec side=cam.right*.16+Vec{-cam.right.y,cam.right.x,0}*.12;
+        auto shadowPoint=[&](Vec v){
+            const auto pt=Vec{v.x,v.y,g->low.z}+side*(v.z-g->low.z);
+            const auto point=cam.project(pt).p;
+            return QPointF(point.x()*w/size.width(),point.y()*h/size.height());
+        };
+        for(const auto& t:g->triangles) {
+            QPointF poly[3]={shadowPoint(t.a),shadowPoint(t.b),shadowPoint(t.c)};
+            p.drawConvexPolygon(poly,3);
+        }
+        p.end();
+        std::vector<int> a(size_t(w)*h),b(a.size());
+        for(int y=0;y<h;++y) {
+            auto* row=reinterpret_cast<const QRgb*>(mask.constScanLine(y));
+            for(int x=0;x<w;++x)a[y*w+x]=qAlpha(row[x]);
+        }
+        auto blur=[&](int length,int count,int stride,int offset,int radius) {
+            for(int i=0;i<count;++i){
+                auto in=a.data()+i*offset;
+                auto out=b.data()+i*offset;
+                int sum=0;
+                for(int k=-radius;k<length;++k) {
+                    if(k+radius<length)sum+=in[(k+radius)*stride];
+                    if(k-radius>0)sum-=in[(k-radius-1)*stride];
+                    if(k>=0)out[k*stride]=sum/(2*radius+1);
+                }
+            }
+            a.swap(b);
+        };
+        for(const int radius:{2,4}) {
+            blur(w,h,1,w,radius);
+            blur(h,w,w,1,radius);
+        }
+        for(int y=0;y<h;++y){
+            auto* row=reinterpret_cast<QRgb*>(mask.scanLine(y));
+            for(int x=0;x<w;++x)row[x]=qPremultiply(qRgba(18,44,68,a[y*w+x]*24/100));
+        }
+        shadow=std::move(mask);
+    }
+
     void rasterize(const Camera& cam,QSize size,double dpr) {
         // Supersample when stationary. Bound memory on high-resolution screens.
         const double samples=std::min(dragging ? 1. : std::max(2.,dpr),
@@ -207,17 +282,49 @@ struct Viewport::State {
         layer=QImage(target,QImage::Format_ARGB32_Premultiplied);
         if(layer.isNull()) return;
         layer.fill(Qt::transparent);
+        groundShadow(cam,size);
         const int w=layer.width(), h=layer.height();
         depth.assign(size_t(w)*h,-std::numeric_limits<float>::infinity());
         ids.assign(size_t(w)*h,0);
-        QColor base=preview ? QColor("#42c6d9"):color;
-        std::array<QRgb,512> palette{},picked{};
-        for(int i=0;i<512;i++) {
-            palette[i]=shade(base,i/300.);
-            picked[i]=shade(orange,i/300.);
-        }
+        // A palette per distinct finish keeps the inner scanline loop small.
+        // Fall back to the default finish for malformed or unassigned colours.
+        const Finish base(preview ? QColor("#42c6d9"):color), picked(orange);
+        std::unordered_map<QRgb,Finish> finishes;
+        auto finish=[&](int id)->const Finish& {
+            if(id==face) return picked;
+            if(id<1 || size_t(id)>faceColors.size() || preview) return base;
+            QColor c=faceColors[size_t(id-1)];
+            if(!c.isValid()) return base;
+            const auto code=c.rgb();
+            auto found=finishes.find(code);
+            if(found!=finishes.end())return found->second;
+            if(finishes.size()>=256) return base;
+            return finishes.try_emplace(code,c).first->second;
+        };
+        // Projection divides by w, so a model-space plane test multiplied
+        // by 1/w is affine in the projected x, y and depth coordinates.
+        const bool slicing=section>=0;
+        const double softboxScale=48./std::max(w,h);
+        const Vec axis=slicing? axes[section]:Vec{};
+        const double cut=slicing? cutAt():0;
+        const double plane=cut-dot(cam.center,axis);
+        const double eye=dot(cam.eye,axis)-cam.invDistance*plane;
+        const double cx=dot(cam.right,axis)/(cam.scale*samples);
+        const double cy=-dot(cam.up,axis)/(cam.scale*samples);
+        const double c0=plane+cx*(cam.origin.x()*samples-.5)+cy*(cam.origin.y()*samples-.5);
+        const double sign=reverse ? -1. : 1.;
+        const bool showCap=slicing && sign*eye>1e-8;
+        const double tolerance=1e-10*norm(g->high-g->low);
         for(size_t i=0;i<g->triangles.size();++i) {
             const Triangle& t=g->triangles[i];
+            bool crosses=false;
+            if(slicing) {
+                const double da=sign*(dot(t.a,axis)-cut);
+                const double db=sign*(dot(t.b,axis)-cut);
+                const double dc=sign*(dot(t.c,axis)-cut);
+                if(std::min({da,db,dc})>tolerance) continue;
+                crosses=std::max({da,db,dc})>tolerance;
+            }
             const auto a=cam.project(t.a),b=cam.project(t.b),c=cam.project(t.c);
             const QPointF p=a.p*samples, q=b.p*samples, r=c.p*samples;
             const double area=cross2(q-p,r-p);
@@ -233,36 +340,64 @@ struct Viewport::State {
             const Normals ns=normals.empty()? Normals{t.normal,t.normal,t.normal}:normals[i];
             const double l0=light(ns[0],cam)*300;
             const double lu=light(ns[1],cam)*300-l0, lv=light(ns[2],cam)*300-l0;
-            const auto& colors=face==t.face ? picked:palette;
+            const auto& colors=finish(t.face).palette;
+            // A back-facing first intersection with a closed solid means
+            // that the section plane crossed material along the camera ray.
+            const int id=showCap && area>0 ? -t.face : t.face;
             // z / w is affine in screen coordinates for both projections.
             double du=(r.y()-p.y())/area,dv=(p.y()-q.y())/area;
             for(int y=y0;y<y1;++y) {
                 const QPointF first=QPointF(x0+.5,y+.5)-p;
                 double u=cross2(first,r-p)/area,v=cross2(q-p,first)/area;
                 QRgb* line=reinterpret_cast<QRgb*>(layer.scanLine(y));
+                const double falloff=(.5*h-y+.18*w)*softboxScale;
                 for(int x=x0;x<x1;++x,u+=du,v+=dv) {
                     if(u< -1e-9 || v< -1e-9 || u+v>1.000000001) continue;
-                    const float z=float(a.depth+(b.depth-a.depth)*u+(c.depth-a.depth)*v);
+                    const double z=a.depth+(b.depth-a.depth)*u+(c.depth-a.depth)*v;
                     const int j=y*w+x;
-                    if(z<=depth[j]) continue;
-                    depth[j]=z; ids[j]=t.face;
-                    if(!wire || face==t.face)
-                        line[x]=colors[std::clamp(int(l0+lu*u+lv*v),0,511)];
+                    if(float(z)<=depth[j]) continue;
+                    if(crosses && sign*(z*eye+cx*x+cy*y-c0)>tolerance) continue;
+                    depth[j]=float(z); ids[j]=id;
+                    line[x]=(!wire || face==t.face) ? colors[std::clamp(int(l0+lu*u+lv*v+falloff-.36*x*softboxScale),0,511)]:0;
                 }
             }
         }
-        // Face boundaries rather than triangle edges. The visibility buffer
-        // removes hidden contours, including those inside through pockets.
+        if(showCap) {
+            const int pitch=std::max(4,qRound(9*samples));
+            const int stroke=std::max(1,qRound(1.25*samples));
+            for(int y=0;y<h;++y) {
+                auto* line=reinterpret_cast<QRgb*>(layer.scanLine(y));
+                const Finish* paint=&base;
+                int previous=0;
+                for(int x=0;x<w;++x) {
+                    const int j=y*w+x,id=-ids[j];
+                    if(id<=0)continue;
+                    if(previous!=id){paint=&finish(id);previous=id;}
+                    // Picking reconstructs a point on the clipping plane.
+                    depth[j]=float((c0-cx*x-cy*y)/eye);
+                    if(!wire || id==face) line[x]=(x+y)%pitch<stroke ? paint->hatch:paint->cut;
+                }
+            }
+        }
+        // Keep generated caps continuous across tessellation and face seams.
         const QRgb outline=selected ? orange.rgb() : preview ? qRgb(9,110,136):qRgb(37,59,80);
         for(int y=1;y<h-1;++y) {
             QRgb* line=reinterpret_cast<QRgb*>(layer.scanLine(y));
             for(int x=1;x<w-1;++x) {
-                const int j=y*w+x, id=ids[j];
-                if(!id) continue;
-                if(id!=ids[j-1] || id!=ids[j+1] || id!=ids[j-w] || id!=ids[j+w])
-                    line[x]=id==face ? qRgb(178,79,16):outline;
+                const int j=y*w+x,id=ids[j];
+                if(!id)continue;
+                const int f=std::abs(id);
+                const bool active=highlighted(f);
+                auto border=[&](int other) {
+                    if(id==other)return false;
+                    if(id>=0 || other>=0)return true;
+                    return active!=highlighted(-other) || finish(f).cut!=finish(-other).cut;
+                };
+                if(border(ids[j-1]) || border(ids[j+1]) || border(ids[j-w]) || border(ids[j+w]))
+                    line[x]=f==face ? qRgb(171,77,18):active ? qRgb(244,125,32):outline;
             }
         }
+        if(showCap) for(auto& id:ids)id=std::abs(id);
         dirty=false;
     }
 
@@ -277,8 +412,23 @@ struct Viewport::State {
         p.setPen(QPen(QColor(48,74,96,132),.9,Qt::DashLine));
         for(auto& line:g->edges) {
             if(line.size()<2) continue;
-            QPainterPath edge(cam.project(line.front()).p);
-            for(size_t j=1;j<line.size();++j) edge.lineTo(cam.project(line[j]).p);
+            QPainterPath edge;
+            for(size_t j=1;j<line.size();++j) {
+                Vec a=line[j-1],b=line[j];
+                if(section>=0) {
+                    const double s=reverse ? -1. : 1.;
+                    const double da=(dot(a,axes[section])-cutAt())*s;
+                    const double db=(dot(b,axes[section])-cutAt())*s;
+                    if(da>0 && db>0)continue;
+                    if((da>0)!=(db>0)) {
+                        Vec hit=a+(b-a)*(da/(da-db));
+                        if(da>0)a=hit;else b=hit;
+                    }
+                }
+                QPointF begin=cam.project(a).p;
+                if(edge.isEmpty()||edge.currentPosition()!=begin)edge.moveTo(begin);
+                edge.lineTo(cam.project(b).p);
+            }
             p.drawPath(edge);
         }
     }
@@ -377,6 +527,10 @@ struct Viewport::State {
             p.setFont(smallFont(p,11));
             p.drawText(QPointF(16,43),perspective ? "Perspective" : "Orthographic");
         }
+        if(section>=0 && g && w>=305 && visible) {
+            p.setFont(smallFont(p,11,true));p.setPen(QColor("#236a80"));
+            p.drawText(QPointF(16,62),QString("Section  %1  %2").arg(QChar('X'+section)).arg(mm(cutAt())));
+        }
         if(w>=220 && h>=210) {
             // Axis triad with near axes drawn last so the direction is unambiguous.
             const QPointF center(w-58,58);
@@ -436,6 +590,7 @@ void Viewport::setGeometryData(std::shared_ptr<const Geometry> g,bool fit) {
     d->g=std::move(g);
     d->normals=d->g ? smoothNormals(*d->g) : std::vector<Normals>{};
     d->face=0; d->selected=false;
+    d->faceColors.clear();d->firstID=d->lastID=0;
     d->start.reset(); d->end.reset();
     if(fit) d->fit(size());
     refresh();
@@ -461,6 +616,20 @@ void Viewport::setMeasure(bool enabled){
     setCursor(enabled ? Qt::CrossCursor:Qt::ArrowCursor);
     update();
 }
+void Viewport::setFaceColors(const std::vector<QColor>& colors) {
+    d->faceColors=colors;refresh();
+}
+void Viewport::setHighlight(int firstFace,int lastFace) {
+    if(firstFace<=0 || lastFace<firstFace)firstFace=lastFace=0;
+    if(d->face<firstFace || d->face>lastFace)d->face=0;
+    d->firstID=firstFace;d->lastID=lastFace;refresh();
+}
+void Viewport::setSection(int axis,double fraction,bool reverse) {
+    d->section=(axis>=0 && axis<3 && std::isfinite(fraction)) ? axis:-1;
+    d->fraction=d->section<0 ? .5:std::clamp(fraction,0.,1.);
+    d->reverse=reverse; d->face=0;
+    d->start.reset();d->end.reset();refresh();
+}
 void Viewport::setColor(QColor color){if(color.isValid()) {d->color=color;refresh();}}
 void Viewport::setSelected(bool enabled){d->selected=enabled;if(!enabled)d->face=0;refresh();}
 void Viewport::setDimensions(bool enabled){d->dimensions=enabled;update();}
@@ -479,6 +648,7 @@ void Viewport::paintEvent(QPaintEvent*) {
     d->drawGrid(p,cam,size());
     if(d->g && d->visible) {
         d->rasterize(cam,size(),devicePixelRatioF());
+        if(!d->shadow.isNull())p.drawImage(rect(),d->shadow);
         if(d->wire) d->drawWire(p,cam);
         p.drawImage(rect(),d->layer);
         d->drawDimensions(p,cam,size());

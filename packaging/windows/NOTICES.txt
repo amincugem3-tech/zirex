@@ -1,4 +1,4 @@
-Zirex for Windows uses facilities of Open CASCADE Technology (OCCT),
+Zerix for Windows uses facilities of Open CASCADE Technology (OCCT),
 copyright Open CASCADE SAS and contributors, distributed under LGPL-2.1
 with the Open CASCADE exception. Qt 6 libraries and platform plugins,
 copyright The Qt Company Ltd. and contributors, are dynamically linked
@@ -22,4 +22,4 @@ debug changes to these libraries. The corresponding terms and notices
 are in the subdirectories here. packages.json lists the DLLs and sources.
 Source archives for these versions are linked below. MSYS2 source packages
 include packaging recipes and patches. See windows-build/README.md for
-instructions to rebuild from the corresponding Zirex revision.
+instructions to rebuild from the corresponding Zerix revision.

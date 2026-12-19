@@ -121,10 +121,10 @@ def archive(stage):
               for path in files]
     manifest = stage / "SHA256SUMS.txt"
     manifest.write_text("\n".join(hashes) + "\n", encoding="utf-8")
-    target = stage.parent / "Zirex-windows-x64.zip"
+    target = stage.parent / "Zerix-windows-x64.zip"
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as out:
         for path in files + [manifest]:
-            out.write(path, "Zirex/" + path.relative_to(stage).as_posix())
+            out.write(path, "Zerix/" + path.relative_to(stage).as_posix())
     with zipfile.ZipFile(target) as packed:
         if packed.testzip() is not None:
             raise RuntimeError("Zip integrity test failed")
@@ -135,11 +135,12 @@ def main():
     dist = HOME / "dist"
     dist.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=dist) as temp:
-        stage = Path(temp) / "Zirex"
+        stage = Path(temp) / "Zerix"
         subprocess.run(["cmake", "--install", HOME / "build", "--strip", "--prefix", stage],
                        check=True)
-        for file in ("Zirex.exe", "zirex-cli.exe", "assets/zirex.png",
+        for file in ("Zerix.exe", "zerix-cli.exe", "assets/zerix.png",
                      "services/blender/studio.py", "services/freecad/part.FCMacro",
+                     "examples/drive.zasm", "examples/flange.zasm", "services/blender/assembly.py",
                      "examples/mount.zirex", "licenses/TinyGLTF.txt",
                      "licenses/TinyGLTF-NOTICE.txt"):
             if not (stage / file).is_file():
@@ -147,9 +148,9 @@ def main():
         copy_libraries(stage)
         copy_notices(stage)
         target = archive(stage)
-        dest = dist / "Zirex"
+        dest = dist / "Zerix"
         if dest.exists():
-            if not (dest / "SHA256SUMS.txt").is_file() or not (dest / "Zirex.exe").is_file():
+            if not (dest / "SHA256SUMS.txt").is_file() or not (dest / "Zerix.exe").is_file():
                 raise RuntimeError("Refusing to overwrite an unrelated directory")
             dest.rename(Path(temp) / "previous-build")
         stage.rename(dest)

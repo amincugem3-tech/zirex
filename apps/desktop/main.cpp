@@ -1,3 +1,4 @@
+#include "AssemblyWindow.h"
 #include "adapters/PartJson.h"
 #include "Viewport.h"
 #include "adapters/Exchange.h"
@@ -62,7 +63,7 @@ class Workbench final: public QMainWindow {
         hint->style()->unpolish(hint); hint->style()->polish(hint);
         hint->setText(t); hint->setToolTip(t);
     }
-    void report(const std::exception& e){QMessageBox::warning(this,"Zirex",QString::fromUtf8(e.what()));}
+    void report(const std::exception& e){QMessageBox::warning(this,"Zerix",QString::fromUtf8(e.what()));}
     template<typename F> QAction* action(QMenu* m,QString text,QString key,QString icon,F callback) {
         auto a=m->addAction(art::icon(icon),text);
         if (!key.isEmpty()) a->setShortcut(QKeySequence(key));
@@ -74,12 +75,15 @@ class Workbench final: public QMainWindow {
     void commands() {
         auto f=menuBar()->addMenu("&File"), edit=menuBar()->addMenu("&Edit");
         auto v=menuBar()->addMenu("&View"), ex=menuBar()->addMenu("E&xport"), help=menuBar()->addMenu("&Help");
+        action(f,"Assembly studio…","Ctrl+Shift+A","gear",[]{
+            auto w=assemblyWindow();w->setAttribute(Qt::WA_DeleteOnClose);w->show();
+        });
         auto fresh=action(f,"New plate","Ctrl+N","new",[this]{newPart(Part{});});
         fresh->setIconText("New");
         action(f,"Mounting plate example","","hole",[this]{newPart(sample());});
         action(f,"Bushing example","","cyl",[this]{Part p;p.profile=Part::Profile::Cylinder;p.length=40;p.thickness=30;p.holes=1;p.diameter=22;newPart(p);});
         auto open=action(f,"Open…","Ctrl+O","open",[this]{
-            auto name=QFileDialog::getOpenFileName(this,"Open part",{},"Zirex and STEP (*.zirex *.step *.stp *.STEP *.STP)");
+            auto name=QFileDialog::getOpenFileName(this,"Open part",{},"Zerix and STEP (*.zirex *.step *.stp *.STEP *.STP)");
             if (!name.isEmpty()&&mayLeave()) load(name);
         });
         open->setIconText("Open");
@@ -130,7 +134,7 @@ class Workbench final: public QMainWindow {
         action(ex,"Choose FreeCADCmd executable…","","open",[this]{chooseFreeCAD();});
         action(ex,"Choose Blender executable…","","open",[this]{chooseBlender();});
         action(help,"Controls & scope","F1","measure",[this]{
-            QMessageBox::information(this,"Zirex 0.1  /  Part design",
+            QMessageBox::information(this,"Zerix 0.2  /  Part design",
                 "Edit dimensions in mm. Preview is temporary until Apply.\n"
                 "Use File > New plate for the 80 × 50 × 10 benchmark.\n"
                 "The local command accepts one thickness in English or Persian.\n\n"
@@ -146,7 +150,7 @@ class Workbench final: public QMainWindow {
         auto bar=addToolBar("Part design");bar->setMovable(false);bar->setFloatable(false);
         bar->setIconSize({23,23});bar->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
         auto logo=label("");logo->setPixmap(windowIcon().pixmap(32,32));bar->addWidget(logo);
-        bar->addWidget(label("ZIREX","brand"));
+        bar->addWidget(label("ZERIX","brand"));
         for(auto group:{QList<QAction*>{fresh,open,saveAction},QList<QAction*>{undoAction,redoAction},
                         QList<QAction*>{fit,wire,grid,dims,measure},QList<QAction*>{change,step,glb,drawing,render}}){
             bar->addSeparator(); for(auto a:group)bar->addAction(a);
@@ -286,7 +290,7 @@ class Workbench final: public QMainWindow {
         saveAction->setEnabled(!imported);saveAsAction->setEnabled(!imported);
         notice(imported?"STEP  /  Read-only solid. No editable feature history.":"Edit a value to preview the result before applying.");
         auto name=partName()+(dirty?" *":"");
-        setWindowTitle(name+"   —   Zirex  /  Part design");
+        setWindowTitle(name+"   —   Zerix  /  Part design  •  زریکس");
         modelTitle->setText(fontMetrics().elidedText(name,Qt::ElideMiddle,200));modelTitle->setToolTip(name);
         revision->setText(imported?"STEP   /   mm":QString("Rev %1   /   mm").arg(doc.revision()));
         rebuildTree();display(actual,fit);
@@ -378,7 +382,7 @@ class Workbench final: public QMainWindow {
     }
     bool save(bool as){
         if(imported||!ready())return false;
-        QString name=file;if(as||name.isEmpty())name=destination("zirex","Zirex project");
+        QString name=file;if(as||name.isEmpty())name=destination("zirex","Zerix project");
         if(name.isEmpty())return false;
         saveProject(nativePath(name),doc);dirty=false;file=name;refresh();message("Saved "+file);return true;
     }
@@ -410,7 +414,7 @@ class Workbench final: public QMainWindow {
     }
     bool makeFreeCAD(const QString& cmd,const QString& name){
         auto script=asset("services/freecad/part.FCMacro");
-        if(!QFileInfo::exists(script))throw std::runtime_error("Install the FreeCAD worker beside Zirex.");
+        if(!QFileInfo::exists(script))throw std::runtime_error("Install the FreeCAD worker beside Zerix.");
         QTemporaryDir tmp;
         if(!tmp.isValid())throw std::runtime_error("Could not create temporary folder.");
         auto output=tmp.filePath("part.FCStd");
@@ -427,7 +431,7 @@ class Workbench final: public QMainWindow {
         worker.setProcessChannelMode(QProcess::MergedChannels);
         QProgressDialog task("Rebuilding the feature tree in FreeCAD…","Cancel",0,0,this);
         task.setWindowModality(Qt::ApplicationModal);task.setMinimumDuration(0);
-        task.setWindowTitle("Zirex");task.setAutoClose(false);
+        task.setWindowTitle("Zerix");task.setAutoClose(false);
         QElapsedTimer timer;timer.start();
         busy=true;
         worker.start(cmd,{"-u",tmp.filePath("user.cfg"),"-s",tmp.filePath("system.cfg"),script});
@@ -474,7 +478,7 @@ class Workbench final: public QMainWindow {
         if(blender.isEmpty()||!QFileInfo::exists(blender))blender=chooseBlender();
         if(blender.isEmpty())return;
         auto script=asset("services/blender/studio.py");
-        if(!QFileInfo::exists(script))throw std::runtime_error("Install the Blender worker beside Zirex.");
+        if(!QFileInfo::exists(script))throw std::runtime_error("Install the Blender worker beside Zerix.");
         auto name=destination(ext,"Blender "+ext.toUpper());if(name.isEmpty())return;
         QTemporaryDir tmp;
         if(!tmp.isValid())throw std::runtime_error("Could not create temporary folder.");
@@ -482,7 +486,7 @@ class Workbench final: public QMainWindow {
         busy=true;
         QProgressDialog task("Creating a Blender studio scene…","Cancel",0,0,this);
         task.setWindowModality(Qt::ApplicationModal);task.setMinimumDuration(0);
-        task.setWindowTitle("Zirex Studio");task.setAutoClose(false);
+        task.setWindowTitle("Zerix Studio");task.setAutoClose(false);
         QProcess worker;worker.setProcessChannelMode(QProcess::MergedChannels);
         worker.start(blender,{"--background","--factory-startup","--disable-autoexec","--python-exit-code","1",
                      "--python",script,"--","--input",input,"--output",name,"--color",color.name()});
@@ -517,7 +521,7 @@ class Workbench final: public QMainWindow {
     }
 public:
     explicit Workbench(){
-        setWindowIcon(QIcon(asset("assets/zirex.png")));
+        setWindowIcon(QIcon(asset("assets/zerix.png")));
         resize(1280,800);setMinimumSize(845,600);
         commands();
         auto host=new QWidget;setCentralWidget(host);auto v=column(host,0,0,0);
@@ -569,20 +573,34 @@ public:
     }
 };
 }
+void zx::launchPart(const QString& path){
+    std::unique_ptr<Workbench> w=std::make_unique<Workbench>();
+    if(!path.isEmpty())w->openArgument(path);
+    w->setAttribute(Qt::WA_DeleteOnClose);w->show();w.release();
+}
 int main(int argc,char** argv){
     QApplication app(argc,argv);
-    app.setApplicationName("Zirex");app.setOrganizationName("Zirex");app.setApplicationVersion("0.1.0");
-    const auto args=app.arguments().mid(1);const bool check=args.contains("--self-test");
+    app.setApplicationName("Zerix");app.setOrganizationName("Zerix");app.setApplicationVersion("0.2.0");
+    auto args=app.arguments().mid(1);const bool check=args.value(0)=="--self-test"||args.value(0)=="--test-assembly";
     try{
-        configureResources();art::theme();Workbench window;
-        if(args.size()==1&&!check)window.openArgument(args.first());
-        window.show();
-        if(check){app.processEvents();window.test(args.size()==2?args.last():QString{});return 0;}
-        if(args.size()==2&&args.first()=="--screenshot"){
-            app.processEvents();app.processEvents();return window.grab().save(args.last())?0:1;
+        configureResources();art::theme();
+        if(check){
+            if(args.first()=="--test-assembly"){testAssemblyWindow();return 0;}
+            Workbench window;window.show();app.processEvents();window.test(args.size()==2?args.last():QString{});return 0;
         }
-        return app.exec();
+        const bool shot=args.value(0)=="--screenshot"&&args.size()>=2;
+        QString picture;if(shot){args.removeFirst();picture=args.takeLast();}
+        auto path=args.value(0);
+        std::unique_ptr<QMainWindow> window;
+        if(path.isEmpty()||path.endsWith(".zasm",Qt::CaseInsensitive))window.reset(assemblyWindow(path));
+        else{
+            auto part=new Workbench;window.reset(part);
+            if(path!="--part")part->openArgument(path);
+        }
+        window->show();
+        if(shot){app.processEvents();app.processEvents();return window->grab().save(picture)?0:1;}
+        window->setAttribute(Qt::WA_DeleteOnClose);window.release();return app.exec();
     }catch(const std::exception& e){
-        qCritical("%s",e.what());if(!check)QMessageBox::critical(nullptr,"Zirex",QString::fromUtf8(e.what()));return 1;
+        qCritical("%s",e.what());if(!check)QMessageBox::critical(nullptr,"Zerix",QString::fromUtf8(e.what()));return 1;
     }
 }

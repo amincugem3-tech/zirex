@@ -1,13 +1,37 @@
-# Zirex CLI for desktop and Zenix integration
+# Zerix CLI for desktop and Zenix integration
 
-`zirex-cli` builds and measures parts locally. It uses the same parametric document and OCCT geometry as the desktop editor. No Blender installation, display, network or model key is needed for these commands.
+`zerix-cli` builds and measures parts locally. It uses the same parametric document and OCCT geometry as the desktop editor. No Blender installation, display, network or model key is needed for these commands.
+
+## Assembly commands in 0.2.0
+
+Assembly projects use `.zasm` with schema `zirex.assembly/1`. Run these PowerShell commands in the application folder. Use a new filename for each output. The [assembly walkthrough](assembly.md) describes the two examples and the desktop controls.
+
+```powershell
+$zx = (Resolve-Path .\zerix-cli.exe).Path
+& $zx assembly sample drive drive.zasm
+& $zx inspect drive.zasm
+& $zx assembly pair drive.zasm 3 6
+& $zx convert drive.zasm drive.csv
+& $zx convert drive.zasm drive.svg
+& $zx convert drive.zasm drive.glb
+```
+
+| Command | Result |
+| --- | --- |
+| `assembly sample NAME OUTPUT` | Generate the built-in `drive` or `flange` model as an assembly or export file |
+| `assembly inspect INPUT` | Dimensions, solids, faces, sum of component volumes, estimated mass and individual part records |
+| `assembly pair INPUT A B` | Minimum gap in mm, overlap in mm³ and state at the design positions |
+| `assembly boolean INPUT A B OP OUTPUT` | Apply `cut`, `fuse` or `common` to two solids and export the result, for example to STEP. For `cut`, the result is A minus B |
+| `assembly convert INPUT OUTPUT` | Save an assembly copy or export STEP, STL, SVG, CSV or GLB |
+
+The shorter `inspect` and `convert` commands recognize `.zasm` files. Use the one-based component IDs reported by `inspect` for A and B. The JSON file's internal parent and hole indices start at zero. A parent of −1 means world. The CSV lists one row per component with one-based IDs and world parent 0. For mass and volume totals, intersecting regions count once per component. The pair check reports a static configuration. It does not evaluate a sweep.
 
 ## Try a complete part
 
 In PowerShell, open the extracted Windows application directory. Each output must have a new filename in an existing writable directory. Run these examples in a fresh directory or change the output names if they already exist.
 
 ```powershell
-$zx = (Resolve-Path .\zirex-cli.exe).Path
+$zx = (Resolve-Path .\zerix-cli.exe).Path
 & $zx version
 & $zx self-test
 & $zx create plate.zirex --length 80 --width 50 --thickness 10
@@ -21,7 +45,7 @@ $zx = (Resolve-Path .\zirex-cli.exe).Path
 
 The plate has six faces, a volume of 40,000 mm³ and a surface area of 10,600 mm². The proposed change increases the volume to 48,000 mm³, a 20% increase. Both previews leave the project at 10 mm. To save the change, open the native project in the desktop editor, preview the desired dimensions there, then apply and save. Use numerical tolerances for geometric comparisons.
 
-On Linux, use the path to the executable directly, for example `./build/zirex-cli self-test`. The built-in test uses temporary files and checks creation, review, native save and reload, undo, STEP round-trip and exports.
+On Linux, use the path to the executable directly, for example `./build/zerix-cli self-test`. The built-in test uses temporary files and checks creation, review, native save and reload, undo, STEP round-trip and exports.
 
 ## Part options
 
@@ -56,7 +80,7 @@ Dimensions must be finite and between 0.1 and 10,000 mm. The fillet is either ze
 | `preview PROJECT TEXT` | Native project. Uses a fixed English or Persian thickness grammar |
 | `propose PROJECT` | Native project. Reads a single versioned JSON request from standard input |
 
-The native SQLite file preserves editable parameters and history. Imported STEP solids are measurable without reconstructing the design history. The STEP reader accepts closed solids up to 64 MiB subject to geometric and triangle limits. DXF and SVG carry the native 1:1 XY profile. STL uses millimetre coordinates, although STL itself has no unit metadata. GLB uses metres and Y-up. Blender studio rendering is a separate workflow.
+The single-part SQLite file preserves editable parameters and history. Imported STEP solids are measurable without reconstructing the design history. The STEP reader accepts closed solids up to 64 MiB subject to geometric and triangle limits. DXF and SVG carry the native 1:1 XY profile. STL uses millimetre coordinates, although STL itself has no unit metadata. GLB uses metres and Y-up. Blender studio rendering is a separate workflow.
 
 ## Submit a read-only proposal
 
@@ -76,14 +100,14 @@ import os
 from pathlib import Path
 import subprocess
 
-cli = Path("zirex-cli.exe" if os.name == "nt" else "zirex-cli").resolve()
+cli = Path("zerix-cli.exe" if os.name == "nt" else "zerix-cli").resolve()
 project = Path("plate.zirex").resolve()
 
 def run(action, data=b""):
     result = subprocess.run([cli, action, project], input=data, capture_output=True, timeout=30)
     reply = json.loads(result.stdout)
     if result.returncode or not reply["ok"]:
-        raise RuntimeError(reply.get("error", "Zirex error"))
+        raise RuntimeError(reply.get("error", "Zerix error"))
     return reply
 
 current = run("inspect")
@@ -103,7 +127,8 @@ Additional runtime checks complement the schema. Input is limited to 4,096 bytes
 ## Regression tests
 
 ```sh
-python tests/cli.py ./build/zirex-cli
+python tests/cli.py ./build/zerix-cli
+python tests/assembly_cli.py ./build/zerix-cli
 ```
 
-The tests use Python's standard library. They check the command boundary, invalid fields, stale revisions, input preservation, English and Persian proposals, Unicode filenames, STEP round-trip, GLB and STL structure, and protection of existing output files.
+The tests use Python's standard library. They check the command boundary, invalid fields, stale revisions, input preservation, English and Persian proposals, Unicode filenames, STEP round-trip, GLB and STL structure, assembly geometry, component placement, and protection of existing output files.

@@ -9,7 +9,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 MACRO = ROOT / "services/freecad/part.FCMacro"
-CLI = os.environ.get("ZIREX_CLI", str(ROOT / "build/zirex-cli"))
+CLI = os.environ.get("ZIREX_CLI", str(ROOT / "build/zerix-cli"))
 FREECAD = os.environ.get("FREECAD_CMD", "FreeCADCmd.exe" if os.name == "nt" else "freecadcmd")
 
 

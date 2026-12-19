@@ -1,3 +1,4 @@
+#include "Kernel.h"
 #include "ports/Geometry.h"
 #include "core/ValidatePart.h"
 
@@ -40,9 +41,7 @@
 
 namespace zx {
 
-struct Solid {
-    TopoDS_Shape shape;
-};
+
 
 namespace {
 namespace fs = std::filesystem;
@@ -219,6 +218,8 @@ void littleEndian(std::ostream& out, std::uint32_t bits) {
 }
 } // namespace
 
+Geometry measureShape(const TopoDS_Shape& s) { return withKernel([&]{return measure(s);}); }
+
 Geometry build(const Part& p) {
     validatePart(p);
     return withKernel([&]{
@@ -263,7 +264,7 @@ void writeStl(const Geometry& g, const fs::path& path) {
     if (!g.valid || !g.solid || g.triangles.empty() || g.triangles.size()>maxTriangles)
         throw std::runtime_error("No valid mesh to export");
     exportFile(path,[&](std::ostream& out) {
-        char header[80] = "Zirex | units=mm | chord=0.05 mm | angle=0.15 rad";
+        char header[80] = "Zerix | units=mm | chord=0.05 mm | angle=0.15 rad";
         out.write(header, sizeof header);
         littleEndian(out,static_cast<std::uint32_t>(g.triangles.size()));
         for (const auto& t : g.triangles) {

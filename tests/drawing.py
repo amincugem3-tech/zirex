@@ -1,6 +1,6 @@
 """Round-trip DXF and check SVG profiles with an independent reader.
 
-Usage: python tests/drawing.py path/to/zirex-cli
+Usage: python tests/drawing.py path/to/zerix-cli
 Dependency: ezdxf (pip install ezdxf or set PYTHONPATH to its src folder).
 """
 
@@ -20,7 +20,7 @@ class TestDrawing(unittest.TestCase):
         height = length if cylinder else width
         width_args = [] if cylinder else ["--width", str(width)]
         with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp) / "Zirex 01"
+            path = Path(temp) / "Zerix 01"
             for extension in (".dxf", ".svg"):
                 subprocess.run([
                     CLI, "create", path.with_suffix(extension),

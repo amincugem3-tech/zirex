@@ -1,3 +1,4 @@
+#include "adapters/Assembly.h"
 #include "adapters/PartJson.h"
 #include "adapters/Exchange.h"
 #include "adapters/sqlite/Project.h"
@@ -22,7 +23,7 @@ using Json = QJsonObject;
 constexpr auto usage =
     "version | self-test | create OUTPUT [--profile plate|cylinder] [--length N --width N "
     "--thickness N --fillet N --holes N --diameter N --pitch N] | inspect INPUT | "
-    "convert INPUT OUTPUT | preview PROJECT TEXT | propose PROJECT < command.json";
+    "convert INPUT OUTPUT | preview PROJECT TEXT | propose PROJECT < command.json | assembly sample drive|flange OUT | assembly pair FILE ID ID";
 
 void require(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
@@ -79,7 +80,7 @@ Model openModel(const QString& path) {
         auto g = build(doc.part());
         return {std::move(doc), std::move(g)};
     }
-    require(type == "step" || type == "stp", "Open a Zirex project or STEP file.");
+    require(type == "step" || type == "stp", "Open a Zerix project or STEP file.");
     return {std::nullopt, readStep(nativePath(path))};
 }
 
@@ -94,7 +95,7 @@ void saveAs(const Model& model, const QString& path) {
         require(type == "step" || type == "stp" || type == "stl" ||
                 type == "svg" || type == "dxf" || type == "glb" || type == "3mf" || type == "scad", "Unknown output format.");
         if (type == "dxf" || type == "svg" || type == "scad")
-            require(model.doc.has_value(), "Profiles require a parametric Zirex document.");
+            require(model.doc.has_value(), "Profiles require a parametric Zerix document.");
         exportFile(path, model.geometry, model.doc ? &model.doc->part() : nullptr);
     }
 }
@@ -226,8 +227,11 @@ Json selfTest() {
 
 Json dispatch(const QStringList& args) {
     const auto action = args.value(0);
+    if (action == "assembly") return assemblyCli(args.mid(1));
+    if ((action == "inspect" || action == "convert") && suffix(args.value(1))=="zasm")
+        return assemblyCli(args);
     if (action == "version" && args.size() == 1)
-        return {{"product", "Zirex"}, {"version", "0.1.0"}, {"protocol", "zenix.command/1"}};
+        return {{"product", "Zerix"}, {"version", "0.2.0"}, {"protocol", "zenix.command/1"}};
     if ((action == "help" || action == "--help") && args.size() == 1) return {{"usage", usage}};
     if (action == "self-test" && args.size() == 1) return selfTest();
     if (action == "inspect" && args.size() == 2) return inspect(openModel(args[1]));
@@ -245,7 +249,7 @@ Json dispatch(const QStringList& args) {
         return {{"output", args[2]}, {"source", inspect(m)}};
     }
     if ((action == "preview" && args.size() == 3) || (action == "propose" && args.size() == 2)) {
-        require(suffix(args[1]) == "zirex", "Preview requires a native Zirex project.");
+        require(suffix(args[1]) == "zirex", "Preview requires a native Zerix project.");
         const auto doc = loadProject(nativePath(args[1]));
         if (action == "preview") return preview(doc, doc.suggest(args[2].toStdString()));
         QByteArray data;

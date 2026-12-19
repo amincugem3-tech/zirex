@@ -1,6 +1,6 @@
-# Zirex 0.1.0 Alpha 1 • Software notices
+# Zerix 0.2.0 Alpha 2 • Software notices
 
-Each project retains its own terms. The public source collection grants no blanket license to Zirex or to the other projects. This release adds no general license for the original Zirex code. Review the applicable licenses before incorporating or redistributing any component.
+Each project retains its own terms. The public source collection grants no blanket license to Zerix or to the other projects. This release adds no general license for the original Zerix code. Review the applicable licenses before incorporating or redistributing any component.
 
 ## Included and linked code
 

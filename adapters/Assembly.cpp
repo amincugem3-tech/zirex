@@ -1,0 +1,363 @@
+#include "Assembly.h"
+#include "Exchange.h"
+#include "sqlite/Project.h"
+#include "SceneGlb.h"
+#include "AssemblySheet.h"
+#include <QFile>
+#include <QFileInfo>
+#include <QSaveFile>
+#include <QTemporaryDir>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QCryptographicHash>
+#include <algorithm>
+#include <cmath>
+#include <numbers>
+#include <stdexcept>
+
+namespace zx {
+namespace {
+constexpr int maxParts=96;
+constexpr int maxStep=32*1024*1024;
+constexpr int maxFile=64*1024*1024;
+constexpr double rad=std::numbers::pi/180.;
+void check(bool valid,const QString& error) {
+    if(!valid) throw std::runtime_error(error.toStdString());
+}
+QByteArray readLimited(const QString& path,int limit){
+    QFile file(path);
+    check(file.open(QIODevice::ReadOnly)&&file.size()>0&&file.size()<=limit,"Empty, oversized or inaccessible file.");
+    auto data=file.read(limit+1);
+    check(data.size()==file.size()&&data.size()<=limit,"Cannot finish reading input.");
+    return data;
+}
+void saveBytes(const QString& path,const QByteArray& data){
+    QSaveFile f(path);
+    check(f.open(QIODevice::WriteOnly)&&f.write(data)==data.size()&&f.commit(),"Cannot save output. Check folder permissions.");
+}
+Vec rotate(const Pose& p,Vec v){
+    const auto& m=p.rotation;
+    return {m[0]*v.x+m[1]*v.y+m[2]*v.z,m[3]*v.x+m[4]*v.y+m[5]*v.z,m[6]*v.x+m[7]*v.y+m[8]*v.z};
+}
+Pose relative(const Pose& p,Vec shift,Vec angles){
+    const double x=angles.x*rad,y=angles.y*rad,z=angles.z*rad;
+    const double a=cos(x),b=sin(x),c=cos(y),d=sin(y),e=cos(z),f=sin(z);
+    Vec local=rotate(p,shift);
+    Pose r;
+    r.origin={p.origin.x+local.x,p.origin.y+local.y,p.origin.z+local.z};
+    auto u=rotate(p,{e*c,f*c,-d});
+    auto v=rotate(p,{e*d*b-f*a,f*d*b+e*a,c*b});
+    auto w=rotate(p,{e*d*a+f*b,f*d*a-e*b,c*a});
+    r.rotation={u.x,v.x,w.x,u.y,v.y,w.y,u.z,v.z,w.z};
+    return r;
+}
+QJsonArray vectorValue(Vec v){return {v.x,v.y,v.z};}
+QJsonObject shapeValue(const Feature& f){
+    QJsonArray vertices;
+    for(auto p:f.points)vertices.append(QJsonArray{p.x,p.y});
+    return {{"kind",kinds().value(int(f.kind))},{"length",f.length},{"width",f.width},
+        {"height",f.height},{"fillet",f.fillet},{"bore",f.bore},{"diameter",f.diameter},
+        {"pitch",f.pitch},{"count",f.count},{"webHoles",f.webHoles},{"hub",f.hub},{"rise",f.rise},{"module",f.module},{"points",vertices}};
+}
+double number(QJsonValue v){
+    double n=v.toDouble(1e12);
+    check(std::isfinite(n)&&std::abs(n)<=1000000,"Expected a finite number in the design range.");
+    return n;
+}
+int integer(QJsonValue v){
+    double n=number(v);
+    check(n==std::trunc(n),"Expected an integer.");
+    return int(n);
+}
+Vec vectorFrom(QJsonValue v){
+    auto a=v.toArray();check(a.size()==3,"Invalid transform.");
+    return {number(a[0]),number(a[1]),number(a[2])};
+}
+Feature shapeFrom(const QJsonObject& o){
+    const int k=kinds().indexOf(o["kind"].toString());
+    check(k>=0,"Unknown model type.");
+    auto f=preset(Kind(k)).shape;
+    auto read=[&](const char* key,double& value){ if(o.contains(key))value=number(o[key]); };
+    read("length",f.length);read("width",f.width);read("height",f.height);read("fillet",f.fillet);
+    read("bore",f.bore);read("diameter",f.diameter);read("pitch",f.pitch);read("hub",f.hub);
+    read("rise",f.rise);read("module",f.module);
+    if(o.contains("count"))f.count=integer(o["count"]);
+    if(o.contains("webHoles"))f.webHoles=integer(o["webHoles"]);
+    if(o.contains("points")){
+        check(o["points"].isArray()&&o["points"].toArray().size()<=256,"Invalid polygon.");
+        f.points.clear();
+        for(auto point:o["points"].toArray()){
+            auto p=point.toArray();check(p.size()==2,"Invalid sketch point.");
+            f.points.push_back({number(p[0]),number(p[1]),0});
+        }
+    }
+    return f;
+}
+QString cleanName(const QString& name){
+    check(!name.trimmed().isEmpty()&&name.size()<=120,"Choose a name of 1 to 120 characters.");
+    for(auto c:name)check(c.unicode()>=32,"Control characters are not allowed in names.");
+    return name.trimmed();
+}
+void validateComponent(const Component& c,int index){
+    cleanName(c.name);
+    check(c.density>0&&c.density<=30&&c.rgb<=0xffffff,"Invalid material.");
+    check(c.parent>=-1&&c.parent<index,"Attach only to a component above this one.");
+    check(c.mate>=0&&c.mate<=2&&(c.parent>=0||!c.mate),"Select a valid mate reference.");
+    check(c.hole>=0&&c.hole<64,"Invalid hole index.");
+    check(c.shape.count>=0&&c.shape.count<=96,"Count out of range.");
+    check(c.shape.kind!=Kind::Step||(!c.step.isEmpty()&&c.step.size()<=maxStep),"Invalid embedded STEP data.");
+    for(auto n:{c.offset.x,c.offset.y,c.offset.z,c.angles.x,c.angles.y,c.angles.z})
+        check(std::isfinite(n)&&std::abs(n)<=1000000,"Transform out of range.");
+}
+QByteArray keyFor(const Component& c){
+    auto source=c.shape.kind==Kind::Step?c.step:QJsonDocument(shapeValue(c.shape)).toJson(QJsonDocument::Compact);
+    return QCryptographicHash::hash(source,QCryptographicHash::Sha256);
+}
+Geometry localBody(const Component& c){
+    if(c.shape.kind!=Kind::Step)return makeFeature(c.shape);
+    QTemporaryDir tmp;check(tmp.isValid(),"No space for STEP transfer.");
+    auto file=tmp.filePath("solid.step");
+    saveBytes(file,c.step);
+    return readStep(nativePath(file));
+}
+QString csvCell(QString text){
+    if(QString("=+-@").contains(text.trimmed().at(0)))text.prepend(QChar(39));
+    return QString("\"")+text.replace("\"","\"\"")+"\"";
+}
+}
+QStringList kinds(){return {"Plate","Cylinder","Flange","Bolt","Nut","Gear","Sketch","Shaft","STEP"};}
+Component preset(Kind kind){
+    Component c;c.name=kinds().value(int(kind));
+    auto& f=c.shape;f.kind=kind;
+    switch(kind){
+    case Kind::Plate:f.fillet=5;break;
+    case Kind::Cylinder:f.length=40;f.bore=16;f.height=24;break;
+    case Kind::Flange:f.length=100;f.height=10;f.bore=25;f.hub=48;f.rise=12;f.pitch=76;f.count=6;f.diameter=9;break;
+    case Kind::Bolt:f.length=8;f.height=20;f.hub=13;f.rise=5.3;c.rgb=0xb3c5d1;c.density=7.85;break;
+    case Kind::Nut:f.length=13;f.bore=8;f.height=6.5;c.rgb=0x8e9ba8;c.density=7.85;break;
+    case Kind::Gear:f.count=24;f.module=2;f.bore=12;f.pitch=30;f.diameter=6;c.rgb=0xd09546;c.density=7.85;break;
+    case Kind::Sketch:f.points={{-35,-25},{35,-25},{35,-8},{-12,-8},{-12,25},{-35,25}};break;
+    case Kind::Shaft:f.length=30;f.height=32;f.hub=18;f.rise=24;c.rgb=0x9aaab7;c.density=7.85;break;
+    case Kind::Step:break;
+    }
+    return c;
+}
+Assembly driveDemo(){
+    Assembly a;a.title="Twin gear drive";
+    auto base=preset(Kind::Plate);base.name="Bed plate";base.rgb=0x345975;
+    base.shape.length=147;base.shape.width=96;base.shape.height=10;base.shape.fillet=12;
+    a.parts.push_back(base);
+    for(int i=0;i<2;++i){
+        double x=i?33.6:-20.4;
+        auto ring=preset(Kind::Cylinder);ring.name=i?"Pinion spacer":"Wheel spacer";ring.rgb=0x94a9bb;
+        ring.shape.length=i?32:52;ring.shape.bore=14.2;ring.shape.height=5;
+        ring.parent=0;ring.mate=1;ring.offset.x=x;
+        int idx=int(a.parts.size());a.parts.push_back(ring);
+        auto gear=preset(Kind::Gear);gear.name=i?"Pinion · 18T":"Gear · 30T";gear.rgb=i?0x638da5:0xd89336;
+        gear.shape.count=i?18:30;gear.shape.module=2.25;gear.shape.bore=14.2;gear.shape.height=13;
+        if(!i){gear.shape.webHoles=6;gear.shape.diameter=10;gear.shape.pitch=42;}
+        gear.angles.z=i?10:0;gear.parent=idx;gear.mate=1;
+        a.parts.push_back(gear);
+        auto pin=preset(Kind::Bolt);pin.name=i?"Pinion axle":"Wheel axle";pin.rgb=0xbac8d0;
+        pin.shape.length=14;pin.shape.height=18.5;pin.shape.hub=19;pin.shape.rise=5;
+        pin.parent=idx;pin.angles.z=30;
+        a.parts.push_back(pin);
+    }
+    for(int x:{-61,61})for(int y:{-36,36}){
+        auto foot=preset(Kind::Cylinder);foot.name="Mount washer";foot.shape.length=15;foot.shape.bore=8.2;
+        foot.shape.height=2;foot.parent=0;foot.mate=1;foot.offset={double(x),double(y),0};foot.rgb=0x1d333e;
+        int idx=int(a.parts.size());a.parts.push_back(foot);
+        auto cap=preset(Kind::Bolt);cap.name="M8 fixing";cap.parent=idx;cap.shape.height=2;cap.shape.hub=12;
+        cap.shape.rise=4;cap.angles.z=15;a.parts.push_back(cap);
+    }
+    return a;
+}
+Assembly flangeDemo(){
+    Assembly a;a.title="Flange coupling";
+    auto flange=preset(Kind::Flange);flange.name="Lower flange";flange.shape.rise=0;flange.rgb=0x345975;
+    a.parts.push_back(flange);
+    flange.name="Upper flange";flange.rgb=0x458aab;flange.parent=0;flange.mate=1;flange.shape.rise=14;
+    a.parts.push_back(flange);
+    auto stem=preset(Kind::Shaft);stem.shape.length=24.8;stem.shape.height=34;stem.shape.hub=19;
+    stem.shape.rise=19;stem.shape.bore=8;stem.parent=0;stem.name="Output shaft";stem.rgb=0xd59038;
+    a.parts.push_back(stem);
+    for(int i=0;i<6;++i){
+        auto bolt=preset(Kind::Bolt);bolt.parent=0;bolt.mate=2;bolt.hole=i;bolt.name="M8 bolt";
+        bolt.shape.height=28;bolt.offset.z=-8;bolt.angles.z=30*i;a.parts.push_back(bolt);
+        auto nut=preset(Kind::Nut);nut.parent=0;nut.mate=2;nut.hole=i;nut.offset.z=-6.5;nut.name="M8 nut";
+        nut.shape.bore=8.1;nut.angles.z=30*i;a.parts.push_back(nut);
+    }
+    return a;
+}
+Component embedStep(const QString& path){
+    auto c=preset(Kind::Step);c.name=QFileInfo(path).completeBaseName();
+    c.step=readLimited(path,maxStep);
+    return c;
+}
+Component fromProject(const QString& path){
+    auto p=loadProject(nativePath(path)).part();
+    auto c=preset(p.profile==Part::Profile::Plate?Kind::Plate:Kind::Cylinder);
+    c.name=QFileInfo(path).completeBaseName();
+    auto& f=c.shape;f.length=p.length;f.width=p.width;f.height=p.thickness;
+    if(f.kind==Kind::Plate){f.fillet=p.fillet;f.count=p.holes;f.diameter=p.diameter;f.pitch=p.pitch;}
+    else f.bore=p.holes?p.diameter:0;
+    return c;
+}
+Assembly loadAssembly(const QString& path){
+    auto obj=QJsonDocument::fromJson(readLimited(path,maxFile)).object();
+    check(obj["schema"].toString()=="zirex.assembly/1","Expected a Zerix assembly v1.");
+    auto rows=obj["parts"].toArray();
+    check(rows.size()>=1&&rows.size()<=maxParts,"Expected 1 to 96 components.");
+    Assembly a;a.title=cleanName(obj["title"].toString());
+    for(auto item:rows){
+        auto row=item.toObject();
+        Component c;c.name=cleanName(row["name"].toString());c.shape=shapeFrom(row["shape"].toObject());
+        c.offset=vectorFrom(row["offset"]);c.angles=vectorFrom(row["angles"]);
+        c.parent=integer(row["parent"]);c.mate=integer(row["mate"]);c.hole=integer(row["hole"]);
+        c.density=number(row["density"]);
+        auto color=row["rgb"].toString();bool ok=false;c.rgb=color.toUInt(&ok,16);
+        check(ok&&color.size()==6&&QString::number(c.rgb,16).rightJustified(6,QChar(48))==color.toLower(),"Invalid component color.");
+        if(c.shape.kind==Kind::Step)
+            c.step=QByteArray::fromBase64(row["step"].toString().toLatin1(),QByteArray::AbortOnBase64DecodingErrors);
+        validateComponent(c,int(a.parts.size()));a.parts.push_back(std::move(c));
+    }
+    return a;
+}
+void saveAssembly(const Assembly& a,const QString& path){
+    QJsonArray rows;
+    check(!a.parts.empty()&&a.parts.size()<=maxParts,"Expected 1 to 96 components.");
+    for(const auto& c:a.parts){
+        validateComponent(c,int(rows.size()));
+        QJsonObject row{{"name",c.name},{"shape",shapeValue(c.shape)},{"offset",vectorValue(c.offset)},
+            {"angles",vectorValue(c.angles)},{"parent",c.parent},{"mate",c.mate},{"hole",c.hole},
+            {"rgb",QString("%1").arg(c.rgb,6,16,QChar('0'))},{"density",c.density}};
+        if(c.shape.kind==Kind::Step)row["step"]=QString::fromLatin1(c.step.toBase64());
+        rows.append(row);
+    }
+    auto data=QJsonDocument(QJsonObject{{"schema","zirex.assembly/1"},{"title",cleanName(a.title)},{"parts",rows}}).toJson();
+    check(data.size()<=maxFile,"Assembly file exceeds 64 MiB.");
+    saveBytes(path,data);
+}
+Build rebuild(const Assembly& a,const Build* previous){
+    check(!a.parts.empty()&&a.parts.size()<=maxParts,"Expected 1 to 96 components.");
+    Build b;
+    std::size_t tris=0;
+    for(int i=0;i<int(a.parts.size());++i){
+        auto& c=a.parts[i];
+        try{
+            validateComponent(c,i);
+            const auto key=keyFor(c);
+            auto lookup=[&](const Build& ref)->Body{
+                auto it=std::find(ref.keys.begin(),ref.keys.end(),key);
+                return it==ref.keys.end()?Body{}:ref.local.at(it-ref.keys.begin());
+            };
+            auto local=lookup(b);
+            if(!local&&previous)local=lookup(*previous);
+            if(!local)local=std::make_shared<Geometry>(localBody(c));
+            tris+=local->triangles.size();check(tris<=1000000,"Assembly exceeds one million triangles.");
+            Vec offset=c.offset;
+            Pose p;
+            if(c.parent>=0){
+                p=b.poses.at(c.parent);
+                auto& f=a.parts[c.parent].shape;
+                if(c.mate==1)offset.z+=b.local[c.parent]->high.z;
+                if(c.mate==2){
+                    check(f.kind==Kind::Flange&&c.hole<f.count,"Choose an existing flange hole.");
+                    double theta=2*std::numbers::pi*c.hole/f.count;
+                    offset.x+=0.5*f.pitch*std::cos(theta);
+                    offset.y+=0.5*f.pitch*std::sin(theta);
+                }
+            }
+            auto pose=relative(p,offset,c.angles);
+            b.poses.push_back(pose);
+            b.keys.push_back(key);b.local.push_back(local);
+            b.world.push_back(std::make_shared<Geometry>(placed(*local,pose)));
+            b.mass+=local->volume*c.density/1000.;
+        }catch(const std::exception& e){throw std::runtime_error((QString("#%1 %2 • ").arg(i+1).arg(c.name)+QString::fromUtf8(e.what())).toStdString());}
+    }
+    return b;
+}
+Geometry merged(const Build& b){
+    std::vector<const Geometry*> list;
+    for(auto& g:b.world)list.push_back(g.get());
+    return compound(list);
+}
+std::vector<Geometry> exploded(const Build& b,double mm){
+    std::vector<Geometry> result;
+    for(auto& g:b.world){
+        Pose shift;
+        double height=(g->low.z+g->high.z)*.5;
+        auto& base=*b.world[0];
+        double z=(base.low.z+base.high.z)*.5;
+        shift.origin.z=mm*(height-z)/std::max(5.,base.high.z-base.low.z);
+        result.push_back(placed(*g,shift));
+    }
+    return result;
+}
+QJsonObject assemblyStats(const Assembly& a,const Build& b){
+    auto g=merged(b);
+    QJsonArray parts;
+    for(size_t i=0;i<a.parts.size();++i){
+        const auto& c=a.parts[i];const auto& w=*b.world[i];
+        parts.append(QJsonObject{{"id",int(i+1)},{"name",c.name},{"type",kinds().value(int(c.shape.kind))},
+            {"volumeMm3",w.volume},{"massG",w.volume*c.density/1000.},{"originMm",vectorValue(b.poses[i].origin)},
+            {"lowMm",vectorValue(w.low)},{"highMm",vectorValue(w.high)}});
+    }
+    return {{"title",a.title},{"parts",parts},{"solids",g.solids},{"faces",g.faces},{"volumeSumMm3",g.volume},
+        {"massG",b.mass},{"sizeMm",vectorValue({g.high.x-g.low.x,g.high.y-g.low.y,g.high.z-g.low.z})}};
+}
+void outputAssembly(const Assembly& a,const Build& b,const QString& path){
+    auto ext=QFileInfo(path).suffix().toLower();
+    if(ext=="zasm"){saveAssembly(a,path);return;}
+    std::vector<SceneMesh> meshes;
+    std::vector<SheetPart> sheet;
+    QByteArray csv="\xef\xbb\xbfItem,Name,Type,Parent ID,Density g/cm3,Volume mm3,Mass g,X mm,Y mm,Z mm\r\n";
+    for(size_t i=0;i<a.parts.size();++i){
+        auto& c=a.parts[i];auto& g=b.world[i];auto pos=b.poses[i].origin;
+        meshes.push_back({g.get(),c.name,c.rgb});
+        sheet.push_back({g.get(),c.name,c.rgb});
+        QStringList row{QString::number(i+1),csvCell(c.name),kinds().value(int(c.shape.kind)),QString::number(c.parent+1)};
+        for(auto n:{c.density,g->volume,g->volume*c.density/1000.,pos.x,pos.y,pos.z})row<<QString::number(n,'f',5);
+        csv+=row.join(',').toUtf8()+"\r\n";
+    }
+    if(ext=="csv")saveBytes(path,csv);
+    else if(ext=="glb")writeSceneGlb(meshes,nativePath(path));
+    else if(ext=="svg")writeAssemblySheet(sheet,a.title,nativePath(path));
+    else if(ext=="step"||ext=="stp"||ext=="stl")exportFile(path,merged(b));
+    else throw std::runtime_error("Choose .zasm, .step, .stl, .glb, .svg or .csv output.");
+}
+QString pairState(Contact c){
+    return c.volume>1e-7?"Interference":c.distance<=1e-6?"Contact":"Clearance";
+}
+QJsonObject assemblyCli(const QStringList& args){
+    auto op=args.value(0);
+    auto dest=[](const QString& path){
+        check(!QFileInfo::exists(path)&&!QFileInfo(path).isSymLink(),"Choose a new output file.");
+        return path;
+    };
+    if(op=="sample"&&args.size()==3){
+        check(args[1]=="drive"||args[1]=="flange","Choose drive or flange.");
+        auto a=args[1]=="drive"?driveDemo():flangeDemo();auto b=rebuild(a);
+        outputAssembly(a,b,dest(args[2]));return assemblyStats(a,b);
+    }
+    check(args.size()>=2,"Choose a .zasm file.");
+    auto a=loadAssembly(args[1]);auto b=rebuild(a);
+    if(op=="inspect"&&args.size()==2)return assemblyStats(a,b);
+    if(op=="convert"&&args.size()==3){
+        outputAssembly(a,b,dest(args[2]));return {{"output",args[2]},{"parts",int(a.parts.size())}};
+    }
+    if((op=="pair"&&args.size()==4)||(op=="boolean"&&args.size()==6)){
+        auto index=[&](const QString& v){bool ok=false;int id=v.toInt(&ok);
+            check(ok&&id>=1&&id<=int(a.parts.size()),"Unknown component number.");return id-1;};
+        int i=index(args[2]),j=index(args[3]);check(i!=j,"Choose two different components.");
+        if(op=="pair"){
+            auto c=inspectPair(*b.world[i],*b.world[j]);
+            return {{"state",pairState(c)},{"overlapMm3",c.volume},{"gapMm",c.distance}};
+        }
+        auto g=booleanResult(*b.world[i],*b.world[j],args[4].toStdString());
+        exportFile(dest(args[5]),g);
+        return {{"output",args[5]},{"volumeMm3",g.volume},{"solids",g.solids}};
+    }
+    throw std::runtime_error("assembly sample drive|flange OUT | inspect FILE | pair FILE A B | convert FILE OUT | boolean FILE A B cut|fuse|common OUT");
+}
+}

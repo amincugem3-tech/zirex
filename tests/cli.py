@@ -1,7 +1,7 @@
 """Public CLI checks, using a fresh temporary directory for each case.
 
 Run with Python 3.9+ and no extra packages:
-    python tests/cli.py path/to/zirex-cli
+    python tests/cli.py path/to/zerix-cli
 """
 
 import argparse
@@ -21,7 +21,7 @@ PROPOSAL = SCHEMA["examples"][0]
 
 class CommandLine(unittest.TestCase):
     def setUp(self):
-        tmp = tempfile.TemporaryDirectory(prefix="Zirex CLI ")
+        tmp = tempfile.TemporaryDirectory(prefix="Zerix CLI ")
         self.addCleanup(tmp.cleanup)
         self.directory = Path(tmp.name)
 

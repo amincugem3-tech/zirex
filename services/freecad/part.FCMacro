@@ -1,4 +1,4 @@
-"""One-shot FreeCADCmd 1.0+ worker for an inspected native Zirex part."""
+"""One-shot FreeCADCmd 1.0+ worker for an inspected native Zerix part."""
 
 import json
 import math
@@ -23,7 +23,7 @@ def read_part(path):
         raise ValueError("Expected a small JSON file at an absolute path")
     data = json.loads(path.read_text(encoding="utf-8-sig"))
     if any(data.get(k) is not True for k in ("ok", "editable", "geometryValid")):
-        raise ValueError("Use the inspect response for an editable Zirex project")
+        raise ValueError("Use the inspect response for an editable Zerix project")
     p = data["part"]
     if p["profile"] not in ("plate", "cylinder"):
         raise ValueError("Unsupported profile")
@@ -53,7 +53,7 @@ def build(doc, p):
     dims = doc.addObject("App::VarSet", "Dimensions")
 
     def dimension(name, key):
-        dims.addProperty("App::PropertyLength", name, "Zirex")
+        dims.addProperty("App::PropertyLength", name, "Zerix")
         setattr(dims, name, p[key])
 
     dimension("Thickness", "thickness")
@@ -111,7 +111,7 @@ def build(doc, p):
     doc.recompute()
     for feature in doc.Objects:
         feature.Visibility = feature == body
-    body.Label = "Zirex part"
+    body.Label = "Zerix part"
     return body
 
 
@@ -123,7 +123,7 @@ def write_part(source, output):
     p, expected = read_part(source)
     with tempfile.TemporaryDirectory(prefix="zx-", dir=output.parent) as temp:
         stage = Path(temp) / "part.FCStd"
-        doc = App.newDocument("Zirex")
+        doc = App.newDocument("Zerix")
         try:
             body = build(doc, p)
             shape = body.Shape
@@ -131,7 +131,7 @@ def write_part(source, output):
                 raise ValueError("Expected a single valid solid")
             volume = shape.Volume
             if volume <= 0 or not math.isclose(volume, expected, rel_tol=1e-8, abs_tol=1e-9):
-                raise ValueError("FreeCAD and Zirex volumes disagree")
+                raise ValueError("FreeCAD and Zerix volumes disagree")
             doc.saveAs(str(stage))
         finally:
             App.closeDocument(doc.Name)

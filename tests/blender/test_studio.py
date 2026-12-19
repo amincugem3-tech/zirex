@@ -14,11 +14,11 @@ FLAGS = ["--background", "--factory-startup", "--disable-autoexec", "--python-ex
 
 
 def plate():
-    """A watertight 80 x 50 x 10 mm Zirex plate with the lower corner at zero."""
+    """A watertight 80 x 50 x 10 mm Zerix plate with the lower corner at zero."""
     vertices = [(x, y, z) for z in (0, 10) for y in (0, 50) for x in (0, 80)]
     sides = [(0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4),
              (1, 3, 7, 5), (3, 2, 6, 7), (2, 0, 4, 6)]
-    result = struct.pack("<80sI", b"Zirex test solid", 12)
+    result = struct.pack("<80sI", b"Zerix test solid", 12)
     for a, b, c, d in sides:
         for i, j, k in [(a, b, c), (a, c, d)]:
             result += struct.pack("<12fH", 0, 0, 0, *vertices[i], *vertices[j], *vertices[k], 0)
@@ -27,7 +27,7 @@ def plate():
 
 class StudioTest(unittest.TestCase):
     def setUp(self):
-        directory = tempfile.TemporaryDirectory(prefix="Zirex CAD ")
+        directory = tempfile.TemporaryDirectory(prefix="Zerix CAD ")
         self.addCleanup(directory.cleanup)
         self.directory = Path(directory.name)
         self.source = self.directory / "plate.stl"
@@ -55,7 +55,7 @@ import bpy
 scene = bpy.context.scene
 assert scene.camera and scene.unit_settings.system == 'METRIC'
 assert abs(scene.unit_settings.scale_length - 1) < 1e-6
-part = bpy.data.objects['Zirex Part']
+part = bpy.data.objects['Zerix Part']
 assert len(part.data.polygons) == 12
 assert all(abs(a - b) < 1e-6 for a,b in zip(part.dimensions, (0.08,0.05,0.01)))
 assert len([o for o in scene.objects if o.type == 'LIGHT']) == 3
