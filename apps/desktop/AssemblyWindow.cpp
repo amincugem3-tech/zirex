@@ -1,6 +1,8 @@
 #include "AssemblyWindow.h"
 #include "Viewport.h"
 #include "SketchPad.h"
+#include "ScanReport.h"
+#include "adapters/ProfileDxf.h"
 #include "branding.h"
 #include "adapters/Assembly.h"
 #include "adapters/Exchange.h"
@@ -87,7 +89,7 @@ class Studio final : public QMainWindow {
             auto choice=QInputDialog::getItem(this,"New assembly","First component",options,0,false,&ok);
             if(!ok)return;
             auto c=preset(Kind(options.indexOf(choice)));
-            if(c.shape.kind==Kind::Sketch&&!editSketch(this,c.shape.points))return;
+            if(isProfile(c.shape.kind)&&!editSketch(this,c.shape.points,c.shape.constraints,c.shape.kind==Kind::Lathe))return;
             Assembly a;a.parts={c};replace(a);
         },true);
         tool(f,"Open","open","Ctrl+O",[this]{
@@ -106,6 +108,9 @@ class Studio final : public QMainWindow {
         f->addSeparator();
         tool(f,"Twin gear drive","gear","",[this]{replace(driveDemo(),{},2);});
         tool(f,"Flange coupling","hole","",[this]{replace(flangeDemo(),{},1);});
+        tool(f,"Roller bearing","lathe","",[this]{replace(bearingDemo());});
+        tool(f,"Parametric bracket","sketch","",[this]{replace(bracketDemo());});
+        f->addSeparator();
         tool(f,"Part editor · .zirex","cube","Ctrl+P",[]{launchPart();});
         tool(f,"Close","out","Ctrl+Q",[this]{close();});
         toolbar->addSeparator();
@@ -115,14 +120,14 @@ class Studio final : public QMainWindow {
         tool(e,"Remove component","out","Ctrl+Delete",[this]{removePart();});
         toolbar->addSeparator();
         for(int i=0;i<int(Kind::Step);++i)
-            tool(add,kinds()[i],QStringList{"cube","cyl","hole","bolt","bolt","gear","sketch","cyl"}[i],"",
+            tool(add,kinds()[i],QStringList{"cube","cyl","hole","bolt","bolt","gear","sketch","cyl","lathe"}[i],"",
                  [this,i]{insert(Kind(i));});
         add->addSeparator();
         tool(add,"From STEP or .zirex…","open","Ctrl+I",[this]{insert(Kind::Step);});
         auto menu=new QToolButton;menu->setText("Insert");menu->setIcon(art::icon("new"));menu->setMenu(add);
         menu->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);menu->setIconSize({24,24});
         menu->setPopupMode(QToolButton::InstantPopup);toolbar->addWidget(menu);
-        tool(e,"Sketch","sketch","",[this]{if(draft.shape.kind==Kind::Sketch)editProfile();else insert(Kind::Sketch);},true);
+        tool(e,"Sketch","sketch","",[this]{if(isProfile(draft.shape.kind))editProfile();else insert(Kind::Sketch);},true);
         tool(e,"Move","axes","",[this]{tabs->setCurrentIndex(1);},true);
         toolbar->addSeparator();
         tool(v,"Fit","fit","F",[this]{view->fitAll();},true);
@@ -136,6 +141,7 @@ class Studio final : public QMainWindow {
         toolbar->addSeparator();
         toggle(tools,"Measure","measure",[this](bool b){view->setMeasure(b);message(b?"Pick two points on the displayed mesh.":"Measurement off");});
         tool(tools,"Inspect","cross","",[this]{tabs->setCurrentIndex(2);},true);
+        tool(tools,"Scan all…","scan","Ctrl+Shift+I",[this]{scan();},true);
         spin=toggle(tools,"Motion","gear",[this](bool b){play(b);});
         toolbar->addSeparator();
         tool(ex,"STEP","out","Ctrl+E",[this]{exportAs("step");},true);
@@ -143,6 +149,7 @@ class Studio final : public QMainWindow {
         tool(ex,"STL mesh","wire","",[this]{exportAs("stl");});
         tool(ex,"Drawing","draw","",[this]{exportAs("svg");},true);
         tool(ex,"BOM","grid","",[this]{exportAs("csv");},true);
+        tool(ex,"Profile DXF…","sketch","",[this]{profileDxf();});
         tool(ex,"Selected component as STEP…","out","",[this]{
             if(!ready())return;auto p=destination("step","Component");if(!p.isEmpty())writeStep(*model.world[selected],nativePath(p));});
         tool(ex,"Viewport image…","render","",[this]{
@@ -150,11 +157,17 @@ class Studio final : public QMainWindow {
         tool(ex,"Blender scene…","cube","",[this]{studio("blend");});
         tool(ex,"Render","render","",[this]{studio("png");},true);
         tool(ex,"Choose Blender executable…","open","",[this]{chooseBlender();});
-        tool(help,"Assembly basics","measure","F1",[this]{QMessageBox::information(this,"Zerix 0.2   /   زریکس",
+        tool(help,"Persian guide   /   راهنمای فارسی","draw","Shift+F1",[]{
+            auto guide=QCoreApplication::applicationDirPath()+"/START.html";
+            if(!QFileInfo::exists(guide)||!QDesktopServices::openUrl(QUrl::fromLocalFile(guide)))
+                throw std::runtime_error("Open START.html in your extracted Zerix folder.");
+        });
+        tool(help,"Assembly basics","measure","F1",[this]{QMessageBox::information(this,"Zerix 0.3   /   زریکس",
             "Insert a part or a custom XY sketch. Pick a component to edit it.\n"
             "Use Move to set a position or follow an earlier component.\n"
             "Preview before applying. Ctrl+S saves the assembly as .zasm.\n\n"
-            "Inspect compares two solids. Explode and Section only change the view.\n"
+            "Sketch edits constraints. For Lathe, X is radius and Y is axial height.\n"
+            "Inspect compares two solids. Scan all checks the full assembly.\n"
             "Motion previews two matching gears. It does not simulate forces.\n"
             "Exports use the full assembly at its saved design positions.\n\n"
             "File > Part editor opens the original .zirex environment.\n"
@@ -258,9 +271,39 @@ class Studio final : public QMainWindow {
             field(design,"Teeth",f.count,12,96);field(design,"Module",f.module,.1,50);field(design,"Face width",f.height);
             field(design,"Bore Ø",f.bore);field(design,"Web holes",f.webHoles,0,64);drill();
             design->addRow(text(QString("Pitch Ø %1 mm    /    20°").arg(fmt(f.count*f.module)),"muted"));break;
-        case Kind::Sketch:
-            field(design,"Height",f.height);
-            design->addRow(button("Edit XY profile…",[this]{editProfile();}));break;
+        case Kind::Sketch:case Kind::Lathe:{
+            bool lathe=f.kind==Kind::Lathe;
+            if(lathe)field(design,"Sweep (°)",f.sweep,1,360);
+            else field(design,"Height",f.height,.1);
+            auto solution=solveSketch(f.points,f.constraints);
+            design->addRow(text(QString("%1 constraints   /   %2 DOF").arg(f.constraints.size()).arg(solution.dof),"stat"));
+            if(lathe)design->addRow(text("X = radius     Y = axial height","muted"));
+            design->addRow(button("Edit profile and constraints…",[this]{editProfile();}));
+            if(!f.constraints.empty()){
+                auto choose=new QComboBox;
+                for(int i=0;i<int(f.constraints.size());++i){
+                    const auto& r=f.constraints[i];
+                    if(r.rule==Rule::Vertical||r.rule==Rule::Horizontal)continue;
+                    QString pts=QString::number(r.a+1);
+                    if(r.b!=r.a)pts+=" → "+QString::number(r.b+1);
+                    choose->addItem(QString("%1   %2   /   %3").arg(i+1).arg(ruleName(r.rule),pts),i);
+                }
+                if(choose->count()){
+                    design->addRow(text("DRIVING DIMENSION","section"));
+                    design->addRow(choose);
+                    auto edit=button("Change value…",[this,choose]{editDimension(choose->currentData().toInt());});
+                    auto update=[this,edit,choose]{
+                        auto index=choose->currentData().toInt();
+                        edit->setText("Change   "+fmt(draft.shape.constraints.at(index).value,4)+" mm…");
+                    };
+                    connect(choose,&QComboBox::currentIndexChanged,this,update);
+                    choose->setCurrentIndex(choose->count()>=3?2:0);update();
+                    design->addRow(edit);
+                }else delete choose;
+            }
+            design->addRow(button("Profile DXF…",[this]{profileDxf();}));
+            break;
+        }
         case Kind::Step:design->addRow(text("Imported solid  /  STEP","muted"));break;
         }
         design->addRow(text("MATERIAL","section"));
@@ -297,6 +340,7 @@ class Studio final : public QMainWindow {
         auto test=button("Check gap or interference",[this]{inspect();});test->setObjectName("primary");analysis->addRow(test);
         checkResult=text("Select two different solids.","muted");checkResult->setWordWrap(true);analysis->addRow(checkResult);
         connect(second,&QComboBox::currentIndexChanged,this,[this]{checkResult->setText("Ready to check the selected pair.");});
+        analysis->addRow(button("Scan all components…",[this]{scan();}));
         analysis->addRow(text("BOOLEAN OUTPUT   /   STEP","section"));
         auto tip=text("A is the selected component. B is the comparison. Save a separate result and keep both sources.","muted");tip->setWordWrap(true);analysis->addRow(tip);
         for(auto op:QStringList{"Cut   A − B","Fuse   A ∪ B","Common   A ∩ B"})
@@ -382,7 +426,33 @@ class Studio final : public QMainWindow {
         data=std::move(next.data);selected=next.selection;id=next.id;model=std::move(b);refresh(true);
     }
     void editProfile(){
-        if(editSketch(this,draft.shape.points)){changeField();preview();}
+        stopMotion();
+        if(editSketch(this,draft.shape.points,draft.shape.constraints,draft.shape.kind==Kind::Lathe)){changeField();panel();preview();}
+    }
+    void editDimension(int index){
+        auto& r=draft.shape.constraints.at(index);
+        bool ok=false;
+        auto value=QInputDialog::getDouble(this,"Drive sketch dimension",ruleName(r.rule)+" (mm)",r.value,
+            r.rule==Rule::Length?.000001:-20000.,30000.,6,&ok);
+        if(!ok)return;
+        auto updated=draft.shape;
+        driveDimension(updated,index,value);
+        // Keep the accepted draft unchanged if the new contour collapses.
+        makeFeature(updated);
+        draft.shape=std::move(updated);changeField();panel();preview();
+    }
+    void profileDxf(){
+        if(!ready())return;
+        auto& shape=data.parts[selected].shape;
+        if(!isProfile(shape.kind))throw std::runtime_error("Select a Sketch or Lathe component first.");
+        bool ok=false;
+        double offset=QInputDialog::getDouble(this,"Profile DXF","Offset in mm   /   positive expands, negative shrinks",0,-1000,1000,6,&ok);
+        if(!ok)return;
+        auto path=destination("dxf","Local profile");
+        if(path.isEmpty())return;
+        int n=exportProfileDxf(shape.points,offset,path);
+        note(QString("Saved %1 closed contour(s) in local coordinates.").arg(n));
+        message("Exported "+path);
     }
     void apply(){
         if(!pending)return;
@@ -407,7 +477,7 @@ class Studio final : public QMainWindow {
             if(path.isEmpty())return;
             c=path.endsWith(".zirex",Qt::CaseInsensitive)?fromProject(path):embedStep(path);
         }
-        if(k==Kind::Sketch&&!editSketch(this,c.shape.points))return;
+        if(isProfile(k)&&!editSketch(this,c.shape.points,c.shape.constraints,c.shape.kind==Kind::Lathe))return;
         if(k!=Kind::Step){c.parent=selected;c.mate=1;}
         auto next=data;next.parts.push_back(c);int i=int(next.parts.size())-1;
         change(std::move(next),i,true);tabs->setCurrentIndex(0);
@@ -432,8 +502,9 @@ class Studio final : public QMainWindow {
     }
     // Keep expensive kernel operations out of the editor process. The worker
     // receives a snapshot of the applied document, never the user's own path.
-    QJsonObject runAnalysis(const QString& op={},const QString& out={}){
-        if(!second->count())throw std::runtime_error("Insert another component first.");
+    QJsonObject runAnalysis(const QString& op={},const QString& out={},double limit=.2){
+        const bool whole=op=="scan";
+        if(!whole&&!second->count())throw std::runtime_error("Insert another component first.");
         QTemporaryDir tmp;
         if(!tmp.isValid())throw std::runtime_error("Temporary folder unavailable.");
         QString input=tmp.filePath("assembly.zasm"),result=tmp.filePath("output.step");
@@ -442,10 +513,15 @@ class Studio final : public QMainWindow {
 #ifdef _WIN32
         exe+=".exe";
 #endif
-        QStringList args{"assembly",op.isEmpty()?"pair":"boolean",input,
-                         QString::number(selected+1),QString::number(second->currentData().toInt()+1)};
-        if(!op.isEmpty())args<<op<<result;
-        QProgressDialog task(op.isEmpty()?"Checking the selected solids…":"Building the Boolean result…","Cancel",0,0,this);
+        QStringList args{"assembly",whole?"scan":op.isEmpty()?"pair":"boolean",input};
+        if(whole)args<<QString::number(limit,'g',15);
+        else{
+            args<<QString::number(selected+1)<<QString::number(second->currentData().toInt()+1);
+            if(!op.isEmpty())args<<op<<result;
+        }
+        auto n=data.parts.size();
+        QProgressDialog task(whole?QString("Checking %1 component pairs…").arg(n*(n-1)/2):
+            op.isEmpty()?"Checking the selected solids…":"Building the Boolean result…","Cancel",0,0,this);
         task.setWindowModality(Qt::ApplicationModal);task.setMinimumDuration(300);task.setWindowTitle("Zerix");
         task.setAutoClose(false);task.setValue(0);
         QProcess worker;worker.setStandardInputFile(QProcess::nullDevice());
@@ -462,7 +538,7 @@ class Studio final : public QMainWindow {
         if(worker.exitStatus()!=QProcess::NormalExit||worker.exitCode()!=0||!reply["ok"].toBool()){
             throw std::runtime_error(reply["error"].toString("Geometry analysis failed. The assembly was kept intact.").toStdString());
         }
-        if(!op.isEmpty()){
+        if(!whole&&!op.isEmpty()){
             QFile source(result);QSaveFile target(out);
             if(!source.open(QIODevice::ReadOnly)||!source.size()||!target.open(QIODevice::WriteOnly))
                 throw std::runtime_error("Cannot save the resulting solid.");
@@ -473,6 +549,28 @@ class Studio final : public QMainWindow {
             if(target.pos()!=source.size()||!target.commit())throw std::runtime_error("Could not finish saving the result.");
         }
         return reply;
+    }
+    void scan(){
+        if(!ready())return;
+        if(data.parts.size()<2)throw std::runtime_error("Insert another component first.");
+        bool ok=false;
+        double limit=QInputDialog::getDouble(this,"Scan all components","Include clearances up to (mm)",.2,0,1000,6,&ok);
+        if(!ok)return;
+        auto result=runAnalysis("scan",{},limit);
+        if(result.isEmpty())return;
+        auto choice=showScan(this,data,result);
+        if(choice.isEmpty())return;
+        resetCameraModes();
+        select(choice["a"].toInt()-1);
+        showModel(model,data,true);
+        tabs->setCurrentIndex(2);
+        second->setCurrentIndex(second->findData(choice["b"].toInt()-1));
+        if(choice["state"].toString()=="Error"){
+            checkResult->setText("Incomplete measurement.");note(choice["error"].toString(),true);return;
+        }
+        checkResult->setText(choice["state"].toString()+"\nGap  "+fmt(choice["gapMm"].toDouble(),6)+
+                             " mm\nOverlap  "+fmt(choice["overlapMm3"].toDouble(),7)+" mm³");
+        note("Pair selected from the full scan.");
     }
     void inspect(){
         if(!ready())return;
@@ -610,7 +708,7 @@ public:
         split->setStretchFactor(0,0);split->setStretchFactor(1,1);split->setStretchFactor(2,0);
         split->setSizes({235,906,297});l->addWidget(split,1);
         status->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
-        auto footer=row();footer->setSpacing(0);footer->addWidget(status,1);footer->addWidget(text("ASSEMBLY    /    mm    /    0.2","status"));
+        auto footer=row();footer->setSpacing(0);footer->addWidget(status,1);footer->addWidget(text("ASSEMBLY    /    mm    /    0.3","status"));
         l->addLayout(footer);
         connect(&motion,&QTimer::timeout,this,[this]{try{advance();}catch(const std::exception& e){stopMotion();note(e.what(),true);}});
         if(path.isEmpty())replace(driveDemo(),{},2);else replace(loadAssembly(path),path);
@@ -640,6 +738,22 @@ public:
         replace(pair);
         auto dest=dir.filePath("cut.step");auto output=runAnalysis("cut",dest);
         ensure(std::abs(output["volumeMm3"].toDouble()-30000)<1.e-6&&QFileInfo(dest).size()>100);
+        auto scan=runAnalysis("scan");
+        auto rows=scan["findings"].toArray();
+        ensure(scan["complete"].toBool()&&scan["interferences"].toInt()==1&&rows.size()==1);
+        ensure(std::abs(rows[0].toObject()["overlapMm3"].toDouble()-10000)<1.e-6);
+        showScan(this,data,scan,dir.filePath("report.png"));
+        ensure(QFileInfo(dir.filePath("report.png")).size()>100);
+        writeScanCsv(data,scan,dir.filePath("report.csv"));
+        ensure(QFileInfo(dir.filePath("report.csv")).size()>100);
+        replace(bracketDemo());driveDimension(draft.shape,2,80);
+        changeField();preview();apply();ensure(std::abs(model.mass-74.25)<1.e-6);
+        history(false);ensure(std::abs(model.mass-60.75)<1.e-6);
+        ensure(exportProfileDxf(draft.shape.points,1,dir.filePath("angle.dxf"))==1);
+        file=dir.filePath("bracket.zasm");ensure(save(false));
+        replace(loadAssembly(file),file);
+        ensure(draft.shape.constraints.size()==12);
+        replace(bearingDemo());ensure(model.world.size()==14);
         testSketchPad();
     }
 };

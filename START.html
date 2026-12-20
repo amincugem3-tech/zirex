@@ -4,7 +4,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;font:17px/2 Tahoma,"Segoe UI",sans-serif;background:#f2f6fa;color:#192f43}main{max-width:980px;margin:auto;background:white;padding:clamp(18px,5vw,54px)}header{display:flex;align-items:center;gap:15px;border-bottom:1px solid #dfe7ed;padding-bottom:20px}header img{width:50px}header b{margin-right:auto;letter-spacing:3px;color:#427492}h1,h2{line-height:1.55;margin:.8em 0 .45em}h2{font-size:21px;color:#146580}p{margin:.5em 0}figure{margin:26px 0}figure img{width:100%;border-radius:8px}kbd,bdi{direction:ltr;unicode-bidi:isolate}kbd{font:600 .94em "Segoe UI",sans-serif;background:#e6f3f8;color:#175369;padding:3px 6px;border-radius:4px}li{margin:8px 0}a{color:#00658b}footer{margin-top:24px;padding-top:16px;border-top:1px solid #dfe7ed;font-size:14px;color:#53697a}
 </style>
-<main><header><img src="assets/zerix.png" alt=""><strong>راهنمای فارسی زریکس</strong><b>ZERIX 0.2</b></header>
+<main><header><img src="assets/zerix.png" alt=""><strong>راهنمای فارسی زریکس</strong><b>ZERIX 0.3</b></header>
 <h1>یک مجموعهٔ مکانیکی را امتحان کنید</h1>
 <p>در همین پوشه روی <kbd>Zerix.exe</kbd> دوبار کلیک کنید. زریکس با یک محرک شامل ۱۵ قطعه باز می‌شود. طراحی و بررسی قطعات به اینترنت و نصب برنامهٔ دیگری نیاز ندارد.</p>
 <figure><img src="docs/zerix.png" alt="چرخ‌دنده‌ها و پنل‌های زریکس"></figure>
@@ -12,12 +12,26 @@
 <ol><li><kbd>Motion</kbd> را بزنید تا حرکت دو چرخ‌دنده با نسبت ۳۰ به ۱۸ را ببینید. دوباره روی دکمه کلیک کنید تا مدل به موقعیت طراحی برگردد.</li>
 <li>از ستون سمت چپ قطعهٔ ۰۳ را انتخاب کنید. در <kbd>Inspect</kbd> قطعهٔ ۰۶ را برای مقایسه انتخاب کنید و <kbd>Check gap or interference</kbd> را بزنید. در وضعیت اولیه دو چرخ تماس دارند و حجم تداخل صفر است.</li>
 <li>قطعهٔ ۰۶ را انتخاب کنید. در <kbd>Position</kbd> چرخش Z در بخش <kbd>Rotation</kbd> را از ۱۰ درجه به صفر برسانید. <kbd>Preview</kbd> و سپس <kbd>Apply</kbd> را بزنید. حالا مقایسهٔ دو چرخ حدود ۲۹۸ میلی‌متر مکعب تداخل را نشان می‌دهد. با <kbd>Ctrl + Z</kbd> تغییر را برگردانید.</li></ol>
+<h2>کل مجموعه را یک‌جا بررسی کنید</h2>
+<p>روی <kbd>Scan all…</kbd> بزنید و حد ۰٫۲ میلی‌متر را بپذیرید. گزارش ۱۰۵ جفت قطعه را در نظر می‌گیرد. در مدل اولیه ۱۹ تماس و ۴ لقی نزدیک دیده می‌شود. در تصویر زیر زاویهٔ چرخ کوچک را صفر کرده‌ایم تا تداخل مشخص شود. با دوبار کلیک روی ردیف، هر دو شماره در بخش <kbd>Inspect</kbd> انتخاب می‌شوند. برای نگه داشتن گزارش، <kbd>Save CSV…</kbd> را بزنید.</p>
+<figure><img src="docs/scan.png" alt="تداخل دو چرخ در زاویهٔ صفر"></figure>
+<p>مقدار <kbd>Error</kbd> یعنی نتیجهٔ آن جفت نامشخص است. گزارش فقط موقعیت ثابت را بررسی می‌کند. برخورد حین حرکت و نیروی وارد بر قطعات محاسبه نمی‌شوند.</p>
+<h2>اندازهٔ یک نبشی را تغییر دهید</h2>
+<ol><li>از <kbd>File → Parametric bracket</kbd> نمونهٔ نبشی را باز کنید. از روی نوار ابزار <kbd>Sketch</kbd> را بزنید.</li>
+<li>در سمت راست، ردیف سوم یعنی <kbd>Delta X</kbd> بین رأس‌های ۱ و ۲ را انتخاب کنید. مقدار پایین جدول را از ۶۰ به ۸۰ برسانید و <kbd>Update</kbd> را بزنید. دو رأس جابه‌جا می‌شوند و ضخامت بال‌ها ثابت می‌ماند.</li>
+<li><kbd>Use profile</kbd> و سپس <kbd>Apply</kbd> را بزنید. حالا با ارتفاع ۲۵، حجم قطعه ۲۷٬۵۰۰ میلی‌متر مکعب است. قیدها با <kbd>Ctrl+S</kbd> ذخیره می‌شوند. برای حفظ آن‌ها از نسخهٔ ۰٫۳ یا جدیدتر استفاده کنید.</li>
+<li>برای گرفتن نقشهٔ دوبعدی، <kbd>Export → Profile DXF…</kbd> را انتخاب کنید. صفر برای مرز اصلی، مقدار مثبت برای مرز بیرونی و مقدار منفی برای مرز داخلی است. این نقشه مسیر ماشین‌کاری تولید نمی‌کند.</li></ol>
+<p>در تصویر، مقطع پله‌ای دیگری را می‌بینید. با <kbd>Pin XY</kbd> مکان رأس را ثابت کنید و با <kbd>Auto H / V</kbd> به ضلع‌های نزدیک به افق یا عمود قید بدهید. برای تعیین اندازه، ضلع را انتخاب کنید و با <kbd>Length</kbd> و <kbd>Add</kbd> طول فعلی را ثبت کنید. برای تغییر آن <kbd>Update</kbd> را بزنید.</p>
+<figure><img src="docs/sketch.png" alt="اندازه‌گذاری مقطع پله‌ای در ویرایشگر اسکچ"></figure>
+<h2>رینگ بیرونی رولربرینگ را کامل کنید</h2>
+<p>از <kbd>File → Roller bearing</kbd> نمونهٔ ۱۴ قطعه‌ای را باز کنید. رینگ اول عمداً با زاویهٔ دوران ۲۷۶ درجه ساخته شده است. مقدار <kbd>Sweep</kbd> را ۳۶۰ قرار دهید و با <kbd>Preview</kbd> تغییر را ببینید. <kbd>Apply</kbd> تغییر را ثبت می‌کند. در <kbd>Insert → Lathe</kbd> می‌توانید مقطع تازه‌ای رسم کنید. در این پنجره X شعاع و Y ارتفاع روی محور Z است. محور دوران در X صفر قرار دارد.</p>
+<figure><img src="docs/bearing.png" alt="رینگ و غلتک‌های نمونهٔ رولربرینگ"></figure>
 <h2>داخل مجموعه را ببینید</h2>
 <p>با کشیدن دکمهٔ چپ نما را بچرخانید و با دکمهٔ راست حرکت دهید. چرخ ماوس برای بزرگ‌نمایی است و کلید <kbd>F</kbd> کل مدل را در قاب جا می‌دهد. پایین پنجره، لغزندهٔ <kbd>Explode</kbd> اجزا را در ارتفاع از هم جدا می‌کند. گزینهٔ <kbd>X cut</kbd> را انتخاب کنید و با لغزندهٔ سمت راست محل برش را تعیین کنید. <kbd>Flip</kbd> سمت برش را عوض می‌کند. برش و جداسازی فقط روی نمایش اثر دارند.</p>
 <h2>یک قطعهٔ جدید بسازید</h2>
 <p><kbd>New</kbd> را بزنید و اولین قطعه را انتخاب کنید. برای رسم شکل دلخواه <kbd>Sketch</kbd> را انتخاب کنید. روی شبکه دست‌کم سه گوشه بگذارید تا چندضلعی شکل بگیرد. در جدول، مختصات را تنظیم کنید و شکل را بپذیرید. ارتفاع قطعه در <kbd>Design</kbd> قابل تغییر است.</p>
 <p>با <kbd>Insert</kbd> قطعهٔ بعدی را اضافه کنید. در <kbd>Move</kbd> جای قطعه را نسبت به مبدأ، بالای قطعهٔ دیگر یا سوراخ فلنج تعیین کنید. با <kbd>Apply</kbd> تغییر را ثبت کنید. برای لغو ویرایش ثبت‌نشده <kbd>Reset</kbd> را بزنید.</p>
-<h2>نمونهٔ دوم و لقی پیچ</h2>
+<h2>نمونهٔ فلنج و لقی پیچ</h2>
 <p>از منوی <kbd>File → Flange coupling</kbd> مجموعهٔ فلنج را باز کنید. در <kbd>Inspect</kbd> قطعات ۰۴ و ۰۱ را مقایسه کنید. لقی شعاعی پیچ در سوراخ فلنج ۰٫۵ میلی‌متر است. در این نمونه پیچ و مهره رزوه ندارند.</p>
 <figure><img src="docs/flange.png" alt="مونتاژ فلنج و محور"></figure>
 <h2>ذخیره، نقشه و رندر</h2>

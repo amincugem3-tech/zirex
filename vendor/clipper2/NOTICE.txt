@@ -1,0 +1,10 @@
+Clipper2 2.0.1
+Copyright Angus Johnson 2010-2025
+Boost Software License 1.0 (BSL-1.0)
+https://github.com/openscad/Clipper2/tree/7ee8173d2483501799daf84bba14758313af771b
+
+Zerix uses Clipper2 to offset closed polygons for profile DXF export.
+This subset includes unmodified files from CPP/Clipper2Lib in the
+revision linked above and the original LICENSE from the repository root.
+It contains the clipping engine, polygon offset implementation and their
+required C++ headers. See LICENSE for the complete terms.

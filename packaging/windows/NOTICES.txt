@@ -5,6 +5,9 @@ copyright The Qt Company Ltd. and contributors, are dynamically linked
 under LGPL-3.0. SQLite is public domain. The TinyGLTF notices are in
 TinyGLTF.txt and TinyGLTF-NOTICE.txt.
 
+Clipper2 2.0.1, copyright Angus Johnson 2010-2025, is included under the
+Boost Software License 1.0. See Clipper2.txt and Clipper2-NOTICE.txt.
+
 This software uses libraries from the FFmpeg project under LGPL-2.1-or-later.
 The FFmpeg DLLs are built from unmodified release source with a reduced
 configuration. TIFF is built from unmodified upstream libtiff with optional

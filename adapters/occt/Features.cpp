@@ -214,8 +214,9 @@ bool nearEdge(Vec a,Vec b,Vec p) {
         p.y>=std::min(a.y,b.y)-gap && p.y<=std::max(a.y,b.y)+gap;
 }
 
-TopoDS_Shape sketch(const Feature& f) {
-    auto points=f.points;
+} // namespace
+
+std::vector<Vec> validatedProfile(std::vector<Vec> points) {
     const size_t n=points.size();
     check(n>=3 && n<=256,"Draw a closed profile with 3 to 256 vertices.");
     double twiceArea=0;
@@ -240,6 +241,12 @@ TopoDS_Shape sketch(const Feature& f) {
     }
     check(std::abs(twiceArea)>.0001,"Sketch area is too small.");
     if (twiceArea<0) std::reverse(points.begin(),points.end());
+    return points;
+}
+
+namespace {
+TopoDS_Shape sketch(const Feature& f) {
+    const auto points=validatedProfile(f.points);
     BRepBuilderAPI_MakePolygon p;
     for (const auto& v:points) p.Add(gp_Pnt(v.x,v.y,0));
     p.Close();
@@ -284,6 +291,7 @@ TopoDS_Shape mechanicalShape(const Feature& f) {
 }
 
 Geometry makeFeature(const Feature& f) {
+    if (f.kind==Kind::Lathe) return revolveProfile(f.points,f.sweep);
     auto g=measureShape(mechanicalShape(f));
     check(g.solids==1,"Expected a single solid for this feature.");
     return g;

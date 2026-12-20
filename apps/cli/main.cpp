@@ -23,7 +23,7 @@ using Json = QJsonObject;
 constexpr auto usage =
     "version | self-test | create OUTPUT [--profile plate|cylinder] [--length N --width N "
     "--thickness N --fillet N --holes N --diameter N --pitch N] | inspect INPUT | "
-    "convert INPUT OUTPUT | preview PROJECT TEXT | propose PROJECT < command.json | assembly sample drive|flange OUT | assembly pair FILE ID ID";
+    "convert INPUT OUTPUT | preview PROJECT TEXT | propose PROJECT < command.json | assembly sample drive|flange|bracket|bearing OUT | assembly pair FILE ID ID | assembly scan FILE [MM] | assembly profile FILE ID OFFSET OUT.dxf | assembly dimension FILE ID RULE VALUE OUT.zasm";
 
 void require(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
@@ -231,7 +231,7 @@ Json dispatch(const QStringList& args) {
     if ((action == "inspect" || action == "convert") && suffix(args.value(1))=="zasm")
         return assemblyCli(args);
     if (action == "version" && args.size() == 1)
-        return {{"product", "Zerix"}, {"version", "0.2.0"}, {"protocol", "zenix.command/1"}};
+        return {{"product", "Zerix"}, {"version", "0.3.0"}, {"protocol", "zenix.command/1"}};
     if ((action == "help" || action == "--help") && args.size() == 1) return {{"usage", usage}};
     if (action == "self-test" && args.size() == 1) return selfTest();
     if (action == "inspect" && args.size() == 2) return inspect(openModel(args[1]));

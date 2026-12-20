@@ -24,6 +24,9 @@ inline QIcon icon(QString k) {
         for(int i=0;i<8;i++){p.save();p.translate(12,12);p.rotate(45*i);p.drawRect(QRectF(-1.6,-10,3.2,3.6));p.restore();}
         disc(12,12,7.5);tint(blue);fill(Qt::white);disc(12,12,3);
     }
+    else if(k=="scan"){for(int i=0;i<4;i++){line(3,8,3,3);line(3,3,8,3);p.translate(24,0);p.rotate(90);}
+        fill(pale);box(6,7,8,8);fill(QColor(246,180,90,200));box(10,10,8,8);}
+    else if(k=="lathe"){fill(pale);box(6,4,12,16);fill("#7fa8c3");box(3,8,18,8);tint(accent);line(12,1,12,23);}
     else if(k=="cross"){fill(pale);disc(9,10,6);fill(QColor(246,190,115,180));disc(15,14,6);}
     else if(k=="bolt"){fill(pale);box(5,3,14,5);box(9,8,6,13);tint(blue);line(9,13,15,12);line(9,17,15,16);}
     else if(k=="new"){fill("#ffffff");box(5,3,14,18);tint(blue);line(9,12,15,12);line(12,9,12,15);}

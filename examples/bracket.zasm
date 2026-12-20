@@ -1,0 +1,139 @@
+{
+    "parts": [
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 0,
+            "name": "Angle bracket",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": -1,
+            "rgb": "437a97",
+            "shape": {
+                "bore": 0,
+                "constraints": [
+                    {
+                        "a": 0,
+                        "b": 0,
+                        "rule": "FixX",
+                        "value": 0
+                    },
+                    {
+                        "a": 0,
+                        "b": 0,
+                        "rule": "FixY",
+                        "value": 0
+                    },
+                    {
+                        "a": 0,
+                        "b": 1,
+                        "rule": "DeltaX",
+                        "value": 60
+                    },
+                    {
+                        "a": 0,
+                        "b": 5,
+                        "rule": "DeltaY",
+                        "value": 40
+                    },
+                    {
+                        "a": 0,
+                        "b": 2,
+                        "rule": "DeltaY",
+                        "value": 10
+                    },
+                    {
+                        "a": 0,
+                        "b": 3,
+                        "rule": "DeltaX",
+                        "value": 10
+                    },
+                    {
+                        "a": 0,
+                        "b": 1,
+                        "rule": "Horizontal",
+                        "value": 0
+                    },
+                    {
+                        "a": 1,
+                        "b": 2,
+                        "rule": "Vertical",
+                        "value": 0
+                    },
+                    {
+                        "a": 2,
+                        "b": 3,
+                        "rule": "Horizontal",
+                        "value": 0
+                    },
+                    {
+                        "a": 3,
+                        "b": 4,
+                        "rule": "Vertical",
+                        "value": 0
+                    },
+                    {
+                        "a": 4,
+                        "b": 5,
+                        "rule": "Horizontal",
+                        "value": 0
+                    },
+                    {
+                        "a": 5,
+                        "b": 0,
+                        "rule": "Vertical",
+                        "value": 0
+                    }
+                ],
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 25,
+                "hub": 35,
+                "kind": "Sketch",
+                "length": 80,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                    [
+                        0,
+                        0
+                    ],
+                    [
+                        60,
+                        0
+                    ],
+                    [
+                        60,
+                        10
+                    ],
+                    [
+                        10,
+                        10
+                    ],
+                    [
+                        10,
+                        40
+                    ],
+                    [
+                        0,
+                        40
+                    ]
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            }
+        }
+    ],
+    "schema": "zirex.assembly/1",
+    "title": "Parametric angle bracket"
+}

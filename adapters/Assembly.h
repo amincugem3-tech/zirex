@@ -31,6 +31,11 @@ QStringList kinds();
 Component preset(Kind kind);
 Assembly driveDemo();
 Assembly flangeDemo();
+Assembly bearingDemo();
+Assembly bracketDemo();
+inline bool isProfile(Kind kind){return kind==Kind::Sketch||kind==Kind::Lathe;}
+QString ruleName(Rule rule);
+void driveDimension(Feature& shape, int index, double value);
 Component embedStep(const QString& path);
 Component fromProject(const QString& path);
 Assembly loadAssembly(const QString& path);

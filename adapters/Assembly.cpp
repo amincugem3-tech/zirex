@@ -1,4 +1,6 @@
 #include "Assembly.h"
+#include "Clash.h"
+#include "ProfileDxf.h"
 #include "Exchange.h"
 #include "sqlite/Project.h"
 #include "SceneGlb.h"
@@ -52,12 +54,22 @@ Pose relative(const Pose& p,Vec shift,Vec angles){
     return r;
 }
 QJsonArray vectorValue(Vec v){return {v.x,v.y,v.z};}
+const QStringList ruleNames{"Horizontal","Vertical","FixX","FixY","DeltaX","DeltaY","Length"};
+QJsonArray writeConstraints(const Feature& f){
+    QJsonArray rows;
+    for(const auto& r:f.constraints)
+        rows.append(QJsonObject{{"rule",ruleName(r.rule)},{"a",r.a},{"b",r.b},{"value",r.value}});
+    return rows;
+}
 QJsonObject shapeValue(const Feature& f){
     QJsonArray vertices;
     for(auto p:f.points)vertices.append(QJsonArray{p.x,p.y});
-    return {{"kind",kinds().value(int(f.kind))},{"length",f.length},{"width",f.width},
+    QJsonObject shape{{"kind",kinds().value(int(f.kind))},{"length",f.length},{"width",f.width},
         {"height",f.height},{"fillet",f.fillet},{"bore",f.bore},{"diameter",f.diameter},
         {"pitch",f.pitch},{"count",f.count},{"webHoles",f.webHoles},{"hub",f.hub},{"rise",f.rise},{"module",f.module},{"points",vertices}};
+    if(f.kind==Kind::Lathe)shape["sweep"]=f.sweep;
+    if(!f.constraints.empty())shape["constraints"]=writeConstraints(f);
+    return shape;
 }
 double number(QJsonValue v){
     double n=v.toDouble(1e12);
@@ -90,6 +102,18 @@ Feature shapeFrom(const QJsonObject& o){
             auto p=point.toArray();check(p.size()==2,"Invalid sketch point.");
             f.points.push_back({number(p[0]),number(p[1]),0});
         }
+    }
+    if(f.kind==Kind::Lathe)read("sweep",f.sweep);
+    if(o.contains("constraints")){
+        check(isProfile(f.kind)&&o.contains("points")&&o["constraints"].isArray()&&o["constraints"].toArray().size()<=512,
+              "Use up to 512 constraints on an explicit Sketch or Lathe profile.");
+        for(auto entry:o["constraints"].toArray()){
+            const auto row=entry.toObject();
+            int id=ruleNames.indexOf(row["rule"].toString());
+            check(id>=0,"Unknown sketch constraint.");
+            f.constraints.push_back({Rule(id),integer(row["a"]),integer(row["b"]),number(row["value"])});
+        }
+        f.points=solveSketch(f.points,f.constraints).points;
     }
     return f;
 }
@@ -125,7 +149,18 @@ QString csvCell(QString text){
     return QString("\"")+text.replace("\"","\"\"")+"\"";
 }
 }
-QStringList kinds(){return {"Plate","Cylinder","Flange","Bolt","Nut","Gear","Sketch","Shaft","STEP"};}
+QString ruleName(Rule rule){return ruleNames.at(int(rule));}
+void driveDimension(Feature& shape,int index,double value){
+    check(isProfile(shape.kind)&&index>=0&&index<int(shape.constraints.size()),"Unknown profile dimension.");
+    auto rules=shape.constraints;
+    auto& r=rules[index];
+    check(r.rule!=Rule::Horizontal&&r.rule!=Rule::Vertical,"Alignment has no driving value.");
+    r.value=value;
+    auto result=solveSketch(shape.points,rules);
+    shape.points=std::move(result.points);
+    shape.constraints=std::move(rules);
+}
+QStringList kinds(){return {"Plate","Cylinder","Flange","Bolt","Nut","Gear","Sketch","Shaft","Lathe","STEP"};}
 Component preset(Kind kind){
     Component c;c.name=kinds().value(int(kind));
     auto& f=c.shape;f.kind=kind;
@@ -138,6 +173,9 @@ Component preset(Kind kind){
     case Kind::Gear:f.count=24;f.module=2;f.bore=12;f.pitch=30;f.diameter=6;c.rgb=0xd09546;c.density=7.85;break;
     case Kind::Sketch:f.points={{-35,-25},{35,-25},{35,-8},{-12,-8},{-12,25},{-35,25}};break;
     case Kind::Shaft:f.length=30;f.height=32;f.hub=18;f.rise=24;c.rgb=0x9aaab7;c.density=7.85;break;
+    case Kind::Lathe:
+        f.points={{10,0},{28,0},{30,2},{30,7},{28,9},{18,9},{18,24},{16,26},{10,26}};
+        c.rgb=0x508ba3;c.density=7.85;break;
     case Kind::Step:break;
     }
     return c;
@@ -186,6 +224,44 @@ Assembly flangeDemo(){
         bolt.shape.height=28;bolt.offset.z=-8;bolt.angles.z=30*i;a.parts.push_back(bolt);
         auto nut=preset(Kind::Nut);nut.parent=0;nut.mate=2;nut.hole=i;nut.offset.z=-6.5;nut.name="M8 nut";
         nut.shape.bore=8.1;nut.angles.z=30*i;a.parts.push_back(nut);
+    }
+    return a;
+}
+Assembly bracketDemo(){
+    Assembly a;a.title="Parametric angle bracket";
+    auto bracket=preset(Kind::Sketch);
+    bracket.name="Angle bracket";bracket.rgb=0x437a97;
+    auto& f=bracket.shape;
+    f.height=25;
+    f.points={{0,0},{60,0},{60,10},{10,10},{10,40},{0,40}};
+    f.constraints={{Rule::FixX,0,0,0},{Rule::FixY,0,0,0},
+        {Rule::DeltaX,0,1,60},{Rule::DeltaY,0,5,40},
+        {Rule::DeltaY,0,2,10},{Rule::DeltaX,0,3,10},
+        {Rule::Horizontal,0,1},{Rule::Vertical,1,2},{Rule::Horizontal,2,3},
+        {Rule::Vertical,3,4},{Rule::Horizontal,4,5},{Rule::Vertical,5,0}};
+    a.parts.push_back(bracket);
+    return a;
+}
+Assembly bearingDemo(){
+    Assembly a;a.title="Roller bearing   /   Cutaway";
+    auto race=preset(Kind::Lathe);race.name="Outer race";race.rgb=0x285578;
+    auto& f=race.shape;f.sweep=276;race.angles.z=3;
+    f.points={{43,0},{56,0},{56,6},{53,6},{53,18},{56,18},{56,24},{43,24}};
+    // The driving radii and shoulders remain aligned when a dimension changes.
+    f.constraints={{Rule::FixX,0,0,43},{Rule::FixY,0,0,0},{Rule::FixX,1,1,56},
+        {Rule::FixX,3,3,53},{Rule::FixY,2,2,6},{Rule::FixY,4,4,18},{Rule::FixY,6,6,24},
+        {Rule::Vertical,1,5}};
+    for(int i=0;i<8;i++)f.constraints.push_back({i%2?Rule::Vertical:Rule::Horizontal,i,(i+1)%8});
+    a.parts.push_back(race);
+    auto hub=preset(Kind::Lathe);hub.name="Inner race";hub.rgb=0x8eacbf;
+    hub.shape.points={{15,1},{16,0},{25,0},{26,1},{26,23},{25,24},{16,24},{15,23}};
+    a.parts.push_back(hub);
+    for(int i=0;i<12;++i){
+        double theta=2*std::numbers::pi*i/12;
+        auto roller=preset(Kind::Cylinder);roller.name=QString("Roller %1").arg(i+1,2,10,QChar('0'));
+        roller.shape.length=16.8;roller.shape.height=20;roller.shape.bore=5;
+        roller.density=7.85;roller.rgb=0xd39439;roller.offset={34.5*std::cos(theta),34.5*std::sin(theta),2};
+        a.parts.push_back(roller);
     }
     return a;
 }
@@ -299,9 +375,18 @@ QJsonObject assemblyStats(const Assembly& a,const Build& b){
     QJsonArray parts;
     for(size_t i=0;i<a.parts.size();++i){
         const auto& c=a.parts[i];const auto& w=*b.world[i];
-        parts.append(QJsonObject{{"id",int(i+1)},{"name",c.name},{"type",kinds().value(int(c.shape.kind))},
+        QJsonObject row{{"id",int(i+1)},{"name",c.name},{"type",kinds().value(int(c.shape.kind))},
             {"volumeMm3",w.volume},{"massG",w.volume*c.density/1000.},{"originMm",vectorValue(b.poses[i].origin)},
-            {"lowMm",vectorValue(w.low)},{"highMm",vectorValue(w.high)}});
+            {"lowMm",vectorValue(w.low)},{"highMm",vectorValue(w.high)}};
+        if(isProfile(c.shape.kind)){
+            auto solution=solveSketch(c.shape.points,c.shape.constraints);
+            row["dof"]=solution.dof;row["redundant"]=solution.redundant;
+            row["constraintCount"]=int(c.shape.constraints.size());
+            row["constraints"]=writeConstraints(c.shape);
+            row["points"]=shapeValue(c.shape)["points"];
+            if(c.shape.kind==Kind::Lathe)row["sweep"]=c.shape.sweep;
+        }
+        parts.append(row);
     }
     return {{"title",a.title},{"parts",parts},{"solids",g.solids},{"faces",g.faces},{"volumeSumMm3",g.volume},
         {"massG",b.mass},{"sizeMm",vectorValue({g.high.x-g.low.x,g.high.y-g.low.y,g.high.z-g.low.z})}};
@@ -336,19 +421,42 @@ QJsonObject assemblyCli(const QStringList& args){
         return path;
     };
     if(op=="sample"&&args.size()==3){
-        check(args[1]=="drive"||args[1]=="flange","Choose drive or flange.");
-        auto a=args[1]=="drive"?driveDemo():flangeDemo();auto b=rebuild(a);
+        check(QStringList{"drive","flange","bearing","bracket"}.contains(args[1]),"Choose drive, flange, bearing or bracket.");
+        auto a=args[1]=="drive"?driveDemo():args[1]=="flange"?flangeDemo():args[1]=="bearing"?bearingDemo():bracketDemo();
+        auto b=rebuild(a);
         outputAssembly(a,b,dest(args[2]));return assemblyStats(a,b);
     }
     check(args.size()>=2,"Choose a .zasm file.");
-    auto a=loadAssembly(args[1]);auto b=rebuild(a);
+    auto a=loadAssembly(args[1]);
+    auto index=[&](const QString& v){bool ok=false;int id=v.toInt(&ok);
+        check(ok&&id>=1&&id<=int(a.parts.size()),"Unknown component number.");return id-1;};
+    auto scalar=[](const QString& v){bool ok=false;auto n=v.toDouble(&ok);
+        check(ok&&std::isfinite(n),"A finite number is required.");return n;};
+    if(op=="dimension"&&args.size()==6){
+        const auto path=dest(args[5]);
+        check(QFileInfo(path).suffix().toLower()=="zasm","Use .zasm for a revised assembly.");
+        bool ok=false;const int rule=args[3].toInt(&ok);
+        check(ok&&rule>0,"Use a positive dimension number.");
+        driveDimension(a.parts[index(args[2])].shape,rule-1,scalar(args[4]));
+        auto updated=rebuild(a);
+        auto reply=assemblyStats(a,updated);reply["output"]=path;
+        saveAssembly(a,path);
+        return reply;
+    }
+    auto b=rebuild(a);
+    if(op=="scan"&&(args.size()==2||args.size()==3))
+        return scanAssembly(a,b,args.size()==3?scalar(args[2]):.2);
+    if(op=="profile"&&args.size()==5){
+        const auto& f=a.parts[index(args[2])].shape;
+        check(isProfile(f.kind),"Choose a Sketch or Lathe component.");
+        int loops=exportProfileDxf(f.points,scalar(args[3]),dest(args[4]));
+        return {{"loops",loops},{"output",args[4]}};
+    }
     if(op=="inspect"&&args.size()==2)return assemblyStats(a,b);
     if(op=="convert"&&args.size()==3){
         outputAssembly(a,b,dest(args[2]));return {{"output",args[2]},{"parts",int(a.parts.size())}};
     }
     if((op=="pair"&&args.size()==4)||(op=="boolean"&&args.size()==6)){
-        auto index=[&](const QString& v){bool ok=false;int id=v.toInt(&ok);
-            check(ok&&id>=1&&id<=int(a.parts.size()),"Unknown component number.");return id-1;};
         int i=index(args[2]),j=index(args[3]);check(i!=j,"Choose two different components.");
         if(op=="pair"){
             auto c=inspectPair(*b.world[i],*b.world[j]);
@@ -358,6 +466,6 @@ QJsonObject assemblyCli(const QStringList& args){
         exportFile(dest(args[5]),g);
         return {{"output",args[5]},{"volumeMm3",g.volume},{"solids",g.solids}};
     }
-    throw std::runtime_error("assembly sample drive|flange OUT | inspect FILE | pair FILE A B | convert FILE OUT | boolean FILE A B cut|fuse|common OUT");
+    throw std::runtime_error("assembly sample drive|flange|bearing|bracket OUT | scan FILE [MM] | profile FILE A MM OUT.dxf | dimension FILE A RULE VALUE OUT.zasm | inspect FILE | pair FILE A B | convert FILE OUT | boolean FILE A B cut|fuse|common OUT");
 }
 }

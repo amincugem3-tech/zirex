@@ -142,7 +142,7 @@ def main():
                      "services/blender/studio.py", "services/freecad/part.FCMacro",
                      "examples/drive.zasm", "examples/flange.zasm", "services/blender/assembly.py",
                      "examples/mount.zirex", "licenses/TinyGLTF.txt",
-                     "licenses/TinyGLTF-NOTICE.txt"):
+                     "licenses/Clipper2.txt", "licenses/Clipper2-NOTICE.txt", "licenses/TinyGLTF-NOTICE.txt"):
             if not (stage / file).is_file():
                 raise RuntimeError(f"Required file missing: {file}")
         copy_libraries(stage)

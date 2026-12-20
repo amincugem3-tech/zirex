@@ -1,0 +1,660 @@
+{
+    "parts": [
+        {
+            "angles": [
+                0,
+                0,
+                3
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 0,
+            "name": "Outer race",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": -1,
+            "rgb": "285578",
+            "shape": {
+                "bore": 0,
+                "constraints": [
+                    {
+                        "a": 0,
+                        "b": 0,
+                        "rule": "FixX",
+                        "value": 43
+                    },
+                    {
+                        "a": 0,
+                        "b": 0,
+                        "rule": "FixY",
+                        "value": 0
+                    },
+                    {
+                        "a": 1,
+                        "b": 1,
+                        "rule": "FixX",
+                        "value": 56
+                    },
+                    {
+                        "a": 3,
+                        "b": 3,
+                        "rule": "FixX",
+                        "value": 53
+                    },
+                    {
+                        "a": 2,
+                        "b": 2,
+                        "rule": "FixY",
+                        "value": 6
+                    },
+                    {
+                        "a": 4,
+                        "b": 4,
+                        "rule": "FixY",
+                        "value": 18
+                    },
+                    {
+                        "a": 6,
+                        "b": 6,
+                        "rule": "FixY",
+                        "value": 24
+                    },
+                    {
+                        "a": 1,
+                        "b": 5,
+                        "rule": "Vertical",
+                        "value": 0
+                    },
+                    {
+                        "a": 0,
+                        "b": 1,
+                        "rule": "Horizontal",
+                        "value": 0
+                    },
+                    {
+                        "a": 1,
+                        "b": 2,
+                        "rule": "Vertical",
+                        "value": 0
+                    },
+                    {
+                        "a": 2,
+                        "b": 3,
+                        "rule": "Horizontal",
+                        "value": 0
+                    },
+                    {
+                        "a": 3,
+                        "b": 4,
+                        "rule": "Vertical",
+                        "value": 0
+                    },
+                    {
+                        "a": 4,
+                        "b": 5,
+                        "rule": "Horizontal",
+                        "value": 0
+                    },
+                    {
+                        "a": 5,
+                        "b": 6,
+                        "rule": "Vertical",
+                        "value": 0
+                    },
+                    {
+                        "a": 6,
+                        "b": 7,
+                        "rule": "Horizontal",
+                        "value": 0
+                    },
+                    {
+                        "a": 7,
+                        "b": 0,
+                        "rule": "Vertical",
+                        "value": 0
+                    }
+                ],
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 10,
+                "hub": 35,
+                "kind": "Lathe",
+                "length": 80,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                    [
+                        43,
+                        0
+                    ],
+                    [
+                        56,
+                        0
+                    ],
+                    [
+                        56,
+                        6
+                    ],
+                    [
+                        53,
+                        6
+                    ],
+                    [
+                        53,
+                        18
+                    ],
+                    [
+                        56,
+                        18
+                    ],
+                    [
+                        56,
+                        24
+                    ],
+                    [
+                        43,
+                        24
+                    ]
+                ],
+                "rise": 10,
+                "sweep": 276,
+                "webHoles": 0,
+                "width": 50
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 0,
+            "name": "Inner race",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": -1,
+            "rgb": "8eacbf",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 10,
+                "hub": 35,
+                "kind": "Lathe",
+                "length": 80,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                    [
+                        15,
+                        1
+                    ],
+                    [
+                        16,
+                        0
+                    ],
+                    [
+                        25,
+                        0
+                    ],
+                    [
+                        26,
+                        1
+                    ],
+                    [
+                        26,
+                        23
+                    ],
+                    [
+                        25,
+                        24
+                    ],
+                    [
+                        16,
+                        24
+                    ],
+                    [
+                        15,
+                        23
+                    ]
+                ],
+                "rise": 10,
+                "sweep": 360,
+                "webHoles": 0,
+                "width": 50
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 0,
+            "name": "Roller 01",
+            "offset": [
+                34.5,
+                0,
+                2
+            ],
+            "parent": -1,
+            "rgb": "d39439",
+            "shape": {
+                "bore": 5,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 20,
+                "hub": 35,
+                "kind": "Cylinder",
+                "length": 16.8,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 0,
+            "name": "Roller 02",
+            "offset": [
+                29.877876430563134,
+                17.249999999999996,
+                2
+            ],
+            "parent": -1,
+            "rgb": "d39439",
+            "shape": {
+                "bore": 5,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 20,
+                "hub": 35,
+                "kind": "Cylinder",
+                "length": 16.8,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 0,
+            "name": "Roller 03",
+            "offset": [
+                17.250000000000004,
+                29.87787643056313,
+                2
+            ],
+            "parent": -1,
+            "rgb": "d39439",
+            "shape": {
+                "bore": 5,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 20,
+                "hub": 35,
+                "kind": "Cylinder",
+                "length": 16.8,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 0,
+            "name": "Roller 04",
+            "offset": [
+                2.1125157285291845e-15,
+                34.5,
+                2
+            ],
+            "parent": -1,
+            "rgb": "d39439",
+            "shape": {
+                "bore": 5,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 20,
+                "hub": 35,
+                "kind": "Cylinder",
+                "length": 16.8,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 0,
+            "name": "Roller 05",
+            "offset": [
+                -17.249999999999993,
+                29.877876430563134,
+                2
+            ],
+            "parent": -1,
+            "rgb": "d39439",
+            "shape": {
+                "bore": 5,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 20,
+                "hub": 35,
+                "kind": "Cylinder",
+                "length": 16.8,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 0,
+            "name": "Roller 06",
+            "offset": [
+                -29.877876430563134,
+                17.249999999999996,
+                2
+            ],
+            "parent": -1,
+            "rgb": "d39439",
+            "shape": {
+                "bore": 5,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 20,
+                "hub": 35,
+                "kind": "Cylinder",
+                "length": 16.8,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 0,
+            "name": "Roller 07",
+            "offset": [
+                -34.5,
+                4.225031457058369e-15,
+                2
+            ],
+            "parent": -1,
+            "rgb": "d39439",
+            "shape": {
+                "bore": 5,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 20,
+                "hub": 35,
+                "kind": "Cylinder",
+                "length": 16.8,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 0,
+            "name": "Roller 08",
+            "offset": [
+                -29.877876430563138,
+                -17.24999999999999,
+                2
+            ],
+            "parent": -1,
+            "rgb": "d39439",
+            "shape": {
+                "bore": 5,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 20,
+                "hub": 35,
+                "kind": "Cylinder",
+                "length": 16.8,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 0,
+            "name": "Roller 09",
+            "offset": [
+                -17.250000000000014,
+                -29.877876430563123,
+                2
+            ],
+            "parent": -1,
+            "rgb": "d39439",
+            "shape": {
+                "bore": 5,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 20,
+                "hub": 35,
+                "kind": "Cylinder",
+                "length": 16.8,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 0,
+            "name": "Roller 10",
+            "offset": [
+                -6.3375471855875526e-15,
+                -34.5,
+                2
+            ],
+            "parent": -1,
+            "rgb": "d39439",
+            "shape": {
+                "bore": 5,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 20,
+                "hub": 35,
+                "kind": "Cylinder",
+                "length": 16.8,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 0,
+            "name": "Roller 11",
+            "offset": [
+                17.250000000000004,
+                -29.87787643056313,
+                2
+            ],
+            "parent": -1,
+            "rgb": "d39439",
+            "shape": {
+                "bore": 5,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 20,
+                "hub": 35,
+                "kind": "Cylinder",
+                "length": 16.8,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 0,
+            "name": "Roller 12",
+            "offset": [
+                29.877876430563123,
+                -17.250000000000014,
+                2
+            ],
+            "parent": -1,
+            "rgb": "d39439",
+            "shape": {
+                "bore": 5,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 20,
+                "hub": 35,
+                "kind": "Cylinder",
+                "length": 16.8,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            }
+        }
+    ],
+    "schema": "zirex.assembly/1",
+    "title": "Roller bearing   /   Cutaway"
+}
