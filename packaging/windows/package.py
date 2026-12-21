@@ -138,7 +138,9 @@ def main():
         stage = Path(temp) / "Zerix"
         subprocess.run(["cmake", "--install", HOME / "build", "--strip", "--prefix", stage],
                        check=True)
-        for file in ("Zerix.exe", "zerix-cli.exe", "assets/zerix.png",
+        for file in ("Zerix.exe", "zerix-cli.exe", "zerix-agent.exe", "assets/zerix.png",
+                     "services/ai/zerix_ai.py", "services/ai/demo.py", "services/ai/README.md",
+                     "schemas/tools-v1.json", "docs/ai.png", "examples/ai-job.json", "examples/support.zasm",
                      "services/blender/studio.py", "services/freecad/part.FCMacro",
                      "examples/drive.zasm", "examples/flange.zasm", "services/blender/assembly.py",
                      "examples/stage.zasm", "examples/duct.zasm", "examples/bracket.zasm",

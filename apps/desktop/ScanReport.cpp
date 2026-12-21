@@ -4,11 +4,6 @@
 
 namespace zx {
 namespace {
-QString cell(QString s){
-    auto trimmed=s.trimmed();
-    if(!trimmed.isEmpty()&&QString("=+-@").contains(trimmed.front()))s.prepend(QChar(39));
-    return QString("\"")+s.replace("\"","\"\"")+"\"";
-}
 QString number(QJsonValue v,int digits=6){
     return v.isDouble()?QString::number(v.toDouble(),'f',digits):QString{};
 }
@@ -18,20 +13,6 @@ QString part(const Assembly& a,int id){
 QLabel* label(QString s,QString role){
     auto l=new QLabel(s);l->setTextFormat(Qt::PlainText);l->setObjectName(role);return l;
 }
-}
-void writeScanCsv(const Assembly& data,const QJsonObject& report,const QString& path){
-    QByteArray csv="\xef\xbb\xbf" "ID A,Component A,ID B,Component B,State,Gap mm,Overlap mm3,Threshold mm,Complete,Error\r\n";
-    for(auto entry:report["findings"].toArray()){
-        auto r=entry.toObject();
-        int a=r["a"].toInt(),b=r["b"].toInt();
-        QStringList values{QString::number(a),cell(data.parts.at(a-1).name),QString::number(b),
-            cell(data.parts.at(b-1).name),r["state"].toString(),number(r["gapMm"],9),number(r["overlapMm3"],9),
-            number(report["clearanceMm"]),report["complete"].toBool()?"yes":"no",cell(r["error"].toString())};
-        csv+=values.join(',').toUtf8()+"\r\n";
-    }
-    QSaveFile f(path);
-    if(!f.open(QIODevice::WriteOnly)||f.write(csv)!=csv.size()||!f.commit())
-        throw std::runtime_error("Could not save the comparison report.");
 }
 QJsonObject showScan(QWidget* parent,const Assembly& data,const QJsonObject& report,const QString& screenshot){
     QDialog d(parent);d.setWindowTitle("Assembly scan   /   Zerix");d.resize(940,630);

@@ -55,6 +55,22 @@ class ThreeMFTests(unittest.TestCase):
         if exact:
             self.assertEqual((len(points), len(triangles)), (8, 12))
 
+    def test_touching_assembly(self):
+        with tempfile.TemporaryDirectory() as work:
+            output = Path(work) / "table.3mf"
+            run_cli("assembly", "sample", "stage", output)
+            wrapper = lib3mf.get_wrapper()
+            model = wrapper.CreateModel()
+            reader = model.QueryReader("3mf")
+            reader.SetStrictModeActive(True)
+            reader.ReadFromFile(str(output))
+            self.assertEqual(reader.GetWarningCount(), 0)
+            self.assertEqual(model.GetBuildItems().Count(), 15)
+            objects = model.GetMeshObjects()
+            self.assertEqual(objects.Count(), 15)
+            while objects.MoveNext():
+                self.assertTrue(objects.GetCurrentMeshObject().IsManifoldAndOriented())
+
     def test_box(self):
         with tempfile.TemporaryDirectory() as work:
             part = Path(work) / "plate.3mf"

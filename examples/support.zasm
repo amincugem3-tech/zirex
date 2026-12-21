@@ -1,0 +1,222 @@
+{
+    "parts": [
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 0,
+            "name": "Base",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": -1,
+            "rgb": "244963",
+            "shape": {
+                "bore": 0,
+                "count": 2,
+                "diameter": 9,
+                "fillet": 9,
+                "height": 10,
+                "hub": 35,
+                "kind": "Plate",
+                "length": 108,
+                "module": 2,
+                "pitch": 82,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 64
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 1,
+            "name": "Support",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 0,
+            "rgb": "218987",
+            "shape": {
+                "bore": 24.2,
+                "count": 0,
+                "diameter": 9,
+                "fillet": 0,
+                "height": 7,
+                "hub": 36,
+                "kind": "Flange",
+                "length": 54,
+                "module": 2,
+                "pitch": 76,
+                "points": [
+                ],
+                "rise": 17,
+                "webHoles": 0,
+                "width": 50
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 8.8,
+            "hole": 0,
+            "mate": 1,
+            "name": "Bush",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 0,
+            "rgb": "e1a348",
+            "shape": {
+                "bore": 16.2,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 27,
+                "hub": 35,
+                "kind": "Cylinder",
+                "length": 24,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 1,
+            "name": "Shaft",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 0,
+            "rgb": "a4bdcb",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 30,
+                "hub": 10,
+                "kind": "Shaft",
+                "length": 16,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 14,
+                "webHoles": 0,
+                "width": 50
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 3,
+            "name": "Bolt 1",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 0,
+            "rgb": "b3c5d1",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 10,
+                "hub": 13,
+                "kind": "Bolt",
+                "length": 8,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 5,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Shoulder",
+            "sourceHole": 0,
+            "target": "HoleTop"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 7.85,
+            "hole": 1,
+            "mate": 3,
+            "name": "Bolt 2",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 0,
+            "rgb": "b3c5d1",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 10,
+                "hub": 13,
+                "kind": "Bolt",
+                "length": 8,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 5,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Shoulder",
+            "sourceHole": 0,
+            "target": "HoleTop"
+        }
+    ],
+    "schema": "zirex.assembly/1",
+    "title": "Shaft support"
+}

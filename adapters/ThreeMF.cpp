@@ -71,20 +71,37 @@ void validate(const Mesh& mesh) {
     if (!(signedVolume6>0)) throw std::runtime_error("3MF mesh has nonpositive volume.");
 }
 
-QByteArray modelXml(const Mesh& mesh) {
+QByteArray modelXml(const std::vector<SceneMesh>& parts) {
     QByteArray xml = R"(<?xml version="1.0" encoding="UTF-8"?>
 <model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">
 <metadata name="Application">Zerix</metadata>
-<resources><object id="1" type="model" name="Zerix Part"><mesh><vertices>
+<resources>
 )";
-    for (auto v : mesh.points)
-        xml += "<vertex x=\"" + QByteArray::number(v.x,'f',7) + "\" y=\"" +
-            QByteArray::number(v.y,'f',7) + "\" z=\"" + QByteArray::number(v.z,'f',7) + "\"/>\n";
-    xml += "</vertices><triangles>\n";
-    for (auto t : mesh.faces)
-        xml += "<triangle v1=\"" + QByteArray::number(t[0]) + "\" v2=\"" +
-            QByteArray::number(t[1]) + "\" v3=\"" + QByteArray::number(t[2]) + "\"/>\n";
-    xml += "</triangles></mesh></object></resources><build><item objectid=\"1\"/></build></model>\n";
+    if(parts.empty() || parts.size()>96)throw std::runtime_error("Choose 1 to 96 parts for 3MF.");
+    QByteArray items;
+    size_t triangles=0;
+    for(size_t i=0;i<parts.size();++i){
+        auto& part=parts[i];
+        if(!part.shape || (triangles+=part.shape->triangles.size())>1'000'000)
+            throw std::runtime_error("Invalid 3MF assembly or too many triangles.");
+        // Weld within each solid component. Coincident edges of touching
+        // components belong to separate meshes in a 3MF build.
+        const auto mesh=weld(*part.shape);
+        validate(mesh);
+        auto id=QByteArray::number(int(i+1));
+        xml += "<object id=\"" + id + "\" type=\"model\" name=\"" +
+               part.name.toHtmlEscaped().toUtf8() + "\"><mesh><vertices>\n";
+        for (auto v : mesh.points)
+            xml += "<vertex x=\"" + QByteArray::number(v.x,'f',7) + "\" y=\"" +
+                QByteArray::number(v.y,'f',7) + "\" z=\"" + QByteArray::number(v.z,'f',7) + "\"/>\n";
+        xml += "</vertices><triangles>\n";
+        for (auto t : mesh.faces)
+            xml += "<triangle v1=\"" + QByteArray::number(t[0]) + "\" v2=\"" +
+                QByteArray::number(t[1]) + "\" v3=\"" + QByteArray::number(t[2]) + "\"/>\n";
+        xml += "</triangles></mesh></object>\n";
+        items += "<item objectid=\"" + id + "\"/>\n";
+    }
+    xml += "</resources><build>" + items + "</build></model>\n";
     return xml;
 }
 
@@ -146,11 +163,14 @@ void writePackage(QSaveFile& file, const QByteArray& model) {
 }
 
 void write3mf(const Geometry& geometry, const std::filesystem::path& path) {
-    const auto mesh=weld(geometry);
-    validate(mesh);
+    writeScene3mf({{&geometry,"Zerix Part",0}},path);
+}
+
+void writeScene3mf(const std::vector<SceneMesh>& parts, const std::filesystem::path& path) {
+    auto xml=modelXml(parts);
     QSaveFile file(QString::fromUtf8(path.u8string().c_str()));
     if (!file.open(QIODevice::WriteOnly)) throw std::runtime_error("Cannot open 3MF destination.");
-    writePackage(file,modelXml(mesh));
+    writePackage(file,xml);
     if (!file.commit()) throw std::runtime_error("Cannot save 3MF archive.");
 }
 } // namespace zx

@@ -1,0 +1,27 @@
+{
+  "steps": [
+    {"name": "zerix_design", "arguments": {
+      "title": "Bushing fixture",
+      "output": "fixture.zasm",
+      "parts": [
+        {"name": "Base", "rgb": "244963", "density": 2.7,
+         "shape": {"kind": "Plate", "length": 80, "width": 40, "height": 12, "fillet": 3,
+                   "count": 2, "diameter": 6, "pitch": 60}},
+        {"name": "Collar", "rgb": "e1a348", "density": 8.8, "parentId": 1, "mate": "Stack",
+         "shape": {"kind": "Cylinder", "length": 28, "height": 20, "bore": 6}}
+      ]
+    }},
+    {"name": "zerix_measure", "arguments": {
+      "input": "fixture.zasm", "from": {"id": 1, "anchor": "HoleTop", "hole": 1},
+      "to": {"id": 1, "anchor": "HoleTop", "hole": 2}
+    }},
+    {"name": "zerix_edit", "arguments": {
+      "input": "fixture.zasm", "output": "taller.zasm", "parts": [{"id": 1, "shape": {"height": 20}}]
+    }},
+    {"name": "zerix_compare", "arguments": {"input": "fixture.zasm", "candidate": "taller.zasm"}},
+    {"name": "zerix_report", "arguments": {"input": "taller.zasm", "report": "scan", "output": "contacts.csv"}},
+    {"name": "zerix_report", "arguments": {"input": "taller.zasm", "report": "mass", "output": "mass.json"}},
+    {"name": "zerix_convert", "arguments": {"input": "taller.zasm", "output": "taller.step"}},
+    {"name": "zerix_viewport", "arguments": {"input": "taller.zasm", "output": "taller.png", "dimensions": true}}
+  ]
+}

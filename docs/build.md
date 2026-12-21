@@ -1,6 +1,6 @@
 # Building and testing Zerix
 
-Zerix 0.4.0 uses C++20, Qt Widgets and Open CASCADE. Both the desktop editor and CLI rebuild exact geometry from dimensions. The viewport draws a tessellation in software. Two-point picking uses triangles, while assembly interference checks use the underlying solids. Single-part projects (`.zirex`) store parameters and edit history in SQLite. Assembly projects (`.zasm`) store the current components, parent relationships, offsets and embedded STEP geometry in JSON. Assembly undo history lasts for the session.
+Zerix 0.5.0 uses C++20, Qt Widgets and Open CASCADE. Both the desktop editor and CLI rebuild exact geometry from dimensions. The viewport draws a tessellation in software. Two-point picking uses triangles, while assembly interference checks use the underlying solids. Single-part projects (`.zirex`) store parameters and edit history in SQLite. Assembly projects (`.zasm`) store the current components, parent relationships, offsets and embedded STEP geometry in JSON. Assembly undo history lasts for the session.
 
 ## Linux build
 
@@ -17,6 +17,20 @@ cmake --install build --prefix "$PWD/out"
 ```
 
 Launch the installed copy to use its included assets, examples and external workers. The default window opens the gear assembly. Use `./out/Zerix --part` for the single-part editor or pass a project path. No checkout of the reference submodules is required. The Windows cross-build uses [the locked UCRT toolchain](../packaging/windows/README.md) with runtime source packages and notices.
+
+## AI tools and compatibility
+
+With Python 3.9 or later, native CTest also runs the tool contract and parametric design suites. The manifest in `schemas/tools-v1.json` is compared to the executable. Regenerate it with `./out/zerix-agent tools | python3 -m json.tool --no-ensure-ascii --sort-keys --indent 2 > schemas/tools-v1.json` and review any compatibility changes. The MCP and renderer checks below use the installed side-by-side binaries and bundled scripts. For the official client test use the Python MCP package (tested with 1.29.0). The server itself is native C++.
+
+```sh
+python3 tests/agent_contract.py ./out/zerix-agent
+python3 tests/design_agent.py ./out/zerix-agent
+python3 tests/agent_operations.py ./out/zerix-agent --freecad /usr/bin/freecadcmd
+python3 tests/agent_render.py ./out/zerix-agent --blender /usr/bin/blender
+python3 tests/mcp_client.py ./out/zerix-agent --blender /usr/bin/blender
+```
+
+See [automation and file permissions](ai.md) for the stdio, batch and Python entry points.
 
 ## Additional checks
 

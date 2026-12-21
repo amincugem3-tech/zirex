@@ -1,4 +1,5 @@
 #include "AssemblyWindow.h"
+#include "AIWorkspace.h"
 #include "Viewport.h"
 #include "SketchPad.h"
 #include "ScanReport.h"
@@ -81,7 +82,7 @@ class Studio final : public QMainWindow {
     void commands(){
         auto f=menuBar()->addMenu("&File"),e=menuBar()->addMenu("&Edit"),add=menuBar()->addMenu("&Insert"),
              v=menuBar()->addMenu("&View"),tools=menuBar()->addMenu("&Analysis"),ex=menuBar()->addMenu("E&xport"),
-             help=menuBar()->addMenu("&Help");
+             ai=menuBar()->addMenu("A&I"),help=menuBar()->addMenu("&Help");
         toolbar=addToolBar("Mechanical design");toolbar->setMovable(false);toolbar->setFloatable(false);
         toolbar->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);toolbar->setIconSize({24,24});
         auto logo=text("");logo->setPixmap(windowIcon().pixmap(32,32));toolbar->addWidget(logo);
@@ -101,6 +102,13 @@ class Studio final : public QMainWindow {
             else launchPart(p);
         },true);
         tool(f,"Save","save","Ctrl+S",[this]{save(false);},true);
+        auto workspace=tool(ai,"AI workspace…","color","Ctrl+Shift+A",[this]{
+            if(!ready())return;
+            auto proposal=aiWorkspace(this,data,model);
+            if(proposal)replace(std::move(*proposal));
+        },true);
+        workspace->setIconText("AI");
+        workspace->setToolTip("Connect an MCP client and review new assemblies   /   Ctrl+Shift+A");
         tool(f,"Save as…","save","Ctrl+Shift+S",[this]{save(true);});
         tool(f,"Rename assembly…","draw","",[this]{
             if(!ready())return;bool ok=false;
@@ -152,6 +160,7 @@ class Studio final : public QMainWindow {
         toolbar->addSeparator();
         tool(ex,"STEP","out","Ctrl+E",[this]{exportAs("step");},true);
         tool(ex,"GLB","cube","",[this]{exportAs("glb");});
+        tool(ex,"3MF assembly","cube","",[this]{exportAs("3mf");});
         tool(ex,"STL mesh","wire","",[this]{exportAs("stl");});
         tool(ex,"Drawing","draw","",[this]{exportAs("svg");},true);
         tool(ex,"BOM","grid","",[this]{exportAs("csv");},true);
@@ -168,7 +177,7 @@ class Studio final : public QMainWindow {
             if(!QFileInfo::exists(guide)||!QDesktopServices::openUrl(QUrl::fromLocalFile(guide)))
                 throw std::runtime_error("Open START.html in your extracted Zerix folder.");
         });
-        tool(help,"Assembly basics","measure","F1",[this]{QMessageBox::information(this,"Zerix 0.4   /   زریکس",
+        tool(help,"Assembly basics","measure","F1",[this]{QMessageBox::information(this,"Zerix 0.5   /   زریکس",
             "Insert a part or a custom XY sketch. Pick a component to edit it.\n"
             "Use Move to set a position or follow an earlier component.\n"
             "Preview before applying. Ctrl+S saves the assembly as .zasm.\n\n"
@@ -858,7 +867,7 @@ public:
         split->setStretchFactor(0,0);split->setStretchFactor(1,1);split->setStretchFactor(2,0);
         split->setSizes({235,906,297});l->addWidget(split,1);
         status->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
-        auto footer=row();footer->setSpacing(0);footer->addWidget(status,1);footer->addWidget(text("ASSEMBLY    /    mm    /    0.4","status"));
+        auto footer=row();footer->setSpacing(0);footer->addWidget(status,1);footer->addWidget(text("ASSEMBLY    /    mm    /    0.5","status"));
         l->addLayout(footer);
         connect(&motion,&QTimer::timeout,this,[this]{try{advance();}catch(const std::exception& e){stopMotion();note(e.what(),true);}});
         if(path.isEmpty())replace(driveDemo(),{},2);else replace(loadAssembly(path),path);
@@ -921,6 +930,7 @@ public:
         draft.shape.shiftX+=7;draft.shape.height+=4;changeField();preview();apply();
         ensure(std::abs(model.poses[2].origin.x-outlet.x-7)<1.e-5);
         ensure(std::abs(model.poses[2].origin.z-outlet.z-4)<1.e-5);
+        testAIWorkspace();
         testSketchPad();
     }
 };

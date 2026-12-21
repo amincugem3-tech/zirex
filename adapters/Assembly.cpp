@@ -1,3 +1,4 @@
+#include "ThreeMF.h"
 #include "Assembly.h"
 #include "Clash.h"
 #include "MassProperties.h"
@@ -217,6 +218,11 @@ QString csvCell(QString text){
     if(QString("=+-@").contains(text.trimmed().at(0)))text.prepend(QChar(39));
     return QString("\"")+text.replace("\"","\"\"")+"\"";
 }
+}
+Vec worldAnchor(const Assembly& a,const Build& b,int index,const QString& point,int hole,Vec offset){
+    check(index>=0 && index<int(a.parts.size()),"Unknown component ID.");
+    auto v=anchor(a.parts[index].shape,*b.local.at(index),point,hole);
+    return relative(b.poses.at(index),{v.x+offset.x,v.y+offset.y,v.z+offset.z},{}).origin;
 }
 QString ruleName(Rule rule){return ruleNames.at(int(rule));}
 void driveDimension(Feature& shape,int index,double value){
@@ -491,9 +497,10 @@ void outputAssembly(const Assembly& a,const Build& b,const QString& path){
     }
     if(ext=="csv")saveBytes(path,csv);
     else if(ext=="glb")writeSceneGlb(meshes,nativePath(path));
+    else if(ext=="3mf")writeScene3mf(meshes,nativePath(path));
     else if(ext=="svg")writeAssemblySheet(sheet,a.title,nativePath(path));
     else if(ext=="step"||ext=="stp"||ext=="stl")exportFile(path,merged(b));
-    else throw std::runtime_error("Choose .zasm, .step, .stl, .glb, .svg or .csv output.");
+    else throw std::runtime_error("Choose .zasm, .step, .stl, .glb, .3mf, .svg or .csv output.");
 }
 QString pairState(Contact c){
     return c.volume>1e-7?"Interference":c.distance<=1e-6?"Contact":"Clearance";

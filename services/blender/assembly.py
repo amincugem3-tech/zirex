@@ -53,7 +53,11 @@ def import_models(path):
     return parts
 
 
-def setup(parts, samples):
+VIEWS = {"iso": (1.7, -2.7, 2.26), "front": (0, -3, 0), "back": (0, 3, 0),
+         "left": (-3, 0, 0), "right": (3, 0, 0), "top": (0, 0, 3), "bottom": (0, 0, -3)}
+
+
+def setup(parts, samples, view="iso", width=1200, height=900, transparent=False):
     corners = [o.matrix_world @ Vector(v) for o in parts for v in o.bound_box]
     low = Vector(min(v[i] for v in corners) for i in range(3))
     high = Vector(max(v[i] for v in corners) for i in range(3))
@@ -75,7 +79,7 @@ def setup(parts, samples):
         scene.cycles.use_denoising = False
     # Blender 4 Linux builds without OIDN can still filter sampling noise
     # using the normal and albedo passes to avoid washing across sharp edges.
-    if not scene.cycles.use_denoising and bpy.app.version < (5, 0, 0):
+    if not transparent and not scene.cycles.use_denoising and bpy.app.version < (5, 0, 0):
         layer = scene.view_layers[0]
         layer.use_pass_normal = True
         layer.use_pass_diffuse_color = True
@@ -98,11 +102,12 @@ def setup(parts, samples):
         composite = graph.nodes.new("CompositorNodeComposite")
         composite.location = (210, 0)
         graph.links.new(reduction.outputs[0], composite.inputs[0])
-    scene.render.resolution_x = 1200
-    scene.render.resolution_y = 900
+    scene.render.resolution_x = width
+    scene.render.resolution_y = height
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
-    scene.render.image_settings.color_mode = "RGB"
+    scene.render.film_transparent = transparent
+    scene.render.image_settings.color_mode = "RGBA" if transparent else "RGB"
     scene.render.threads_mode = "FIXED"
     scene.render.threads = min(8, os.cpu_count() or 1)
     scene.view_settings.view_transform = "AgX"
@@ -113,10 +118,11 @@ def setup(parts, samples):
     background.inputs["Color"].default_value = (.78, .86, 1, 1)
     background.inputs["Strength"].default_value = .38
     scene.world = world
-    bpy.ops.mesh.primitive_plane_add(size=span*30, location=(center.x, center.y, low.z))
-    floor = bpy.context.object
-    floor.name = "Studio ground"
-    floor.data.materials.append(studio["material"]("Slate", (.16, .21, .29), .05, .61))
+    if not transparent and view != "bottom":
+        bpy.ops.mesh.primitive_plane_add(size=span*30, location=(center.x, center.y, low.z))
+        floor = bpy.context.object
+        floor.name = "Studio ground"
+        floor.data.materials.append(studio["material"]("Slate", (.16, .21, .29), .05, .61))
     for part in parts:
         # Keep imported geometry and sRGB-derived base colours intact. A small
         # shading bevel reflects the area lights across machined edges.
@@ -137,22 +143,35 @@ def setup(parts, samples):
     camera_data.type = 'ORTHO'
     camera = bpy.data.objects.new("Zerix camera", camera_data)
     scene.collection.objects.link(camera)
-    camera.location = center + Vector((1.7, -2.7, 2.26))*span
-    studio["aim"](camera, center)
+    camera.location = center + Vector(VIEWS[view])*span
+    # Match the desktop's top/bottom views with +X right. Directly above
+    # or below the part, roll would otherwise depend on a degenerate up axis.
+    if view in {"top", "bottom"}:
+        camera.rotation_euler = (0 if view == "top" else math.pi, 0, 0)
+    else:
+        studio["aim"](camera, center)
     orientation = camera.rotation_euler.to_matrix()
     inverse = orientation.transposed()
     projected = [inverse @ (v-center) for v in corners]
     left, right = min(v.x for v in projected), max(v.x for v in projected)
     bottom, top = min(v.y for v in projected), max(v.y for v in projected)
     camera.location += orientation @ Vector(((left+right)/2, (bottom+top)/2, 0))
-    camera_data.ortho_scale = 1.17 * max(right-left, (top-bottom)*4/3)
+    # AUTO sensor fit uses the larger image dimension for ortho_scale.
+    camera_data.ortho_scale = 1.17 * max(width, height) * max((right-left)/width, (top-bottom)/height)
     camera_data.clip_start = max(.00001, span*.01)
     camera_data.clip_end = span*35
     scene.camera = camera
-    softbox = studio["softbox"]
-    softbox("Key", center, span, (-1.6,-1.7,2.8), 72, (2.1,1.3), (1,.94,.87))
-    softbox("Strip", center, span, (-.55,1.6,1.4), 52, (1.7,.32), (.83,.91,1))
-    softbox("Fill", center, span, (2,-.25,1.3), 30, (.65,1.65), (.8,.89,1))
+    # Keep one studio arrangement relative to the eye, even looking up
+    # at the underside. The original isometric rig stays unchanged.
+    reference = (-Vector(VIEWS["iso"])).to_track_quat("-Z", "Y").to_matrix()
+    def softbox(name, offset, energy, size, tint):
+        if view != "iso":
+            offset = orientation @ reference.transposed() @ Vector(offset)
+        studio["softbox"](name, center, span, offset, energy, size, tint)
+
+    softbox("Key", (-1.6,-1.7,2.8), 72, (2.1,1.3), (1,.94,.87))
+    softbox("Strip", (-.55,1.6,1.4), 52, (1.7,.32), (.83,.91,1))
+    softbox("Fill", (2,-.25,1.3), 30, (.65,1.65), (.8,.89,1))
     bpy.ops.object.select_all(action="DESELECT")
     bpy.context.view_layer.objects.active = parts[0]
     for part in parts:
@@ -174,6 +193,10 @@ def main():
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--samples", type=int, default=48)
+    parser.add_argument("--camera", choices=VIEWS, default="iso")
+    parser.add_argument("--width", type=int, default=1200)
+    parser.add_argument("--height", type=int, default=900)
+    parser.add_argument("--transparent", action="store_true")
     args = parser.parse_args(sys.argv[sys.argv.index("--")+1:])
     src, dst = args.input.absolute(), args.output.absolute()
     suffix = dst.suffix.lower()
@@ -181,8 +204,10 @@ def main():
         raise ValueError("Choose a GLB input and a different PNG or blend output")
     if not 1 <= args.samples <= 4096:
         raise ValueError("Use between 1 and 4096 samples")
+    if not 320 <= args.width <= 2048 or not 240 <= args.height <= 2048:
+        raise ValueError("Choose a resolution from 320x240 to 2048x2048")
     parts = import_models(src)
-    setup(parts, args.samples)
+    setup(parts, args.samples, args.camera, args.width, args.height, args.transparent)
     with tempfile.TemporaryDirectory(prefix=".zirex-", dir=dst.parent) as tmp:
         result = Path(tmp) / ("assembly" + suffix)
         if suffix == '.blend':

@@ -1,3 +1,4 @@
+#include "adapters/Reports.h"
 #include "StudyReport.h"
 #include <QtWidgets>
 #include <algorithm>
@@ -123,20 +124,7 @@ public:
     void select(int i){current=i;update();}
 };
 
-void writeCsv(const QString& file,const QJsonObject& report,const std::vector<Sample>& samples) {
-    auto id=[&](const char* key){return QByteArray::number(report[key].toInt());};
-    QByteArray csv="\xef\xbb\xbf" "Joint ID,Moving ID,Reference ID,Sample,Position ";
-    csv+=report["unit"].toString().toUtf8()+",State,Gap mm,Overlap mm3\r\n";
-    const auto prefix=id("joint")+","+id("moving")+","+id("fixed")+",";
-    int index=0;
-    for(const auto& s:samples){
-        csv+=prefix+QByteArray::number(++index)+","+QByteArray::number(s.value,'g',17)+","
-            +s.state.toUtf8()+","+QByteArray::number(s.gap,'g',17)+","+QByteArray::number(s.overlap,'g',17)+"\r\n";
-    }
-    QSaveFile out(file);
-    if(!out.open(QIODevice::WriteOnly)||out.write(csv)!=csv.size()||!out.commit())
-        throw std::runtime_error("Unable to save the study. Check the destination folder.");
-}
+
 }
 
 int showStudyReport(QWidget* parent,const Assembly& data,const QJsonObject& report,const QString& screenshot) {
@@ -235,7 +223,7 @@ int showStudyReport(QWidget* parent,const Assembly& data,const QJsonObject& repo
         if(!path.endsWith(".csv",Qt::CaseInsensitive)){
             QMessageBox::warning(&d,"Travel study","Use a .csv filename.");return;
         }
-        try{writeCsv(path,report,samples);save->setText("Saved   /   CSV…");save->setToolTip(path);}
+        try{writeStudyCsv(path,report);save->setText("Saved   /   CSV…");save->setToolTip(path);}
         catch(const std::exception& e){QMessageBox::warning(&d,"Travel study",e.what());}
     });
     table->setCurrentCell(focus,0);

@@ -2,7 +2,9 @@
 
 `zerix-cli` builds and measures parts locally. It uses the same parametric document and OCCT geometry as the desktop editor. No Blender installation, display, network or model key is needed for these commands.
 
-## Assembly commands in 0.4.0
+For general AI integration, use [zerix-agent](ai.md). Its JSON tool descriptions and Python adapters are shared with the MCP server. The commands below target zerix-cli.
+
+## Assembly commands in 0.5.0
 
 Assembly projects use `.zasm` with schema `zirex.assembly/1`. Run these PowerShell commands in the application folder. Use a new filename for each output. The [assembly walkthrough](assembly.md) describes the six examples and the desktop controls.
 
@@ -33,7 +35,7 @@ $zx = (Resolve-Path .\zerix-cli.exe).Path
 | `assembly dimension INPUT ID RULE VALUE OUTPUT.zasm` | [Drive a dimension](sketch.md) in a Sketch or Lathe profile. Both part ID and rule number start at one. Use the rule order in the latest inspect result |
 | `assembly profile INPUT ID OFFSET_MM OUTPUT.dxf` | Export a [local DXF contour](profile.md). Use zero for the original, positive for outward and negative for inward offsets |
 | `assembly boolean INPUT A B OP OUTPUT` | Apply `cut`, `fuse` or `common` to two solids and export the result, for example to STEP. For `cut`, the result is A minus B |
-| `assembly convert INPUT OUTPUT` | Save an assembly copy or export STEP, STL, SVG, CSV or GLB |
+| `assembly convert INPUT OUTPUT` | Save an assembly copy or export STEP, STL, 3MF, SVG, CSV or GLB |
 
 The shorter `inspect` and `convert` commands recognize `.zasm` files. Use the one-based component IDs reported by `inspect` for A and B. The JSON file's internal parent and hole indices start at zero. A parent of −1 means world. The CSV lists one row per component with one-based IDs and world parent 0. For mass and volume totals, intersecting regions count once per component. The pair check reports a static configuration. It does not evaluate a sweep.
 

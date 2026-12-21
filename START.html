@@ -4,11 +4,26 @@
 <style>
 *{box-sizing:border-box}body{margin:0;font:17px/2 Tahoma,"Segoe UI",sans-serif;background:#f2f6fa;color:#192f43}main{max-width:980px;margin:auto;background:white;padding:clamp(18px,5vw,54px)}header{display:flex;align-items:center;gap:15px;border-bottom:1px solid #dfe7ed;padding-bottom:20px}header img{width:50px}header b{margin-right:auto;letter-spacing:3px;color:#427492}h1,h2{line-height:1.55;margin:.8em 0 .45em}h2{font-size:21px;color:#146580}p{margin:.5em 0}figure{margin:26px 0}figure img{width:100%;border-radius:8px}kbd,bdi{direction:ltr;unicode-bidi:isolate}kbd{font:600 .94em "Segoe UI",sans-serif;background:#e6f3f8;color:#175369;padding:3px 6px;border-radius:4px}li{margin:8px 0}a{color:#00658b}footer{margin-top:24px;padding-top:16px;border-top:1px solid #dfe7ed;font-size:14px;color:#53697a}
 </style>
-<main><header><img src="assets/zerix.png" alt=""><strong>راهنمای فارسی زریکس</strong><b>ZERIX 0.4</b></header>
+<main><header><img src="assets/zerix.png" alt=""><strong>راهنمای فارسی زریکس</strong><b>ZERIX 0.5</b></header>
 <h1>یک مجموعهٔ مکانیکی را امتحان کنید</h1>
 <p>در همین پوشه روی <kbd>Zerix.exe</kbd> دوبار کلیک کنید. زریکس با یک محرک شامل ۱۵ قطعه باز می‌شود. طراحی و بررسی قطعات به اینترنت و نصب برنامهٔ دیگری نیاز ندارد.</p>
 <figure><img src="docs/zerix.png" alt="چرخ‌دنده‌ها و پنل‌های زریکس"></figure>
-<nav><a href="#stage">حرکت و برخورد</a> · <a href="#mass">مرکز جرم</a> · <a href="#duct">ساخت مجرا</a> · <a href="#drive">چرخ‌دنده‌ها</a> · <a href="#sketch">رسم مقطع</a> · <a href="#export">ذخیره و خروجی</a></nav>
+<nav><a href="#ai">اتصال هوش مصنوعی</a> · <a href="#stage">حرکت و برخورد</a> · <a href="#mass">مرکز جرم</a> · <a href="#duct">ساخت مجرا</a> · <a href="#drive">چرخ‌دنده‌ها</a> · <a href="#sketch">رسم مقطع</a> · <a href="#export">ذخیره و خروجی</a></nav>
+<h2 id="ai">یک دستیار هوش مصنوعی را وصل کنید</h2>
+<p>به برنامهٔ میزبانی نیاز دارید که اجرای سرور محلی <bdi>MCP</bdi> از طریق <bdi>stdio</bdi> را پشتیبانی کند. خود زریکس به شبکه، پایتون یا کلید API نیاز ندارد. میزبان می‌تواند داده‌های پروژه و تصویر را به سرویس مدل بفرستد. یک پوشهٔ جداگانه با فایل‌هایی که قصد اشتراکشان را دارید انتخاب کنید.</p>
+<ol><li>در زریکس از <kbd>File → Linear stage</kbd> میز خطی را باز کنید. دکمهٔ <kbd>AI</kbd> یا <kbd>Ctrl + Shift + A</kbd> را بزنید.</li>
+<li>با <kbd>Choose folder…</kbd> پوشهٔ اختصاصی را مشخص کنید. <kbd>New snapshot</kbd> یک فایل با نامی مانند <bdi>snapshot-001.zasm</bdi> می‌سازد. تغییرات ثبت‌شدهٔ مونتاژ در این کپی قرار می‌گیرند.</li>
+<li>برای رندر استودیویی مسیر بلندر نصب‌شده و برای خروجی تک‌قطعهٔ پارامتری <bdi>FCStd</bdi> مسیر <bdi>FreeCADCmd</bdi> را در همین پنجره تعیین کنید. هر دو اختیاری‌اند.</li>
+<li><kbd>Copy MCP config</kbd> را بزنید و ورودی <bdi>zerix</bdi> را به سرورهای MCP میزبان اضافه کنید. اگر میزبان ورودی‌های جداگانه دارد، مسیر <bdi>command</bdi> و فهرست <bdi>args</bdi> را از متن کپی‌شده بردارید. اتصال را در میزبان شروع کنید.</li>
+<li>در گفت‌وگو با مدل ابتدا بخواهید ابزار <bdi>zerix_files</bdi> را اجرا کند. سپس با نام واقعی فایل نمونه این دستور را بدهید.</li></ol>
+<blockquote>موقعیت کشویی شمارهٔ ۶ را به ۹۰ میلی‌متر و لولای ۸ را به ۹۵ درجه برسان. نسخهٔ جدید را در <bdi>extended.zasm</bdi> ذخیره کن. فاصلهٔ کشویی و مانع شمارهٔ ۵ را گزارش کن و نمای سه‌بعدی نتیجه را نشان بده.</blockquote>
+<figure><img src="docs/ai.png" alt="مقایسهٔ دو وضعیت میز خطی"></figure>
+<p>فاصله باید ۱۰ میلی‌متر باشد. در پنجرهٔ AI فایل جدید را انتخاب کنید و <kbd>Review selected…</kbd> را بزنید. با <kbd>Open as copy</kbd> نسخهٔ پیشنهادی را در یک سند جدید باز کنید. برای نگه داشتن آن <kbd>Save as…</kbd> را بزنید. مقایسه بر اساس ترتیب فهرست است. تغییرات ذخیره‌نشدهٔ صفحه در اختیار مدل قرار نمی‌گیرد.</p>
+<p>اگر فقط بررسی طرح را می‌خواهید، پیش از کپی پیکربندی <kbd>Read-only MCP access</kbd> را فعال کنید. در این حالت ۱۴ ابزار خواندنی فعال‌اند. ویرایش و رندر خروجی تازه می‌سازند و به حالت نوشتن نیاز دارند. بعد از هر تغییر در پیکربندی، تنظیمات را دوباره به میزبان بدهید و اتصال را مجدداً برقرار کنید.</p>
+<h2>نمونهٔ طراحی خودکار</h2>
+<p>با <kbd>Open</kbd> فایل <bdi>examples/support.zasm</bdi> را باز کنید. این پایهٔ محور با رابط پایتون زریکس ساخته شده است. جرم آن با چگالی‌های نمونه ۳۷۵٫۳۸۸ گرم و فاصلهٔ قطعات ۰۳ و ۰۴ برابر ۰٫۱ میلی‌متر است. برای خروجی چندقطعه‌ای از <kbd>Export → 3MF assembly</kbd> استفاده کنید.</p>
+<figure><img src="docs/ai-support.png" alt="رندر پایهٔ محور با شش جزء در بلندر"></figure>
+<p><a href="https://github.com/amincugem3-tech/zirex/blob/v0.5.0-alpha.5/docs/ai.md">راهنمای اجرای محلی و برنامه‌نویسی</a> · <a href="schemas/tools-v1.json">فهرست ورودی ۳۰ ابزار</a></p>
 <h2 id="stage">کشویی در چه موقعیتی به مانع می‌رسد؟</h2>
 <p>از <kbd>File → Linear stage</kbd> میز خطی را باز کنید. قطعهٔ ۰۶ یعنی کشویی نارنجی را انتخاب کنید. با <kbd>Motion</kbd> حرکت آن و اجزای متصل به آن را ببینید. بار دوم، حرکت متوقف می‌شود و قطعات به جای اولیه برمی‌گردند. با انتخاب بازوی سبز، یعنی قطعهٔ ۰۸، همین کار را تکرار کنید. حرکت نمایشی در محل برخورد متوقف نمی‌شود.</p>
 <figure><img src="docs/stage.png" alt="میز خطی، بازوی گردان و کشویی"></figure>

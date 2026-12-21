@@ -46,6 +46,7 @@ Component fromProject(const QString& path);
 Assembly loadAssembly(const QString& path);
 void saveAssembly(const Assembly& a,const QString& path);
 Build rebuild(const Assembly& a,const Build* previous=nullptr);
+Vec worldAnchor(const Assembly& a,const Build& b,int index,const QString& point,int hole,Vec offset);
 Geometry merged(const Build& b);
 std::vector<Geometry> exploded(const Build& b,double mm);
 QJsonObject assemblyStats(const Assembly& a,const Build& b);
