@@ -1,6 +1,10 @@
 #include "AssemblyWindow.h"
 #include "SketchPad.h"
 #include "ScanReport.h"
+#include "MassReport.h"
+#include "StudyReport.h"
+#include "adapters/TravelStudy.h"
+#include "adapters/MassProperties.h"
 #include "adapters/Clash.h"
 #include "adapters/PartJson.h"
 #include "Viewport.h"
@@ -137,7 +141,7 @@ class Workbench final: public QMainWindow {
         action(ex,"Choose FreeCADCmd executable…","","open",[this]{chooseFreeCAD();});
         action(ex,"Choose Blender executable…","","open",[this]{chooseBlender();});
         action(help,"Controls & scope","F1","measure",[this]{
-            QMessageBox::information(this,"Zerix 0.3  /  Part design",
+            QMessageBox::information(this,"Zerix 0.4  /  Part design",
                 "Edit dimensions in mm. Preview is temporary until Apply.\n"
                 "Use File > New plate for the 80 × 50 × 10 benchmark.\n"
                 "The local command accepts one thickness in English or Persian.\n\n"
@@ -583,7 +587,7 @@ void zx::launchPart(const QString& path){
 }
 int main(int argc,char** argv){
     QApplication app(argc,argv);
-    app.setApplicationName("Zerix");app.setOrganizationName("Zerix");app.setApplicationVersion("0.3.0");
+    app.setApplicationName("Zerix");app.setOrganizationName("Zerix");app.setApplicationVersion("0.4.0");
     auto args=app.arguments().mid(1);const bool check=args.value(0)=="--self-test"||args.value(0)=="--test-assembly";
     try{
         configureResources();art::theme();
@@ -594,6 +598,12 @@ int main(int argc,char** argv){
         const bool shot=args.value(0)=="--screenshot"&&args.size()>=2;
         QString picture;if(shot){args.removeFirst();picture=args.takeLast();}
         auto path=args.value(0);
+        if(shot&&path=="--study"){
+            auto a=stageDemo();showStudyReport(nullptr,a,travelStudy(a,rebuild(a),5,5,4,12),picture);return 0;
+        }
+        if(shot&&path=="--mass"){
+            auto a=stageDemo();showMassReport(nullptr,a,massProperties(a,rebuild(a)),picture);return 0;
+        }
         if(shot&&path=="--scan"){
             auto a=driveDemo();a.parts.at(5).angles.z=0;
             showScan(nullptr,a,scanAssembly(a,rebuild(a),.2),picture);return 0;

@@ -4,11 +4,31 @@
 <style>
 *{box-sizing:border-box}body{margin:0;font:17px/2 Tahoma,"Segoe UI",sans-serif;background:#f2f6fa;color:#192f43}main{max-width:980px;margin:auto;background:white;padding:clamp(18px,5vw,54px)}header{display:flex;align-items:center;gap:15px;border-bottom:1px solid #dfe7ed;padding-bottom:20px}header img{width:50px}header b{margin-right:auto;letter-spacing:3px;color:#427492}h1,h2{line-height:1.55;margin:.8em 0 .45em}h2{font-size:21px;color:#146580}p{margin:.5em 0}figure{margin:26px 0}figure img{width:100%;border-radius:8px}kbd,bdi{direction:ltr;unicode-bidi:isolate}kbd{font:600 .94em "Segoe UI",sans-serif;background:#e6f3f8;color:#175369;padding:3px 6px;border-radius:4px}li{margin:8px 0}a{color:#00658b}footer{margin-top:24px;padding-top:16px;border-top:1px solid #dfe7ed;font-size:14px;color:#53697a}
 </style>
-<main><header><img src="assets/zerix.png" alt=""><strong>راهنمای فارسی زریکس</strong><b>ZERIX 0.3</b></header>
+<main><header><img src="assets/zerix.png" alt=""><strong>راهنمای فارسی زریکس</strong><b>ZERIX 0.4</b></header>
 <h1>یک مجموعهٔ مکانیکی را امتحان کنید</h1>
 <p>در همین پوشه روی <kbd>Zerix.exe</kbd> دوبار کلیک کنید. زریکس با یک محرک شامل ۱۵ قطعه باز می‌شود. طراحی و بررسی قطعات به اینترنت و نصب برنامهٔ دیگری نیاز ندارد.</p>
 <figure><img src="docs/zerix.png" alt="چرخ‌دنده‌ها و پنل‌های زریکس"></figure>
-<h2>حرکت و درگیری چرخ‌دنده‌ها</h2>
+<nav><a href="#stage">حرکت و برخورد</a> · <a href="#mass">مرکز جرم</a> · <a href="#duct">ساخت مجرا</a> · <a href="#drive">چرخ‌دنده‌ها</a> · <a href="#sketch">رسم مقطع</a> · <a href="#export">ذخیره و خروجی</a></nav>
+<h2 id="stage">کشویی در چه موقعیتی به مانع می‌رسد؟</h2>
+<p>از <kbd>File → Linear stage</kbd> میز خطی را باز کنید. قطعهٔ ۰۶ یعنی کشویی نارنجی را انتخاب کنید. با <kbd>Motion</kbd> حرکت آن و اجزای متصل به آن را ببینید. بار دوم، حرکت متوقف می‌شود و قطعات به جای اولیه برمی‌گردند. با انتخاب بازوی سبز، یعنی قطعهٔ ۰۸، همین کار را تکرار کنید. حرکت نمایشی در محل برخورد متوقف نمی‌شود.</p>
+<figure><img src="docs/stage.png" alt="میز خطی، بازوی گردان و کشویی"></figure>
+<ol><li>در <kbd>Analysis → Travel study…</kbd> گزینه‌های <kbd>Joint</kbd> و <kbd>Moving part</kbd> را روی ۰۶، <kbd>Reference</kbd> را روی ۰۵ و <kbd>Samples</kbd> را روی ۱۲ بگذارید.</li>
+<li>با <kbd>Run study</kbd> گزارش را باز کنید. در ۹۰ میلی‌متر، کشویی ۱۰ میلی‌متر تا مانع فاصله دارد. در ۱۰۰ میلی‌متر با مانع تماس دارد. در ۱۱۰ میلی‌متر، حدود ۶٬۹۶۱ میلی‌متر مکعب از حجم آن با مانع مشترک است.</li>
+<li>روی سطر تماس یا نقطهٔ مربوط به آن در نمودار کلیک کنید. با <kbd>Save CSV…</kbd> جدول را ذخیره کنید و با <kbd>Use position</kbd> مکان کشویی را در مدل ببینید. <kbd>Apply</kbd> جای تازه را ثبت می‌کند. <kbd>Reset</kbd> پیش‌نمایش را کنار می‌گذارد.</li></ol>
+<figure><img src="docs/study.png" alt="نمودار فاصله و حجم تداخل میان کشویی و مانع"></figure>
+<p><strong>برخورد بین دو نمونه ممکن است دیده نشود.</strong> این گزارش فقط دو قطعهٔ انتخاب‌شده را در ۲ تا ۶۱ موقعیت بررسی می‌کند. نبود تداخل در جدول، ایمنی حرکت را تضمین نمی‌کند.</p>
+<h2>تنظیم اتصال قطعات</h2>
+<p>در <kbd>Position</kbd> یک قطعهٔ بالاتر در فهرست را به عنوان مرجع انتخاب کنید. در حالت <kbd>Fixed anchors</kbd> نقطهٔ روی مرجع را از <kbd>Parent</kbd> و نقطهٔ روی قطعهٔ جاری را از <kbd>Child</kbd> تعیین کنید. در حالت <kbd>Hinge</kbd> مقدار حرکت به درجه و در <kbd>Slider</kbd> به میلی‌متر است. <kbd>Local axis</kbd> محور حرکت در دستگاه مختصات مرجع است. <kbd>Travel</kbd> باید بین <kbd>Minimum</kbd> و <kbd>Maximum</kbd> باشد. برای نمونه، روی بازوی ۰۸ مقدار ۴۲ را به ۹۰ تغییر دهید و <kbd>Preview</kbd> را بزنید.</p>
+<h2 id="mass">با جابه‌جایی کشویی، مرکز جرم چقدر تغییر می‌کند؟</h2>
+<p>میز خطی اولیه را دوباره از منوی <kbd>File</kbd> باز کنید. <kbd>Analysis → Mass properties…</kbd> را بزنید. جرم قطعه‌ها به گرم و مختصات مرکز جرم نسبت به مبدأ مونتاژ به میلی‌متر نمایش داده می‌شوند. جرم کل تقریباً ۸۳۴٫۰۷ گرم است. با <kbd>Save JSON…</kbd> نتیجه را ذخیره کنید. مقدار <kbd>Travel</kbd> روی قطعهٔ ۰۶ را از ۲۸ به ۹۰ برسانید، تغییر را با <kbd>Apply</kbd> بپذیرید و گزارش تازه بگیرید. جرم ثابت می‌ماند و مختصهٔ X مرکز جرم بزرگ‌تر می‌شود.</p>
+<figure><img src="docs/mass.png" alt="ماتریس اینرسی، ممان‌های اصلی و سهم قطعات از جرم"></figure>
+<p>چگالی هر قطعه را در <kbd>Design</kbd> بررسی کنید. اگر اجسام هم‌پوشانی داشته باشند، حجم مشترک برای هر یک جداگانه شمرده می‌شود. در نتیجه پیش از اتکا به گزارش باید تداخل‌ها را بررسی کنید.</p>
+<h2 id="duct">یک مجرای تبدیل را بلندتر کنید</h2>
+<p>از <kbd>File → Transition duct</kbd> مجموعهٔ ۱۷ قطعه‌ای را باز کنید. در قطعهٔ ۰۲، ارتفاع <kbd>Height</kbd> را از ۷۶ به ۹۶ برسانید. با <kbd>Preview</kbd> می‌بینید که فلنج بالایی و شش پیچ آن با هم ۲۰ میلی‌متر بالا می‌روند. پایین نما گزینهٔ <kbd>X cut</kbd> را برای دیدن داخل مجرا انتخاب کنید.</p>
+<figure><img src="docs/duct.png" alt="تغییر مقطع و جابه‌جایی خروجی بین دو فلنج"></figure>
+<p>برای شروع یک قطعهٔ مشابه از <kbd>Insert → Loft</kbd> استفاده کنید. سه جفت قطر به ورودی، مقطع میانی و خروجی مربوط‌اند. <kbd>Wall inset</kbd> مقدار کاهش هر نیم‌قطر در سه مقطع برای ایجاد گذرگاه داخلی است. این مقدار ضخامت یکنواخت در راستای عمود بر دیواره را تضمین نمی‌کند. اگر مقدار صفر بگذارید، قطعه توپر می‌شود.</p>
+<h2 id="drive">حرکت و درگیری چرخ‌دنده‌ها</h2>
+<p>از منوی <kbd>File → Twin gear drive</kbd> محرک اولیه را باز کنید.</p>
 <ol><li><kbd>Motion</kbd> را بزنید تا حرکت دو چرخ‌دنده با نسبت ۳۰ به ۱۸ را ببینید. دوباره روی دکمه کلیک کنید تا مدل به موقعیت طراحی برگردد.</li>
 <li>از ستون سمت چپ قطعهٔ ۰۳ را انتخاب کنید. در <kbd>Inspect</kbd> قطعهٔ ۰۶ را برای مقایسه انتخاب کنید و <kbd>Check gap or interference</kbd> را بزنید. در وضعیت اولیه دو چرخ تماس دارند و حجم تداخل صفر است.</li>
 <li>قطعهٔ ۰۶ را انتخاب کنید. در <kbd>Position</kbd> چرخش Z در بخش <kbd>Rotation</kbd> را از ۱۰ درجه به صفر برسانید. <kbd>Preview</kbd> و سپس <kbd>Apply</kbd> را بزنید. حالا مقایسهٔ دو چرخ حدود ۲۹۸ میلی‌متر مکعب تداخل را نشان می‌دهد. با <kbd>Ctrl + Z</kbd> تغییر را برگردانید.</li></ol>
@@ -16,7 +36,7 @@
 <p>روی <kbd>Scan all…</kbd> بزنید و حد ۰٫۲ میلی‌متر را بپذیرید. گزارش ۱۰۵ جفت قطعه را در نظر می‌گیرد. در مدل اولیه ۱۹ تماس و ۴ لقی نزدیک دیده می‌شود. در تصویر زیر زاویهٔ چرخ کوچک را صفر کرده‌ایم تا تداخل مشخص شود. با دوبار کلیک روی ردیف، هر دو شماره در بخش <kbd>Inspect</kbd> انتخاب می‌شوند. برای نگه داشتن گزارش، <kbd>Save CSV…</kbd> را بزنید.</p>
 <figure><img src="docs/scan.png" alt="تداخل دو چرخ در زاویهٔ صفر"></figure>
 <p>مقدار <kbd>Error</kbd> یعنی نتیجهٔ آن جفت نامشخص است. گزارش فقط موقعیت ثابت را بررسی می‌کند. برخورد حین حرکت و نیروی وارد بر قطعات محاسبه نمی‌شوند.</p>
-<h2>اندازهٔ یک نبشی را تغییر دهید</h2>
+<h2 id="sketch">اندازهٔ یک نبشی را تغییر دهید</h2>
 <ol><li>از <kbd>File → Parametric bracket</kbd> نمونهٔ نبشی را باز کنید. از روی نوار ابزار <kbd>Sketch</kbd> را بزنید.</li>
 <li>در سمت راست، ردیف سوم یعنی <kbd>Delta X</kbd> بین رأس‌های ۱ و ۲ را انتخاب کنید. مقدار پایین جدول را از ۶۰ به ۸۰ برسانید و <kbd>Update</kbd> را بزنید. دو رأس جابه‌جا می‌شوند و ضخامت بال‌ها ثابت می‌ماند.</li>
 <li><kbd>Use profile</kbd> و سپس <kbd>Apply</kbd> را بزنید. حالا با ارتفاع ۲۵، حجم قطعه ۲۷٬۵۰۰ میلی‌متر مکعب است. قیدها با <kbd>Ctrl+S</kbd> ذخیره می‌شوند. برای حفظ آن‌ها از نسخهٔ ۰٫۳ یا جدیدتر استفاده کنید.</li>
@@ -34,8 +54,8 @@
 <h2>نمونهٔ فلنج و لقی پیچ</h2>
 <p>از منوی <kbd>File → Flange coupling</kbd> مجموعهٔ فلنج را باز کنید. در <kbd>Inspect</kbd> قطعات ۰۴ و ۰۱ را مقایسه کنید. لقی شعاعی پیچ در سوراخ فلنج ۰٫۵ میلی‌متر است. در این نمونه پیچ و مهره رزوه ندارند.</p>
 <figure><img src="docs/flange.png" alt="مونتاژ فلنج و محور"></figure>
-<h2>ذخیره، نقشه و رندر</h2>
-<p>با <kbd>Ctrl + S</kbd> مجموعه را در فایل <bdi>.zasm</bdi> ذخیره کنید. <kbd>Drawing</kbd> نقشهٔ A3 می‌سازد و <kbd>BOM</kbd> فهرست قطعات را به صورت CSV صادر می‌کند. برای انتقال هندسهٔ دقیق گزینهٔ <kbd>STEP</kbd> و برای انتقال رنگ و اجزای جداگانه، <kbd>Export → GLB</kbd> را انتخاب کنید.</p>
+<h2 id="export">ذخیره، نقشه و رندر</h2>
+<p>برای حفظ مفصل‌ها و مقاطع جدید از زریکس ۰٫۴ یا جدیدتر استفاده کنید. با <kbd>Ctrl + S</kbd> مجموعه را در فایل <bdi>.zasm</bdi> ذخیره کنید. <kbd>Drawing</kbd> نقشهٔ A3 می‌سازد و <kbd>BOM</kbd> فهرست قطعات را به صورت CSV صادر می‌کند. برای انتقال هندسهٔ دقیق گزینهٔ <kbd>STEP</kbd> و برای انتقال رنگ و اجزای جداگانه، <kbd>Export → GLB</kbd> را انتخاب کنید.</p>
 <figure><img src="docs/drawing.png" alt="نقشهٔ مجموعه"></figure>
 <p>برای رندر استودیویی <kbd>Render</kbd> را بزنید و مسیر <bdi>blender.exe</bdi> نصب‌شده را انتخاب کنید. با <kbd>Export → Blender scene</kbd> صحنه‌ای با قطعات مجزا می‌گیرید.</p>
 <figure><img src="docs/drive.png" alt="رندر مجموعه در بلندر"></figure>

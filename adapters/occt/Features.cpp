@@ -291,6 +291,7 @@ TopoDS_Shape mechanicalShape(const Feature& f) {
 }
 
 Geometry makeFeature(const Feature& f) {
+    if (f.kind==Kind::Loft) return loftBody(f);
     if (f.kind==Kind::Lathe) return revolveProfile(f.points,f.sweep);
     auto g=measureShape(mechanicalShape(f));
     check(g.solids==1,"Expected a single solid for this feature.");

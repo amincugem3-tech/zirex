@@ -1,0 +1,75 @@
+#include "Assembly.h"
+
+namespace zx {
+namespace {
+Component plate(QString name,double x,double y,double z,double fillet,unsigned rgb) {
+    auto part=preset(Kind::Plate);part.name=name;part.rgb=rgb;
+    auto& p=part.shape;
+    p.length=x;p.width=y;p.height=z;p.fillet=fillet;
+    return part;
+}
+void attach(Component& part,int parent,QString target="Top",QString source="Bottom"){
+    part.mate=3;part.parent=parent;part.target=target;part.source=source;
+}
+}
+Assembly stageDemo(){
+    Assembly a;a.title="Linear stage";
+    auto& p=a.parts;
+    auto base=plate("Machine bed",180,88,10,7,0x285574);
+    base.shape.count=5;base.shape.diameter=9;base.shape.pitch=37;
+    p.push_back(base);
+    for(int dir:{-1,1}){
+        auto rail=plate(dir<0?"Front rail":"Rear rail",150,9,8,1,0x96aebb);
+        attach(rail,0);rail.offset.y=dir*24.;rail.density=7.85;p.push_back(rail);
+    }
+    for(int dir:{-1,1}){
+        auto stop=plate(dir<0?"Left stop":"Right stop",10,70,18,0,0x396982);
+        attach(stop,0);stop.offset.x=dir*81.;p.push_back(stop);
+    }
+    auto slider=plate("Carriage",48,70,10,3,0xdc8932);
+    attach(slider,1);slider.offset={-48,24,0};
+    slider.mate=5;slider.axis="X";slider.lower=0;slider.upper=110;slider.travel=28;p.push_back(slider);
+    auto spacer=preset(Kind::Cylinder);spacer.name="Pivot seat";spacer.rgb=0x7891a4;
+    spacer.shape.length=26;spacer.shape.height=5;spacer.shape.bore=8.2;
+    attach(spacer,5);spacer.offset.y=-10;p.push_back(spacer);
+    auto arm=plate("Pivot arm",73,20,8,8,0x267d89);
+    arm.shape.pitch=50;arm.shape.count=2;arm.shape.diameter=8.2;
+    attach(arm,6,"Top","Hole");arm.mate=4;arm.axis="Z";arm.lower=-40;arm.upper=130;
+    arm.travel=42;p.push_back(arm);
+    auto pivot=preset(Kind::Bolt);pivot.name="Pivot bolt";pivot.shape.height=13;
+    attach(pivot,7,"HoleTop","Shoulder");p.push_back(pivot);
+    auto knob=preset(Kind::Lathe);knob.name="Turned grip";knob.rgb=0x244361;
+    knob.shape.points={{4.1,0},{8,0},{8,4},{7,5},{7,15},{9,17},{9,21},{8,22},{4.1,22}};
+    attach(knob,7,"HoleTop","Origin");knob.hole=1;p.push_back(knob);
+    auto pin=preset(Kind::Bolt);pin.name="Grip bolt";pin.shape.height=30;
+    attach(pin,9,"Top","Shoulder");p.push_back(pin);
+    for(int stop:{3,4})for(int sign:{-1,1}){
+        auto pad=preset(Kind::Cylinder);pad.name="Stop pad";pad.shape.length=7;pad.shape.bore=0;
+        pad.shape.height=2;pad.rgb=0x182e3f;attach(pad,stop);pad.offset.y=sign*24.;p.push_back(pad);
+    }
+    return a;
+}
+Assembly ductDemo(){
+    Assembly a;a.title="Transition duct";
+    auto inlet=preset(Kind::Flange);inlet.name="Inlet flange";inlet.rgb=0x294e6c;
+    auto& base=inlet.shape;base.length=108;base.bore=62;base.pitch=90;base.diameter=8.5;
+    base.count=8;base.rise=0;base.height=9;
+    a.parts.push_back(inlet);
+    auto duct=preset(Kind::Loft);duct.name="Twisted duct";duct.rgb=0xce8540;
+    auto& f=duct.shape;f.length=70;f.width=70;f.height=76;f.midX=68;f.midY=36;
+    f.endX=54;f.endY=54;f.shiftX=32;f.shiftY=5;f.twist=52;f.wall=4;
+    attach(duct,0,"Top","Inlet");a.parts.push_back(duct);
+    auto exit=inlet;exit.name="Outlet flange";exit.rgb=0x346381;
+    exit.shape.length=92;exit.shape.pitch=74;exit.shape.bore=46;exit.shape.count=6;
+    attach(exit,1,"Outlet","Bottom");a.parts.push_back(exit);
+    for(int flange:{0,2}){
+        int count=a.parts[flange].shape.count;
+        for(int i=0;i<count;++i){
+            auto bolt=preset(Kind::Bolt);bolt.name=flange?"Outlet bolt":"Inlet bolt";
+            bolt.shape.height=9;bolt.angles.z=i*360./count;bolt.rgb=0xb3cad5;
+            attach(bolt,flange,"HoleTop","Shoulder");bolt.hole=i;a.parts.push_back(bolt);
+        }
+    }
+    return a;
+}
+}

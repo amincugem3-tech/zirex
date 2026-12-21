@@ -2,6 +2,8 @@
 #include "Viewport.h"
 #include "SketchPad.h"
 #include "ScanReport.h"
+#include "MassReport.h"
+#include "StudyReport.h"
 #include "adapters/ProfileDxf.h"
 #include "branding.h"
 #include "adapters/Assembly.h"
@@ -47,7 +49,7 @@ class Studio final : public QMainWindow {
     QCheckBox* reverse=new QCheckBox("Flip");
     QAction *undoAction=nullptr,*redoAction=nullptr,*isolate=nullptr;
     QTimer motion;
-    int driveA=-1,driveB=-1;
+    int driveA=-1,driveB=-1,driver=-1;
     double phase=0;
     QAction* spin=nullptr;
     std::vector<std::pair<int,int>> ranges;
@@ -106,6 +108,8 @@ class Studio final : public QMainWindow {
             if(ok&&!n.isEmpty()&&n.size()<=120){auto next=data;next.title=n;change(std::move(next),selected);}
         });
         f->addSeparator();
+        tool(f,"Linear stage","axes","",[this]{replace(stageDemo(),{},5);tabs->setCurrentIndex(1);});
+        tool(f,"Transition duct","loft","",[this]{replace(ductDemo(),{},1);});
         tool(f,"Twin gear drive","gear","",[this]{replace(driveDemo(),{},2);});
         tool(f,"Flange coupling","hole","",[this]{replace(flangeDemo(),{},1);});
         tool(f,"Roller bearing","lathe","",[this]{replace(bearingDemo());});
@@ -120,7 +124,7 @@ class Studio final : public QMainWindow {
         tool(e,"Remove component","out","Ctrl+Delete",[this]{removePart();});
         toolbar->addSeparator();
         for(int i=0;i<int(Kind::Step);++i)
-            tool(add,kinds()[i],QStringList{"cube","cyl","hole","bolt","bolt","gear","sketch","cyl","lathe"}[i],"",
+            tool(add,kinds()[i],QStringList{"cube","cyl","hole","bolt","bolt","gear","sketch","cyl","lathe","loft"}[i],"",
                  [this,i]{insert(Kind(i));});
         add->addSeparator();
         tool(add,"From STEP or .zirex…","open","Ctrl+I",[this]{insert(Kind::Step);});
@@ -143,6 +147,8 @@ class Studio final : public QMainWindow {
         tool(tools,"Inspect","cross","",[this]{tabs->setCurrentIndex(2);},true);
         tool(tools,"Scan all…","scan","Ctrl+Shift+I",[this]{scan();},true);
         spin=toggle(tools,"Motion","gear",[this](bool b){play(b);});
+        tool(tools,"Travel study…","graph","Ctrl+Shift+T",[this]{study();},true);
+        tool(tools,"Mass properties…","dim","Ctrl+Shift+M",[this]{massReport();});
         toolbar->addSeparator();
         tool(ex,"STEP","out","Ctrl+E",[this]{exportAs("step");},true);
         tool(ex,"GLB","cube","",[this]{exportAs("glb");});
@@ -162,13 +168,13 @@ class Studio final : public QMainWindow {
             if(!QFileInfo::exists(guide)||!QDesktopServices::openUrl(QUrl::fromLocalFile(guide)))
                 throw std::runtime_error("Open START.html in your extracted Zerix folder.");
         });
-        tool(help,"Assembly basics","measure","F1",[this]{QMessageBox::information(this,"Zerix 0.3   /   زریکس",
+        tool(help,"Assembly basics","measure","F1",[this]{QMessageBox::information(this,"Zerix 0.4   /   زریکس",
             "Insert a part or a custom XY sketch. Pick a component to edit it.\n"
             "Use Move to set a position or follow an earlier component.\n"
             "Preview before applying. Ctrl+S saves the assembly as .zasm.\n\n"
             "Sketch edits constraints. For Lathe, X is radius and Y is axial height.\n"
             "Inspect compares two solids. Scan all checks the full assembly.\n"
-            "Motion previews two matching gears. It does not simulate forces.\n"
+            "Motion previews a joint or two gears. It does not simulate forces.\n"
             "Exports use the full assembly at its saved design positions.\n\n"
             "File > Part editor opens the original .zirex environment.\n"
             "Drag to orbit · Right drag to pan · Wheel to zoom · F to fit");});
@@ -183,6 +189,7 @@ class Studio final : public QMainWindow {
         });
         auto ops=row();ops->addWidget(button("Duplicate",[this]{duplicate();}));ops->addWidget(button("Remove",[this]{removePart();}));
         l->addLayout(ops);l->addSpacing(8);l->addWidget(text("ASSEMBLY MASS","section"));l->addWidget(mass);l->addWidget(info);
+        l->addWidget(button("Mass properties…",[this]{massReport();}));
         return host;
     }
     QWidget* scene(){
@@ -246,6 +253,77 @@ class Studio final : public QMainWindow {
         connect(b,&QDoubleSpinBox::valueChanged,this,[this,ptr=&value](double n){*ptr=T(n);changeField();});
         form->addRow(label,b);
     }
+    void positionPanel(QFormLayout* form){
+        auto parent=new QComboBox;parent->addItem("World origin");
+        for(int i=0;i<selected;++i)parent->addItem(numbered(data.parts[i],i));
+        parent->setCurrentIndex(draft.parent+1);parent->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Fixed);
+        form->addRow(text("ATTACH TO","section"));form->addRow(parent);
+        auto mate=new QComboBox;
+        mate->addItems({"Local origin","Stack on top","Flange hole","Fixed anchors","Hinge","Slider"});
+        mate->setCurrentIndex(draft.mate);mate->setEnabled(draft.parent>=0);form->addRow(mate);
+        connect(parent,&QComboBox::activated,this,[this](int i){safe([&]{
+            draft.parent=i-1;
+            if(!i)draft.mate=0;
+            changeField();panel();
+        });});
+        connect(mate,&QComboBox::activated,this,[this](int i){safe([&]{
+            if(draft.mate==i)return;
+            if(i>=4&&draft.mate!=i){
+                draft.axis=i==4?"Z":"X";draft.lower=draft.travel=0;draft.upper=i==4?90:50;
+            }
+            draft.mate=i;changeField();panel();
+        });});
+        auto hole=[&](QString label,int& idx){
+            auto spin=new QSpinBox;spin->setRange(1,64);spin->setValue(idx+1);form->addRow(label,spin);
+            connect(spin,&QSpinBox::valueChanged,this,[this,ptr=&idx](int i){*ptr=i-1;changeField();});
+        };
+        if(draft.mate==2)hole("Hole number",draft.hole);
+        if(draft.mate>=3){
+            auto point=[&](QString label,const Feature& f,QString& current,int& index){
+                auto box=new QComboBox;
+                box->addItems({"Origin","Center","Top","Bottom","Left","Right","Front","Back"});
+                if(f.kind==Kind::Plate||f.kind==Kind::Gear||f.kind==Kind::Flange)
+                    box->addItems({"Hole","HoleTop"});
+                if(f.kind==Kind::Shaft||f.kind==Kind::Bolt||f.kind==Kind::Flange)
+                    box->addItem("Shoulder");
+                if(f.kind==Kind::Loft)box->addItems({"Inlet","Outlet"});
+                if(box->findText(current)<0)box->addItem(current);
+                box->setCurrentText(current);form->addRow(label,box);
+                connect(box,&QComboBox::activated,this,[this,box,ptr=&current](int){safe([&]{
+                    *ptr=box->currentText();changeField();panel();
+                });});
+                if(current=="Hole"||current=="HoleTop")hole(label+" hole",index);
+            };
+            point("Parent",data.parts.at(draft.parent).shape,draft.target,draft.hole);
+            point("Child",draft.shape,draft.source,draft.sourceHole);
+        }
+        if(draft.mate>=4){
+            form->addRow(text(draft.mate==4?"HINGE   /   degrees":"SLIDER   /   mm","section"));
+            auto axis=new QComboBox;axis->addItems({"X","Y","Z"});axis->setCurrentText(draft.axis);
+            form->addRow("Local axis",axis);
+            connect(axis,&QComboBox::currentTextChanged,this,[this](QString s){draft.axis=s;changeField();});
+            field(form,"Minimum",draft.lower,-1e6,1e6);
+            field(form,"Maximum",draft.upper,-1e6,1e6);
+            field(form,"Travel",draft.travel,-1e6,1e6);
+            auto jog=new QSlider(Qt::Horizontal);
+            jog->setRange(0,1000);jog->setToolTip("Release to preview. Apply keeps this position.");
+            if(draft.upper>draft.lower)
+                jog->setValue(int(1000*std::clamp((draft.travel-draft.lower)/(draft.upper-draft.lower),0.,1.)));
+            form->addRow("Preview",jog);
+            connect(jog,&QSlider::valueChanged,this,[this,jog](int i){safe([&]{
+                if(draft.upper<=draft.lower)throw std::runtime_error("Choose increasing travel limits.");
+                draft.travel=std::lerp(draft.lower,draft.upper,i/1000.);
+                changeField();note(QString("Travel   %1 %2").arg(fmt(draft.travel),draft.mate==4?"°":"mm"));
+                if(!jog->isSliderDown()){panel();preview();}
+            });});
+            connect(jog,&QSlider::sliderReleased,this,[this]{safe([this]{panel();preview();});});
+            form->addRow(button("Travel study…",[this]{study();}));
+        }
+        form->addRow(text("OFFSET   /   mm","section"));
+        field(form,"X",draft.offset.x,-1e6,1e6);field(form,"Y",draft.offset.y,-1e6,1e6);field(form,"Z",draft.offset.z,-1e6,1e6);
+        form->addRow(text("ROTATION   /   degrees","section"));
+        field(form,"X",draft.angles.x,-1e6,1e6);field(form,"Y",draft.angles.y,-1e6,1e6);field(form,"Z",draft.angles.z,-1e6,1e6);
+    }
     void panel(){
         int tab=std::max(0,tabs->currentIndex());
         while(tabs->count()){auto w=tabs->widget(0);tabs->removeTab(0);w->deleteLater();}
@@ -304,6 +382,15 @@ class Studio final : public QMainWindow {
             design->addRow(button("Profile DXF…",[this]{profileDxf();}));
             break;
         }
+        case Kind::Loft:
+            field(design,"Height",f.height,.1);
+            field(design,"Wall inset",f.wall);
+            field(design,"Base Ø X",f.length,.1);field(design,"Base Ø Y",f.width,.1);
+            field(design,"Mid Ø X",f.midX,.1);field(design,"Mid Ø Y",f.midY,.1);
+            field(design,"End Ø X",f.endX,.1);field(design,"End Ø Y",f.endY,.1);
+            field(design,"Shift X",f.shiftX,-10000);field(design,"Shift Y",f.shiftY,-10000);
+            field(design,"Twist (°)",f.twist,-60,60);
+            break;
         case Kind::Step:design->addRow(text("Imported solid  /  STEP","muted"));break;
         }
         design->addRow(text("MATERIAL","section"));
@@ -314,23 +401,7 @@ class Studio final : public QMainWindow {
         auto icon=text("");icon->setStyleSheet("background:"+QColor::fromRgb(draft.rgb).name()+";border-radius:4px;");icon->setFixedSize(26,26);
         colors->addWidget(icon);colors->addWidget(swatch);design->addRow(colors);
         field(design,"g/cm³",draft.density,.001,30);
-        auto move=page("Position");
-        auto parent=new QComboBox;parent->addItem("World origin");
-        for(int i=0;i<selected;++i)parent->addItem(numbered(data.parts[i],i));
-        parent->setCurrentIndex(draft.parent+1);parent->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Fixed);
-        move->addRow(text("ATTACH TO","section"));move->addRow(parent);
-        auto mate=new QComboBox;mate->addItems({"Local origin","Stack on top","Flange hole"});mate->setCurrentIndex(draft.mate);
-        mate->setEnabled(draft.parent>=0);move->addRow(mate);
-        auto index=new QSpinBox;index->setRange(1,64);index->setValue(draft.hole+1);index->setEnabled(draft.mate==2);move->addRow("Hole number",index);
-        connect(parent,&QComboBox::currentIndexChanged,this,[this,mate](int i){
-            draft.parent=i-1;mate->setEnabled(i!=0);if(!i)mate->setCurrentIndex(0);changeField();});
-        connect(mate,&QComboBox::currentIndexChanged,this,[this,index](int i){
-            draft.mate=i;index->setEnabled(i==2);changeField();});
-        connect(index,&QSpinBox::valueChanged,this,[this](int i){draft.hole=i-1;changeField();});
-        move->addRow(text("OFFSET   /   mm","section"));
-        field(move,"X",draft.offset.x,-1e6,1e6);field(move,"Y",draft.offset.y,-1e6,1e6);field(move,"Z",draft.offset.z,-1e6,1e6);
-        move->addRow(text("ROTATION   /   degrees","section"));
-        field(move,"X",draft.angles.x,-1e6,1e6);field(move,"Y",draft.angles.y,-1e6,1e6);field(move,"Z",draft.angles.z,-1e6,1e6);
+        positionPanel(page("Position"));
         auto analysis=page("Inspect");analysis->addRow(text("COMPARE WITH","section"));
         second=new QComboBox;
         for(int i=0;i<int(data.parts.size());++i)if(i!=selected)second->addItem(numbered(data.parts[i],i),i);
@@ -502,8 +573,8 @@ class Studio final : public QMainWindow {
     }
     // Keep expensive kernel operations out of the editor process. The worker
     // receives a snapshot of the applied document, never the user's own path.
-    QJsonObject runAnalysis(const QString& op={},const QString& out={},double limit=.2){
-        const bool whole=op=="scan";
+    QJsonObject runAnalysis(const QString& op={},const QString& out={},double limit=.2,const QStringList& extra={}){
+        const bool whole=op=="scan"||op=="study"||op=="mass";
         if(!whole&&!second->count())throw std::runtime_error("Insert another component first.");
         QTemporaryDir tmp;
         if(!tmp.isValid())throw std::runtime_error("Temporary folder unavailable.");
@@ -513,14 +584,17 @@ class Studio final : public QMainWindow {
 #ifdef _WIN32
         exe+=".exe";
 #endif
-        QStringList args{"assembly",whole?"scan":op.isEmpty()?"pair":"boolean",input};
-        if(whole)args<<QString::number(limit,'g',15);
+        QStringList args{"assembly",whole?op:op.isEmpty()?"pair":"boolean",input};
+        if(op=="scan")args<<QString::number(limit,'g',15);
+        else if(whole)args<<extra;
         else{
             args<<QString::number(selected+1)<<QString::number(second->currentData().toInt()+1);
             if(!op.isEmpty())args<<op<<result;
         }
         auto n=data.parts.size();
-        QProgressDialog task(whole?QString("Checking %1 component pairs…").arg(n*(n-1)/2):
+        QProgressDialog task(op=="study"?QString("Sampling motion at %1 positions…").arg(extra.last()):
+            op=="mass"?QString("Computing center of mass and inertia…"):
+            whole?QString("Checking %1 component pairs…").arg(n*(n-1)/2):
             op.isEmpty()?"Checking the selected solids…":"Building the Boolean result…","Cancel",0,0,this);
         task.setWindowModality(Qt::ApplicationModal);task.setMinimumDuration(300);task.setWindowTitle("Zerix");
         task.setAutoClose(false);task.setValue(0);
@@ -549,6 +623,64 @@ class Studio final : public QMainWindow {
             if(target.pos()!=source.size()||!target.commit())throw std::runtime_error("Could not finish saving the result.");
         }
         return reply;
+    }
+    int jointForSelection()const{
+        for(int i=selected;i>=0;i=data.parts[i].parent)if(data.parts[i].mate>=4)return i;
+        for(int i=0;i<int(data.parts.size());++i)if(data.parts[i].mate>=4)return i;
+        return -1;
+    }
+    void study(){
+        if(!ready())return;
+        int initial=jointForSelection();
+        if(initial<0)throw std::runtime_error("Select a parent and set a Hinge or Slider in Position first.");
+        QDialog options(this);options.setWindowTitle("Travel study   /   Zerix");options.resize(480,295);
+        auto layout=column(&options,16);
+        auto form=new QFormLayout;layout->addLayout(form);
+        auto driver=new QComboBox,moving=new QComboBox,fixed=new QComboBox;
+        for(auto combo:{driver,moving,fixed})combo->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Fixed);
+        for(int i=0;i<int(data.parts.size());++i)
+            if(data.parts[i].mate>=4)driver->addItem(numbered(data.parts[i],i),i);
+        driver->setCurrentIndex(driver->findData(initial));
+        auto samples=new QSpinBox;samples->setRange(2,61);samples->setValue(12);
+        form->addRow("Joint",driver);form->addRow("Moving part",moving);
+        form->addRow("Reference",fixed);form->addRow("Samples",samples);
+        auto detail=text("","note");detail->setWordWrap(true);layout->addWidget(detail);
+        auto update=[&]{
+            const int j=driver->currentData().toInt();auto& c=data.parts.at(j);
+            moving->clear();fixed->clear();
+            for(int i=0;i<int(data.parts.size());++i){
+                int ancestor=i;
+                while(ancestor>j)ancestor=data.parts[ancestor].parent;
+                auto box=ancestor==j?moving:fixed;
+                box->addItem(numbered(data.parts[i],i),i);
+            }
+            int pick=moving->findData(selected);moving->setCurrentIndex(std::max(0,pick));
+            fixed->setCurrentIndex(fixed->findData(j-1));
+            detail->setText(QString("Local %1    /    %2 to %3 %4\nChecks individual positions. Collisions between samples can be missed.")
+                .arg(c.axis,fmt(c.lower),fmt(c.upper),c.mate==4?"°":"mm"));
+        };
+        update();connect(driver,&QComboBox::currentIndexChanged,&options,update);
+        auto actions=new QDialogButtonBox(QDialogButtonBox::Cancel);
+        auto run=actions->addButton("Run study",QDialogButtonBox::AcceptRole);run->setObjectName("primary");
+        connect(actions,&QDialogButtonBox::accepted,&options,&QDialog::accept);
+        connect(actions,&QDialogButtonBox::rejected,&options,&QDialog::reject);
+        layout->addWidget(actions);
+        if(options.exec()!=QDialog::Accepted)return;
+        int j=driver->currentData().toInt();
+        auto reply=runAnalysis("study",{},0,{QString::number(j+1),QString::number(moving->currentData().toInt()+1),
+                                    QString::number(fixed->currentData().toInt()+1),QString::number(samples->value())});
+        if(reply.isEmpty())return;
+        int sample=showStudyReport(this,data,reply);
+        if(sample<0)return;
+        resetCameraModes();select(j);tabs->setCurrentIndex(1);
+        draft.travel=reply["rows"].toArray().at(sample).toObject()["value"].toDouble();
+        changeField();panel();preview();
+        note("Previewing travel "+fmt(draft.travel)+reply["unit"].toString()+". Apply to keep or Reset to return.");
+    }
+    void massReport(){
+        if(!ready())return;
+        auto reply=runAnalysis("mass");
+        if(!reply.isEmpty())showMassReport(this,data,reply);
     }
     void scan(){
         if(!ready())return;
@@ -633,6 +765,14 @@ class Studio final : public QMainWindow {
         auto stop=[&](QString why){QSignalBlocker block(spin);spin->setChecked(false);note(why,true);};
         if(pending){stop("Apply or reset the edit first.");return;}
         if(explode->value()){stop("Return Explode to zero for the motion preview.");return;}
+        driver=jointForSelection();
+        if(driver>=0){
+            auto& c=data.parts[driver];
+            double t=std::clamp((c.travel-c.lower)/(c.upper-c.lower),0.,1.);
+            phase=std::acos(1-2*t);
+            motion.start(70);
+            return;
+        }
         driveA=driveB=-1;
         for(int i=0;i<int(data.parts.size());++i)if(data.parts[i].shape.kind==Kind::Gear){
             if(driveA<0)driveA=i;else{driveB=i;break;}}
@@ -649,6 +789,16 @@ class Studio final : public QMainWindow {
         message(QString("Gear ratio  %1 : %2    /    Kinematic preview only. Click Motion to stop.").arg(a.count).arg(b.count));
     }
     void advance(){
+        if(driver>=0){
+            phase=std::fmod(phase+.065,2*std::numbers::pi);
+            auto next=data;auto& c=next.parts.at(driver);
+            c.travel=std::lerp(c.lower,c.upper,(1-std::cos(phase))*.5);
+            auto state=rebuild(next,&model);
+            showModel(state,next);
+            message(QString("Motion   /   %1    %2 %3    /    Preview only. Use Travel study to check sample positions.")
+                    .arg(c.name,fmt(c.travel),c.mate==4?"°":"mm"));
+            return;
+        }
         phase=std::fmod(phase+2.,360.*data.parts[driveB].shape.count);
         Build b=model;
         for(int i:{driveA,driveB}){
@@ -708,7 +858,7 @@ public:
         split->setStretchFactor(0,0);split->setStretchFactor(1,1);split->setStretchFactor(2,0);
         split->setSizes({235,906,297});l->addWidget(split,1);
         status->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
-        auto footer=row();footer->setSpacing(0);footer->addWidget(status,1);footer->addWidget(text("ASSEMBLY    /    mm    /    0.3","status"));
+        auto footer=row();footer->setSpacing(0);footer->addWidget(status,1);footer->addWidget(text("ASSEMBLY    /    mm    /    0.4","status"));
         l->addLayout(footer);
         connect(&motion,&QTimer::timeout,this,[this]{try{advance();}catch(const std::exception& e){stopMotion();note(e.what(),true);}});
         if(path.isEmpty())replace(driveDemo(),{},2);else replace(loadAssembly(path),path);
@@ -754,6 +904,23 @@ public:
         replace(loadAssembly(file),file);
         ensure(draft.shape.constraints.size()==12);
         replace(bearingDemo());ensure(model.world.size()==14);
+        replace(stageDemo(),{},5);tabs->setCurrentIndex(1);
+        ensure(model.world.size()==15&&driver==-1);
+        auto grip=model.poses.at(9).origin;
+        spin->setChecked(true);ensure(motion.isActive()&&driver==5);advance();stopMotion();
+        ensure(data.parts[5].travel==28);
+        draft.travel=48;changeField();preview();apply();
+        ensure(std::abs(model.poses[9].origin.x-grip.x-20)<1.e-6);history(false);
+        select(7);spin->setChecked(true);ensure(driver==7);advance();stopMotion();
+        auto samples=runAnalysis("study",{},0,{"6","6","5","12"});
+        ensure(samples["contacts"].toInt()==1&&samples["interferences"].toInt()==1);
+        showStudyReport(this,data,samples,dir.filePath("study.png"));
+        auto masses=runAnalysis("mass");ensure(std::abs(masses["massG"].toDouble()-model.mass)<.001);
+        showMassReport(this,data,masses,dir.filePath("mass.png"));
+        replace(ductDemo(),{},1);auto outlet=model.poses.at(2).origin;
+        draft.shape.shiftX+=7;draft.shape.height+=4;changeField();preview();apply();
+        ensure(std::abs(model.poses[2].origin.x-outlet.x-7)<1.e-5);
+        ensure(std::abs(model.poses[2].origin.z-outlet.z-4)<1.e-5);
         testSketchPad();
     }
 };

@@ -1,0 +1,657 @@
+{
+    "parts": [
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 0,
+            "name": "Inlet flange",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": -1,
+            "rgb": "294e6c",
+            "shape": {
+                "bore": 62,
+                "count": 8,
+                "diameter": 8.5,
+                "fillet": 0,
+                "height": 9,
+                "hub": 48,
+                "kind": "Flange",
+                "length": 108,
+                "module": 2,
+                "pitch": 90,
+                "points": [
+                ],
+                "rise": 0,
+                "webHoles": 0,
+                "width": 50
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 3,
+            "name": "Twisted duct",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 0,
+            "rgb": "ce8540",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "endX": 54,
+                "endY": 54,
+                "fillet": 0,
+                "height": 76,
+                "hub": 35,
+                "kind": "Loft",
+                "length": 70,
+                "midX": 68,
+                "midY": 36,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "shiftX": 32,
+                "shiftY": 5,
+                "twist": 52,
+                "wall": 4,
+                "webHoles": 0,
+                "width": 70
+            },
+            "source": "Inlet",
+            "sourceHole": 0,
+            "target": "Top"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 3,
+            "name": "Outlet flange",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 1,
+            "rgb": "346381",
+            "shape": {
+                "bore": 46,
+                "count": 6,
+                "diameter": 8.5,
+                "fillet": 0,
+                "height": 9,
+                "hub": 48,
+                "kind": "Flange",
+                "length": 92,
+                "module": 2,
+                "pitch": 74,
+                "points": [
+                ],
+                "rise": 0,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Bottom",
+            "sourceHole": 0,
+            "target": "Outlet"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 3,
+            "name": "Inlet bolt",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 0,
+            "rgb": "b3cad5",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 9,
+                "hub": 13,
+                "kind": "Bolt",
+                "length": 8,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 5.3,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Shoulder",
+            "sourceHole": 0,
+            "target": "HoleTop"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                45
+            ],
+            "density": 7.85,
+            "hole": 1,
+            "mate": 3,
+            "name": "Inlet bolt",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 0,
+            "rgb": "b3cad5",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 9,
+                "hub": 13,
+                "kind": "Bolt",
+                "length": 8,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 5.3,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Shoulder",
+            "sourceHole": 0,
+            "target": "HoleTop"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                90
+            ],
+            "density": 7.85,
+            "hole": 2,
+            "mate": 3,
+            "name": "Inlet bolt",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 0,
+            "rgb": "b3cad5",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 9,
+                "hub": 13,
+                "kind": "Bolt",
+                "length": 8,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 5.3,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Shoulder",
+            "sourceHole": 0,
+            "target": "HoleTop"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                135
+            ],
+            "density": 7.85,
+            "hole": 3,
+            "mate": 3,
+            "name": "Inlet bolt",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 0,
+            "rgb": "b3cad5",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 9,
+                "hub": 13,
+                "kind": "Bolt",
+                "length": 8,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 5.3,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Shoulder",
+            "sourceHole": 0,
+            "target": "HoleTop"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                180
+            ],
+            "density": 7.85,
+            "hole": 4,
+            "mate": 3,
+            "name": "Inlet bolt",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 0,
+            "rgb": "b3cad5",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 9,
+                "hub": 13,
+                "kind": "Bolt",
+                "length": 8,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 5.3,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Shoulder",
+            "sourceHole": 0,
+            "target": "HoleTop"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                225
+            ],
+            "density": 7.85,
+            "hole": 5,
+            "mate": 3,
+            "name": "Inlet bolt",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 0,
+            "rgb": "b3cad5",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 9,
+                "hub": 13,
+                "kind": "Bolt",
+                "length": 8,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 5.3,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Shoulder",
+            "sourceHole": 0,
+            "target": "HoleTop"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                270
+            ],
+            "density": 7.85,
+            "hole": 6,
+            "mate": 3,
+            "name": "Inlet bolt",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 0,
+            "rgb": "b3cad5",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 9,
+                "hub": 13,
+                "kind": "Bolt",
+                "length": 8,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 5.3,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Shoulder",
+            "sourceHole": 0,
+            "target": "HoleTop"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                315
+            ],
+            "density": 7.85,
+            "hole": 7,
+            "mate": 3,
+            "name": "Inlet bolt",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 0,
+            "rgb": "b3cad5",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 9,
+                "hub": 13,
+                "kind": "Bolt",
+                "length": 8,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 5.3,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Shoulder",
+            "sourceHole": 0,
+            "target": "HoleTop"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 3,
+            "name": "Outlet bolt",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 2,
+            "rgb": "b3cad5",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 9,
+                "hub": 13,
+                "kind": "Bolt",
+                "length": 8,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 5.3,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Shoulder",
+            "sourceHole": 0,
+            "target": "HoleTop"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                60
+            ],
+            "density": 7.85,
+            "hole": 1,
+            "mate": 3,
+            "name": "Outlet bolt",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 2,
+            "rgb": "b3cad5",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 9,
+                "hub": 13,
+                "kind": "Bolt",
+                "length": 8,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 5.3,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Shoulder",
+            "sourceHole": 0,
+            "target": "HoleTop"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                120
+            ],
+            "density": 7.85,
+            "hole": 2,
+            "mate": 3,
+            "name": "Outlet bolt",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 2,
+            "rgb": "b3cad5",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 9,
+                "hub": 13,
+                "kind": "Bolt",
+                "length": 8,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 5.3,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Shoulder",
+            "sourceHole": 0,
+            "target": "HoleTop"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                180
+            ],
+            "density": 7.85,
+            "hole": 3,
+            "mate": 3,
+            "name": "Outlet bolt",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 2,
+            "rgb": "b3cad5",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 9,
+                "hub": 13,
+                "kind": "Bolt",
+                "length": 8,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 5.3,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Shoulder",
+            "sourceHole": 0,
+            "target": "HoleTop"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                240
+            ],
+            "density": 7.85,
+            "hole": 4,
+            "mate": 3,
+            "name": "Outlet bolt",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 2,
+            "rgb": "b3cad5",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 9,
+                "hub": 13,
+                "kind": "Bolt",
+                "length": 8,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 5.3,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Shoulder",
+            "sourceHole": 0,
+            "target": "HoleTop"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                300
+            ],
+            "density": 7.85,
+            "hole": 5,
+            "mate": 3,
+            "name": "Outlet bolt",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 2,
+            "rgb": "b3cad5",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 9,
+                "hub": 13,
+                "kind": "Bolt",
+                "length": 8,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 5.3,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Shoulder",
+            "sourceHole": 0,
+            "target": "HoleTop"
+        }
+    ],
+    "schema": "zirex.assembly/1",
+    "title": "Transition duct"
+}

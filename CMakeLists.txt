@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(Zerix VERSION 0.3.0 LANGUAGES C CXX)
+project(Zerix VERSION 0.4.0 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -26,21 +26,23 @@ if(TARGET SQLite3::SQLite3)
 else()
     target_link_libraries(zirex-storage PUBLIC zirex-core PRIVATE SQLite::SQLite3)
 endif()
-add_library(zirex-geometry adapters/occt/Geometry.cpp adapters/occt/Placement.cpp adapters/occt/Features.cpp adapters/occt/Lathe.cpp)
+add_library(zirex-geometry adapters/occt/Geometry.cpp adapters/occt/Placement.cpp adapters/occt/Features.cpp adapters/occt/Lathe.cpp adapters/occt/Loft.cpp)
 target_include_directories(zirex-geometry SYSTEM PRIVATE "${OpenCASCADE_INCLUDE_DIR}")
 target_link_directories(zirex-geometry PUBLIC "${OpenCASCADE_LIBRARY_DIR}")
 target_link_libraries(zirex-geometry PUBLIC zirex-core PRIVATE
     TKDESTEP TKXSBase TKMesh TKFillet TKBO TKBool TKPrim TKShHealing TKTopAlgo
     TKGeomAlgo TKBRep TKGeomBase TKG3d TKG2d TKMath TKernel)
-add_library(zirex-io adapters/Assembly.cpp adapters/Clash.cpp adapters/ProfileDxf.cpp
+add_library(zirex-io adapters/Assembly.cpp adapters/Samples.cpp
+    adapters/occt/MassProperties.cpp adapters/TravelStudy.cpp adapters/Clash.cpp adapters/ProfileDxf.cpp
     vendor/clipper2/src/clipper.engine.cpp vendor/clipper2/src/clipper.offset.cpp adapters/AssemblySheet.cpp adapters/SceneGlb.cpp
     adapters/Exchange.cpp adapters/Gltf.cpp adapters/Drawing.cpp adapters/OpenScad.cpp adapters/ThreeMF.cpp vendor/tinygltf/tiny_gltf_v3.c)
 target_include_directories(zirex-io PRIVATE vendor/tinygltf)
-target_include_directories(zirex-io SYSTEM PRIVATE vendor/clipper2/include)
+target_include_directories(zirex-io SYSTEM PRIVATE vendor/clipper2/include "${OpenCASCADE_INCLUDE_DIR}")
 target_link_libraries(zirex-io PUBLIC zirex-storage zirex-geometry Qt6::Core)
 add_executable(zerix-cli apps/cli/main.cpp)
 target_link_libraries(zerix-cli PRIVATE zirex-io)
-add_executable(Zerix WIN32 apps/desktop/main.cpp apps/desktop/Viewport.cpp apps/desktop/SketchPad.cpp apps/desktop/ScanReport.cpp apps/desktop/AssemblyWindow.cpp)
+add_executable(Zerix WIN32 apps/desktop/main.cpp apps/desktop/Viewport.cpp apps/desktop/SketchPad.cpp apps/desktop/ScanReport.cpp
+    apps/desktop/MassReport.cpp apps/desktop/StudyReport.cpp apps/desktop/AssemblyWindow.cpp)
 add_dependencies(Zerix zerix-cli)
 target_link_libraries(Zerix PRIVATE zirex-io Qt6::Widgets Qt6::Gui)
 if(WIN32)
@@ -65,7 +67,7 @@ if(BUILD_TESTING)
     add_executable(test-solver tests/solver.cpp)
     target_link_libraries(test-solver PRIVATE zirex-core)
     add_test(NAME solver COMMAND test-solver)
-    foreach(name IN ITEMS features placement lathe)
+    foreach(name IN ITEMS features placement lathe loft)
         add_executable(test-${name} tests/${name}.cpp)
         target_link_libraries(test-${name} PRIVATE zirex-geometry)
         add_test(NAME ${name} COMMAND test-${name})

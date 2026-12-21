@@ -2,12 +2,17 @@
 
 `zerix-cli` builds and measures parts locally. It uses the same parametric document and OCCT geometry as the desktop editor. No Blender installation, display, network or model key is needed for these commands.
 
-## Assembly commands in 0.3.0
+## Assembly commands in 0.4.0
 
-Assembly projects use `.zasm` with schema `zirex.assembly/1`. Run these PowerShell commands in the application folder. Use a new filename for each output. The [assembly walkthrough](assembly.md) describes the four examples and the desktop controls.
+Assembly projects use `.zasm` with schema `zirex.assembly/1`. Run these PowerShell commands in the application folder. Use a new filename for each output. The [assembly walkthrough](assembly.md) describes the six examples and the desktop controls.
 
 ```powershell
 $zx = (Resolve-Path .\zerix-cli.exe).Path
+& $zx assembly sample stage linear.zasm
+& $zx assembly study linear.zasm 6 6 5 12
+& $zx assembly joint linear.zasm 6 100 contact.zasm
+& $zx assembly mass contact.zasm
+& $zx assembly sample duct duct.step
 & $zx assembly sample drive drive.zasm
 & $zx inspect drive.zasm
 & $zx assembly pair drive.zasm 3 6
@@ -18,16 +23,21 @@ $zx = (Resolve-Path .\zerix-cli.exe).Path
 
 | Command | Result |
 | --- | --- |
-| `assembly sample NAME OUTPUT` | Generate a built-in `drive`, `flange`, `bearing` or `bracket` model as an assembly or export file |
+| `assembly sample NAME OUTPUT` | Generate a built-in `drive`, `flange`, `bearing`, `bracket`, `stage` or `duct` model as an assembly or export file |
 | `assembly inspect INPUT` | Dimensions, solids, faces, sum of component volumes, estimated mass and individual part records |
 | `assembly pair INPUT A B` | Minimum gap in mm, overlap in mm³ and state at the design positions |
 | `assembly scan INPUT [LIMIT_MM]` | [Scan all pairs](clash.md) at rest. The default clearance limit is 0.2 mm. Require `ok` and `complete` before using the result |
+| `assembly joint INPUT ID VALUE OUTPUT.zasm` | Set a [hinge or slider](joints.md) in a new assembly. Use degrees for a hinge or millimetres for a slider, within the inclusive limits |
+| `assembly study INPUT JOINT MOVING FIXED SAMPLES` | [Sample a joint](travel.md) at 2–61 equally spaced positions, including both limits. MOVING must be the joint or its descendant. FIXED must lie outside that branch. Collisions between samples can be missed |
+| `assembly mass INPUT` | [Mass properties](mass.md) with per-part centres, total mass in g, global centre in mm, inertia tensor at that centre and sorted principal moments in g·mm² |
 | `assembly dimension INPUT ID RULE VALUE OUTPUT.zasm` | [Drive a dimension](sketch.md) in a Sketch or Lathe profile. Both part ID and rule number start at one. Use the rule order in the latest inspect result |
 | `assembly profile INPUT ID OFFSET_MM OUTPUT.dxf` | Export a [local DXF contour](profile.md). Use zero for the original, positive for outward and negative for inward offsets |
 | `assembly boolean INPUT A B OP OUTPUT` | Apply `cut`, `fuse` or `common` to two solids and export the result, for example to STEP. For `cut`, the result is A minus B |
 | `assembly convert INPUT OUTPUT` | Save an assembly copy or export STEP, STL, SVG, CSV or GLB |
 
 The shorter `inspect` and `convert` commands recognize `.zasm` files. Use the one-based component IDs reported by `inspect` for A and B. The JSON file's internal parent and hole indices start at zero. A parent of −1 means world. The CSV lists one row per component with one-based IDs and world parent 0. For mass and volume totals, intersecting regions count once per component. The pair check reports a static configuration. It does not evaluate a sweep.
+
+Use one-based joint and component IDs for all commands. Check the process exit code and `ok` before using any data. A failed geometry check has an unknown result. The study returns `rows` with `value`, `state`, `gapMm` and `overlapMm3`. The joint command creates a new file without changing the saved input. Open assemblies with joints or lofts in version 0.4 or newer.
 
 The sketch or lathe record in `parts` includes the solved `points`, `constraints`, `dof` and `redundant`. Each constraint uses zero-based vertex indices `a` and `b`. A fixed coordinate repeats its index. Delta dimensions use B minus A. Edit a new copy of the input and keep the original until the host approves it. Version 0.2 does not preserve this metadata on save.
 
@@ -134,6 +144,9 @@ Additional runtime checks complement the schema. Input is limited to 4,096 bytes
 ```sh
 python tests/cli.py ./build/zerix-cli
 python tests/assembly_cli.py ./build/zerix-cli
+python tests/joints.py ./build/zerix-cli
+python tests/travel.py ./build/zerix-cli
+python tests/mass.py ./build/zerix-cli
 ```
 
 The tests use Python's standard library. They check the command boundary, invalid fields, stale revisions, input preservation, English and Persian proposals, Unicode filenames, STEP round-trip, GLB and STL structure, assembly geometry, component placement, and protection of existing output files.

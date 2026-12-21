@@ -4,9 +4,9 @@
 #include <string>
 
 namespace zx {
-// All local parts are centred on the Z axis with their bottom at Z=0.
+// Stock parts use the local Z axis. Profiles and imports keep their own origins.
 // Dimensions in mm; points give an arbitrary closed XY profile without a repeated endpoint.
-enum class Kind { Plate, Cylinder, Flange, Bolt, Nut, Gear, Sketch, Shaft, Lathe, Step };
+enum class Kind { Plate, Cylinder, Flange, Bolt, Nut, Gear, Sketch, Shaft, Lathe, Loft, Step };
 struct Feature {
     Kind kind = Kind::Plate;
     double length=80, width=50, height=10, fillet=0; // length=outside diameter for round stock
@@ -18,12 +18,15 @@ struct Feature {
     std::vector<Vec> points;
     double sweep=360; // degrees of revolution around the local Z axis
     std::vector<Constraint> constraints;
+    double midX=53,midY=37,endX=46,endY=30;
+    double shiftX=15,shiftY=7,wall=3,twist=35;
 
 };
 struct Pose {
     Vec origin;
     std::array<double,9> rotation{1,0,0,0,1,0,0,0,1}; // row major, p' = R p + origin
 };
+Geometry loftBody(const Feature& feature);
 Geometry revolveProfile(const std::vector<Vec>& points,double degrees);
 Geometry makeFeature(const Feature& feature);
 Geometry placed(const Geometry& g, const Pose& pose);

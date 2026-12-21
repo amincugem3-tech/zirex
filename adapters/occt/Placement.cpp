@@ -94,7 +94,7 @@ Geometry placed(const Geometry& g, const Pose& pose) {
         BRepBndLib::AddOptimal(moved,box,false,false);
         Geometry result=g;
         bounds(box,result);
-        result.solid=std::make_shared<Solid>(Solid{moved});
+        result.solid=std::make_shared<Solid>(Solid{moved,g.solid->passage});
         // Only rigid transforms are legal here. Reuse connectivity, face ids,
         // edge tessellation and physical properties without another mesh pass.
         auto point=[&](Vec& v){tr.Transforms(v.x,v.y,v.z);};
@@ -157,7 +157,8 @@ Contact inspectPair(const Geometry& a,const Geometry& b) {
         // Bounding boxes can rule out overlap, never confirm it. In particular
         // a shaft can be entirely inside the bounds of a sleeve with a gap.
         if (a.low.x<b.high.x && b.low.x<a.high.x && a.low.y<b.high.y &&
-            b.low.y<a.high.y && a.low.z<b.high.z && b.low.z<a.high.z) {
+            b.low.y<a.high.y && a.low.z<b.high.z && b.low.z<a.high.z &&
+            !insidePassage(*a.solid,b) && !insidePassage(*b.solid,a)) {
             const auto occupied=evaluate<BRepAlgoAPI_Common>(first,second);
             if (TopExp_Explorer(occupied,TopAbs_SOLID).More()) {
                 if (!BRepCheck_Analyzer(occupied).IsValid())
@@ -170,7 +171,7 @@ Contact inspectPair(const Geometry& a,const Geometry& b) {
                 return Contact{overlap,0.};
             }
         }
-        // The common operation above already tests volumetric containment.
+        // Any possible volumetric containment has been checked above.
         // On non-overlapping solids the true minimum is attained on their
         // boundaries, including cavity shells. Avoid a second point-in-solid
         // classification on the same pair in the distance solver.
@@ -191,6 +192,12 @@ Geometry booleanResult(const Geometry& a,const Geometry& b,const std::string& op
     return checked([&]{
         const auto& first=shapeOf(a);
         const auto& second=shapeOf(b);
+        if (insidePassage(*a.solid,b) || insidePassage(*b.solid,a)) {
+            if (operation=="cut") return a;
+            if (operation=="fuse") return compound({&a,&b});
+            if (operation=="common")
+                throw std::runtime_error("The operation leaves no solid. Check the selected parts.");
+        }
         TopoDS_Shape out;
         if (operation=="cut") out=evaluate<BRepAlgoAPI_Cut>(first,second);
         else if (operation=="fuse") out=evaluate<BRepAlgoAPI_Fuse>(first,second);

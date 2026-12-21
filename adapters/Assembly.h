@@ -11,8 +11,11 @@ struct Component {
     Feature shape;
     Vec offset, angles; // XYZ translation in the parent frame; Rz Ry Rx, degrees
     int parent=-1; // earlier component, -1=world
-    int mate=0; // 0 origin, 1 stacked on parent's top, 2 bolt circle
+    int mate=0; // 0 origin, 1 stacked on parent's top, 2 bolt circle, 3 fixed anchors, 4 hinge, 5 slider
     int hole=0;
+    QString target="Top",source="Bottom",axis="Z";
+    int sourceHole=0;
+    double travel=0,lower=0,upper=90;
     unsigned rgb=0x638db0;
     double density=2.70;
     QByteArray step;
@@ -33,6 +36,8 @@ Assembly driveDemo();
 Assembly flangeDemo();
 Assembly bearingDemo();
 Assembly bracketDemo();
+Assembly stageDemo();
+Assembly ductDemo();
 inline bool isProfile(Kind kind){return kind==Kind::Sketch||kind==Kind::Lathe;}
 QString ruleName(Rule rule);
 void driveDimension(Feature& shape, int index, double value);

@@ -1,5 +1,7 @@
 #include "Assembly.h"
 #include "Clash.h"
+#include "MassProperties.h"
+#include "TravelStudy.h"
 #include "ProfileDxf.h"
 #include "Exchange.h"
 #include "sqlite/Project.h"
@@ -53,6 +55,55 @@ Pose relative(const Pose& p,Vec shift,Vec angles){
     r.rotation={u.x,v.x,w.x,u.y,v.y,w.y,u.z,v.z,w.z};
     return r;
 }
+Vec anchor(const Feature& shape,const Geometry& g,const QString& name,int index){
+    Vec middle{(g.low.x+g.high.x)*.5,(g.low.y+g.high.y)*.5,(g.low.z+g.high.z)*.5};
+    if(name=="Origin")return {};
+    if(name=="Center")return middle;
+    if(name=="Top"||name=="Bottom")return {middle.x,middle.y,name=="Top"?g.high.z:g.low.z};
+    if(name=="Left"||name=="Right")return {name=="Left"?g.low.x:g.high.x,middle.y,middle.z};
+    if(name=="Front"||name=="Back")return {middle.x,name=="Front"?g.low.y:g.high.y,middle.z};
+    if(name=="Shoulder"&&(shape.kind==Kind::Shaft||shape.kind==Kind::Bolt||shape.kind==Kind::Flange))
+        return {0,0,shape.height};
+    if(shape.kind==Kind::Loft){
+        if(name=="Inlet")return {};
+        if(name=="Outlet")return {shape.shiftX,shape.shiftY,shape.height};
+    }
+    if(name=="Hole"||name=="HoleTop"){
+        int count=shape.kind==Kind::Gear?shape.webHoles:
+                  shape.kind==Kind::Flange||shape.kind==Kind::Plate?shape.count:0;
+        check(index>=0&&index<count,"The referenced hole does not exist. Reattach the component.");
+        const double z=name=="HoleTop"?shape.height:0;
+        if(shape.kind==Kind::Plate)return {(index-(count-1)*.5)*shape.pitch,0,z};
+        const double angle=2*std::numbers::pi*index/count;
+        return {.5*shape.pitch*std::cos(angle),.5*shape.pitch*std::sin(angle),z};
+    }
+    throw std::runtime_error("This attachment point is unavailable on the chosen feature.");
+}
+
+// A joint operates in its parent's local axes. Align the selected point on
+// the rotated child, so an off-centre pivot stays put throughout the motion.
+Pose attachedPose(const Component& c,const Geometry& local,const Component& parent,
+                  const Geometry& support,const Pose& reference){
+    auto to=anchor(parent.shape,support,c.target,c.hole);
+    auto from=anchor(c.shape,local,c.source,c.sourceHole);
+    Vec axis{double(c.axis=="X"),double(c.axis=="Y"),double(c.axis=="Z")};
+    const double d=c.mate==5?c.travel:0;
+    Vec pivot{to.x+c.offset.x+d*axis.x,to.y+c.offset.y+d*axis.y,to.z+c.offset.z+d*axis.z};
+    const double t=c.mate==4?c.travel:0;
+    auto frame=relative(reference,pivot,{axis.x*t,axis.y*t,axis.z*t});
+    auto pose=relative(frame,{},c.angles);
+    auto shift=rotate(pose,from);
+    pose.origin.x-=shift.x;pose.origin.y-=shift.y;pose.origin.z-=shift.z;
+    return pose;
+}
+void addJointFields(QJsonObject& row,const Component& c){
+    if(c.mate<3)return;
+    row["source"]=c.source;row["target"]=c.target;row["sourceHole"]=c.sourceHole;
+    if(c.mate>=4){
+        row["axis"]=c.axis;row["travel"]=c.travel;
+        row["lower"]=c.lower;row["upper"]=c.upper;
+    }
+}
 QJsonArray vectorValue(Vec v){return {v.x,v.y,v.z};}
 const QStringList ruleNames{"Horizontal","Vertical","FixX","FixY","DeltaX","DeltaY","Length"};
 QJsonArray writeConstraints(const Feature& f){
@@ -67,6 +118,12 @@ QJsonObject shapeValue(const Feature& f){
     QJsonObject shape{{"kind",kinds().value(int(f.kind))},{"length",f.length},{"width",f.width},
         {"height",f.height},{"fillet",f.fillet},{"bore",f.bore},{"diameter",f.diameter},
         {"pitch",f.pitch},{"count",f.count},{"webHoles",f.webHoles},{"hub",f.hub},{"rise",f.rise},{"module",f.module},{"points",vertices}};
+    if(f.kind==Kind::Loft){
+        shape["midX"]=f.midX;shape["midY"]=f.midY;
+        shape["endX"]=f.endX;shape["endY"]=f.endY;
+        shape["shiftX"]=f.shiftX;shape["shiftY"]=f.shiftY;
+        shape["twist"]=f.twist;shape["wall"]=f.wall;
+    }
     if(f.kind==Kind::Lathe)shape["sweep"]=f.sweep;
     if(!f.constraints.empty())shape["constraints"]=writeConstraints(f);
     return shape;
@@ -103,6 +160,10 @@ Feature shapeFrom(const QJsonObject& o){
             f.points.push_back({number(p[0]),number(p[1]),0});
         }
     }
+    if(f.kind==Kind::Loft){
+        read("midX",f.midX);read("midY",f.midY);read("endX",f.endX);read("endY",f.endY);
+        read("shiftX",f.shiftX);read("shiftY",f.shiftY);read("twist",f.twist);read("wall",f.wall);
+    }
     if(f.kind==Kind::Lathe)read("sweep",f.sweep);
     if(o.contains("constraints")){
         check(isProfile(f.kind)&&o.contains("points")&&o["constraints"].isArray()&&o["constraints"].toArray().size()<=512,
@@ -126,7 +187,15 @@ void validateComponent(const Component& c,int index){
     cleanName(c.name);
     check(c.density>0&&c.density<=30&&c.rgb<=0xffffff,"Invalid material.");
     check(c.parent>=-1&&c.parent<index,"Attach only to a component above this one.");
-    check(c.mate>=0&&c.mate<=2&&(c.parent>=0||!c.mate),"Select a valid mate reference.");
+    check(c.mate>=0&&c.mate<=5&&(c.parent>=0||!c.mate),"Select a valid mate reference.");
+    if(c.mate>=3){
+        check(c.sourceHole>=0&&c.sourceHole<64,"Invalid child hole.");
+        if(c.mate>=4){
+            check(c.axis=="X"||c.axis=="Y"||c.axis=="Z","Choose a valid joint axis.");
+            check(c.lower>=-1.e6&&c.lower<c.upper&&c.upper<=1.e6,"Choose increasing joint limits.");
+            check(c.lower<=c.travel&&c.travel<=c.upper,"The joint position exceeds its limits.");
+        }
+    }
     check(c.hole>=0&&c.hole<64,"Invalid hole index.");
     check(c.shape.count>=0&&c.shape.count<=96,"Count out of range.");
     check(c.shape.kind!=Kind::Step||(!c.step.isEmpty()&&c.step.size()<=maxStep),"Invalid embedded STEP data.");
@@ -160,7 +229,7 @@ void driveDimension(Feature& shape,int index,double value){
     shape.points=std::move(result.points);
     shape.constraints=std::move(rules);
 }
-QStringList kinds(){return {"Plate","Cylinder","Flange","Bolt","Nut","Gear","Sketch","Shaft","Lathe","STEP"};}
+QStringList kinds(){return {"Plate","Cylinder","Flange","Bolt","Nut","Gear","Sketch","Shaft","Lathe","Loft","STEP"};}
 Component preset(Kind kind){
     Component c;c.name=kinds().value(int(kind));
     auto& f=c.shape;f.kind=kind;
@@ -176,6 +245,7 @@ Component preset(Kind kind){
     case Kind::Lathe:
         f.points={{10,0},{28,0},{30,2},{30,7},{28,9},{18,9},{18,24},{16,26},{10,26}};
         c.rgb=0x508ba3;c.density=7.85;break;
+    case Kind::Loft:f.length=74;f.width=62;f.height=68;c.rgb=0xba7334;break;
     case Kind::Step:break;
     }
     return c;
@@ -290,6 +360,15 @@ Assembly loadAssembly(const QString& path){
         Component c;c.name=cleanName(row["name"].toString());c.shape=shapeFrom(row["shape"].toObject());
         c.offset=vectorFrom(row["offset"]);c.angles=vectorFrom(row["angles"]);
         c.parent=integer(row["parent"]);c.mate=integer(row["mate"]);c.hole=integer(row["hole"]);
+        if(c.mate>=3){
+            if(row.contains("target"))c.target=row["target"].toString();
+            if(row.contains("source"))c.source=row["source"].toString();
+            if(row.contains("sourceHole"))c.sourceHole=integer(row["sourceHole"]);
+            if(c.mate>=4){
+                c.axis=row["axis"].toString();
+                c.travel=number(row["travel"]);c.lower=number(row["lower"]);c.upper=number(row["upper"]);
+            }
+        }
         c.density=number(row["density"]);
         auto color=row["rgb"].toString();bool ok=false;c.rgb=color.toUInt(&ok,16);
         check(ok&&color.size()==6&&QString::number(c.rgb,16).rightJustified(6,QChar(48))==color.toLower(),"Invalid component color.");
@@ -307,6 +386,7 @@ void saveAssembly(const Assembly& a,const QString& path){
         QJsonObject row{{"name",c.name},{"shape",shapeValue(c.shape)},{"offset",vectorValue(c.offset)},
             {"angles",vectorValue(c.angles)},{"parent",c.parent},{"mate",c.mate},{"hole",c.hole},
             {"rgb",QString("%1").arg(c.rgb,6,16,QChar('0'))},{"density",c.density}};
+        addJointFields(row,c);
         if(c.shape.kind==Kind::Step)row["step"]=QString::fromLatin1(c.step.toBase64());
         rows.append(row);
     }
@@ -344,7 +424,8 @@ Build rebuild(const Assembly& a,const Build* previous){
                     offset.y+=0.5*f.pitch*std::sin(theta);
                 }
             }
-            auto pose=relative(p,offset,c.angles);
+            auto pose=c.mate<3?relative(p,offset,c.angles):
+                attachedPose(c,*local,a.parts.at(c.parent),*b.local.at(c.parent),p);
             b.poses.push_back(pose);
             b.keys.push_back(key);b.local.push_back(local);
             b.world.push_back(std::make_shared<Geometry>(placed(*local,pose)));
@@ -378,6 +459,9 @@ QJsonObject assemblyStats(const Assembly& a,const Build& b){
         QJsonObject row{{"id",int(i+1)},{"name",c.name},{"type",kinds().value(int(c.shape.kind))},
             {"volumeMm3",w.volume},{"massG",w.volume*c.density/1000.},{"originMm",vectorValue(b.poses[i].origin)},
             {"lowMm",vectorValue(w.low)},{"highMm",vectorValue(w.high)}};
+        row["parentId"]=c.parent+1;row["mate"]=c.mate;row["hole"]=c.hole;
+        addJointFields(row,c);
+        if(c.shape.kind==Kind::Loft)row["loft"]=shapeValue(c.shape);
         if(isProfile(c.shape.kind)){
             auto solution=solveSketch(c.shape.points,c.shape.constraints);
             row["dof"]=solution.dof;row["redundant"]=solution.redundant;
@@ -421,8 +505,8 @@ QJsonObject assemblyCli(const QStringList& args){
         return path;
     };
     if(op=="sample"&&args.size()==3){
-        check(QStringList{"drive","flange","bearing","bracket"}.contains(args[1]),"Choose drive, flange, bearing or bracket.");
-        auto a=args[1]=="drive"?driveDemo():args[1]=="flange"?flangeDemo():args[1]=="bearing"?bearingDemo():bracketDemo();
+        check(QStringList{"drive","flange","bearing","bracket","stage","duct"}.contains(args[1]),"Choose drive, flange, bearing, bracket, stage or duct.");
+        auto a=args[1]=="stage"?stageDemo():args[1]=="duct"?ductDemo():args[1]=="drive"?driveDemo():args[1]=="flange"?flangeDemo():args[1]=="bearing"?bearingDemo():bracketDemo();
         auto b=rebuild(a);
         outputAssembly(a,b,dest(args[2]));return assemblyStats(a,b);
     }
@@ -432,6 +516,16 @@ QJsonObject assemblyCli(const QStringList& args){
         check(ok&&id>=1&&id<=int(a.parts.size()),"Unknown component number.");return id-1;};
     auto scalar=[](const QString& v){bool ok=false;auto n=v.toDouble(&ok);
         check(ok&&std::isfinite(n),"A finite number is required.");return n;};
+    if(op=="joint"&&args.size()==5){
+        auto path=dest(args[4]);
+        check(QFileInfo(path).suffix().toLower()=="zasm","Use .zasm for joint positions.");
+        auto& joint=a.parts[index(args[2])];
+        check(joint.mate==4||joint.mate==5,"Choose a hinge or slider.");
+        joint.travel=scalar(args[3]);
+        auto state=rebuild(a);
+        auto reply=assemblyStats(a,state);reply["output"]=path;
+        saveAssembly(a,path);return reply;
+    }
     if(op=="dimension"&&args.size()==6){
         const auto path=dest(args[5]);
         check(QFileInfo(path).suffix().toLower()=="zasm","Use .zasm for a revised assembly.");
@@ -444,6 +538,12 @@ QJsonObject assemblyCli(const QStringList& args){
         return reply;
     }
     auto b=rebuild(a);
+    if(op=="mass"&&args.size()==2)return massProperties(a,b);
+    if(op=="study"&&args.size()==6){
+        bool ok=false;int count=args[5].toInt(&ok);
+        check(ok,"Choose a whole number of samples.");
+        return travelStudy(a,b,index(args[2]),index(args[3]),index(args[4]),count);
+    }
     if(op=="scan"&&(args.size()==2||args.size()==3))
         return scanAssembly(a,b,args.size()==3?scalar(args[2]):.2);
     if(op=="profile"&&args.size()==5){
@@ -466,6 +566,6 @@ QJsonObject assemblyCli(const QStringList& args){
         exportFile(dest(args[5]),g);
         return {{"output",args[5]},{"volumeMm3",g.volume},{"solids",g.solids}};
     }
-    throw std::runtime_error("assembly sample drive|flange|bearing|bracket OUT | scan FILE [MM] | profile FILE A MM OUT.dxf | dimension FILE A RULE VALUE OUT.zasm | inspect FILE | pair FILE A B | convert FILE OUT | boolean FILE A B cut|fuse|common OUT");
+    throw std::runtime_error("assembly sample drive|flange|bearing|bracket|stage|duct OUT | joint FILE ID VALUE OUT.zasm | study FILE JOINT MOVING FIXED SAMPLES | mass FILE | scan FILE [MM] | profile FILE A MM OUT.dxf | dimension FILE A RULE VALUE OUT.zasm | inspect FILE | pair FILE A B | convert FILE OUT | boolean FILE A B cut|fuse|common OUT");
 }
 }

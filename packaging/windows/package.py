@@ -141,6 +141,8 @@ def main():
         for file in ("Zerix.exe", "zerix-cli.exe", "assets/zerix.png",
                      "services/blender/studio.py", "services/freecad/part.FCMacro",
                      "examples/drive.zasm", "examples/flange.zasm", "services/blender/assembly.py",
+                     "examples/stage.zasm", "examples/duct.zasm", "examples/bracket.zasm",
+                     "examples/bearing.zasm", "START.html", "docs/study.png", "docs/mass.png",
                      "examples/mount.zirex", "licenses/TinyGLTF.txt",
                      "licenses/Clipper2.txt", "licenses/Clipper2-NOTICE.txt", "licenses/TinyGLTF-NOTICE.txt"):
             if not (stage / file).is_file():

@@ -1,0 +1,618 @@
+{
+    "parts": [
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 0,
+            "name": "Machine bed",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": -1,
+            "rgb": "285574",
+            "shape": {
+                "bore": 0,
+                "count": 5,
+                "diameter": 9,
+                "fillet": 7,
+                "height": 10,
+                "hub": 35,
+                "kind": "Plate",
+                "length": 180,
+                "module": 2,
+                "pitch": 37,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 88
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 3,
+            "name": "Front rail",
+            "offset": [
+                0,
+                -24,
+                0
+            ],
+            "parent": 0,
+            "rgb": "96aebb",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 1,
+                "height": 8,
+                "hub": 35,
+                "kind": "Plate",
+                "length": 150,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 9
+            },
+            "source": "Bottom",
+            "sourceHole": 0,
+            "target": "Top"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 3,
+            "name": "Rear rail",
+            "offset": [
+                0,
+                24,
+                0
+            ],
+            "parent": 0,
+            "rgb": "96aebb",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 1,
+                "height": 8,
+                "hub": 35,
+                "kind": "Plate",
+                "length": 150,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 9
+            },
+            "source": "Bottom",
+            "sourceHole": 0,
+            "target": "Top"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 3,
+            "name": "Left stop",
+            "offset": [
+                -81,
+                0,
+                0
+            ],
+            "parent": 0,
+            "rgb": "396982",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 18,
+                "hub": 35,
+                "kind": "Plate",
+                "length": 10,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 70
+            },
+            "source": "Bottom",
+            "sourceHole": 0,
+            "target": "Top"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 3,
+            "name": "Right stop",
+            "offset": [
+                81,
+                0,
+                0
+            ],
+            "parent": 0,
+            "rgb": "396982",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 18,
+                "hub": 35,
+                "kind": "Plate",
+                "length": 10,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 70
+            },
+            "source": "Bottom",
+            "sourceHole": 0,
+            "target": "Top"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "axis": "X",
+            "density": 2.7,
+            "hole": 0,
+            "lower": 0,
+            "mate": 5,
+            "name": "Carriage",
+            "offset": [
+                -48,
+                24,
+                0
+            ],
+            "parent": 1,
+            "rgb": "dc8932",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 3,
+                "height": 10,
+                "hub": 35,
+                "kind": "Plate",
+                "length": 48,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 70
+            },
+            "source": "Bottom",
+            "sourceHole": 0,
+            "target": "Top",
+            "travel": 28,
+            "upper": 110
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 3,
+            "name": "Pivot seat",
+            "offset": [
+                0,
+                -10,
+                0
+            ],
+            "parent": 5,
+            "rgb": "7891a4",
+            "shape": {
+                "bore": 8.2,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 5,
+                "hub": 35,
+                "kind": "Cylinder",
+                "length": 26,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Bottom",
+            "sourceHole": 0,
+            "target": "Top"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "axis": "Z",
+            "density": 2.7,
+            "hole": 0,
+            "lower": -40,
+            "mate": 4,
+            "name": "Pivot arm",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 6,
+            "rgb": "267d89",
+            "shape": {
+                "bore": 0,
+                "count": 2,
+                "diameter": 8.2,
+                "fillet": 8,
+                "height": 8,
+                "hub": 35,
+                "kind": "Plate",
+                "length": 73,
+                "module": 2,
+                "pitch": 50,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 20
+            },
+            "source": "Hole",
+            "sourceHole": 0,
+            "target": "Top",
+            "travel": 42,
+            "upper": 130
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 3,
+            "name": "Pivot bolt",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 7,
+            "rgb": "b3c5d1",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 13,
+                "hub": 13,
+                "kind": "Bolt",
+                "length": 8,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 5.3,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Shoulder",
+            "sourceHole": 0,
+            "target": "HoleTop"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 7.85,
+            "hole": 1,
+            "mate": 3,
+            "name": "Turned grip",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 7,
+            "rgb": "244361",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 10,
+                "hub": 35,
+                "kind": "Lathe",
+                "length": 80,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                    [
+                        4.1,
+                        0
+                    ],
+                    [
+                        8,
+                        0
+                    ],
+                    [
+                        8,
+                        4
+                    ],
+                    [
+                        7,
+                        5
+                    ],
+                    [
+                        7,
+                        15
+                    ],
+                    [
+                        9,
+                        17
+                    ],
+                    [
+                        9,
+                        21
+                    ],
+                    [
+                        8,
+                        22
+                    ],
+                    [
+                        4.1,
+                        22
+                    ]
+                ],
+                "rise": 10,
+                "sweep": 360,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Origin",
+            "sourceHole": 0,
+            "target": "HoleTop"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 3,
+            "name": "Grip bolt",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 9,
+            "rgb": "b3c5d1",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 30,
+                "hub": 13,
+                "kind": "Bolt",
+                "length": 8,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 5.3,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Shoulder",
+            "sourceHole": 0,
+            "target": "Top"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 3,
+            "name": "Stop pad",
+            "offset": [
+                0,
+                -24,
+                0
+            ],
+            "parent": 3,
+            "rgb": "182e3f",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 2,
+                "hub": 35,
+                "kind": "Cylinder",
+                "length": 7,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Bottom",
+            "sourceHole": 0,
+            "target": "Top"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 3,
+            "name": "Stop pad",
+            "offset": [
+                0,
+                24,
+                0
+            ],
+            "parent": 3,
+            "rgb": "182e3f",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 2,
+                "hub": 35,
+                "kind": "Cylinder",
+                "length": 7,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Bottom",
+            "sourceHole": 0,
+            "target": "Top"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 3,
+            "name": "Stop pad",
+            "offset": [
+                0,
+                -24,
+                0
+            ],
+            "parent": 4,
+            "rgb": "182e3f",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 2,
+                "hub": 35,
+                "kind": "Cylinder",
+                "length": 7,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Bottom",
+            "sourceHole": 0,
+            "target": "Top"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 3,
+            "name": "Stop pad",
+            "offset": [
+                0,
+                24,
+                0
+            ],
+            "parent": 4,
+            "rgb": "182e3f",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 2,
+                "hub": 35,
+                "kind": "Cylinder",
+                "length": 7,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Bottom",
+            "sourceHole": 0,
+            "target": "Top"
+        }
+    ],
+    "schema": "zirex.assembly/1",
+    "title": "Linear stage"
+}
