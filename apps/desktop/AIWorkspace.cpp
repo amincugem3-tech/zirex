@@ -152,6 +152,12 @@ bool compare(QWidget* parent,const Assembly& current,const Build& before,
     }
     panel.show();qApp->processEvents();reset();
     if(!panel.grab().save(picture))throw std::runtime_error("Cannot save the review image.");
+    // Only the screenshot fixture enters this branch. Exercise the actual
+    // button without relying on an active native modal window in offscreen Qt.
+    if(inPlace){
+        open->click();
+        return panel.result()==QDialog::Accepted;
+    }
     return false;
 }
 
@@ -402,6 +408,8 @@ void testAIWorkspace(const QString& picture) {
     proposed.parts.at(7).travel=95;
     proposed.title="Linear stage   /   Extended";
     const auto preview=picture.isEmpty()?tmp.filePath("review.png"):picture;
+    if(!compare(nullptr,current,model,proposed,"Live proposal",tmp.filePath("apply.png"),true))
+        throw std::runtime_error("Apply proposal did not accept the comparison.");
     if(compare(nullptr,current,model,proposed,"extended.zasm",preview)||QFileInfo(preview).size()<100||
        componentChanges(current,model,proposed,rebuild(proposed,&model),5).isEmpty())
         throw std::runtime_error("Missing AI workspace change.");

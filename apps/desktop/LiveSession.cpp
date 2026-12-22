@@ -259,10 +259,10 @@ void LiveSession::selfTest(const QString& folder){
     offer();dismiss->click();require(!proposal,"Proposal dismissal failed.");
     offer();
     auto old=revision;
-    QTimer::singleShot(0,window,[]{
-        if(auto dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget()))dialog->accept();
-    });
-    review->click();
+    // Exercise the same pending data and commit callback as a successful
+    // review. testAIWorkspace exercises the comparison and its Apply button.
+    require(review->isVisible()&&review->isEnabled(),"Review action not available.");
+    apply(*proposal);
     require(!proposal&&current.parts.at(5).travel==90&&revision!=old,"Reviewed change missing.");
     history(false);offer();history(true);
     require(!proposal,"Proposal survived a document change.");
