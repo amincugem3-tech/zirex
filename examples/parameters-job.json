@@ -1,0 +1,39 @@
+{
+  "steps": [
+    {"name": "zerix_sample", "arguments": {
+      "name": "parameters", "output": "housing.zasm"
+    }},
+    {"name": "zerix_parameters", "arguments": {
+      "input": "housing.zasm"
+    }},
+    {"name": "zerix_variants", "arguments": {
+      "input": "housing.zasm", "pair": {"a": 1, "b": 2},
+      "variants": [
+        {"name": "Compact", "values": [{"name": "shaft_d", "value": 20}, {"name": "span", "value": 26}]},
+        {"name": "Standard", "values": [{"name": "shaft_d", "value": 24}]},
+        {"name": "Wide", "values": [{"name": "shaft_d", "value": 28}, {"name": "clearance", "value": 0.2}]}
+      ]
+    }},
+    {"name": "zerix_configure", "arguments": {
+      "input": "housing.zasm", "output": "housing-wide.zasm",
+      "parameters": [{"name": "shaft_d", "value": 28}, {"name": "clearance", "value": 0.2}]
+    }},
+    {"name": "zerix_compare", "arguments": {
+      "input": "housing.zasm", "candidate": "housing-wide.zasm"
+    }},
+    {"name": "zerix_scan", "arguments": {"input": "housing-wide.zasm"}},
+    {"name": "zerix_convert", "arguments": {"input": "housing-wide.zasm", "output": "housing-wide.step"}},
+    {"name": "zerix_viewport", "arguments": {"input": "housing-wide.zasm", "output": "housing-wide.png"}},
+    {"name": "zerix_report", "arguments": {
+      "input": "housing.zasm", "report": "variants", "output": "housing.csv",
+      "pair": {"a": 1, "b": 2},
+      "variants": [
+        {"name": "Interference", "values": [{"name": "clearance", "value": -0.1}]},
+        {"name": "Contact", "values": [{"name": "clearance", "value": 0}]},
+        {"name": "Clearance", "values": [{"name": "clearance", "value": 0.1}]},
+        {"name": "Running fit", "values": [{"name": "clearance", "value": 0.2}]},
+        {"name": "Loose fit", "values": [{"name": "clearance", "value": 0.3}]}
+      ]
+    }}
+  ]
+}

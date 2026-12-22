@@ -135,6 +135,21 @@ bool compare(QWidget* parent,const Assembly& current,const Build& before,
                 i<current.parts.size()?current.parts[i].name:QString("—"),
                 i<proposed.parts.size()?proposed.parts[i].name:QString("—"),differences});
     }
+    for(auto change:equationChanges(current,proposed)){
+        auto entry=change.toObject();
+        auto display=[](QJsonValue v){
+            if(!v.isObject())return QString("—");
+            auto row=v.toObject();
+            auto formula=row["expression"].toString();
+            auto value=row.contains("value")?QString::number(row["value"].toDouble(),'g',15)+" mm":QString{};
+            return formula.isEmpty()?value:value.isEmpty()?formula:formula+" = "+value;
+        };
+        const bool link=entry.contains("slot");
+        auto item=new QTreeWidgetItem(rows,{link?QString::number(entry["slot"].toInt()):QString("ƒ"),
+            display(entry["before"]),display(entry["after"]),
+            link?"Link   ·   "+entry["field"].toString():"Parameter   ·   "+entry["name"].toString()});
+        for(int col=1;col<=3;++col)item->setToolTip(col,item->text(col));
+    }
     rows->setFixedHeight(154);
     if(rows->topLevelItemCount())layout->addWidget(rows);
     else {delete rows;layout->addWidget(label("No component differences found.","note"));}

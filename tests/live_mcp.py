@@ -84,7 +84,7 @@ class LiveMCP(unittest.IsolatedAsyncioTestCase):
                 live = {n for n in names if n.startswith("zerix_live_")}
                 expected = (reads if read_only else reads | writes) if token else set()
                 self.assertEqual(live, expected)
-                self.assertEqual(len(names - live), 14 if read_only else 31)
+                self.assertEqual(len(names - live), 16 if read_only else 34)
                 for tool in tools:
                     if tool.name.startswith("zerix_live_"):
                         self.assertEqual(tool.annotations.readOnlyHint, tool.name in reads)
@@ -196,6 +196,42 @@ class LiveMCP(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(current["pendingProposal"])
             self.assertFalse(current["canUndo"])
             await self.snapshot(client, current["revision"], "unchanged.zasm", 28)
+
+    async def test_linked_dimensions(self):
+        async with self.editor("edit") as token, self.connect(token) as client:
+            start = await self.call(client, "live_state")
+            sample = await self.call(client, "sample", name="parameters", output="housing.zasm")
+            loaded = await self.call(client, "live_propose", revision=start["revision"],
+                                     input="housing.zasm", expectedSha256=sample["sha256"], apply=True)
+            self.assertEqual(loaded["parts"], 9)
+            rev = loaded["revision"]
+            snap = await self.call(client, "live_snapshot", revision=rev, output="linked.zasm")
+            source = {"input": "linked.zasm", "expectedSha256": snap["sha256"]}
+            async with self.connect(token, read_only=True) as reader:
+                original = await self.call(reader, "parameters", **source, id=2)
+                self.assertEqual(original["parameters"], loaded["parameters"])
+                self.assertAlmostEqual(original["parts"][0]["fields"]["bore"], 24.3)
+                study = await self.call(reader, "variants", **source, pair={"a": 1, "b": 2},
+                                        variants=[{"name": str(d), "values": [{"name": "shaft_d", "value": d},
+                                                  {"name": "clearance", "value": .2}]} for d in (20, 28)])
+                self.assertTrue(study["complete"])
+                self.assertAlmostEqual(study["rows"][1]["pair"]["gapMm"], .2)
+            self.assertEqual((await self.call(client, "live_state"))["revision"], rev)
+            chosen = await self.call(client, "configure", **source, output="wide.zasm",
+                                     parameters=study["rows"][1]["values"])
+            self.assertAlmostEqual(chosen["massG"], study["rows"][1]["massG"])
+            after = await self.call(client, "live_propose", revision=rev, input="wide.zasm",
+                                    expectedSha256=chosen["sha256"], apply=True)
+            self.assertEqual(after["parameters"], chosen["parameters"])
+            self.assertAlmostEqual(after["massG"], chosen["massG"])
+            await self.call(client, "live_snapshot", revision=after["revision"], output="check.zasm")
+            check = await self.call(client, "parameters", input="check.zasm")
+            self.assertEqual(check["parts"][0]["fields"]["length"], 28)
+            for i in (1, 2):
+                self.assertAlmostEqual(check["parts"][i]["fields"]["bore"], 28.4)
+            back = await self.call(client, "live_history", revision=after["revision"], action="undo")
+            self.assertEqual(back["parameters"], original["parameters"])
+            self.assertAlmostEqual(back["massG"], loaded["massG"])
 
     async def test_edit_and_history(self):
         async with self.editor("edit") as token, self.connect(token) as client:

@@ -1,6 +1,6 @@
 # Building and testing Zerix
 
-Zerix 0.6.0 uses C++20, Qt Widgets and Open CASCADE. Both the desktop editor and CLI rebuild exact geometry from dimensions. The viewport draws a tessellation in software. Two-point picking uses triangles, while assembly interference checks use the underlying solids. Single-part projects (`.zirex`) store parameters and edit history in SQLite. Assembly projects (`.zasm`) store the current components, parent relationships, offsets and embedded STEP geometry in JSON. Assembly undo history lasts for the session.
+Zerix 0.7.0 uses C++20, Qt Widgets and Open CASCADE. Both the desktop editor and CLI rebuild exact geometry from dimensions. The viewport draws a tessellation in software. Two-point picking uses triangles, while assembly interference checks use the underlying solids. Single-part projects (`.zirex`) store parameters and edit history in SQLite. Assembly projects (`.zasm`) store the current components, parent relationships, offsets and embedded STEP geometry in JSON. Assembly undo history lasts for the session.
 
 ## Linux build
 
@@ -25,13 +25,14 @@ With Python 3.9 or later, native CTest also runs the tool contract and parametri
 ```sh
 python3 tests/agent_contract.py ./out/zerix-agent
 python3 tests/design_agent.py ./out/zerix-agent
+python3 tests/agent_parameters.py ./out/zerix-agent
 python3 tests/agent_operations.py ./out/zerix-agent --freecad /usr/bin/freecadcmd
 python3 tests/agent_render.py ./out/zerix-agent --blender /usr/bin/blender
 python3 tests/mcp_client.py ./out/zerix-agent --blender /usr/bin/blender
 python3 tests/live_mcp.py ./out/Zerix ./out/zerix-agent
 ```
 
-The live integration suite launches a temporary assembly window using the offscreen Qt platform. It checks read access, proposal review, editing, simultaneous clients, history, expiring sessions and patterns. The live manifest can be regenerated without a running editor with `./out/zerix-agent --live 00000000000000000000000000000000 tools | python3 -m json.tool --no-ensure-ascii --sort-keys --indent 2 > schemas/tools-live-v1.json`. This placeholder is only for schema discovery.
+The live integration suite launches a temporary assembly window using the offscreen Qt platform. It checks read access, proposal review, editing, simultaneous clients, history, expiring sessions, patterns, evaluating several candidates, applying linked dimensions and restoring the previous formulas. The live manifest can be regenerated without a running editor with `./out/zerix-agent --live 00000000000000000000000000000000 tools | python3 -m json.tool --no-ensure-ascii --sort-keys --indent 2 > schemas/tools-live-v1.json`. This placeholder is only for schema discovery.
 
 See [automation and file permissions](ai.md) for the stdio, batch and Python entry points.
 

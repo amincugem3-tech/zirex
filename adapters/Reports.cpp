@@ -1,4 +1,6 @@
 #include "Reports.h"
+#include "Variants.h"
+#include <QMap>
 #include <QSaveFile>
 #include <QJsonArray>
 #include <stdexcept>
@@ -28,6 +30,37 @@ void writeScanCsv(const Assembly& data,const QJsonObject& report,const QString& 
     if(!f.open(QIODevice::WriteOnly)||f.write(csv)!=csv.size()||!f.commit())
         throw std::runtime_error("Could not save the comparison report.");
 }
+void writeVariantsCsv(const QString& path,const QJsonObject& report){
+    QStringList names;
+    for(auto row:report["baseParameters"].toArray())names.append(row.toObject()["name"].toString());
+    QStringList header{"Name","Status"};
+    for(const auto& name:names)header.append(cell(name+" (mm)"));
+    header<< "Mass g"<<"Volume sum mm3"<<"Size X mm"<<"Size Y mm"<<"Size Z mm"
+          <<"ID A"<<"ID B"<<"State"<<"Gap mm"<<"Overlap mm3"<<"Error";
+    QByteArray csv="\xef\xbb\xbf"+header.join(',').toUtf8()+"\r\n";
+    auto decimal=[](QJsonValue v){return v.isDouble()?QString::number(v.toDouble(),'g',16):QString{};};
+    for(auto item:report["rows"].toArray()){
+        const auto row=item.toObject();
+        const bool ok=row["ok"].toBool();
+        QStringList fields{cell(row["name"].toString()),ok?"OK":"Error"};
+        QMap<QString,QString> values;
+        for(auto entry:row[ok?"parameters":"values"].toArray()){
+            auto p=entry.toObject();
+            values[p["name"].toString()]=decimal(p["value"]);
+        }
+        for(const auto& name:names)fields.append(values.value(name));
+        fields<<decimal(row["massG"])<<decimal(row["volumeSumMm3"]);
+        auto size=row["sizeMm"].toArray();
+        for(int i=0;i<3;i++)fields.append(i<size.size()?decimal(size.at(i)):QString{});
+        const auto pair=row["pair"].toObject();
+        fields<<decimal(pair["a"])<<decimal(pair["b"])<<pair["state"].toString()
+              <<decimal(pair["gapMm"])<<decimal(pair["overlapMm3"])<<cell(row["error"].toString());
+        csv+=fields.join(',').toUtf8()+"\r\n";
+    }
+    QSaveFile out(path);
+    if(!out.open(QIODevice::WriteOnly)||out.write(csv)!=csv.size()||!out.commit())
+        throw std::runtime_error("Unable to save the variants report.");
+}
 void writeStudyCsv(const QString& file,const QJsonObject& report) {
     auto id=[&](const char* key){return QByteArray::number(report[key].toInt());};
     QByteArray csv="\xef\xbb\xbf" "Joint ID,Moving ID,Reference ID,Sample,Position ";
@@ -43,12 +76,41 @@ void writeStudyCsv(const QString& file,const QJsonObject& report) {
     if(!out.open(QIODevice::WriteOnly)||out.write(csv)!=csv.size()||!out.commit())
         throw std::runtime_error("Unable to save the study. Check the destination folder.");
 }
+// Compare formulas independently of the shape cache. Two expressions can
+// produce the same solid now and behave differently on the next resize.
+QJsonArray equationChanges(const Assembly& current,const Assembly& proposed){
+    QJsonArray changes;
+    auto compare=[&](int slot,const QString& field,const QJsonArray& before,const QJsonArray& after){
+        QMap<QString,QJsonObject> edits;
+        auto collect=[&](const QJsonArray& rows,QString side){
+            for(auto item:rows){
+                auto row=item.toObject();
+                auto key=row.take(field).toString();
+                edits[key][side]=row;
+            }
+        };
+        collect(before,"before");collect(after,"after");
+        for(auto it=edits.begin();it!=edits.end();++it){
+            auto& edit=it.value();
+            if(edit.value("before")==edit.value("after"))continue;
+            edit[field]=it.key();
+            if(slot)edit["slot"]=slot;
+            changes.append(edit);
+        }
+    };
+    compare(0,"name",parameterRows(current),parameterRows(proposed));
+    for(size_t i=0;i<std::max(current.parts.size(),proposed.parts.size());++i)
+        compare(int(i+1),"field",i<current.parts.size()?bindingRows(current.parts[i]):QJsonArray{},
+            i<proposed.parts.size()?bindingRows(proposed.parts[i]):QJsonArray{});
+    return changes;
+}
 QString componentChanges(const Assembly& current,const Build& before,const Assembly& proposed,const Build& after,size_t i) {
     if(i>=current.parts.size())return "Added";
     if(i>=proposed.parts.size())return "Removed";
     const auto& a=current.parts[i];
     const auto& b=proposed.parts[i];
     QStringList fields;
+    if(a.bindings!=b.bindings)fields.append("Dimension links");
     if(a.name!=b.name)fields.append("Name");
     if(before.keys[i]!=after.keys[i])fields.append("Geometry");
     if(a.rgb!=b.rgb)fields.append("Color");

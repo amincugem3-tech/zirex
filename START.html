@@ -4,11 +4,23 @@
 <style>
 *{box-sizing:border-box}body{margin:0;font:17px/2 Tahoma,"Segoe UI",sans-serif;background:#f2f6fa;color:#192f43}main{max-width:980px;margin:auto;background:white;padding:clamp(18px,5vw,54px)}header{display:flex;align-items:center;gap:15px;border-bottom:1px solid #dfe7ed;padding-bottom:20px}header img{width:50px}header b{margin-right:auto;letter-spacing:3px;color:#427492}h1,h2{line-height:1.55;margin:.8em 0 .45em}h2{font-size:21px;color:#146580}p{margin:.5em 0}figure{margin:26px 0}figure img{width:100%;border-radius:8px}kbd,bdi{direction:ltr;unicode-bidi:isolate}kbd{font:600 .94em "Segoe UI",sans-serif;background:#e6f3f8;color:#175369;padding:3px 6px;border-radius:4px}li{margin:8px 0}a{color:#00658b}footer{margin-top:24px;padding-top:16px;border-top:1px solid #dfe7ed;font-size:14px;color:#53697a}
 </style>
-<main><header><img src="assets/zerix.png" alt=""><strong>راهنمای فارسی زریکس</strong><b>ZERIX 0.6</b></header>
+<main><header><img src="assets/zerix.png" alt=""><strong>راهنمای فارسی زریکس</strong><b>ZERIX 0.7</b></header>
 <h1>یک مجموعهٔ مکانیکی را امتحان کنید</h1>
 <p>در همین پوشه روی <kbd>Zerix.exe</kbd> دوبار کلیک کنید. زریکس با یک محرک شامل ۱۵ قطعه باز می‌شود. طراحی و بررسی قطعات به اینترنت و نصب برنامهٔ دیگری نیاز ندارد.</p>
 <figure><img src="docs/zerix.png" alt="چرخ‌دنده‌ها و پنل‌های زریکس"></figure>
-<nav><a href="#ai">اتصال هوش مصنوعی</a> · <a href="#pattern">تکثیر قطعات</a> · <a href="#stage">حرکت و برخورد</a> · <a href="#mass">مرکز جرم</a> · <a href="#duct">ساخت مجرا</a> · <a href="#drive">چرخ‌دنده‌ها</a> · <a href="#sketch">رسم مقطع</a> · <a href="#export">ذخیره و خروجی</a></nav>
+<nav><a href="#design">فرمول و مقایسه</a> · <a href="#ai">اتصال هوش مصنوعی</a> · <a href="#pattern">تکثیر قطعات</a> · <a href="#stage">حرکت و برخورد</a> · <a href="#mass">مرکز جرم</a> · <a href="#duct">ساخت مجرا</a> · <a href="#drive">چرخ‌دنده‌ها</a> · <a href="#sketch">رسم مقطع</a> · <a href="#export">ذخیره و خروجی</a></nav>
+<h2 id="design">چند قطعه را با یک اندازه تغییر دهید</h2>
+<ol>
+<li>از <kbd>File → Shaft and housing</kbd> نمونهٔ محور و محفظه را باز کنید. برای دیدن جدول فرمول‌ها <kbd>Ctrl + Shift + D</kbd> را بزنید.</li>
+<li>در ستون <kbd>Value or formula</kbd> مقدار <bdi>shaft_d</bdi> را از ۲۴ به ۲۶ برسانید. قطر سوراخ محفظه و واشر به ۲۶٫۳ میلی‌متر می‌رسد. در این مثال لقی شعاعی ۰٫۱۵ است و دو برابر آن به قطر محور اضافه می‌شود.</li>
+<li>با <kbd>Apply changes</kbd> همهٔ اندازه‌ها را یکجا اعمال کنید. سپس <kbd>Ctrl + Z</kbd> را بزنید تا به محور ۲۴ میلی‌متری برگردید.</li>
+</ol>
+<figure><img src="docs/parameters.png" alt="تغییر هم‌زمان قطر محور، محفظه و واشر"></figure>
+<h3>لقی را در پنج حالت مقایسه کنید</h3>
+<p>با <kbd>Ctrl + Shift + V</kbd> جدول مقایسه را باز کنید. <bdi>clearance</bdi> را از <bdi>-0.1</bdi> تا <bdi>0.3</bdi> با ۵ نمونه تنظیم کنید. در <kbd>Inspect pair</kbd> قطعات ۰۱ و ۰۲ را بگذارید و <kbd>Run study</kbd> را بزنید. در ردیف اول تداخل و در ردیف دوم تماس دیده می‌شود. در سه ردیف بعد بین دو قطعه فاصله هست.</p>
+<figure><img src="docs/variants.png" alt="پنج نمونهٔ محاسبه‌شده و نمودار جرم"></figure>
+<p>روی یکی از نقاط نمودار کلیک کنید و پیش‌نمایش را ببینید. با <kbd>Save CSV…</kbd> جدول را ذخیره کنید یا با <kbd>Apply selected</kbd> انتخاب خود را به طرح انتقال دهید. برای بررسی بقیهٔ قطعات <kbd>Scan all</kbd> را بزنید. وضعیت یک جفت در چند نمونه، آزمون استحکام یا تلرانس ساخت نیست.</p>
+<p>برای ویرایش مجدد، فایل <bdi>.zasm</bdi> را نگه دارید. پروژه‌های دارای فرمول به نسخهٔ ۰٫۷ یا جدیدتر نیاز دارند. <a href="https://github.com/amincugem3-tech/zirex/blob/v0.7.0-alpha.7/docs/parameters.md">راهنمای کامل و اتصال دستیار به جدول ابعاد</a></p>
 <h2 id="ai">یک دستیار هوش مصنوعی را وصل کنید</h2>
 <p>به برنامهٔ میزبانی نیاز دارید که اجرای سرور محلی <bdi>MCP</bdi> از طریق <bdi>stdio</bdi> را پشتیبانی کند. خود زریکس به شبکه، پایتون یا کلید API نیاز ندارد. میزبان می‌تواند داده‌های پروژه و تصویر را به سرویس مدل بفرستد. یک پوشهٔ جداگانه با فایل‌هایی که قصد اشتراکشان را دارید انتخاب کنید.</p>
 <h3>اشتراک زندهٔ مونتاژ باز</h3>
@@ -20,8 +32,8 @@
 <li>در نوار سبز <kbd>Review…</kbd> را بزنید. با <kbd>Apply proposal</kbd> تغییر را وارد تاریخچه کنید یا با <kbd>Dismiss</kbd> پیشنهاد را کنار بگذارید. تغییر را با <kbd>Ctrl + Z</kbd> برگردانید. برای نگه داشتن آن <kbd>Save as…</kbd> را بزنید.</li>
 </ol>
 <figure><img src="docs/live.png" alt="نوار جلسهٔ زندهٔ زریکس بالای صفحهٔ طراحی"></figure>
-<p>در حالت <kbd>Read only</kbd> پیکربندی تولیدشده ۱۶ ابزار خواندنی دارد. در <kbd>Direct editing</kbd> دستیار می‌تواند مدل فعلی را تغییر دهد یا تاریخچهٔ مونتاژ را به عقب و جلو ببرد. اشتراک زنده به تغییرات ثبت‌شده با <kbd>Apply</kbd> که هنوز روی دیسک ذخیره نشده‌اند هم دسترسی می‌دهد.</p>
-<p>برای پایان جلسه <kbd>Stop sharing</kbd> را بزنید. باز کردن یک مونتاژ جدید ارتباط قبلی را می‌بندد. برای قطع دسترسی به فایل‌ها، اتصال زریکس را در میزبان هم ببندید. در هر جلسه شناسهٔ جدید و تنظیمات تازه دریافت می‌کنید. <a href="https://github.com/amincugem3-tech/zirex/blob/v0.6.0-alpha.6/docs/live.md">راهنمای جلسهٔ زنده</a> · <a href="schemas/tools-live-v1.json">۳۷ ابزار زنده و فایل</a></p>
+<p>در حالت <kbd>Read only</kbd> پیکربندی تولیدشده ۱۸ ابزار خواندنی دارد. در <kbd>Direct editing</kbd> دستیار می‌تواند مدل فعلی را تغییر دهد یا تاریخچهٔ مونتاژ را به عقب و جلو ببرد. اشتراک زنده به تغییرات ثبت‌شده با <kbd>Apply</kbd> که هنوز روی دیسک ذخیره نشده‌اند هم دسترسی می‌دهد.</p>
+<p>برای پایان جلسه <kbd>Stop sharing</kbd> را بزنید. باز کردن یک مونتاژ جدید ارتباط قبلی را می‌بندد. برای قطع دسترسی به فایل‌ها، اتصال زریکس را در میزبان هم ببندید. در هر جلسه شناسهٔ جدید و تنظیمات تازه دریافت می‌کنید. <a href="https://github.com/amincugem3-tech/zirex/blob/v0.7.0-alpha.7/docs/live.md">راهنمای جلسهٔ زنده</a> · <a href="schemas/tools-live-v1.json">۴۰ ابزار زنده و فایل</a></p>
 <h3>اتصال از طریق فایل‌ها</h3>
 <ol><li>در زریکس از <kbd>File → Linear stage</kbd> میز خطی را باز کنید. دکمهٔ <kbd>AI</kbd> یا <kbd>Ctrl + Shift + A</kbd> را بزنید.</li>
 <li>با <kbd>Choose folder…</kbd> پوشهٔ اختصاصی را مشخص کنید. <kbd>New snapshot</kbd> یک فایل با نامی مانند <bdi>snapshot-001.zasm</bdi> می‌سازد. تغییرات ثبت‌شدهٔ مونتاژ در این کپی قرار می‌گیرند.</li>
@@ -31,11 +43,11 @@
 <blockquote>موقعیت کشویی شمارهٔ ۶ را به ۹۰ میلی‌متر و لولای ۸ را به ۹۵ درجه برسان. نسخهٔ جدید را در <bdi>extended.zasm</bdi> ذخیره کن. فاصلهٔ کشویی و مانع شمارهٔ ۵ را گزارش کن و نمای سه‌بعدی نتیجه را نشان بده.</blockquote>
 <figure><img src="docs/ai.png" alt="مقایسهٔ دو وضعیت میز خطی"></figure>
 <p>فاصله باید ۱۰ میلی‌متر باشد. در پنجرهٔ AI فایل جدید را انتخاب کنید و <kbd>Review selected…</kbd> را بزنید. با <kbd>Open as copy</kbd> نسخهٔ پیشنهادی را در یک سند جدید باز کنید. برای نگه داشتن آن <kbd>Save as…</kbd> را بزنید. مقایسه بر اساس ترتیب فهرست است. تغییرات ذخیره‌نشدهٔ صفحه در اختیار مدل قرار نمی‌گیرد.</p>
-<p>اگر فقط بررسی طرح را می‌خواهید، پیش از کپی پیکربندی <kbd>Read-only MCP access</kbd> را فعال کنید. در این حالت ۱۴ ابزار خواندنی فعال‌اند. ویرایش و رندر خروجی تازه می‌سازند و به حالت نوشتن نیاز دارند. بعد از هر تغییر در پیکربندی، تنظیمات را دوباره به میزبان بدهید و اتصال را مجدداً برقرار کنید.</p>
+<p>اگر فقط بررسی طرح را می‌خواهید، پیش از کپی پیکربندی <kbd>Read-only MCP access</kbd> را فعال کنید. در این حالت ۱۶ ابزار خواندنی فعال‌اند. ویرایش و رندر خروجی تازه می‌سازند و به حالت نوشتن نیاز دارند. بعد از هر تغییر در پیکربندی، تنظیمات را دوباره به میزبان بدهید و اتصال را مجدداً برقرار کنید.</p>
 <h2>نمونهٔ طراحی خودکار</h2>
 <p>با <kbd>Open</kbd> فایل <bdi>examples/support.zasm</bdi> را باز کنید. این پایهٔ محور با رابط پایتون زریکس ساخته شده است. جرم آن با چگالی‌های نمونه ۳۷۵٫۳۸۸ گرم و فاصلهٔ قطعات ۰۳ و ۰۴ برابر ۰٫۱ میلی‌متر است. برای خروجی چندقطعه‌ای از <kbd>Export → 3MF assembly</kbd> استفاده کنید.</p>
 <figure><img src="docs/ai-support.png" alt="رندر پایهٔ محور با شش جزء در بلندر"></figure>
-<p><a href="https://github.com/amincugem3-tech/zirex/blob/v0.6.0-alpha.6/docs/ai.md">راهنمای اجرای محلی و برنامه‌نویسی</a> · <a href="schemas/tools-v1.json">فهرست ورودی ۳۱ ابزار فایل</a></p>
+<p><a href="https://github.com/amincugem3-tech/zirex/blob/v0.7.0-alpha.7/docs/ai.md">راهنمای اجرای محلی و برنامه‌نویسی</a> · <a href="schemas/tools-v1.json">فهرست ورودی ۳۴ ابزار فایل</a></p>
 <h2 id="pattern">تکثیر دایره‌ای پیچ و مهره</h2>
 <p>در پوشهٔ <bdi>examples</bdi> فایل <bdi>pattern-seed.zasm</bdi> را باز و پیچ ۰۴ را انتخاب کنید. <kbd>Ctrl + Shift + P</kbd> را بزنید. حالت <kbd>Circular</kbd>، تعداد ۶، مرکز صفر و گزینه‌های <kbd>Include attached parts</kbd> و <kbd>Space evenly over 360°</kbd> را انتخاب کنید. با <kbd>Apply pattern</kbd> پنج جفت پیچ و مهره به کوپلینگ اضافه می‌شوند. برای بررسی تداخل هر ۱۵ جزء <kbd>Scan all…</kbd> را بزنید.</p>
 <figure><img src="docs/pattern.png" alt="پیش‌نمایش تکثیر شش پیچ به فاصلهٔ ۶۰ درجه"></figure>

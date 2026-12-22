@@ -2,6 +2,9 @@
 #include "AIWorkspace.h"
 #include "LiveSession.h"
 #include "PatternDialog.h"
+#include "ParametersDialog.h"
+#include "VariantsDialog.h"
+#include "adapters/Parameters.h"
 #include "Viewport.h"
 #include "SketchPad.h"
 #include "ScanReport.h"
@@ -124,6 +127,7 @@ class Studio final : public QMainWindow {
             if(ok&&!n.isEmpty()&&n.size()<=120){auto next=data;next.title=n;change(std::move(next),selected);}
         });
         f->addSeparator();
+        tool(f,"Shaft and housing","cyl","",[this]{replace(parametersDemo());tabs->setCurrentIndex(0);});
         tool(f,"Linear stage","axes","",[this]{replace(stageDemo(),{},5);tabs->setCurrentIndex(1);});
         tool(f,"Transition duct","loft","",[this]{replace(ductDemo(),{},1);});
         tool(f,"Twin gear drive","gear","",[this]{replace(driveDemo(),{},2);});
@@ -142,6 +146,7 @@ class Studio final : public QMainWindow {
             if(next)change(std::move(*next),int(data.parts.size()),true);
         });
         add->addSeparator();
+        tool(e,"Design parameters…","measure","Ctrl+Shift+D",[this]{editParameters();});
         tool(e,"Duplicate","new","Ctrl+D",[this]{duplicate();});
         tool(e,"Remove component","out","Ctrl+Delete",[this]{removePart();});
         toolbar->addSeparator();
@@ -170,6 +175,7 @@ class Studio final : public QMainWindow {
         tool(tools,"Scan all…","scan","Ctrl+Shift+I",[this]{scan();},true);
         spin=toggle(tools,"Motion","gear",[this](bool b){play(b);});
         tool(tools,"Travel study…","graph","Ctrl+Shift+T",[this]{study();},true);
+        tool(tools,"Compare variants…","graph","Ctrl+Shift+V",[this]{compareVariants();});
         tool(tools,"Mass properties…","dim","Ctrl+Shift+M",[this]{massReport();});
         toolbar->addSeparator();
         tool(ex,"STEP","out","Ctrl+E",[this]{exportAs("step");},true);
@@ -191,11 +197,12 @@ class Studio final : public QMainWindow {
             if(!QFileInfo::exists(guide)||!QDesktopServices::openUrl(QUrl::fromLocalFile(guide)))
                 throw std::runtime_error("Open START.html in your extracted Zerix folder.");
         });
-        tool(help,"Assembly basics","measure","F1",[this]{QMessageBox::information(this,"Zerix 0.6   /   زریکس",
+        tool(help,"Assembly basics","measure","F1",[this]{QMessageBox::information(this,"Zerix 0.7   /   زریکس",
             "Insert a part or a custom XY sketch. Pick a component to edit it.\n"
             "Use Move to set a position or follow an earlier component.\n"
             "Preview before applying. Ctrl+S saves the assembly as .zasm.\n\n"
             "Sketch edits constraints. For Lathe, X is radius and Y is axial height.\n"
+            "Ctrl+Shift+D links dimensions. Ctrl+Shift+V compares design variants.\n"
             "Inspect compares two solids. Scan all checks the full assembly.\n"
             "Motion previews a joint or two gears. It does not simulate forces.\n"
             "Exports use the full assembly at its saved design positions.\n\n"
@@ -273,6 +280,17 @@ class Studio final : public QMainWindow {
     template<typename T>void field(QFormLayout* form,QString label,T& value,double low=0,double high=10000){
         auto b=new QDoubleSpinBox;b->setDecimals(std::is_same_v<T,int>?0:4);b->setRange(low,high);b->setValue(value);
         b->setKeyboardTracking(false);b->setMinimumWidth(80);b->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Fixed);
+        if constexpr(std::is_same_v<T,double>){
+            for(const auto& link:draft.bindings){
+                if(&parameterFieldRef(draft.shape,link.field)!=&value)continue;
+                b->setReadOnly(true);b->setButtonSymbols(QAbstractSpinBox::NoButtons);
+                b->setPrefix("ƒ   ");
+                b->setStyleSheet("color:#08665d;background:#e6f4f2;");
+                b->setToolTip(link.field+" = "+link.expression+"    /    Ctrl+Shift+D");
+                form->addRow(label,b);
+                return;
+            }
+        }
         connect(b,&QDoubleSpinBox::valueChanged,this,[this,ptr=&value](double n){*ptr=T(n);changeField();});
         form->addRow(label,b);
     }
@@ -347,6 +365,16 @@ class Studio final : public QMainWindow {
         form->addRow(text("ROTATION   /   degrees","section"));
         field(form,"X",draft.angles.x,-1e6,1e6);field(form,"Y",draft.angles.y,-1e6,1e6);field(form,"Z",draft.angles.z,-1e6,1e6);
     }
+    void compareVariants(){
+        if(!ready())return;
+        auto next=variantsDialog(this,data,model,selected);
+        if(next)change(std::move(*next),selected,true);
+    }
+    void editParameters(){
+        if(!ready())return;
+        auto next=parametersDialog(this,data,model,selected);
+        if(next)change(std::move(*next),selected,true);
+    }
     void panel(){
         int tab=std::max(0,tabs->currentIndex());
         while(tabs->count()){auto w=tabs->widget(0);tabs->removeTab(0);w->deleteLater();}
@@ -354,6 +382,10 @@ class Studio final : public QMainWindow {
         auto design=page("Design");auto name=new QLineEdit(draft.name);name->setMaxLength(120);
         connect(name,&QLineEdit::textEdited,this,[this](QString v){draft.name=v;changeField();});
         design->addRow(name);
+        auto parameters=button(draft.bindings.empty()?"Design parameters…":
+            QString("Design parameters   ·   %1 linked").arg(draft.bindings.size()),[this]{editParameters();});
+        parameters->setToolTip("Edit shared dimensions and formulas   /   Ctrl+Shift+D");
+        design->addRow(parameters);
         design->addRow(text("DIMENSIONS   /   mm","section"));
         auto drill=[&]{field(design,"Hole Ø",f.diameter);field(design,"Circle Ø",f.pitch);};
         switch(f.kind){
@@ -435,6 +467,7 @@ class Studio final : public QMainWindow {
         checkResult=text("Select two different solids.","muted");checkResult->setWordWrap(true);analysis->addRow(checkResult);
         connect(second,&QComboBox::currentIndexChanged,this,[this]{checkResult->setText("Ready to check the selected pair.");});
         analysis->addRow(button("Scan all components…",[this]{scan();}));
+        analysis->addRow(button("Compare variants…",[this]{compareVariants();}));
         analysis->addRow(text("BOOLEAN OUTPUT   /   STEP","section"));
         auto tip=text("A is the selected component. B is the comparison. Save a separate result and keep both sources.","muted");tip->setWordWrap(true);analysis->addRow(tip);
         for(auto op:QStringList{"Cut   A − B","Fuse   A ∪ B","Common   A ∩ B"})
@@ -935,7 +968,7 @@ public:
         split->setStretchFactor(0,0);split->setStretchFactor(1,1);split->setStretchFactor(2,0);
         split->setSizes({235,906,297});l->addWidget(split,1);
         status->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
-        auto footer=row();footer->setSpacing(0);footer->addWidget(status,1);footer->addWidget(text("ASSEMBLY    /    mm    /    0.6","status"));
+        auto footer=row();footer->setSpacing(0);footer->addWidget(status,1);footer->addWidget(text("ASSEMBLY    /    mm    /    0.7","status"));
         l->addLayout(footer);
         connect(&motion,&QTimer::timeout,this,[this]{try{advance();}catch(const std::exception& e){stopMotion();note(e.what(),true);}});
         bindLive();
@@ -1002,6 +1035,17 @@ public:
         history(false);ensure(id==checkpoint);
         testAIWorkspace();
         testPatternDialog();
+        testParametersDialog();
+        testVariantsDialog();
+        replace(parametersDemo());
+        auto resized=data;
+        resized.parameters.at(0).value=28;
+        updateParameters(resized);
+        change(std::move(resized),0);
+        ensure(std::abs(data.parts.at(1).shape.bore-28.3)<1.e-8);
+        history(false);ensure(data.parts.at(0).shape.length==24&&id==checkpoint);
+        history(true);ensure(data.parts.at(0).shape.length==28);
+        history(false);
         replace(stageDemo(),{},5);live.selfTest(dir.path());
         testSketchPad();
     }

@@ -4,9 +4,9 @@
 
 For general AI integration, use [zerix-agent](ai.md). Its JSON tool descriptions and Python adapters are shared with the MCP server. The commands below target zerix-cli.
 
-## Assembly commands in 0.6.0
+## Assembly commands in 0.7.0
 
-Assembly projects use `.zasm` with schema `zirex.assembly/1`. Run these PowerShell commands in the application folder. Use a new filename for each output. The [assembly walkthrough](assembly.md) describes the six examples and the desktop controls.
+Assembly projects use `.zasm`. Assemblies with named dimensions or links use `zirex.assembly/2`, which requires Zerix 0.7 or later. Others retain `zirex.assembly/1`. Run these PowerShell commands in the application folder. Use a new filename for each output. The [assembly walkthrough](assembly.md) describes the seven examples and the desktop controls.
 
 ```powershell
 $zx = (Resolve-Path .\zerix-cli.exe).Path
@@ -25,7 +25,8 @@ $zx = (Resolve-Path .\zerix-cli.exe).Path
 
 | Command | Result |
 | --- | --- |
-| `assembly sample NAME OUTPUT` | Generate a built-in `drive`, `flange`, `bearing`, `bracket`, `stage` or `duct` model as an assembly or export file |
+| `assembly sample NAME OUTPUT` | Generate a built-in `drive`, `flange`, `bearing`, `bracket`, `stage`, `duct` or `parameters` model as an assembly or export file |
+| `assembly configure INPUT NAME VALUE [NAME VALUE ...] OUTPUT.zasm` | Change independent [named dimensions](parameters.md) once each, evaluate all formulas and save a new assembly. Try `assembly configure examples/parameters.zasm shaft_d 28 clearance 0.2 wide.zasm` |
 | `assembly inspect INPUT` | Dimensions, solids, faces, sum of component volumes, estimated mass and individual part records |
 | `assembly pair INPUT A B` | Minimum gap in mm, overlap in mm³ and state at the design positions |
 | `assembly scan INPUT [LIMIT_MM]` | [Scan all pairs](clash.md) at rest. The default clearance limit is 0.2 mm. Require `ok` and `complete` before using the result |

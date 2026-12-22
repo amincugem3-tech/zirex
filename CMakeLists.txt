@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(Zerix VERSION 0.6.0 LANGUAGES C CXX)
+project(Zerix VERSION 0.7.0 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -32,7 +32,7 @@ target_link_directories(zirex-geometry PUBLIC "${OpenCASCADE_LIBRARY_DIR}")
 target_link_libraries(zirex-geometry PUBLIC zirex-core PRIVATE
     TKDESTEP TKXSBase TKMesh TKFillet TKBO TKBool TKPrim TKShHealing TKTopAlgo
     TKGeomAlgo TKBRep TKGeomBase TKG3d TKG2d TKMath TKernel)
-add_library(zirex-io adapters/Assembly.cpp adapters/Pattern.cpp adapters/WorkspaceFile.cpp adapters/Reports.cpp adapters/Samples.cpp
+add_library(zirex-io adapters/Assembly.cpp adapters/Parameters.cpp adapters/Variants.cpp adapters/Pattern.cpp adapters/WorkspaceFile.cpp adapters/Reports.cpp adapters/Samples.cpp
     adapters/occt/MassProperties.cpp adapters/TravelStudy.cpp adapters/Clash.cpp adapters/ProfileDxf.cpp
     vendor/clipper2/src/clipper.engine.cpp vendor/clipper2/src/clipper.offset.cpp adapters/AssemblySheet.cpp adapters/SceneGlb.cpp
     adapters/Exchange.cpp adapters/Gltf.cpp adapters/Drawing.cpp adapters/OpenScad.cpp adapters/ThreeMF.cpp vendor/tinygltf/tiny_gltf_v3.c)
@@ -45,7 +45,8 @@ target_link_libraries(zerix-live PUBLIC Qt6::Core Qt6::Network)
 add_executable(zerix-cli apps/cli/main.cpp)
 target_link_libraries(zerix-cli PRIVATE zirex-io)
 add_executable(Zerix WIN32 apps/desktop/main.cpp apps/desktop/Viewport.cpp apps/desktop/SketchPad.cpp apps/desktop/ScanReport.cpp
-    apps/desktop/MassReport.cpp apps/desktop/LiveSession.cpp apps/desktop/PatternDialog.cpp apps/desktop/StudyReport.cpp apps/desktop/AgentView.cpp apps/desktop/AIWorkspace.cpp apps/desktop/AssemblyWindow.cpp)
+    apps/desktop/MassReport.cpp apps/desktop/LiveSession.cpp apps/desktop/PatternDialog.cpp apps/desktop/ParametersDialog.cpp
+    apps/desktop/VariantsDialog.cpp apps/desktop/StudyReport.cpp apps/desktop/AgentView.cpp apps/desktop/AIWorkspace.cpp apps/desktop/AssemblyWindow.cpp)
 add_dependencies(Zerix zerix-cli)
 target_link_libraries(Zerix PRIVATE zirex-io zerix-live Qt6::Widgets Qt6::Gui)
 if(WIN32)
@@ -57,7 +58,7 @@ if(WIN32)
     endif()
 endif()
 add_executable(zerix-agent apps/agent/main.cpp apps/agent/Registry.cpp apps/agent/Workspace.cpp
-    apps/agent/Pattern.cpp apps/agent/Live.cpp apps/agent/Server.cpp apps/agent/Inspection.cpp apps/agent/Operations.cpp apps/agent/Design.cpp apps/agent/Render.cpp)
+    apps/agent/Parameters.cpp apps/agent/Pattern.cpp apps/agent/Live.cpp apps/agent/Server.cpp apps/agent/Inspection.cpp apps/agent/Operations.cpp apps/agent/Design.cpp apps/agent/Render.cpp)
 target_link_libraries(zerix-agent PRIVATE zirex-io zerix-live)
 target_compile_definitions(zerix-agent PRIVATE ZERIX_VERSION="${PROJECT_VERSION}")
 add_dependencies(zerix-agent zerix-cli)
@@ -78,13 +79,17 @@ if(BUILD_TESTING)
         if(Python3_Interpreter_FOUND)
             add_test(NAME agent-contract COMMAND "${Python3_EXECUTABLE}"
                 "${CMAKE_CURRENT_SOURCE_DIR}/tests/agent_contract.py" "$<TARGET_FILE:zerix-agent>")
+            add_test(NAME agent-parameters COMMAND "${Python3_EXECUTABLE}"
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/agent_parameters.py" "$<TARGET_FILE:zerix-agent>")
             add_test(NAME agent-design COMMAND "${Python3_EXECUTABLE}"
                 "${CMAKE_CURRENT_SOURCE_DIR}/tests/design_agent.py" "$<TARGET_FILE:zerix-agent>")
         endif()
     endif()
-    add_executable(test-pattern tests/pattern.cpp)
-    target_link_libraries(test-pattern PRIVATE zirex-io)
-    add_test(NAME pattern COMMAND test-pattern)
+    foreach(name IN ITEMS parameters variants pattern)
+        add_executable(test-${name} tests/${name}.cpp)
+        target_link_libraries(test-${name} PRIVATE zirex-io)
+        add_test(NAME ${name} COMMAND test-${name})
+    endforeach()
     add_executable(test-solver tests/solver.cpp)
     target_link_libraries(test-solver PRIVATE zirex-core)
     add_test(NAME solver COMMAND test-solver)

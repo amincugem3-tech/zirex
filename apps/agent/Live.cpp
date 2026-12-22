@@ -86,7 +86,7 @@ void addLive(Registry& r){
     revision["minLength"]=1;
     revision["maxLength"]=256;
     revision["pattern"]="\\S";
-    add("zerix_live_state","Read the shared desktop assembly, selected component, revision and session permissions.",
+    add("zerix_live_state","Read the shared desktop assembly, named dimensions, selected component, revision and session permissions.",
         object(),Effect::Read);
     add("zerix_live_image","Capture the shared CAD viewport as a PNG. Returns an MCP image or base64 in local JSON.",
         object(),Effect::Read);

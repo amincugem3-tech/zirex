@@ -6,6 +6,16 @@
 
 namespace zx {
 using Body = std::shared_ptr<const Geometry>;
+struct Parameter {
+    QString name;
+    double value=0; // mm, literal or evaluated expression
+    QString expression;
+    bool operator==(const Parameter&) const = default;
+};
+struct Binding {
+    QString field,expression;
+    bool operator==(const Binding&) const = default;
+};
 struct Component {
     QString name;
     Feature shape;
@@ -19,10 +29,12 @@ struct Component {
     unsigned rgb=0x638db0;
     double density=2.70;
     QByteArray step;
+    std::vector<Binding> bindings;
 };
 struct Assembly {
     QString title="Untitled assembly";
     std::vector<Component> parts;
+    std::vector<Parameter> parameters;
 };
 struct Build {
     std::vector<Body> local, world;

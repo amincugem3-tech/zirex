@@ -277,8 +277,8 @@ void addOperations(Registry& r){
     r.add("zerix_convert","Export .zasm, .zirex or STEP as STEP, STL, GLB or 3MF. Assemblies also support CSV bill of materials, A3 SVG and .zasm copies. Parts also support DXF, SVG, SCAD and .zirex copies.",
           object({{"input",input},{"output",output},{"dimensioned",boolean("Create a dimensioned .zirex to SVG sheet.")}},
                  {"input","output"}),true,convert);
-    r.add("zerix_sample","Build an editable sample assembly. Stage includes slider 6 and hinge 8, duct uses a hollow loft.",
-          object({{"name",str("Sample name.",{"drive","flange","bearing","bracket","stage","duct"})},{"output",asmOut}},
+    r.add("zerix_sample","Build an editable sample assembly. Stage includes slider 6 and hinge 8, duct uses a hollow loft, parameters links a shaft, housing and washer.",
+          object({{"name",str("Sample name.",{"drive","flange","bearing","bracket","stage","duct","parameters"})},{"output",asmOut}},
                  {"name","output"}),true,[](Context& c,const Json& a){
         return command({"sample",a["name"].toString(),path(c,a,true,{"zasm"})});
     });

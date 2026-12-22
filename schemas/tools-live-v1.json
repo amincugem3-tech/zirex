@@ -516,7 +516,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "description": "Rebuild a new assembly copy. Patch by original id, append without id, remove by original IDs last. Earlier appended parents are numbered after original parts. Changing shape.kind resets shape defaults. Profile arrays replace the supplied field. Retained children require a retained parent.",
+      "description": "Rebuild a new assembly copy. Patch by original id, append without id, remove by original IDs last. Earlier appended parents are numbered after original parts. Use zerix_configure for linked fields. Changing shape.kind resets shape defaults. Profile arrays replace the supplied field. Retained children require a retained parent.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1328,7 +1328,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "description": "Build an editable sample assembly. Stage includes slider 6 and hinge 8, duct uses a hollow loft.",
+      "description": "Build an editable sample assembly. Stage includes slider 6 and hinge 8, duct uses a hollow loft, parameters links a shaft, housing and washer.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1340,7 +1340,8 @@
               "bearing",
               "bracket",
               "stage",
-              "duct"
+              "duct",
+              "parameters"
             ],
             "type": "string"
           },
@@ -1891,7 +1892,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "Compare two assembly revisions by list position, including motion of attached parts and changes in mass. Reordering also counts as changes.",
+      "description": "Compare two assembly revisions by list position, including motion of attached parts, mass, named parameters and formula bindings. Reordering also counts as changes.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1924,7 +1925,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "description": "Save an analysis report. Study requires joint, moving and fixed IDs. It only checks sampled positions. CSV available for scan and study.",
+      "description": "Save an analysis report. Study requires joint, moving and fixed IDs. It only checks sampled positions. For variants pass the same variants and optional pair as zerix_variants. Failed candidates remain in the report. CSV is available for scan, study and variants.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1965,12 +1966,35 @@
             "description": "New .json or .csv file.",
             "type": "string"
           },
+          "pair": {
+            "additionalProperties": false,
+            "properties": {
+              "a": {
+                "description": "Component ID, starting at 1.",
+                "maximum": 96,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "b": {
+                "description": "Component ID, starting at 1.",
+                "maximum": 96,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "a",
+              "b"
+            ],
+            "type": "object"
+          },
           "report": {
             "description": "Analysis type.",
             "enum": [
               "scan",
               "study",
-              "mass"
+              "mass",
+              "variants"
             ],
             "type": "string"
           },
@@ -1979,6 +2003,52 @@
             "maximum": 61,
             "minimum": 2,
             "type": "integer"
+          },
+          "variants": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "description": "Unique variant label.",
+                  "maxLength": 64,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "values": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "description": "Case-sensitive ASCII parameter name.",
+                        "maxLength": 32,
+                        "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,31}$",
+                        "type": "string"
+                      },
+                      "value": {
+                        "description": "Independent value in mm.",
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "value"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "name",
+                "values"
+              ],
+              "type": "object"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "type": "array"
           }
         },
         "required": [
@@ -2298,7 +2368,242 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "Read the shared desktop assembly, selected component, revision and session permissions.",
+      "description": "Read named dimensions and their computed values in mm. Each part lists available fields and active formula bindings. Use id to restrict the part list.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "id": {
+            "description": "Component ID, starting at 1.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "input": {
+            "description": "Source .zasm in the workspace.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_parameters"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Rebuild a new assembly copy with named dimensions and linked fields. Supply parameters or bindings or both. Each parameter sets one of value, expression or remove:true. Each binding sets expression or remove:true. Unbinding keeps the existing dimension. Up to 64 named dimensions.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "bindings": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "description": "Arithmetic in mm with parameter names, numbers, parentheses and + - * /.",
+                  "maxLength": 160,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "field": {
+                  "description": "One of the part's fields from zerix_parameters.",
+                  "maxLength": 32,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "id": {
+                  "description": "Component ID, starting at 1.",
+                  "maximum": 96,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "remove": {
+                  "description": "Use true to delete this entry instead of setting it.",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "field"
+              ],
+              "type": "object"
+            },
+            "maxItems": 1920,
+            "minItems": 1,
+            "type": "array"
+          },
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "input": {
+            "description": "Source .zasm in the workspace.",
+            "type": "string"
+          },
+          "output": {
+            "description": "New workspace .zasm.",
+            "type": "string"
+          },
+          "parameters": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "description": "Arithmetic in mm with parameter names, numbers, parentheses and + - * /.",
+                  "maxLength": 160,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "name": {
+                  "description": "Case-sensitive ASCII parameter name.",
+                  "maxLength": 32,
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,31}$",
+                  "type": "string"
+                },
+                "remove": {
+                  "description": "Use true to delete this entry instead of setting it.",
+                  "type": "boolean"
+                },
+                "value": {
+                  "description": "Independent value in mm.",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "type": "object"
+            },
+            "maxItems": 128,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_configure"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Evaluate 1 to 16 independent sets of input values against the same assembly. Override only literal parameters. Compare mass, summed volume and world bounds. Optionally measure one pair's minimum gap and overlap. Check complete and each row's ok before using results. No files written.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "input": {
+            "description": "Source .zasm in the workspace.",
+            "type": "string"
+          },
+          "pair": {
+            "additionalProperties": false,
+            "properties": {
+              "a": {
+                "description": "Component ID, starting at 1.",
+                "maximum": 96,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "b": {
+                "description": "Component ID, starting at 1.",
+                "maximum": 96,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "a",
+              "b"
+            ],
+            "type": "object"
+          },
+          "variants": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "description": "Unique variant label.",
+                  "maxLength": 64,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "values": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "description": "Case-sensitive ASCII parameter name.",
+                        "maxLength": 32,
+                        "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,31}$",
+                        "type": "string"
+                      },
+                      "value": {
+                        "description": "Independent value in mm.",
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "value"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "name",
+                "values"
+              ],
+              "type": "object"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "input",
+          "variants"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_variants"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read the shared desktop assembly, named dimensions, selected component, revision and session permissions.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},
@@ -2499,5 +2804,5 @@
       "name": "zerix_live_history"
     }
   ],
-  "version": "0.6.0"
+  "version": "0.7.0"
 }

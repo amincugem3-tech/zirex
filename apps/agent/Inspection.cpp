@@ -1,4 +1,4 @@
-#include "Agent.h"
+#include "VariantTools.h"
 #include "adapters/Reports.h"
 #include "adapters/Clash.h"
 #include "adapters/MassProperties.h"
@@ -43,7 +43,7 @@ Json compare(Context& c,const Json& args){
         if(i<b.parts.size())row["after"]=b.parts[i].name;
         changes.append(row);
     }
-    return {{"changes",changes},{"beforeTitle",a.title},{"afterTitle",b.title},
+    return {{"changes",changes},{"equationChanges",equationChanges(a,b)},{"beforeTitle",a.title},{"afterTitle",b.title},
             {"massBeforeG",before.mass},{"massAfterG",after.mass},{"massChangeG",after.mass-before.mass},
             {"candidateSha256",sha256(c.input(second))}};
 }
@@ -53,14 +53,19 @@ Json report(Context& c,const Json& args){
     auto name=args["output"].toString();
     bool csv=name.endsWith(".csv",Qt::CaseInsensitive);
     if((!csv&&!name.endsWith(".json",Qt::CaseInsensitive))||(csv&&kind=="mass"))
-        throw std::runtime_error("Choose JSON for mass, JSON or CSV for scan and study.");
+        throw std::runtime_error("Choose JSON for mass, JSON or CSV for scan, study and variants.");
     if(kind!="scan"&&args.contains("limitMm"))throw std::runtime_error("limitMm applies to scan only.");
     for(auto key:{"joint","moving","fixed","samples"})
         if(kind!="study"&&args.contains(key))throw std::runtime_error("Joint and sample options require study.");
+    if(kind!="variants"&&(args.contains("pair")||args.contains("variants")))
+        throw std::runtime_error("Pair and variants options require a variants report.");
     const auto path=c.output(name);
     Json data;
     if(kind=="mass")data=massProperties(a,b);
-    else if(kind=="scan"){
+    else if(kind=="variants"){
+        data=variantResults(a,args);
+        if(csv)writeVariantsCsv(path,data);
+    }else if(kind=="scan"){
         data=scanAssembly(a,b,args["limitMm"].toDouble(.2));
         if(!data["complete"].toBool())throw std::runtime_error("Incomplete scan. Use zerix_scan to inspect errors.");
         if(csv)writeScanCsv(a,data,path);
@@ -77,7 +82,9 @@ Json report(Context& c,const Json& args){
         if(!out.open(QIODevice::WriteOnly)||out.write(bytes)!=bytes.size()||!out.commit())
             throw std::runtime_error("Cannot save the analysis report.");
     }
-    return {{"report",kind},{"mimeType",csv?"text/csv":"application/json"}};
+    Json result{{"report",kind},{"mimeType",csv?"text/csv":"application/json"}};
+    if(kind=="variants")for(auto key:{"complete","succeeded","failed"})result[key]=data[key];
+    return result;
 }
 }
 void addInspection(Registry& r){
@@ -91,13 +98,18 @@ void addInspection(Registry& r){
                                 "Hole","HoleTop","Shoulder","Inlet","Outlet"})}},{"id"});
     r.add("zerix_measure","Measure two design points after placement. Each optional XYZ offset in mm is local to the specified component. Returns global coordinates and distance. For surface clearance use zerix_pair.",
           object({{"input",input},{"from",point},{"to",point}},{"input","from","to"}),false,measure);
-    r.add("zerix_compare","Compare two assembly revisions by list position, including motion of attached parts and changes in mass. Reordering also counts as changes.",
+    r.add("zerix_compare","Compare two assembly revisions by list position, including motion of attached parts, mass, named parameters and formula bindings. Reordering also counts as changes.",
           object({{"input",input},{"candidate",input}},{"input","candidate"}),false,compare);
     auto samples=integer("Sample count for study, default 12.");samples["minimum"]=2;samples["maximum"]=61;
     auto limit=num("Clearance limit for scan in mm, default 0.2.");limit["minimum"]=0;limit["maximum"]=1000;
-    r.add("zerix_report","Save an analysis report. Study requires joint, moving and fixed IDs. It only checks sampled positions. CSV available for scan and study.",
-          object({{"input",input},{"report",str("Analysis type.",{"scan","study","mass"})},
-                  {"output",str("New .json or .csv file.")},{"limitMm",limit},{"joint",id},
-                  {"moving",id},{"fixed",id},{"samples",samples}},{"input","report","output"}),true,report);
+    Json properties{{"input",input},{"report",str("Analysis type.",{"scan","study","mass","variants"})},
+                    {"output",str("New .json or .csv file.")},{"limitMm",limit},{"joint",id},
+                    {"moving",id},{"fixed",id},{"samples",samples}};
+    const auto options=variantProperties();
+    for(auto it=options.begin();it!=options.end();++it)properties[it.key()]=it.value();
+    r.add("zerix_report","Save an analysis report. Study requires joint, moving and fixed IDs. It only checks sampled positions. "
+          "For variants pass the same variants and optional pair as zerix_variants. Failed candidates remain in the report. "
+          "CSV is available for scan, study and variants.",
+          object(properties,{"input","report","output"}),true,report);
 }
 }

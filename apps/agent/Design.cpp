@@ -1,5 +1,6 @@
 #include "Agent.h"
 #include "adapters/Assembly.h"
+#include "adapters/Parameters.h"
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QSet>
@@ -251,10 +252,13 @@ Json definition(Context& ctx, const Json& args) {
     for (int i = 0; i < int(assembly.parts.size()); ++i) {
         if (id && id != i+1) continue;
         auto row = partData(assembly.parts[i]);
+        if (!assembly.parts[i].bindings.empty()) row["bindings"] = bindingRows(assembly.parts[i]);
         row["id"] = i+1;
         parts.append(row);
     }
-    return {{"title", assembly.title}, {"parts", parts}};
+    Json result{{"title", assembly.title}, {"parts", parts}};
+    if (!assembly.parameters.empty()) result["parameters"] = parameterRows(assembly);
+    return result;
 }
 
 Vec triple(const QJsonValue& value) {
@@ -265,6 +269,7 @@ Vec triple(const QJsonValue& value) {
 void patchComponent(Context& ctx, Component& part, const Json& changes, bool fresh) {
     if (changes.contains("import")) {
         require(!changes.contains("shape"), "Use import or shape, not both.");
+        require(part.bindings.empty(), "Remove dimension bindings with zerix_configure before importing a replacement.");
         auto file = changes["import"].toString();
         auto ext = QFileInfo(file).suffix().toLower();
         require(ext == "step" || ext == "stp" || ext == "zirex", "Import a .step, .stp or .zirex file.");
@@ -282,6 +287,7 @@ void patchComponent(Context& ctx, Component& part, const Json& changes, bool fre
             require(k >= 0 && Kind(k) != Kind::Step, "Choose a primitive from zerix_catalog or use import.");
             if (fresh) part = preset(Kind(k));
             else if (part.shape.kind != Kind(k)) {
+                require(part.bindings.empty(), "Unbind dimensions with zerix_configure before changing shape kind.");
                 part.shape = preset(Kind(k)).shape;
                 part.step.clear();
             }
@@ -442,7 +448,7 @@ void addDesign(Registry& r) {
     r.add("zerix_design", "Build an editable assembly from ordered parts. Each needs shape.kind, copyId or import. See zerix_catalog for defaults. IDs, holes and vertices start at 1. Units are mm and degrees.",
           object({{"output", output}, {"title", nameField()}, {"parts", array(partSchema(false), 1, limit)}},
                  {"output", "parts"}), true, design);
-    r.add("zerix_edit", "Rebuild a new assembly copy. Patch by original id, append without id, remove by original IDs last. Earlier appended parents are numbered after original parts. Changing shape.kind resets shape defaults. Profile arrays replace the supplied field. Retained children require a retained parent.",
+    r.add("zerix_edit", "Rebuild a new assembly copy. Patch by original id, append without id, remove by original IDs last. Earlier appended parents are numbered after original parts. Use zerix_configure for linked fields. Changing shape.kind resets shape defaults. Profile arrays replace the supplied field. Retained children require a retained parent.",
           object({{"input", input}, {"output", output}, {"title", nameField()},
                   {"parts", array(partSchema(true), 1, limit)},
                   {"remove", array(range(integer(), 1, limit), 1, limit)}}, {"input", "output"}),

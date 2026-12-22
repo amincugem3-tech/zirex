@@ -53,6 +53,7 @@ void addDesign(Registry& r);
 void addInspection(Registry& r);
 void addOperations(Registry& r);
 void addRender(Registry& r);
+void addParameters(Registry& r);
 void addPattern(Registry& r);
 void addLive(Registry& r);
 }

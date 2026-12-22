@@ -1,5 +1,6 @@
 #include "ThreeMF.h"
 #include "Assembly.h"
+#include "Parameters.h"
 #include "Clash.h"
 #include "MassProperties.h"
 #include "TravelStudy.h"
@@ -9,6 +10,7 @@
 #include "SceneGlb.h"
 #include "AssemblySheet.h"
 #include <QFile>
+#include <QMap>
 #include <QFileInfo>
 #include <QSaveFile>
 #include <QTemporaryDir>
@@ -355,15 +357,51 @@ Component fromProject(const QString& path){
     else f.bore=p.holes?p.diameter:0;
     return c;
 }
+QJsonArray parameterRows(const Assembly& a){
+    QJsonArray rows;
+    for(const auto& p:a.parameters){
+        QJsonObject row{{"name",p.name},{"value",p.value}};
+        if(!p.expression.isEmpty())row["expression"]=p.expression;
+        rows.append(row);
+    }
+    return rows;
+}
+QJsonArray bindingRows(const Component& c){
+    QJsonArray rows;
+    for(const auto& link:c.bindings)
+        rows.append(QJsonObject{{"field",link.field},{"expression",link.expression}});
+    return rows;
+}
 Assembly loadAssembly(const QString& path){
     auto obj=QJsonDocument::fromJson(readLimited(path,maxFile)).object();
-    check(obj["schema"].toString()=="zirex.assembly/1","Expected a Zerix assembly v1.");
+    const bool linked=obj["schema"]=="zirex.assembly/2";
+    check(linked||obj["schema"]=="zirex.assembly/1","Expected a Zerix assembly v1 or v2.");
+    check(linked?obj["parameters"].isArray():!obj.contains("parameters"),"Linked dimensions require assembly v2.");
     auto rows=obj["parts"].toArray();
     check(rows.size()>=1&&rows.size()<=maxParts,"Expected 1 to 96 components.");
     Assembly a;a.title=cleanName(obj["title"].toString());
+    auto parameters=obj["parameters"].toArray();
+    check(parameters.size()<=64,"Use at most 64 parameters.");
+    for(const auto& item:parameters){
+        const auto row=item.toObject();
+        check(row["name"].isString()&&(!row.contains("expression")||row["expression"].isString()),
+              "Invalid parameter definition.");
+        a.parameters.push_back({row["name"].toString(),number(row["value"]),row["expression"].toString()});
+    }
     for(auto item:rows){
         auto row=item.toObject();
         Component c;c.name=cleanName(row["name"].toString());c.shape=shapeFrom(row["shape"].toObject());
+        if(row.contains("bindings")){
+            check(linked&&row["bindings"].isArray()&&row["bindings"].toArray().size()<=20,
+                  "Expected up to 20 dimension bindings in an assembly v2 component.");
+            for(auto entry:row["bindings"].toArray()){
+                const auto link=entry.toObject();
+                auto field=link["field"].toString();
+                check(row["shape"].toObject()[field].isDouble()&&link["expression"].isString(),
+                      "Each bound field needs an explicit numeric dimension and a formula.");
+                c.bindings.push_back({field,link["expression"].toString()});
+            }
+        }
         c.offset=vectorFrom(row["offset"]);c.angles=vectorFrom(row["angles"]);
         c.parent=integer(row["parent"]);c.mate=integer(row["mate"]);c.hole=integer(row["hole"]);
         if(c.mate>=3){
@@ -382,9 +420,14 @@ Assembly loadAssembly(const QString& path){
             c.step=QByteArray::fromBase64(row["step"].toString().toLatin1(),QByteArray::AbortOnBase64DecodingErrors);
         validateComponent(c,int(a.parts.size()));a.parts.push_back(std::move(c));
     }
+    // Reject stale values rather than opening a different solid from the one
+    // stored in a proposal. Explicit configuration recomputes both caches.
+    validateParameters(a);
     return a;
 }
 void saveAssembly(const Assembly& a,const QString& path){
+    validateParameters(a);
+    bool linked=!a.parameters.empty();
     QJsonArray rows;
     check(!a.parts.empty()&&a.parts.size()<=maxParts,"Expected 1 to 96 components.");
     for(const auto& c:a.parts){
@@ -393,14 +436,20 @@ void saveAssembly(const Assembly& a,const QString& path){
             {"angles",vectorValue(c.angles)},{"parent",c.parent},{"mate",c.mate},{"hole",c.hole},
             {"rgb",QString("%1").arg(c.rgb,6,16,QChar('0'))},{"density",c.density}};
         addJointFields(row,c);
+        if(!c.bindings.empty()){row["bindings"]=bindingRows(c);linked=true;}
         if(c.shape.kind==Kind::Step)row["step"]=QString::fromLatin1(c.step.toBase64());
         rows.append(row);
     }
-    auto data=QJsonDocument(QJsonObject{{"schema","zirex.assembly/1"},{"title",cleanName(a.title)},{"parts",rows}}).toJson();
+    // A v1 reader must fail closed instead of silently detaching formulas.
+    QJsonObject doc{{"schema",linked?"zirex.assembly/2":"zirex.assembly/1"},
+                    {"title",cleanName(a.title)},{"parts",rows}};
+    if(linked)doc["parameters"]=parameterRows(a);
+    auto data=QJsonDocument(doc).toJson();
     check(data.size()<=maxFile,"Assembly file exceeds 64 MiB.");
     saveBytes(path,data);
 }
 Build rebuild(const Assembly& a,const Build* previous){
+    validateParameters(a);
     check(!a.parts.empty()&&a.parts.size()<=maxParts,"Expected 1 to 96 components.");
     Build b;
     std::size_t tris=0;
@@ -467,6 +516,7 @@ QJsonObject assemblyStats(const Assembly& a,const Build& b){
             {"lowMm",vectorValue(w.low)},{"highMm",vectorValue(w.high)}};
         row["parentId"]=c.parent+1;row["mate"]=c.mate;row["hole"]=c.hole;
         addJointFields(row,c);
+        if(!c.bindings.empty())row["bindings"]=bindingRows(c);
         if(c.shape.kind==Kind::Loft)row["loft"]=shapeValue(c.shape);
         if(isProfile(c.shape.kind)){
             auto solution=solveSketch(c.shape.points,c.shape.constraints);
@@ -478,7 +528,7 @@ QJsonObject assemblyStats(const Assembly& a,const Build& b){
         }
         parts.append(row);
     }
-    return {{"title",a.title},{"parts",parts},{"solids",g.solids},{"faces",g.faces},{"volumeSumMm3",g.volume},
+    return {{"title",a.title},{"parts",parts},{"parameters",parameterRows(a)},{"solids",g.solids},{"faces",g.faces},{"volumeSumMm3",g.volume},
         {"massG",b.mass},{"sizeMm",vectorValue({g.high.x-g.low.x,g.high.y-g.low.y,g.high.z-g.low.z})}};
 }
 void outputAssembly(const Assembly& a,const Build& b,const QString& path){
@@ -512,8 +562,12 @@ QJsonObject assemblyCli(const QStringList& args){
         return path;
     };
     if(op=="sample"&&args.size()==3){
-        check(QStringList{"drive","flange","bearing","bracket","stage","duct"}.contains(args[1]),"Choose drive, flange, bearing, bracket, stage or duct.");
-        auto a=args[1]=="stage"?stageDemo():args[1]=="duct"?ductDemo():args[1]=="drive"?driveDemo():args[1]=="flange"?flangeDemo():args[1]=="bearing"?bearingDemo():bracketDemo();
+        static const QMap<QString,Assembly(*)()> demos{
+            {"drive",driveDemo},{"flange",flangeDemo},{"bearing",bearingDemo},
+            {"bracket",bracketDemo},{"stage",stageDemo},{"duct",ductDemo},{"parameters",parametersDemo}};
+        auto sample=demos.value(args[1]);
+        check(sample,"Choose a sample from "+demos.keys().join(", ")+".");
+        auto a=sample();
         auto b=rebuild(a);
         outputAssembly(a,b,dest(args[2]));return assemblyStats(a,b);
     }
@@ -523,6 +577,22 @@ QJsonObject assemblyCli(const QStringList& args){
         check(ok&&id>=1&&id<=int(a.parts.size()),"Unknown component number.");return id-1;};
     auto scalar=[](const QString& v){bool ok=false;auto n=v.toDouble(&ok);
         check(ok&&std::isfinite(n),"A finite number is required.");return n;};
+    if(op=="configure"&&args.size()>=5&&args.size()%2==1){
+        const auto path=dest(args.last());
+        check(QFileInfo(path).suffix().toLower()=="zasm","Use .zasm for a revised assembly.");
+        QStringList changed;
+        for(int i=2;i+1<args.size()-1;i+=2){
+            auto it=std::find_if(a.parameters.begin(),a.parameters.end(),[&](const auto& p){return p.name==args[i];});
+            check(it!=a.parameters.end()&&it->expression.isEmpty(),"Choose an independent parameter.");
+            check(!changed.contains(it->name),"Specify each input once.");
+            changed.append(it->name);
+            it->value=scalar(args[i+1]);
+        }
+        updateParameters(a);
+        auto reply=assemblyStats(a,rebuild(a));reply["output"]=path;
+        saveAssembly(a,path);
+        return reply;
+    }
     if(op=="joint"&&args.size()==5){
         auto path=dest(args[4]);
         check(QFileInfo(path).suffix().toLower()=="zasm","Use .zasm for joint positions.");

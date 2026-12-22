@@ -1,4 +1,5 @@
 #include "LiveSession.h"
+#include "adapters/Parameters.h"
 #include "AIWorkspace.h"
 #include <QtWidgets>
 #include <stdexcept>
@@ -116,6 +117,7 @@ QJsonObject LiveSession::state() const {
     if(typing(window))result["ready"]=false;
     result["ok"]=true;result["access"]=mode;result["revision"]=revision;
     result["title"]=current.title;result["parts"]=int(current.parts.size());
+    result["parameters"]=parameterRows(current);
     result["massG"]=model.mass;result["pendingProposal"]=bool(proposal);
     return result;
 }

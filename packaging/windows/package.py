@@ -141,6 +141,8 @@ def main():
         for file in ("Zerix.exe", "zerix-cli.exe", "zerix-agent.exe", "assets/zerix.png",
                      "services/ai/zerix_ai.py", "services/ai/demo.py", "services/ai/README.md", "services/ai/live_demo.py",
                      "schemas/tools-v1.json", "schemas/tools-live-v1.json",
+                     "services/ai/fit_study.py", "docs/parameters.md", "docs/parameters.png", "docs/variants.png",
+                     "examples/parameters.zasm", "examples/parameters-job.json", "examples/parameters.csv",
                      "examples/pattern-seed.zasm", "examples/flange-job.json", "docs/pattern.png", "docs/live.png", "docs/ai.png", "examples/ai-job.json", "examples/support.zasm",
                      "services/blender/studio.py", "services/freecad/part.FCMacro",
                      "examples/drive.zasm", "examples/flange.zasm", "services/blender/assembly.py",

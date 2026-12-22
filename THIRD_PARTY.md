@@ -1,4 +1,4 @@
-# Zerix 0.6.0 Alpha 6 • Software notices
+# Zerix 0.7.0 Alpha 7 • Software notices
 
 Each project retains its own terms. The public source collection grants no blanket license to Zerix or to the other projects. This release adds no general license for the original Zerix code. Review the applicable licenses before incorporating or redistributing any component.
 
