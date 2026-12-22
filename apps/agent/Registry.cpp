@@ -70,10 +70,14 @@ void validate(const Json& schema,const QJsonValue& value,const QString& path){
 }
 
 void Registry::add(QString name,QString description, Json schema,bool writes,Handler fn){
+    add(name,description,schema,writes?Effect::Publish:Effect::Read,std::move(fn));
+}
+void Registry::add(QString name,QString description, Json schema,Effect effect,Handler fn){
+    const bool publishes=effect==Effect::Publish;
     auto fields=schema["properties"].toObject();
     if(!name.startsWith("zerix_")||find(name)||description.isEmpty()||!fn||
-        schema["type"]!="object"||writes!=fields.contains("output")||
-        (writes&&!schema["required"].toArray().contains("output")))
+        schema["type"]!="object"||publishes!=fields.contains("output")||
+        (publishes&&!schema["required"].toArray().contains("output")))
         throw std::logic_error(("Invalid tool registration: "+name).toStdString());
     if(fields.contains("input")){
         Json hash=str("Optional SHA-256 of input. A mismatch rejects the call before CAD processing.");
@@ -81,7 +85,7 @@ void Registry::add(QString name,QString description, Json schema,bool writes,Han
         fields["expectedSha256"]=hash;
         schema["properties"]=fields;
     }
-    tools.push_back({name,description,schema,writes,std::move(fn)});
+    tools.push_back({name,description,schema,effect,std::move(fn)});
 }
 const Tool* Registry::find(const QString& name)const{
     for(auto& tool:tools)if(tool.name==name)return &tool;
@@ -90,9 +94,9 @@ const Tool* Registry::find(const QString& name)const{
 QJsonArray Registry::list(bool readOnly)const{
     QJsonArray rows;
     for(auto& tool:tools){
-        if(readOnly&&tool.writes)continue;
-        Json annotations{{"readOnlyHint",!tool.writes},{"destructiveHint",false},
-                         {"idempotentHint",!tool.writes},{"openWorldHint",false}};
+        if(readOnly&&!tool.readOnly())continue;
+        Json annotations{{"readOnlyHint",tool.readOnly()},{"destructiveHint",tool.effect==Effect::Edit},
+                         {"idempotentHint",tool.readOnly()},{"openWorldHint",false}};
         rows.append(Json{{"name",tool.name},{"description",tool.description},
                          {"inputSchema",tool.schema},{"annotations",annotations}});
     }

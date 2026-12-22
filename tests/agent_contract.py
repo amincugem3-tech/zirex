@@ -38,6 +38,13 @@ class AgentContract(unittest.TestCase):
             self.assertFalse(schema["additionalProperties"])
             self.assertEqual(tool["annotations"]["readOnlyHint"], "output" not in schema["properties"])
             self.assertTrue(set(schema.get("required", [])) <= set(schema["properties"]))
+        live = Zerix(self.folder, agent=AGENT, live="0"*32)
+        live_tools = live.tools()
+        published = json.loads((ROOT / "schemas/tools-live-v1.json").read_bytes())
+        self.assertEqual(live_tools, published["tools"])
+        self.assertEqual([t for t in live_tools if not t["name"].startswith("zerix_live_")], actual)
+        readonly = Zerix(self.folder, agent=AGENT, live="0"*32, read_only=True).tools()
+        self.assertEqual(readonly, [t for t in live_tools if t["annotations"]["readOnlyHint"]])
         kinds = (ROOT / "ports/Mechanics.h").read_text(encoding="utf-8")
         declared = re.search(r"enum class Kind\s*\{([^}]+)", kinds).group(1)
         native = {k.strip() for k in declared.split(",")} - {"Step"}

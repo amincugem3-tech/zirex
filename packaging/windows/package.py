@@ -19,7 +19,7 @@ PROVIDERS = {dll.lower(): package for package, record in LOCK.items()
              for dll in record.get("dlls", [])}
 # DLLs supplied by Windows 11 itself. Fail on any unrecognized external dependency.
 SYSTEM = set("""
-advapi32 authz bcrypt bcryptprimitives comctl32 comdlg32 crypt32 d3d11 d3d12 d3d9
+dnsapi iphlpapi secur32 winhttp advapi32 authz bcrypt bcryptprimitives comctl32 comdlg32 crypt32 d3d11 d3d12 d3d9
 dwmapi dwrite dxgi gdi32 imm32 kernel32 mpr mscms netapi32 ntdll ole32 oleaut32
 rpcrt4 setupapi shcore shell32 shlwapi user32 userenv usp10 uxtheme version winmm
 ws2_32 wsock32 wtsapi32
@@ -139,8 +139,9 @@ def main():
         subprocess.run(["cmake", "--install", HOME / "build", "--strip", "--prefix", stage],
                        check=True)
         for file in ("Zerix.exe", "zerix-cli.exe", "zerix-agent.exe", "assets/zerix.png",
-                     "services/ai/zerix_ai.py", "services/ai/demo.py", "services/ai/README.md",
-                     "schemas/tools-v1.json", "docs/ai.png", "examples/ai-job.json", "examples/support.zasm",
+                     "services/ai/zerix_ai.py", "services/ai/demo.py", "services/ai/README.md", "services/ai/live_demo.py",
+                     "schemas/tools-v1.json", "schemas/tools-live-v1.json",
+                     "examples/pattern-seed.zasm", "examples/flange-job.json", "docs/pattern.png", "docs/live.png", "docs/ai.png", "examples/ai-job.json", "examples/support.zasm",
                      "services/blender/studio.py", "services/freecad/part.FCMacro",
                      "examples/drive.zasm", "examples/flange.zasm", "services/blender/assembly.py",
                      "examples/stage.zasm", "examples/duct.zasm", "examples/bracket.zasm",

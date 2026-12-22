@@ -1,0 +1,12 @@
+{
+  "steps": [
+    {"name":"zerix_pattern","arguments":{
+      "input":"pattern-seed.zasm","output":"coupling.zasm","mode":"circular",
+      "id":4,"columns":6,"children":true,"cx":0,"cy":0
+    }},
+    {"name":"zerix_scan","arguments":{"input":"coupling.zasm"}},
+    {"name":"zerix_mass","arguments":{"input":"coupling.zasm"}},
+    {"name":"zerix_convert","arguments":{"input":"coupling.zasm","output":"coupling.step"}},
+    {"name":"zerix_viewport","arguments":{"input":"coupling.zasm","output":"coupling.png"}}
+  ]
+}

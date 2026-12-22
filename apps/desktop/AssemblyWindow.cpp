@@ -1,5 +1,7 @@
 #include "AssemblyWindow.h"
 #include "AIWorkspace.h"
+#include "LiveSession.h"
+#include "PatternDialog.h"
 #include "Viewport.h"
 #include "SketchPad.h"
 #include "ScanReport.h"
@@ -32,6 +34,8 @@ struct Record {Assembly data;int selection;quint64 id;};
 class Studio final : public QMainWindow {
     Assembly data;
     Build model;
+    LiveSession live{this,data,model};
+    QAction *wire=nullptr,*dimensions=nullptr;
     QString file;
     int selected=0;
     Component draft;
@@ -108,6 +112,10 @@ class Studio final : public QMainWindow {
             if(proposal)replace(std::move(*proposal));
         },true);
         workspace->setIconText("AI");
+        tool(ai,"Live session…","axes","Ctrl+Shift+L",[this]{
+            if(ready())live.configure();
+        });
+        tool(ai,"Stop sharing","out","",[this]{live.stop();});
         workspace->setToolTip("Connect an MCP client and review new assemblies   /   Ctrl+Shift+A");
         tool(f,"Save as…","save","Ctrl+Shift+S",[this]{save(true);});
         tool(f,"Rename assembly…","draw","",[this]{
@@ -128,6 +136,12 @@ class Studio final : public QMainWindow {
         toolbar->addSeparator();
         undoAction=tool(e,"Undo","undo","Ctrl+Z",[this]{history(false);},true);
         redoAction=tool(e,"Redo","redo","Ctrl+Y",[this]{history(true);},true);
+        tool(add,"Pattern…","new","Ctrl+Shift+P",[this]{
+            if(!ready())return;
+            auto next=patternDialog(this,data,model,selected);
+            if(next)change(std::move(*next),int(data.parts.size()),true);
+        });
+        add->addSeparator();
         tool(e,"Duplicate","new","Ctrl+D",[this]{duplicate();});
         tool(e,"Remove component","out","Ctrl+Delete",[this]{removePart();});
         toolbar->addSeparator();
@@ -145,9 +159,9 @@ class Studio final : public QMainWindow {
         tool(v,"Fit","fit","F",[this]{view->fitAll();},true);
         for(QString name:{"Iso","Front","Right","Top","Back","Bottom","Left"})
             tool(v,name,"cube","",[this,name]{view->orient(name);});
-        toggle(v,"Wire","wire",[this](bool b){view->setWireframe(b);});
+        wire=toggle(v,"Wire","wire",[this](bool b){view->setWireframe(b);});
         toggle(v,"Grid","grid",[this](bool b){view->setGrid(b);},false)->setChecked(true);
-        toggle(v,"Dimensions","dim",[this](bool b){view->setDimensions(b);},false);
+        dimensions=toggle(v,"Dimensions","dim",[this](bool b){view->setDimensions(b);},false);
         toggle(v,"Perspective","cube",[this](bool b){view->setPerspective(b);},false);
         isolate=toggle(v,"Isolate","cyl",[this](bool){showModel(model,data,true);});
         toolbar->addSeparator();
@@ -177,7 +191,7 @@ class Studio final : public QMainWindow {
             if(!QFileInfo::exists(guide)||!QDesktopServices::openUrl(QUrl::fromLocalFile(guide)))
                 throw std::runtime_error("Open START.html in your extracted Zerix folder.");
         });
-        tool(help,"Assembly basics","measure","F1",[this]{QMessageBox::information(this,"Zerix 0.5   /   زریکس",
+        tool(help,"Assembly basics","measure","F1",[this]{QMessageBox::information(this,"Zerix 0.6   /   زریکس",
             "Insert a part or a custom XY sketch. Pick a component to edit it.\n"
             "Use Move to set a position or follow an earlier component.\n"
             "Preview before applying. Ctrl+S saves the assembly as .zasm.\n\n"
@@ -493,7 +507,7 @@ class Studio final : public QMainWindow {
         auto result=rebuild(next,&model);
         if(undoStack.size()>=48)undoStack.erase(undoStack.begin());
         undoStack.push_back({std::move(data),selected,id});redoStack.clear();
-        model=std::move(result);data=std::move(next);id=++serial;selected=item;
+        model=std::move(result);data=std::move(next);id=++serial;selected=item;live.changed();
         refresh(fit);
     }
     void history(bool redo){
@@ -503,7 +517,7 @@ class Studio final : public QMainWindow {
         auto b=rebuild(from.back().data,&model);
         to.push_back({std::move(data),selected,id});
         auto next=std::move(from.back());from.pop_back();
-        data=std::move(next.data);selected=next.selection;id=next.id;model=std::move(b);refresh(true);
+        data=std::move(next.data);selected=next.selection;id=next.id;model=std::move(b);live.changed();refresh(true);
     }
     void editProfile(){
         stopMotion();
@@ -764,7 +778,7 @@ class Studio final : public QMainWindow {
     }
     void replace(Assembly a,QString path={},int selection=0){
         if(!mayLeave())return;
-        auto b=rebuild(a,&model);model=std::move(b);data=std::move(a);
+        auto b=rebuild(a,&model);live.stop();model=std::move(b);data=std::move(a);
         undoStack.clear();redoStack.clear();selected=selection;id=checkpoint=++serial;file=path;
         resetCameraModes();tabs->setCurrentIndex(0);refresh(true);view->orient("Iso");
     }
@@ -856,25 +870,80 @@ class Studio final : public QMainWindow {
             throw std::runtime_error("Blender export failed. "+process.readAll().right(500).toStdString());
         message("Saved "+out);
     }
+    void bindLive(){
+        live.ready=[this]{return !busy&&!pending&&!loading&&!motion.isActive();};
+        live.status=[this]{
+            const auto& c=data.parts.at(selected);
+            QJsonObject part{{"name",c.name},{"kind",kinds()[int(c.shape.kind)]},{"parentId",c.parent+1}};
+            if(c.mate==4||c.mate==5){
+                part["joint"]=c.mate==4?"Hinge":"Slider";
+                part["travel"]=c.travel;part["minimum"]=c.lower;part["maximum"]=c.upper;
+            }
+            return QJsonObject{{"selectedId",selected+1},{"selected",part},{"unsaved",id!=checkpoint},
+                    {"pendingEdit",pending},{"motion",motion.isActive()},{"ready",live.ready()},
+                    {"canUndo",!undoStack.empty()},{"canRedo",!redoStack.empty()},
+                    {"isolate",isolate->isChecked()},{"wire",wire->isChecked()},
+                    {"dimensions",dimensions->isChecked()},{"explode",explode->value()}};
+        };
+        live.capture=[this]{
+            auto image=view->grab().toImage();
+            if(image.width()>1920||image.height()>1440)
+                image=image.scaled(1920,1440,Qt::KeepAspectRatio,Qt::SmoothTransformation);
+            QBuffer bytes;
+            if(!bytes.open(QIODevice::WriteOnly)||!image.save(&bytes,"PNG")||bytes.size()>8*1024*1024)
+                throw std::runtime_error("Cannot encode this viewport. Try a smaller window.");
+            return QJsonObject{{"mimeType","image/png"},{"data",QString::fromLatin1(bytes.data().toBase64())},
+                               {"width",image.width()},{"height",image.height()},{"selectedId",selected+1}};
+        };
+        live.display=[this](const QJsonObject& a){
+            int index=a["id"].toInt(selected+1)-1;
+            int space=a["explode"].toInt(explode->value());
+            auto angle=a["camera"].toString();
+            if(index<0||index>=int(data.parts.size())||space<0||space>60||
+               (!angle.isEmpty()&&!QStringList{"Iso","Front","Right","Top","Back","Bottom","Left"}.contains(angle)))
+                throw std::runtime_error("Invalid selection, camera or explosion distance.");
+            select(index);
+            if(a.contains("isolate"))isolate->setChecked(a["isolate"].toBool());
+            if(a.contains("dimensions"))dimensions->setChecked(a["dimensions"].toBool());
+            if(a.contains("wire"))wire->setChecked(a["wire"].toBool());
+            explode->setValue(space);
+            if(!angle.isEmpty())view->orient(angle);
+            if(a["fit"].toBool())view->fitAll();
+        };
+        live.apply=[this](Assembly next){
+            change(std::move(next),selected,true);
+            resetCameraModes();showModel(model,data,true);
+        };
+        live.history=[this](bool redo){
+            if((redo?redoStack:undoStack).empty())throw std::runtime_error("No history entry is available.");
+            history(redo);
+        };
+    }
 public:
+    QString startTest(const QString& folder,const QString& mode){
+        replace(stageDemo(),{},5);tabs->setCurrentIndex(1);
+        return live.start(folder,mode);
+    }
     explicit Studio(const QString& path){
         setWindowIcon(QIcon(QCoreApplication::applicationDirPath()+"/assets/zerix.png"));
         resize(1440,880);setMinimumSize(900,620);
         commands();
         auto host=new QWidget;setCentralWidget(host);auto l=column(host,0);l->setSpacing(0);
+        l->addWidget(live.banner());
         auto split=new QSplitter;split->setChildrenCollapsible(false);split->setHandleWidth(1);
         split->addWidget(explorer());split->addWidget(scene());split->addWidget(properties());
         split->setStretchFactor(0,0);split->setStretchFactor(1,1);split->setStretchFactor(2,0);
         split->setSizes({235,906,297});l->addWidget(split,1);
         status->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
-        auto footer=row();footer->setSpacing(0);footer->addWidget(status,1);footer->addWidget(text("ASSEMBLY    /    mm    /    0.5","status"));
+        auto footer=row();footer->setSpacing(0);footer->addWidget(status,1);footer->addWidget(text("ASSEMBLY    /    mm    /    0.6","status"));
         l->addLayout(footer);
         connect(&motion,&QTimer::timeout,this,[this]{try{advance();}catch(const std::exception& e){stopMotion();note(e.what(),true);}});
+        bindLive();
         if(path.isEmpty())replace(driveDemo(),{},2);else replace(loadAssembly(path),path);
         QTimer::singleShot(0,this,[this]{view->fitAll();});
     }
     void closeEvent(QCloseEvent* ev)override{
-        try{if(mayLeave())ev->accept();else ev->ignore();}
+        try{if(mayLeave()){live.stop();ev->accept();}else ev->ignore();}
         catch(const std::exception& e){note(e.what(),true);ev->ignore();}
     }
     void test(){
@@ -930,11 +999,34 @@ public:
         draft.shape.shiftX+=7;draft.shape.height+=4;changeField();preview();apply();
         ensure(std::abs(model.poses[2].origin.x-outlet.x-7)<1.e-5);
         ensure(std::abs(model.poses[2].origin.z-outlet.z-4)<1.e-5);
+        history(false);ensure(id==checkpoint);
         testAIWorkspace();
+        testPatternDialog();
+        replace(stageDemo(),{},5);live.selfTest(dir.path());
         testSketchPad();
     }
 };
 }
 QMainWindow* assemblyWindow(const QString& path){return new Studio(path);}
+int liveFixture(const QString& folder,const QString& mode,const QString& picture){
+    Studio w({});
+    auto session=w.startTest(folder,mode);
+    w.show();qApp->processEvents();
+    if(!picture.isEmpty())return w.grab().save(picture)?0:1;
+    auto dir=QDir(folder);
+    QFile ready(dir.filePath("live-test.id"));
+    if(!ready.open(QFile::WriteOnly|QFile::NewOnly))return 2;
+    ready.setPermissions(QFileDevice::ReadOwner|QFileDevice::WriteOwner);
+    if(ready.write(session.toLatin1())!=32||!ready.flush())return 2;
+    ready.close();
+    QTimer end;
+    QObject::connect(&end,&QTimer::timeout,&w,[&]{
+        if(dir.exists("live-test.stop"))qApp->exit(0);
+    });
+    end.start(100);
+    QTimer::singleShot(180000,&w,[]{qApp->exit(3);});
+    int result=qApp->exec();
+    ready.remove();return result;
+}
 void testAssemblyWindow(){Studio w({});w.show();qApp->processEvents();w.test();}
 }

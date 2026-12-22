@@ -1,0 +1,252 @@
+"""Drive the real assembly editor through the official MCP Python client.
+
+Run python tests/live_mcp.py /path/to/Zerix /path/to/zerix-agent.
+Use binaries from the same installation. No display, API key or model is needed.
+"""
+import argparse
+import asyncio
+import base64
+from contextlib import asynccontextmanager
+from datetime import timedelta
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import struct
+import subprocess
+import tempfile
+import time
+import unittest
+
+from mcp import ClientSession, McpError, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+
+class LiveMCP(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory(prefix="Zerix live ")
+        self.addCleanup(temp.cleanup)
+        self.folder = Path(temp.name).resolve() / "میز خطی"
+        self.folder.mkdir()
+
+    @asynccontextmanager
+    async def editor(self, mode):
+        marker = self.folder / "live-test.id"
+        stop = self.folder / "live-test.stop"
+        self.assertFalse(marker.exists() or stop.exists())
+        with tempfile.TemporaryFile() as log:
+            process = subprocess.Popen(
+                [str(EDITOR), "--test-live", str(self.folder), mode],
+                env={**os.environ, "QT_QPA_PLATFORM": "offscreen"},
+                stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
+            try:
+                deadline = time.monotonic() + 60
+                while process.poll() is None and time.monotonic() < deadline:
+                    if marker.is_file():
+                        token = marker.read_text(encoding="ascii").strip()
+                        if re.fullmatch("[0-9a-f]{32}", token):
+                            break
+                    await asyncio.sleep(.05)
+                else:
+                    log.seek(0)
+                    self.fail(f"Desktop startup failed ({process.poll()}): "
+                              + log.read()[-2048:].decode(errors="replace"))
+                yield token
+                self.assertIsNone(process.poll(), "Desktop exited before shutdown")
+            finally:
+                if process.poll() is None:
+                    stop.touch()
+                    try:
+                        await asyncio.to_thread(process.wait, timeout=15)
+                    except subprocess.TimeoutExpired:
+                        process.kill()
+                        process.wait()
+                        raise
+            self.assertEqual(process.returncode, 0)
+
+    @asynccontextmanager
+    async def connect(self, token=None, *, read_only=False, folder=None):
+        args = ["--workspace", str(folder or self.folder)]
+        if token:
+            args.extend(["--live", token])
+        if read_only:
+            args.append("--read-only")
+        server = StdioServerParameters(command=str(AGENT), args=args)
+        async with stdio_client(server) as (reader, writer):
+            async with ClientSession(reader, writer, read_timeout_seconds=timedelta(seconds=60)) as client:
+                hello = await client.initialize()
+                tools = (await client.list_tools()).tools
+                names = {t.name for t in tools}
+                self.assertEqual(len(tools), len(names))
+                reads = {"zerix_live_state", "zerix_live_image"}
+                writes = {"zerix_live_" + s for s in ("snapshot", "view", "propose", "history")}
+                live = {n for n in names if n.startswith("zerix_live_")}
+                expected = (reads if read_only else reads | writes) if token else set()
+                self.assertEqual(live, expected)
+                self.assertEqual(len(names - live), 14 if read_only else 31)
+                for tool in tools:
+                    if tool.name.startswith("zerix_live_"):
+                        self.assertEqual(tool.annotations.readOnlyHint, tool.name in reads)
+                if token:
+                    self.assertFalse(token in str(hello) or token in str(tools),
+                                     "Session ID leaked into model-visible metadata")
+                yield client
+
+    async def call(self, client, tool, *, error=False, **arguments):
+        result = await client.call_tool("zerix_" + tool, arguments)
+        self.assertEqual(result.isError, error, (tool, result.content[0].text[:300]))
+        data = json.loads(result.content[0].text)
+        self.assertEqual(data, result.structuredContent)
+        self.assertIs(data["ok"], not error)
+        if error:
+            self.assertTrue(data["error"])
+        return data
+
+    async def image(self, client):
+        result = await client.call_tool("zerix_live_image", {})
+        self.assertFalse(result.isError, result.structuredContent)
+        self.assertNotIn("data", result.structuredContent)
+        self.assertEqual([item.type for item in result.content], ["text", "image"])
+        image = result.content[1]
+        self.assertEqual(image.mimeType, "image/png")
+        png = base64.b64decode(image.data, validate=True)
+        self.assertTrue(png.startswith(b"\x89PNG\r\n\x1a\n"))
+        self.assertGreater(min(struct.unpack(">II", png[16:24])), 32)
+        self.assertEqual(png[-8:-4], b"IEND")
+        return png
+
+    async def snapshot(self, client, revision, name, travel):
+        saved = await self.call(client, "live_snapshot", revision=revision, output=name)
+        self.assertNotIn("assembly", saved, "A snapshot should return file metadata, not raw CAD")
+        content = (self.folder / name).read_bytes()
+        self.assertEqual(saved["sha256"], hashlib.sha256(content).hexdigest())
+        assembly = json.loads(content)
+        self.assertEqual(len(assembly["parts"]), 15)
+        self.assertAlmostEqual(assembly["parts"][5]["travel"], travel)
+        return saved["sha256"]
+
+    async def test_offline_pattern(self):
+        async with self.connect() as client:
+            with self.assertRaises(McpError):
+                await client.call_tool("zerix_live_state", {})
+            await self.call(client, "sample", name="stage", output="stage.zasm")
+            source = (self.folder / "stage.zasm").read_bytes()
+            grid = await self.call(client, "pattern", input="stage.zasm", id=4, mode="grid",
+                                   output="rows.zasm", columns=2, rows=2, dx=40, dy=100)
+            self.assertEqual(grid["newRootIds"], [16, 19, 22])
+            self.assertEqual(grid["parts"], 24)
+            parts = (await self.call(client, "inspect", input="rows.zasm"))["parts"]
+            for root in grid["newRootIds"]:
+                self.assertEqual([p["parentId"] for p in parts[root:root+2]], [root, root])
+            ring = await self.call(client, "pattern", input="stage.zasm", id=4, mode="circular",
+                                   output="ring.zasm", children=False, columns=4)
+            self.assertEqual(ring["added"], 3)
+            parts = (await self.call(client, "inspect", input="ring.zasm"))["parts"]
+            self.assertAlmostEqual(parts[15]["originMm"][0], 0)
+            self.assertAlmostEqual(parts[15]["originMm"][1], -81)
+            await self.call(client, "pattern", input="stage.zasm", id=1, mode="grid",
+                            output="overflow.zasm", columns=7, error=True)
+            self.assertFalse((self.folder / "overflow.zasm").exists())
+            self.assertEqual((self.folder / "stage.zasm").read_bytes(), source)
+
+    async def test_access_and_lifetime(self):
+        async with self.editor("read") as token:
+            async with self.connect(token, read_only=True) as client:
+                state = await self.call(client, "live_state")
+                self.assertEqual((state["access"], state["selectedId"], state["parts"]), ("read", 6, 15))
+                await self.image(client)
+                rev = state["revision"]
+                with self.assertRaises(McpError):
+                    await client.call_tool("zerix_live_view", {"revision": rev, "id": 8})
+            # Dropping the CLI read-only flag cannot upgrade the desktop's permissions.
+            async with self.connect(token) as client:
+                await self.call(client, "live_view", revision=rev, id=8, error=True)
+                await self.call(client, "live_snapshot", revision=rev, output="blocked.zasm", error=True)
+                self.assertFalse((self.folder / "blocked.zasm").exists())
+                self.assertEqual((await self.call(client, "live_state"))["selectedId"], 6)
+            async with self.connect(token, folder=self.folder.parent) as client:
+                await self.call(client, "live_state", error=True)
+            wrong = ("1" if token[0] == "0" else "0") + token[1:]
+            async with self.connect(wrong) as client:
+                await self.call(client, "live_state", error=True)
+        async with self.connect(token) as client:
+            await self.call(client, "live_state", error=True)
+
+    async def test_review_and_viewport(self):
+        async with self.editor("review") as token, self.connect(token) as client:
+            before = await self.image(client)
+            state = await self.call(client, "live_state")
+            self.assertEqual(state["access"], "review")
+            view = await self.call(client, "live_view", revision=state["revision"],
+                                   id=8, camera="Top", isolate=True, dimensions=True, fit=True)
+            self.assertEqual(view["selectedId"], 8)
+            self.assertNotEqual(before, await self.image(client))
+            rev = view["revision"]
+            await self.call(client, "live_view", revision=rev, id=16, error=True)
+            self.assertEqual((await self.call(client, "live_state"))["selectedId"], 8)
+            await self.snapshot(client, rev, "میز.zasm", 28)
+            await self.call(client, "joint", input="میز.zasm", id=6, value=90, output="review.zasm")
+            await self.call(client, "live_propose", revision=rev, input="review.zasm",
+                            apply=True, error=True)
+            self.assertFalse((await self.call(client, "live_state"))["pendingProposal"])
+            pending = await self.call(client, "live_propose", revision=rev, input="review.zasm")
+            self.assertTrue(pending["pendingProposal"])
+            current = await self.call(client, "live_state")
+            self.assertTrue(current["pendingProposal"])
+            self.assertFalse(current["canUndo"])
+            await self.snapshot(client, current["revision"], "unchanged.zasm", 28)
+
+    async def test_edit_and_history(self):
+        async with self.editor("edit") as token, self.connect(token) as client:
+            state = await self.call(client, "live_state")
+            self.assertEqual(state["access"], "edit")
+            rev = state["revision"]
+            self.assertIsInstance(rev, str)
+            self.assertTrue(rev)
+            initial = await self.snapshot(client, rev, "base.zasm", 28)
+            for name in ("base.zasm", "../outside.zasm", "wrong.step"):
+                await self.call(client, "live_snapshot", revision=rev, output=name, error=True)
+            self.assertFalse((self.folder.parent / "outside.zasm").exists())
+            self.assertFalse((self.folder / "wrong.step").exists())
+            move = await self.call(client, "joint", input="base.zasm", expectedSha256=initial,
+                                   id=6, value=90, output="extended.zasm")
+            pair = await self.call(client, "pair", input="extended.zasm", a=6, b=5)
+            self.assertAlmostEqual(pair["gapMm"], 10, places=4)
+            (self.folder / "broken.zasm").write_text("{}", encoding="ascii")
+            await self.call(client, "live_propose", revision=rev, input="broken.zasm",
+                            apply=True, error=True)
+            await self.call(client, "live_propose", revision=rev, input="extended.zasm",
+                            expectedSha256=initial, apply=True, error=True)
+            self.assertFalse((await self.call(client, "live_state"))["canUndo"])
+            applied = await self.call(client, "live_propose", revision=rev, input="extended.zasm",
+                                      expectedSha256=move["sha256"], apply=True)
+            self.assertTrue(applied["canUndo"])
+            self.assertFalse(applied["pendingProposal"])
+            self.assertNotEqual(applied["revision"], rev)
+            # A second host must see this edit and cannot commit from the old revision.
+            async with self.connect(token) as peer:
+                self.assertEqual((await self.call(peer, "live_state"))["revision"], applied["revision"])
+                await self.call(peer, "live_history", revision=rev, action="undo", error=True)
+                await self.call(peer, "live_propose", revision=rev, input="base.zasm", apply=True, error=True)
+                await self.call(peer, "live_snapshot", revision=rev, output="stale.zasm", error=True)
+            self.assertFalse((self.folder / "stale.zasm").exists())
+            await self.snapshot(client, applied["revision"], "applied.zasm", 90)
+            back = await self.call(client, "live_history", revision=applied["revision"], action="undo")
+            self.assertTrue(back["canRedo"])
+            self.assertFalse(back["canUndo"])
+            await self.snapshot(client, back["revision"], "undo.zasm", 28)
+            again = await self.call(client, "live_history", revision=back["revision"], action="redo")
+            self.assertFalse(again["canRedo"])
+            await self.snapshot(client, again["revision"], "redo.zasm", 90)
+            self.assertEqual(hashlib.sha256((self.folder / "base.zasm").read_bytes()).hexdigest(), initial)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("editor", type=Path)
+    parser.add_argument("agent", type=Path)
+    options = parser.parse_args()
+    EDITOR = options.editor.resolve(strict=True)
+    AGENT = options.agent.resolve(strict=True)
+    unittest.main(argv=[__file__], verbosity=2)

@@ -43,12 +43,14 @@ class Zerix:
 
     Supply only a tool name and its arguments from a model. Each call runs
     through the same native validator, CAD kernel and output policy as MCP.
+    For a live assembly, pass the desktop session ID as live= in the host.
+    Keep the ID and the agent's command line private.
     """
 
     FORMATS = ("native", "responses", "chat", "anthropic", "gemini")
 
     def __init__(self, workspace, *, agent=None, blender=None, freecad=None,
-                 read_only=False, only=None, timeout=360):
+                 live=None, read_only=False, only=None, timeout=360):
         if agent is None:
             agent = Path(__file__).resolve().parents[2] / (
                 "zerix-agent.exe" if os.name == "nt" else "zerix-agent")
@@ -61,6 +63,11 @@ class Zerix:
         for option, path in (("--blender", blender), ("--freecad", freecad)):
             if path is not None:
                 command.extend([option, str(Path(path).resolve(strict=True))])
+        if live is not None:
+            if not isinstance(live, str) or not re.fullmatch(r"[a-f0-9]{32}", live):
+                raise ValueError("Copy the session ID from Zerix's Live session window.")
+            command.extend(["--live", live])
+        self._live = live
         if read_only:
             command.append("--read-only")
         self._command = tuple(command)
@@ -87,11 +94,17 @@ class Zerix:
         try:
             proc = subprocess.run([*self._command, *args], input=data, capture_output=True,
                                   timeout=self._timeout, shell=False)
-        except subprocess.TimeoutExpired as exc:
-            raise ZerixError("Timeout. Check the workspace before retrying.") from exc
+        except subprocess.TimeoutExpired:
+            # TimeoutExpired includes the full command line in its message.
+            check = "workspace and live state" if self._live else "workspace"
+            raise ZerixError(f"Timeout. Check the {check} before retrying.") from None
         except OSError as exc:
             raise ZerixError("Could not start the configured Zerix agent.") from exc
         reply = _object(proc.stdout)
+        # A local project field or diagnostic could contain the ID. Do not
+        # forward that result to a provider, including through dispatch errors.
+        if self._live and self._live in _encode(reply):
+            raise ZerixError("The reply contains the private live session ID.")
         if proc.returncode or reply.get("ok") is not True:
             reason = reply.get("error")
             raise ZerixError(reason if isinstance(reason, str) else "Agent reported failure.")

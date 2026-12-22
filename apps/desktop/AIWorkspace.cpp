@@ -23,8 +23,9 @@ QString agentPath() {
         ;
 }
 
-QString configuration(const QString& exe,const QString& folder,const QString& blender,const QString& freecad,bool readOnly) {
+QString configuration(const QString& exe,const QString& folder,const QString& blender,const QString& freecad,bool readOnly,const QString& live={}) {
     QJsonArray args{"--workspace",QDir::toNativeSeparators(folder)};
+    if(!live.isEmpty()){args.append("--live");args.append(live);}
     if(readOnly)args.append("--read-only");
     if(!blender.isEmpty()){
         args.append("--blender");
@@ -77,7 +78,7 @@ QString writeSnapshot(const QString& dir,const Assembly& design) {
 }
 
 bool compare(QWidget* parent,const Assembly& current,const Build& before,
-             const Assembly& proposed,const QString& name,const QString& picture={}) {
+             const Assembly& proposed,const QString& name,const QString& picture={},bool inPlace=false) {
     const auto after=rebuild(proposed,&before);
     QDialog panel(parent);
     panel.setWindowTitle("Review assembly   /   Zerix");
@@ -138,9 +139,9 @@ bool compare(QWidget* parent,const Assembly& current,const Build& before,
     if(rows->topLevelItemCount())layout->addWidget(rows);
     else {delete rows;layout->addWidget(label("No component differences found.","note"));}
     auto footer=new QHBoxLayout;
-    auto hint=label("Open a separate copy. Save it under a new name to keep your edits.","muted");
+    auto hint=label(inPlace?"Apply the reviewed assembly as one undoable edit. Your saved file will not change.":"Open a separate copy. Save it under a new name to keep your edits.","muted");
     hint->setWordWrap(true);footer->addWidget(hint,1);
-    auto back=new QPushButton("Back"),open=new QPushButton("Open as copy");
+    auto back=new QPushButton("Back"),open=new QPushButton(inPlace?"Apply proposal":"Open as copy");
     open->setObjectName("primary");open->setAutoDefault(false);back->setDefault(true);
     footer->addWidget(back);footer->addWidget(open);layout->addLayout(footer);
     QObject::connect(back,&QPushButton::clicked,&panel,&QDialog::reject);
@@ -339,7 +340,7 @@ public:
         });
         connect(review,&QPushButton::clicked,this,[this]{inspect();});
         connect(close,&QPushButton::clicked,this,&QDialog::reject);
-        notice("New assemblies appear here automatically. Review a file before opening it.");
+        notice("For a live connection, close this dialog and press Ctrl+Shift+L.");
     }
     void restore() {
         QSettings settings;
@@ -365,6 +366,18 @@ std::optional<Assembly> aiWorkspace(QWidget* parent,const Assembly& current,cons
     panel.restore();
     panel.exec();
     return std::move(panel.approved);
+}
+
+QString liveConfiguration(const QString& folder,const QString& key,bool readOnly) {
+    QSettings settings;
+    auto installed=[&](QString name){
+        auto path=settings.value(name).toString();
+        return QFileInfo(path).isExecutable()&&QFileInfo(path).isFile()?path:QString{};
+    };
+    return configuration(agentPath(),folder,installed("ai/blender"),installed("ai/freecad"),readOnly,key);
+}
+bool reviewLiveAssembly(QWidget* parent,const Assembly& current,const Build& before,const Assembly& proposal) {
+    return compare(parent,current,before,proposal,"Live proposal",{},true);
 }
 
 void testAIWorkspace(const QString& picture) {

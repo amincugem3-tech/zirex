@@ -4,13 +4,25 @@
 <style>
 *{box-sizing:border-box}body{margin:0;font:17px/2 Tahoma,"Segoe UI",sans-serif;background:#f2f6fa;color:#192f43}main{max-width:980px;margin:auto;background:white;padding:clamp(18px,5vw,54px)}header{display:flex;align-items:center;gap:15px;border-bottom:1px solid #dfe7ed;padding-bottom:20px}header img{width:50px}header b{margin-right:auto;letter-spacing:3px;color:#427492}h1,h2{line-height:1.55;margin:.8em 0 .45em}h2{font-size:21px;color:#146580}p{margin:.5em 0}figure{margin:26px 0}figure img{width:100%;border-radius:8px}kbd,bdi{direction:ltr;unicode-bidi:isolate}kbd{font:600 .94em "Segoe UI",sans-serif;background:#e6f3f8;color:#175369;padding:3px 6px;border-radius:4px}li{margin:8px 0}a{color:#00658b}footer{margin-top:24px;padding-top:16px;border-top:1px solid #dfe7ed;font-size:14px;color:#53697a}
 </style>
-<main><header><img src="assets/zerix.png" alt=""><strong>راهنمای فارسی زریکس</strong><b>ZERIX 0.5</b></header>
+<main><header><img src="assets/zerix.png" alt=""><strong>راهنمای فارسی زریکس</strong><b>ZERIX 0.6</b></header>
 <h1>یک مجموعهٔ مکانیکی را امتحان کنید</h1>
 <p>در همین پوشه روی <kbd>Zerix.exe</kbd> دوبار کلیک کنید. زریکس با یک محرک شامل ۱۵ قطعه باز می‌شود. طراحی و بررسی قطعات به اینترنت و نصب برنامهٔ دیگری نیاز ندارد.</p>
 <figure><img src="docs/zerix.png" alt="چرخ‌دنده‌ها و پنل‌های زریکس"></figure>
-<nav><a href="#ai">اتصال هوش مصنوعی</a> · <a href="#stage">حرکت و برخورد</a> · <a href="#mass">مرکز جرم</a> · <a href="#duct">ساخت مجرا</a> · <a href="#drive">چرخ‌دنده‌ها</a> · <a href="#sketch">رسم مقطع</a> · <a href="#export">ذخیره و خروجی</a></nav>
+<nav><a href="#ai">اتصال هوش مصنوعی</a> · <a href="#pattern">تکثیر قطعات</a> · <a href="#stage">حرکت و برخورد</a> · <a href="#mass">مرکز جرم</a> · <a href="#duct">ساخت مجرا</a> · <a href="#drive">چرخ‌دنده‌ها</a> · <a href="#sketch">رسم مقطع</a> · <a href="#export">ذخیره و خروجی</a></nav>
 <h2 id="ai">یک دستیار هوش مصنوعی را وصل کنید</h2>
 <p>به برنامهٔ میزبانی نیاز دارید که اجرای سرور محلی <bdi>MCP</bdi> از طریق <bdi>stdio</bdi> را پشتیبانی کند. خود زریکس به شبکه، پایتون یا کلید API نیاز ندارد. میزبان می‌تواند داده‌های پروژه و تصویر را به سرویس مدل بفرستد. یک پوشهٔ جداگانه با فایل‌هایی که قصد اشتراکشان را دارید انتخاب کنید.</p>
+<h3>اشتراک زندهٔ مونتاژ باز</h3>
+<ol>
+<li>از <kbd>File → Linear stage</kbd> میز خطی را باز کنید. <kbd>Ctrl + Shift + L</kbd> را بزنید و با <kbd>Choose folder…</kbd> یک پوشهٔ خالی مخصوص پروژه انتخاب کنید.</li>
+<li>برای شروع، <kbd>Review proposals</kbd> را نگه دارید. <kbd>Start session</kbd> و سپس <kbd>Copy MCP config</kbd> را بزنید. با <kbd>Close</kbd> به طراحی برگردید. تا زمانی که کادر گفت‌وگو باز است فرمان‌های زنده متوقف می‌شوند.</li>
+<li>ورودی <bdi>zerix</bdi> را به <bdi>mcpServers</bdi> میزبان محلی اضافه کنید و اتصال را از نو اجرا کنید. شناسهٔ خصوصی جلسه را برای مدل نفرستید.</li>
+<li>از دستیار بخواهید نمای فعلی را بگیرد، روی کپی مونتاژ کشویی ۶ را به ۹۰ میلی‌متر برساند، فاصله تا مانع ۵ را اندازه بگیرد و نتیجه را برای بازبینی بفرستد. در نمونهٔ اصلی فاصله باید ۱۰ میلی‌متر باشد.</li>
+<li>در نوار سبز <kbd>Review…</kbd> را بزنید. با <kbd>Apply proposal</kbd> تغییر را وارد تاریخچه کنید یا با <kbd>Dismiss</kbd> پیشنهاد را کنار بگذارید. تغییر را با <kbd>Ctrl + Z</kbd> برگردانید. برای نگه داشتن آن <kbd>Save as…</kbd> را بزنید.</li>
+</ol>
+<figure><img src="docs/live.png" alt="نوار جلسهٔ زندهٔ زریکس بالای صفحهٔ طراحی"></figure>
+<p>در حالت <kbd>Read only</kbd> پیکربندی تولیدشده ۱۶ ابزار خواندنی دارد. در <kbd>Direct editing</kbd> دستیار می‌تواند مدل فعلی را تغییر دهد یا تاریخچهٔ مونتاژ را به عقب و جلو ببرد. اشتراک زنده به تغییرات ثبت‌شده با <kbd>Apply</kbd> که هنوز روی دیسک ذخیره نشده‌اند هم دسترسی می‌دهد.</p>
+<p>برای پایان جلسه <kbd>Stop sharing</kbd> را بزنید. باز کردن یک مونتاژ جدید ارتباط قبلی را می‌بندد. برای قطع دسترسی به فایل‌ها، اتصال زریکس را در میزبان هم ببندید. در هر جلسه شناسهٔ جدید و تنظیمات تازه دریافت می‌کنید. <a href="https://github.com/amincugem3-tech/zirex/blob/v0.6.0-alpha.6/docs/live.md">راهنمای جلسهٔ زنده</a> · <a href="schemas/tools-live-v1.json">۳۷ ابزار زنده و فایل</a></p>
+<h3>اتصال از طریق فایل‌ها</h3>
 <ol><li>در زریکس از <kbd>File → Linear stage</kbd> میز خطی را باز کنید. دکمهٔ <kbd>AI</kbd> یا <kbd>Ctrl + Shift + A</kbd> را بزنید.</li>
 <li>با <kbd>Choose folder…</kbd> پوشهٔ اختصاصی را مشخص کنید. <kbd>New snapshot</kbd> یک فایل با نامی مانند <bdi>snapshot-001.zasm</bdi> می‌سازد. تغییرات ثبت‌شدهٔ مونتاژ در این کپی قرار می‌گیرند.</li>
 <li>برای رندر استودیویی مسیر بلندر نصب‌شده و برای خروجی تک‌قطعهٔ پارامتری <bdi>FCStd</bdi> مسیر <bdi>FreeCADCmd</bdi> را در همین پنجره تعیین کنید. هر دو اختیاری‌اند.</li>
@@ -23,7 +35,11 @@
 <h2>نمونهٔ طراحی خودکار</h2>
 <p>با <kbd>Open</kbd> فایل <bdi>examples/support.zasm</bdi> را باز کنید. این پایهٔ محور با رابط پایتون زریکس ساخته شده است. جرم آن با چگالی‌های نمونه ۳۷۵٫۳۸۸ گرم و فاصلهٔ قطعات ۰۳ و ۰۴ برابر ۰٫۱ میلی‌متر است. برای خروجی چندقطعه‌ای از <kbd>Export → 3MF assembly</kbd> استفاده کنید.</p>
 <figure><img src="docs/ai-support.png" alt="رندر پایهٔ محور با شش جزء در بلندر"></figure>
-<p><a href="https://github.com/amincugem3-tech/zirex/blob/v0.5.0-alpha.5/docs/ai.md">راهنمای اجرای محلی و برنامه‌نویسی</a> · <a href="schemas/tools-v1.json">فهرست ورودی ۳۰ ابزار</a></p>
+<p><a href="https://github.com/amincugem3-tech/zirex/blob/v0.6.0-alpha.6/docs/ai.md">راهنمای اجرای محلی و برنامه‌نویسی</a> · <a href="schemas/tools-v1.json">فهرست ورودی ۳۱ ابزار فایل</a></p>
+<h2 id="pattern">تکثیر دایره‌ای پیچ و مهره</h2>
+<p>در پوشهٔ <bdi>examples</bdi> فایل <bdi>pattern-seed.zasm</bdi> را باز و پیچ ۰۴ را انتخاب کنید. <kbd>Ctrl + Shift + P</kbd> را بزنید. حالت <kbd>Circular</kbd>، تعداد ۶، مرکز صفر و گزینه‌های <kbd>Include attached parts</kbd> و <kbd>Space evenly over 360°</kbd> را انتخاب کنید. با <kbd>Apply pattern</kbd> پنج جفت پیچ و مهره به کوپلینگ اضافه می‌شوند. برای بررسی تداخل هر ۱۵ جزء <kbd>Scan all…</kbd> را بزنید.</p>
+<figure><img src="docs/pattern.png" alt="پیش‌نمایش تکثیر شش پیچ به فاصلهٔ ۶۰ درجه"></figure>
+<p>در حالت <kbd>Grid</kbd> تعداد ستون‌ها و ردیف‌ها شامل قطعهٔ اصلی است. مقدار X و Z به ازای هر ستون و Y به ازای هر ردیف تغییر می‌کند. کپی‌ها پس از ثبت به صورت مستقل قابل ویرایش‌اند. سقف مونتاژ ۹۶ قطعه است.</p>
 <h2 id="stage">کشویی در چه موقعیتی به مانع می‌رسد؟</h2>
 <p>از <kbd>File → Linear stage</kbd> میز خطی را باز کنید. قطعهٔ ۰۶ یعنی کشویی نارنجی را انتخاب کنید. با <kbd>Motion</kbd> حرکت آن و اجزای متصل به آن را ببینید. بار دوم، حرکت متوقف می‌شود و قطعات به جای اولیه برمی‌گردند. با انتخاب بازوی سبز، یعنی قطعهٔ ۰۸، همین کار را تکرار کنید. حرکت نمایشی در محل برخورد متوقف نمی‌شود.</p>
 <figure><img src="docs/stage.png" alt="میز خطی، بازوی گردان و کشویی"></figure>

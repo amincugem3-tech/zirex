@@ -5,7 +5,7 @@
 
 namespace zx::ai {
 struct Config {
-    QString workspace,blender,freecad;
+    QString workspace,blender,freecad,live;
     bool readOnly=false;
 };
 inline QByteArray compact(const Json& j){return QJsonDocument(j).toJson(QJsonDocument::Compact);}

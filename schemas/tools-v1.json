@@ -2188,7 +2188,109 @@
         "type": "object"
       },
       "name": "zerix_render"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Append editable copies of a component and optionally its descendants. Original retained. World-space grid or rotation around a vertical axis. Counts include the original. Maximum 96 parts. Use zerix_scan afterwards to check interference.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "angle": {
+            "description": "Rotation step, degrees. Default 360 divided by columns.",
+            "maximum": 360,
+            "minimum": -360,
+            "type": "number"
+          },
+          "children": {
+            "description": "Copy the whole descendant branch. Default true.",
+            "type": "boolean"
+          },
+          "columns": {
+            "description": "Column count, or total number of circular instances.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "cx": {
+            "description": "Circular axis X coordinate, mm. Default 0.",
+            "maximum": 1000000,
+            "minimum": -1000000,
+            "type": "number"
+          },
+          "cy": {
+            "description": "Circular axis Y coordinate, mm. Default 0.",
+            "maximum": 1000000,
+            "minimum": -1000000,
+            "type": "number"
+          },
+          "dx": {
+            "description": "Grid X increment per column, mm. Default 40.",
+            "maximum": 1000000,
+            "minimum": -1000000,
+            "type": "number"
+          },
+          "dy": {
+            "description": "Grid Y increment per row, mm. Default 40.",
+            "maximum": 1000000,
+            "minimum": -1000000,
+            "type": "number"
+          },
+          "dz": {
+            "description": "Grid Z increment per column, mm. Default 0.",
+            "maximum": 1000000,
+            "minimum": -1000000,
+            "type": "number"
+          },
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "id": {
+            "description": "Source component ID, starting at 1.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "input": {
+            "description": "Source workspace .zasm.",
+            "type": "string"
+          },
+          "mode": {
+            "description": "Use grid for rows or lines.",
+            "enum": [
+              "grid",
+              "circular"
+            ],
+            "type": "string"
+          },
+          "output": {
+            "description": "New workspace .zasm.",
+            "type": "string"
+          },
+          "rows": {
+            "description": "Grid rows, default 1. Must be 1 for circular.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input",
+          "output",
+          "id",
+          "mode",
+          "columns"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_pattern"
     }
   ],
-  "version": "0.5.0"
+  "version": "0.6.0"
 }

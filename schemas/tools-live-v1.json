@@ -1,0 +1,2503 @@
+{
+  "contract": "zerix.tools/1",
+  "ok": true,
+  "tools": [
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Report local CAD units, optional renderer and export availability, workspace access and tool contract.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "name": "zerix_capabilities"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "List supported files in the selected workspace. Use these names without directories.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "offset": {
+            "description": "Zero-based page offset.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "zerix_files"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "View a workspace PNG, including rendered designs. Returns MCP image content or base64 in local JSON. Maximum 4 MiB.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "input": {
+            "description": "Workspace PNG filename.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_image"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "List native parametric feature defaults, fields, mates, anchors and units.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "name": "zerix_catalog"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read editable assembly parameters, appearance and joints. IDs start at 1. Embedded STEP payloads are omitted.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "id": {
+            "description": "Optional component ID.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "input": {
+            "description": "Existing workspace .zasm file.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_definition"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Build an editable assembly from ordered parts. Each needs shape.kind, copyId or import. See zerix_catalog for defaults. IDs, holes and vertices start at 1. Units are mm and degrees.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "output": {
+            "description": "New workspace .zasm file.",
+            "type": "string"
+          },
+          "parts": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "angles": {
+                  "description": "XYZ degrees, applied as Rz Ry Rx.",
+                  "items": {
+                    "maximum": 1000000,
+                    "minimum": -1000000,
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "type": "array"
+                },
+                "axis": {
+                  "description": "Parent local axis.",
+                  "enum": [
+                    "X",
+                    "Y",
+                    "Z"
+                  ],
+                  "type": "string"
+                },
+                "copyId": {
+                  "description": "Append an independent copy of an earlier part before applying overrides.",
+                  "maximum": 95,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "density": {
+                  "description": "Density in g/cm³.",
+                  "maximum": 30,
+                  "minimum": 0.001,
+                  "type": "number"
+                },
+                "hole": {
+                  "description": "1-based hole index.",
+                  "maximum": 64,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "import": {
+                  "description": "Workspace STEP, STP or .zirex file instead of shape.",
+                  "type": "string"
+                },
+                "lower": {
+                  "description": "Hinge degrees or Slider mm.",
+                  "maximum": 1000000,
+                  "minimum": -1000000,
+                  "type": "number"
+                },
+                "mate": {
+                  "description": "Origin if omitted on new parts. Other mates require a parent.",
+                  "enum": [
+                    "Origin",
+                    "Stack",
+                    "FlangeHole",
+                    "Fixed",
+                    "Hinge",
+                    "Slider"
+                  ],
+                  "type": "string"
+                },
+                "name": {
+                  "maxLength": 120,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "offset": {
+                  "description": "XYZ offset in the parent frame, mm.",
+                  "items": {
+                    "maximum": 1000000,
+                    "minimum": -1000000,
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "type": "array"
+                },
+                "parentId": {
+                  "description": "Earlier part ID. 0 is world.",
+                  "maximum": 95,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "rgb": {
+                  "description": "Six hexadecimal digits, e.g. 297abd.",
+                  "maxLength": 6,
+                  "pattern": "^[0-9a-fA-F]{6}$",
+                  "type": "string"
+                },
+                "shape": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bore": {
+                      "description": "Axial bore diameter. Zero for solid stock.",
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "constraints": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "a": {
+                            "description": "1-based vertex index.",
+                            "maximum": 256,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "b": {
+                            "description": "1-based vertex index.",
+                            "maximum": 256,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "rule": {
+                            "description": "FixX/Y require a=b. Deltas are B minus A.",
+                            "enum": [
+                              "Horizontal",
+                              "Vertical",
+                              "FixX",
+                              "FixY",
+                              "DeltaX",
+                              "DeltaY",
+                              "Length"
+                            ],
+                            "type": "string"
+                          },
+                          "value": {
+                            "description": "Required except Horizontal/Vertical, which use zero.",
+                            "maximum": 30000,
+                            "minimum": -30000,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "rule",
+                          "a",
+                          "b"
+                        ],
+                        "type": "object"
+                      },
+                      "maxItems": 512,
+                      "minItems": 0,
+                      "type": "array"
+                    },
+                    "count": {
+                      "description": "Plate or flange holes (0-64), gear teeth (12-96).",
+                      "maximum": 96,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "diameter": {
+                      "description": "Pattern hole diameter.",
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "endX": {
+                      "description": "Outlet X diameter.",
+                      "maximum": 10000,
+                      "minimum": 0.1,
+                      "type": "number"
+                    },
+                    "endY": {
+                      "description": "Outlet Y diameter.",
+                      "maximum": 10000,
+                      "minimum": 0.1,
+                      "type": "number"
+                    },
+                    "fillet": {
+                      "description": "Plate corner radius.",
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "height": {
+                      "description": "Body height, gear face width or bolt shank length.",
+                      "maximum": 10000,
+                      "minimum": 0.1,
+                      "type": "number"
+                    },
+                    "hub": {
+                      "description": "Hub or shoulder diameter, bolt head across flats.",
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "kind": {
+                      "description": "Required for new primitives. See zerix_catalog for applicable fields and defaults.",
+                      "enum": [
+                        "Plate",
+                        "Cylinder",
+                        "Flange",
+                        "Bolt",
+                        "Nut",
+                        "Gear",
+                        "Sketch",
+                        "Shaft",
+                        "Lathe",
+                        "Loft"
+                      ],
+                      "type": "string"
+                    },
+                    "length": {
+                      "description": "Plate length, outer diameter, bolt shank diameter, nut across flats or Loft base X diameter.",
+                      "maximum": 10000,
+                      "minimum": 0.1,
+                      "type": "number"
+                    },
+                    "midX": {
+                      "description": "Middle X diameter.",
+                      "maximum": 10000,
+                      "minimum": 0.1,
+                      "type": "number"
+                    },
+                    "midY": {
+                      "description": "Middle Y diameter.",
+                      "maximum": 10000,
+                      "minimum": 0.1,
+                      "type": "number"
+                    },
+                    "module": {
+                      "description": "Spur gear module.",
+                      "maximum": 50,
+                      "minimum": 0.1,
+                      "type": "number"
+                    },
+                    "pitch": {
+                      "description": "Plate hole spacing or hole circle diameter.",
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "points": {
+                      "description": "Closed polygon [x,y] or Lathe [radius,z]. Omit repeated closing point.",
+                      "items": {
+                        "items": {
+                          "maximum": 10000,
+                          "minimum": -10000,
+                          "type": "number"
+                        },
+                        "maxItems": 2,
+                        "minItems": 2,
+                        "type": "array"
+                      },
+                      "maxItems": 256,
+                      "minItems": 3,
+                      "type": "array"
+                    },
+                    "rise": {
+                      "description": "Added hub, shoulder or bolt head height.",
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "shiftX": {
+                      "description": "Outlet X displacement.",
+                      "maximum": 10000,
+                      "minimum": -10000,
+                      "type": "number"
+                    },
+                    "shiftY": {
+                      "description": "Outlet Y displacement.",
+                      "maximum": 10000,
+                      "minimum": -10000,
+                      "type": "number"
+                    },
+                    "sweep": {
+                      "description": "Revolution angle in degrees.",
+                      "maximum": 360,
+                      "minimum": 1,
+                      "type": "number"
+                    },
+                    "twist": {
+                      "description": "Outlet rotation in degrees.",
+                      "maximum": 60,
+                      "minimum": -60,
+                      "type": "number"
+                    },
+                    "wall": {
+                      "description": "Inset of each section radius. Zero makes a solid.",
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "webHoles": {
+                      "description": "Gear web holes.",
+                      "maximum": 64,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "width": {
+                      "description": "Plate width or Loft base Y diameter.",
+                      "maximum": 10000,
+                      "minimum": 0.1,
+                      "type": "number"
+                    }
+                  },
+                  "type": "object"
+                },
+                "source": {
+                  "description": "Child anchor for Fixed, Hinge or Slider.",
+                  "enum": [
+                    "Origin",
+                    "Center",
+                    "Top",
+                    "Bottom",
+                    "Left",
+                    "Right",
+                    "Front",
+                    "Back",
+                    "Hole",
+                    "HoleTop",
+                    "Shoulder",
+                    "Inlet",
+                    "Outlet"
+                  ],
+                  "type": "string"
+                },
+                "sourceHole": {
+                  "description": "1-based hole index.",
+                  "maximum": 64,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "target": {
+                  "description": "Parent anchor for Fixed, Hinge or Slider.",
+                  "enum": [
+                    "Origin",
+                    "Center",
+                    "Top",
+                    "Bottom",
+                    "Left",
+                    "Right",
+                    "Front",
+                    "Back",
+                    "Hole",
+                    "HoleTop",
+                    "Shoulder",
+                    "Inlet",
+                    "Outlet"
+                  ],
+                  "type": "string"
+                },
+                "travel": {
+                  "description": "Hinge degrees or Slider mm.",
+                  "maximum": 1000000,
+                  "minimum": -1000000,
+                  "type": "number"
+                },
+                "upper": {
+                  "description": "Hinge degrees or Slider mm.",
+                  "maximum": 1000000,
+                  "minimum": -1000000,
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 96,
+            "minItems": 1,
+            "type": "array"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "output",
+          "parts"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_design"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Rebuild a new assembly copy. Patch by original id, append without id, remove by original IDs last. Earlier appended parents are numbered after original parts. Changing shape.kind resets shape defaults. Profile arrays replace the supplied field. Retained children require a retained parent.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "input": {
+            "description": "Existing workspace .zasm file.",
+            "type": "string"
+          },
+          "output": {
+            "description": "New workspace .zasm file.",
+            "type": "string"
+          },
+          "parts": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "angles": {
+                  "description": "XYZ degrees, applied as Rz Ry Rx.",
+                  "items": {
+                    "maximum": 1000000,
+                    "minimum": -1000000,
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "type": "array"
+                },
+                "axis": {
+                  "description": "Parent local axis.",
+                  "enum": [
+                    "X",
+                    "Y",
+                    "Z"
+                  ],
+                  "type": "string"
+                },
+                "copyId": {
+                  "description": "Append an independent copy of an earlier part before applying overrides.",
+                  "maximum": 191,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "density": {
+                  "description": "Density in g/cm³.",
+                  "maximum": 30,
+                  "minimum": 0.001,
+                  "type": "number"
+                },
+                "hole": {
+                  "description": "1-based hole index.",
+                  "maximum": 64,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "id": {
+                  "description": "1-based original ID. Omit to append.",
+                  "maximum": 96,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "import": {
+                  "description": "Workspace STEP, STP or .zirex file instead of shape.",
+                  "type": "string"
+                },
+                "lower": {
+                  "description": "Hinge degrees or Slider mm.",
+                  "maximum": 1000000,
+                  "minimum": -1000000,
+                  "type": "number"
+                },
+                "mate": {
+                  "description": "Origin if omitted on new parts. Other mates require a parent.",
+                  "enum": [
+                    "Origin",
+                    "Stack",
+                    "FlangeHole",
+                    "Fixed",
+                    "Hinge",
+                    "Slider"
+                  ],
+                  "type": "string"
+                },
+                "name": {
+                  "maxLength": 120,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "offset": {
+                  "description": "XYZ offset in the parent frame, mm.",
+                  "items": {
+                    "maximum": 1000000,
+                    "minimum": -1000000,
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "type": "array"
+                },
+                "parentId": {
+                  "description": "Earlier part ID. 0 is world.",
+                  "maximum": 191,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "rgb": {
+                  "description": "Six hexadecimal digits, e.g. 297abd.",
+                  "maxLength": 6,
+                  "pattern": "^[0-9a-fA-F]{6}$",
+                  "type": "string"
+                },
+                "shape": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bore": {
+                      "description": "Axial bore diameter. Zero for solid stock.",
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "constraints": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "a": {
+                            "description": "1-based vertex index.",
+                            "maximum": 256,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "b": {
+                            "description": "1-based vertex index.",
+                            "maximum": 256,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "rule": {
+                            "description": "FixX/Y require a=b. Deltas are B minus A.",
+                            "enum": [
+                              "Horizontal",
+                              "Vertical",
+                              "FixX",
+                              "FixY",
+                              "DeltaX",
+                              "DeltaY",
+                              "Length"
+                            ],
+                            "type": "string"
+                          },
+                          "value": {
+                            "description": "Required except Horizontal/Vertical, which use zero.",
+                            "maximum": 30000,
+                            "minimum": -30000,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "rule",
+                          "a",
+                          "b"
+                        ],
+                        "type": "object"
+                      },
+                      "maxItems": 512,
+                      "minItems": 0,
+                      "type": "array"
+                    },
+                    "count": {
+                      "description": "Plate or flange holes (0-64), gear teeth (12-96).",
+                      "maximum": 96,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "diameter": {
+                      "description": "Pattern hole diameter.",
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "endX": {
+                      "description": "Outlet X diameter.",
+                      "maximum": 10000,
+                      "minimum": 0.1,
+                      "type": "number"
+                    },
+                    "endY": {
+                      "description": "Outlet Y diameter.",
+                      "maximum": 10000,
+                      "minimum": 0.1,
+                      "type": "number"
+                    },
+                    "fillet": {
+                      "description": "Plate corner radius.",
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "height": {
+                      "description": "Body height, gear face width or bolt shank length.",
+                      "maximum": 10000,
+                      "minimum": 0.1,
+                      "type": "number"
+                    },
+                    "hub": {
+                      "description": "Hub or shoulder diameter, bolt head across flats.",
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "kind": {
+                      "description": "Required for new primitives. See zerix_catalog for applicable fields and defaults.",
+                      "enum": [
+                        "Plate",
+                        "Cylinder",
+                        "Flange",
+                        "Bolt",
+                        "Nut",
+                        "Gear",
+                        "Sketch",
+                        "Shaft",
+                        "Lathe",
+                        "Loft"
+                      ],
+                      "type": "string"
+                    },
+                    "length": {
+                      "description": "Plate length, outer diameter, bolt shank diameter, nut across flats or Loft base X diameter.",
+                      "maximum": 10000,
+                      "minimum": 0.1,
+                      "type": "number"
+                    },
+                    "midX": {
+                      "description": "Middle X diameter.",
+                      "maximum": 10000,
+                      "minimum": 0.1,
+                      "type": "number"
+                    },
+                    "midY": {
+                      "description": "Middle Y diameter.",
+                      "maximum": 10000,
+                      "minimum": 0.1,
+                      "type": "number"
+                    },
+                    "module": {
+                      "description": "Spur gear module.",
+                      "maximum": 50,
+                      "minimum": 0.1,
+                      "type": "number"
+                    },
+                    "pitch": {
+                      "description": "Plate hole spacing or hole circle diameter.",
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "points": {
+                      "description": "Closed polygon [x,y] or Lathe [radius,z]. Omit repeated closing point.",
+                      "items": {
+                        "items": {
+                          "maximum": 10000,
+                          "minimum": -10000,
+                          "type": "number"
+                        },
+                        "maxItems": 2,
+                        "minItems": 2,
+                        "type": "array"
+                      },
+                      "maxItems": 256,
+                      "minItems": 3,
+                      "type": "array"
+                    },
+                    "rise": {
+                      "description": "Added hub, shoulder or bolt head height.",
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "shiftX": {
+                      "description": "Outlet X displacement.",
+                      "maximum": 10000,
+                      "minimum": -10000,
+                      "type": "number"
+                    },
+                    "shiftY": {
+                      "description": "Outlet Y displacement.",
+                      "maximum": 10000,
+                      "minimum": -10000,
+                      "type": "number"
+                    },
+                    "sweep": {
+                      "description": "Revolution angle in degrees.",
+                      "maximum": 360,
+                      "minimum": 1,
+                      "type": "number"
+                    },
+                    "twist": {
+                      "description": "Outlet rotation in degrees.",
+                      "maximum": 60,
+                      "minimum": -60,
+                      "type": "number"
+                    },
+                    "wall": {
+                      "description": "Inset of each section radius. Zero makes a solid.",
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "webHoles": {
+                      "description": "Gear web holes.",
+                      "maximum": 64,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "width": {
+                      "description": "Plate width or Loft base Y diameter.",
+                      "maximum": 10000,
+                      "minimum": 0.1,
+                      "type": "number"
+                    }
+                  },
+                  "type": "object"
+                },
+                "source": {
+                  "description": "Child anchor for Fixed, Hinge or Slider.",
+                  "enum": [
+                    "Origin",
+                    "Center",
+                    "Top",
+                    "Bottom",
+                    "Left",
+                    "Right",
+                    "Front",
+                    "Back",
+                    "Hole",
+                    "HoleTop",
+                    "Shoulder",
+                    "Inlet",
+                    "Outlet"
+                  ],
+                  "type": "string"
+                },
+                "sourceHole": {
+                  "description": "1-based hole index.",
+                  "maximum": 64,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "target": {
+                  "description": "Parent anchor for Fixed, Hinge or Slider.",
+                  "enum": [
+                    "Origin",
+                    "Center",
+                    "Top",
+                    "Bottom",
+                    "Left",
+                    "Right",
+                    "Front",
+                    "Back",
+                    "Hole",
+                    "HoleTop",
+                    "Shoulder",
+                    "Inlet",
+                    "Outlet"
+                  ],
+                  "type": "string"
+                },
+                "travel": {
+                  "description": "Hinge degrees or Slider mm.",
+                  "maximum": 1000000,
+                  "minimum": -1000000,
+                  "type": "number"
+                },
+                "upper": {
+                  "description": "Hinge degrees or Slider mm.",
+                  "maximum": 1000000,
+                  "minimum": -1000000,
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 96,
+            "minItems": 1,
+            "type": "array"
+          },
+          "remove": {
+            "items": {
+              "maximum": 96,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "maxItems": 96,
+            "minItems": 1,
+            "type": "array"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_edit"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Rebuild a .zasm, .zirex or STEP model. Return sizes in mm and either assembly components or solid properties and part history state.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "input": {
+            "description": "Existing workspace file name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_inspect"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Create a parametric plate or cylinder in mm. Use zerix_design for other shapes and assemblies.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "diameter": {
+            "description": "Through hole diameter in mm. Default 8.",
+            "maximum": 10000,
+            "minimum": 0.1,
+            "type": "number"
+          },
+          "fillet": {
+            "description": "Corner radius in mm. Zero for square corners.",
+            "maximum": 5000,
+            "minimum": 0,
+            "type": "number"
+          },
+          "holes": {
+            "description": "Number of through holes. Default 0, at most 1 for a cylinder.",
+            "maximum": 64,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "length": {
+            "description": "Plate length or cylinder outer diameter in mm. Default 80.",
+            "maximum": 10000,
+            "minimum": 0.1,
+            "type": "number"
+          },
+          "output": {
+            "description": "New .zirex part file with native history.",
+            "type": "string"
+          },
+          "pitch": {
+            "description": "Hole spacing along X in mm. Default 20.",
+            "maximum": 10000,
+            "minimum": 0.1,
+            "type": "number"
+          },
+          "profile": {
+            "description": "Default plate. For a cylinder omit width and set fillet to 0.",
+            "enum": [
+              "plate",
+              "cylinder"
+            ],
+            "type": "string"
+          },
+          "thickness": {
+            "description": "Extrusion height in mm. Default 10.",
+            "maximum": 10000,
+            "minimum": 0.1,
+            "type": "number"
+          },
+          "width": {
+            "description": "Plate width in mm. Default 50.",
+            "maximum": 10000,
+            "minimum": 0.1,
+            "type": "number"
+          }
+        },
+        "required": [
+          "output"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_part"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Change one or more part parameters in mm. Omitted values stay unchanged. Save a new .zirex revision with undo history.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "baseRevision": {
+            "description": "Current revision from zerix_inspect.",
+            "type": "integer"
+          },
+          "diameter": {
+            "description": "Through hole diameter in mm. Default 8.",
+            "maximum": 10000,
+            "minimum": 0.1,
+            "type": "number"
+          },
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "fillet": {
+            "description": "Corner radius in mm. Zero for square corners.",
+            "maximum": 5000,
+            "minimum": 0,
+            "type": "number"
+          },
+          "holes": {
+            "description": "Number of through holes. Default 0, at most 1 for a cylinder.",
+            "maximum": 64,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "input": {
+            "description": "Existing .zirex part file.",
+            "type": "string"
+          },
+          "length": {
+            "description": "Plate length or cylinder outer diameter in mm. Default 80.",
+            "maximum": 10000,
+            "minimum": 0.1,
+            "type": "number"
+          },
+          "output": {
+            "description": "New .zirex part file with native history.",
+            "type": "string"
+          },
+          "pitch": {
+            "description": "Hole spacing along X in mm. Default 20.",
+            "maximum": 10000,
+            "minimum": 0.1,
+            "type": "number"
+          },
+          "profile": {
+            "description": "Default plate. For a cylinder omit width and set fillet to 0.",
+            "enum": [
+              "plate",
+              "cylinder"
+            ],
+            "type": "string"
+          },
+          "thickness": {
+            "description": "Extrusion height in mm. Default 10.",
+            "maximum": 10000,
+            "minimum": 0.1,
+            "type": "number"
+          },
+          "width": {
+            "description": "Plate width in mm. Default 50.",
+            "maximum": 10000,
+            "minimum": 0.1,
+            "type": "number"
+          }
+        },
+        "required": [
+          "input",
+          "baseRevision",
+          "output"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_part_edit"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Undo or redo one saved part edit into a new .zirex file.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "description": "History operation.",
+            "enum": [
+              "undo",
+              "redo"
+            ],
+            "type": "string"
+          },
+          "baseRevision": {
+            "description": "Current revision from zerix_inspect.",
+            "type": "integer"
+          },
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "input": {
+            "description": "Existing .zirex part file.",
+            "type": "string"
+          },
+          "output": {
+            "description": "New .zirex part file with native history.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "input",
+          "output",
+          "baseRevision",
+          "action"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_history"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Preview one English or Persian thickness edit and its volume change without saving.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "input": {
+            "description": "Existing .zirex part file.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Example: Set thickness to 12 mm",
+            "type": "string"
+          }
+        },
+        "required": [
+          "input",
+          "text"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_preview"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Preview a structured zenix.command/1 thickness proposal for the given part revision. No change is applied.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "baseRevision": {
+            "description": "Current revision from zerix_inspect.",
+            "type": "integer"
+          },
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "id": {
+            "description": "Caller request ID, 1 to 128 characters.",
+            "type": "string"
+          },
+          "input": {
+            "description": "Existing .zirex part file.",
+            "type": "string"
+          },
+          "unit": {
+            "description": "Default mm.",
+            "enum": [
+              "mm",
+              "cm",
+              "m",
+              "in"
+            ],
+            "type": "string"
+          },
+          "value": {
+            "description": "Positive absolute thickness.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "input",
+          "baseRevision",
+          "id",
+          "value"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_propose"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Rebuild a native single part as a parametric FreeCAD document. Requires a configured FreeCADCmd 1.0+.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "input": {
+            "description": "Existing .zirex part file.",
+            "type": "string"
+          },
+          "output": {
+            "description": "New .FCStd file.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_freecad"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Export .zasm, .zirex or STEP as STEP, STL, GLB or 3MF. Assemblies also support CSV bill of materials, A3 SVG and .zasm copies. Parts also support DXF, SVG, SCAD and .zirex copies.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "dimensioned": {
+            "description": "Create a dimensioned .zirex to SVG sheet.",
+            "type": "boolean"
+          },
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "input": {
+            "description": "Existing workspace file name.",
+            "type": "string"
+          },
+          "output": {
+            "description": "New workspace file name including extension. Never overwrites.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_convert"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Build an editable sample assembly. Stage includes slider 6 and hinge 8, duct uses a hollow loft.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "description": "Sample name.",
+            "enum": [
+              "drive",
+              "flange",
+              "bearing",
+              "bracket",
+              "stage",
+              "duct"
+            ],
+            "type": "string"
+          },
+          "output": {
+            "description": "New .zasm file.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "output"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_sample"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Export one component in world coordinates as STEP, STL, GLB or 3MF.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "id": {
+            "description": "One-based component ID from zerix_inspect.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "input": {
+            "description": "Existing .zasm assembly file.",
+            "type": "string"
+          },
+          "output": {
+            "description": "New workspace file name including extension. Never overwrites.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "input",
+          "id",
+          "output"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_extract"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Measure minimum gap in mm and overlapping volume in mm³ between two components at rest.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "a": {
+            "description": "One-based component ID from zerix_inspect.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "b": {
+            "description": "One-based component ID from zerix_inspect.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "input": {
+            "description": "Existing .zasm assembly file.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "input",
+          "a",
+          "b"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_pair"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Scan all pairs at rest for overlap, contact and small gaps. Check complete before relying on findings.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "input": {
+            "description": "Existing .zasm assembly file.",
+            "type": "string"
+          },
+          "limitMm": {
+            "description": "Near-clearance threshold in mm, default 0.2.",
+            "maximum": 1000,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_scan"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Compute assembly mass in g, global center in mm, inertia tensor and principal moments in g·mm². Each component counts independently, including overlaps.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "input": {
+            "description": "Existing .zasm assembly file.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_mass"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Sample joint travel between both limits. Moving is the joint or a descendant. Fixed lies outside that branch. Collisions between samples can be missed.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "fixed": {
+            "description": "One-based component ID from zerix_inspect.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "input": {
+            "description": "Existing .zasm assembly file.",
+            "type": "string"
+          },
+          "joint": {
+            "description": "One-based component ID from zerix_inspect.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "moving": {
+            "description": "One-based component ID from zerix_inspect.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "samples": {
+            "description": "Number of positions, default 12.",
+            "maximum": 61,
+            "minimum": 2,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input",
+          "joint",
+          "moving",
+          "fixed"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_study"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Move a joint within its limits, updating descendants in a new assembly.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "id": {
+            "description": "One-based component ID from zerix_inspect.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "input": {
+            "description": "Existing .zasm assembly file.",
+            "type": "string"
+          },
+          "output": {
+            "description": "New .zasm file.",
+            "type": "string"
+          },
+          "value": {
+            "description": "Absolute hinge angle in degrees or slider travel in mm.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "input",
+          "id",
+          "value",
+          "output"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_joint"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Drive a numeric Sketch or Lathe constraint and rebuild the assembly into a new file.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "id": {
+            "description": "One-based component ID from zerix_inspect.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "input": {
+            "description": "Existing .zasm assembly file.",
+            "type": "string"
+          },
+          "output": {
+            "description": "New .zasm file.",
+            "type": "string"
+          },
+          "rule": {
+            "description": "One-based constraint position from zerix_inspect.",
+            "maximum": 512,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "value": {
+            "description": "New driving dimension in mm.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "input",
+          "id",
+          "rule",
+          "value",
+          "output"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_dimension"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Export the local 2D boundary of a Sketch or Lathe component as DXF.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "id": {
+            "description": "One-based component ID from zerix_inspect.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "input": {
+            "description": "Existing .zasm assembly file.",
+            "type": "string"
+          },
+          "offsetMm": {
+            "description": "Default 0. Positive expands and negative contracts.",
+            "type": "number"
+          },
+          "output": {
+            "description": "New .dxf file.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "input",
+          "id",
+          "output"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_profile"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Cut B from A, fuse both or extract their common volume. Output must contain at least one solid. Export as STEP, STL, GLB or 3MF.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "a": {
+            "description": "One-based component ID from zerix_inspect.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "b": {
+            "description": "One-based component ID from zerix_inspect.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "input": {
+            "description": "Existing .zasm assembly file.",
+            "type": "string"
+          },
+          "operation": {
+            "description": "Solid operation.",
+            "enum": [
+              "cut",
+              "fuse",
+              "common"
+            ],
+            "type": "string"
+          },
+          "output": {
+            "description": "New workspace file name including extension. Never overwrites.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "input",
+          "a",
+          "b",
+          "operation",
+          "output"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_boolean"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Measure two design points after placement. Each optional XYZ offset in mm is local to the specified component. Returns global coordinates and distance. For surface clearance use zerix_pair.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "from": {
+            "additionalProperties": false,
+            "properties": {
+              "anchor": {
+                "description": "Default Origin. Center and side anchors use local bounding boxes.",
+                "enum": [
+                  "Origin",
+                  "Center",
+                  "Top",
+                  "Bottom",
+                  "Left",
+                  "Right",
+                  "Front",
+                  "Back",
+                  "Hole",
+                  "HoleTop",
+                  "Shoulder",
+                  "Inlet",
+                  "Outlet"
+                ],
+                "type": "string"
+              },
+              "hole": {
+                "description": "1-based hole index, default 1.",
+                "maximum": 64,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "id": {
+                "description": "1-based component number.",
+                "maximum": 96,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "offset": {
+                "items": {
+                  "maximum": 1000000,
+                  "minimum": -1000000,
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "type": "object"
+          },
+          "input": {
+            "description": "Saved assembly .zasm.",
+            "type": "string"
+          },
+          "to": {
+            "additionalProperties": false,
+            "properties": {
+              "anchor": {
+                "description": "Default Origin. Center and side anchors use local bounding boxes.",
+                "enum": [
+                  "Origin",
+                  "Center",
+                  "Top",
+                  "Bottom",
+                  "Left",
+                  "Right",
+                  "Front",
+                  "Back",
+                  "Hole",
+                  "HoleTop",
+                  "Shoulder",
+                  "Inlet",
+                  "Outlet"
+                ],
+                "type": "string"
+              },
+              "hole": {
+                "description": "1-based hole index, default 1.",
+                "maximum": 64,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "id": {
+                "description": "1-based component number.",
+                "maximum": 96,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "offset": {
+                "items": {
+                  "maximum": 1000000,
+                  "minimum": -1000000,
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "input",
+          "from",
+          "to"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_measure"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Compare two assembly revisions by list position, including motion of attached parts and changes in mass. Reordering also counts as changes.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "candidate": {
+            "description": "Saved assembly .zasm.",
+            "type": "string"
+          },
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "input": {
+            "description": "Saved assembly .zasm.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "input",
+          "candidate"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_compare"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Save an analysis report. Study requires joint, moving and fixed IDs. It only checks sampled positions. CSV available for scan and study.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "fixed": {
+            "description": "1-based component number.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "input": {
+            "description": "Saved assembly .zasm.",
+            "type": "string"
+          },
+          "joint": {
+            "description": "1-based component number.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "limitMm": {
+            "description": "Clearance limit for scan in mm, default 0.2.",
+            "maximum": 1000,
+            "minimum": 0,
+            "type": "number"
+          },
+          "moving": {
+            "description": "1-based component number.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "output": {
+            "description": "New .json or .csv file.",
+            "type": "string"
+          },
+          "report": {
+            "description": "Analysis type.",
+            "enum": [
+              "scan",
+              "study",
+              "mass"
+            ],
+            "type": "string"
+          },
+          "samples": {
+            "description": "Sample count for study, default 12.",
+            "maximum": 61,
+            "minimum": 2,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input",
+          "report",
+          "output"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_report"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Save a fast native CAD preview with optional wireframe, section, dimensions and component isolation. Works offline without Blender.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "camera": {
+            "description": "Orthographic direction, default iso.",
+            "enum": [
+              "iso",
+              "front",
+              "top",
+              "right",
+              "back",
+              "left",
+              "bottom"
+            ],
+            "type": "string"
+          },
+          "color": {
+            "description": "Optional surface override for all visible parts, six RGB hex digits without #.",
+            "type": "string"
+          },
+          "dimensions": {
+            "description": "Overlay model dimensions.",
+            "type": "boolean"
+          },
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "explodeMm": {
+            "description": "Assembly explosion along Z, in mm, matching the desktop slider.",
+            "maximum": 1000,
+            "minimum": 0,
+            "type": "number"
+          },
+          "flip": {
+            "description": "Keep the higher-coordinate side of the section plane.",
+            "type": "boolean"
+          },
+          "fraction": {
+            "description": "Section position as fraction of visible bounds, default 0.5.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "grid": {
+            "description": "Draw the workplane grid, default true.",
+            "type": "boolean"
+          },
+          "height": {
+            "description": "Height in pixels, default 900.",
+            "maximum": 2048,
+            "minimum": 240,
+            "type": "integer"
+          },
+          "highlight": {
+            "description": "Emphasize this visible one-based component ID in an assembly.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "input": {
+            "description": "Source workspace filename (.zasm, .zirex, .step or .stp).",
+            "type": "string"
+          },
+          "isolate": {
+            "description": "Show only this one-based component ID in a .zasm assembly.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "output": {
+            "description": "New .png view.",
+            "type": "string"
+          },
+          "perspective": {
+            "description": "Use perspective projection instead of orthographic.",
+            "type": "boolean"
+          },
+          "section": {
+            "description": "Cut the visible geometry perpendicular to this axis.",
+            "enum": [
+              "x",
+              "y",
+              "z"
+            ],
+            "type": "string"
+          },
+          "width": {
+            "description": "Width in pixels, default 1200.",
+            "maximum": 2048,
+            "minimum": 320,
+            "type": "integer"
+          },
+          "wire": {
+            "description": "Draw wireframe edges.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_viewport"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Use the configured Blender to render a studio PNG or create a .blend file with camera, lights and individual component meshes.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "camera": {
+            "description": "Orthographic direction, default iso.",
+            "enum": [
+              "iso",
+              "front",
+              "top",
+              "right",
+              "back",
+              "left",
+              "bottom"
+            ],
+            "type": "string"
+          },
+          "color": {
+            "description": "Optional surface override for all visible parts, six RGB hex digits without #.",
+            "type": "string"
+          },
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "explodeMm": {
+            "description": "Assembly explosion along Z, in mm, matching the desktop slider.",
+            "maximum": 1000,
+            "minimum": 0,
+            "type": "number"
+          },
+          "height": {
+            "description": "Height in pixels, default 900.",
+            "maximum": 2048,
+            "minimum": 240,
+            "type": "integer"
+          },
+          "input": {
+            "description": "Source workspace filename (.zasm, .zirex, .step or .stp).",
+            "type": "string"
+          },
+          "isolate": {
+            "description": "Show only this one-based component ID in a .zasm assembly.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "output": {
+            "description": "New .png render or .blend scene.",
+            "type": "string"
+          },
+          "samples": {
+            "description": "Cycles samples per pixel, default 24.",
+            "maximum": 128,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "transparent": {
+            "description": "Transparent RGBA background without ground, default false.",
+            "type": "boolean"
+          },
+          "width": {
+            "description": "Width in pixels, default 1200.",
+            "maximum": 2048,
+            "minimum": 320,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_render"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Append editable copies of a component and optionally its descendants. Original retained. World-space grid or rotation around a vertical axis. Counts include the original. Maximum 96 parts. Use zerix_scan afterwards to check interference.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "angle": {
+            "description": "Rotation step, degrees. Default 360 divided by columns.",
+            "maximum": 360,
+            "minimum": -360,
+            "type": "number"
+          },
+          "children": {
+            "description": "Copy the whole descendant branch. Default true.",
+            "type": "boolean"
+          },
+          "columns": {
+            "description": "Column count, or total number of circular instances.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "cx": {
+            "description": "Circular axis X coordinate, mm. Default 0.",
+            "maximum": 1000000,
+            "minimum": -1000000,
+            "type": "number"
+          },
+          "cy": {
+            "description": "Circular axis Y coordinate, mm. Default 0.",
+            "maximum": 1000000,
+            "minimum": -1000000,
+            "type": "number"
+          },
+          "dx": {
+            "description": "Grid X increment per column, mm. Default 40.",
+            "maximum": 1000000,
+            "minimum": -1000000,
+            "type": "number"
+          },
+          "dy": {
+            "description": "Grid Y increment per row, mm. Default 40.",
+            "maximum": 1000000,
+            "minimum": -1000000,
+            "type": "number"
+          },
+          "dz": {
+            "description": "Grid Z increment per column, mm. Default 0.",
+            "maximum": 1000000,
+            "minimum": -1000000,
+            "type": "number"
+          },
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "id": {
+            "description": "Source component ID, starting at 1.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "input": {
+            "description": "Source workspace .zasm.",
+            "type": "string"
+          },
+          "mode": {
+            "description": "Use grid for rows or lines.",
+            "enum": [
+              "grid",
+              "circular"
+            ],
+            "type": "string"
+          },
+          "output": {
+            "description": "New workspace .zasm.",
+            "type": "string"
+          },
+          "rows": {
+            "description": "Grid rows, default 1. Must be 1 for circular.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input",
+          "output",
+          "id",
+          "mode",
+          "columns"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_pattern"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read the shared desktop assembly, selected component, revision and session permissions.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "name": "zerix_live_state"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Capture the shared CAD viewport as a PNG. Returns an MCP image or base64 in local JSON.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "name": "zerix_live_image"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Save the shared assembly at a specific revision to a new .zasm file, up to 24 MiB. Edit that file to prepare a proposal.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "output": {
+            "description": "New workspace .zasm filename.",
+            "maxLength": 160,
+            "pattern": "^.+[.][zZ][aA][sS][mM]$",
+            "type": "string"
+          },
+          "revision": {
+            "description": "Exact revision returned by zerix_live_state. Refresh and re-evaluate after a conflict.",
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          }
+        },
+        "required": [
+          "revision",
+          "output"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_live_snapshot"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Change the shared desktop view or selection without editing assembly geometry. Use zerix_live_image to see the result.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "camera": {
+            "description": "Standard view.",
+            "enum": [
+              "Iso",
+              "Front",
+              "Right",
+              "Top",
+              "Back",
+              "Bottom",
+              "Left"
+            ],
+            "type": "string"
+          },
+          "dimensions": {
+            "description": "Display dimensions.",
+            "type": "boolean"
+          },
+          "explode": {
+            "description": "Explode spacing in mm. Zero restores the assembly.",
+            "maximum": 60,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "fit": {
+            "description": "Fit visible geometry.",
+            "type": "boolean"
+          },
+          "id": {
+            "description": "Select this one-based component ID.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "isolate": {
+            "description": "Show only the selected component.",
+            "type": "boolean"
+          },
+          "revision": {
+            "description": "Exact revision returned by zerix_live_state. Refresh and re-evaluate after a conflict.",
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "wire": {
+            "description": "Display wireframe.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "revision"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_live_view"
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Send a workspace assembly for desktop review. Default is review only. Use apply:true only with direct-edit permission and a user request. Check state after interruptions.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "apply": {
+            "description": "Apply directly to the shared assembly instead of requesting review. Default false.",
+            "type": "boolean"
+          },
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "input": {
+            "description": "Workspace .zasm filename, up to 24 MiB.",
+            "maxLength": 160,
+            "pattern": "^.+[.][zZ][aA][sS][mM]$",
+            "type": "string"
+          },
+          "revision": {
+            "description": "Exact revision returned by zerix_live_state. Refresh and re-evaluate after a conflict.",
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          }
+        },
+        "required": [
+          "revision",
+          "input"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_live_propose"
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Undo or redo one shared desktop assembly change. Requires direct-edit permission. Check state before retrying.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "description": "History operation.",
+            "enum": [
+              "undo",
+              "redo"
+            ],
+            "type": "string"
+          },
+          "revision": {
+            "description": "Exact revision returned by zerix_live_state. Refresh and re-evaluate after a conflict.",
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          }
+        },
+        "required": [
+          "revision",
+          "action"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_live_history"
+    }
+  ],
+  "version": "0.6.0"
+}

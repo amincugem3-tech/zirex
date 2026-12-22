@@ -1,11 +1,11 @@
-# Zerix 0.5.0 Alpha 5 • Software notices
+# Zerix 0.6.0 Alpha 6 • Software notices
 
 Each project retains its own terms. The public source collection grants no blanket license to Zerix or to the other projects. This release adds no general license for the original Zerix code. Review the applicable licenses before incorporating or redistributing any component.
 
 ## Included and linked code
 
 - Open CASCADE Technology (OCCT), copyright Open CASCADE SAS and contributors, provides geometry, tessellation and STEP. The Windows build uses shared OCCT 7.9.3 under LGPL-2.1 with the Open CASCADE exception.
-- Qt 6.12.1 Core, Gui, Widgets and platform plugins, copyright The Qt Company Ltd. and contributors, are used as shared libraries under LGPL-3.0. SQLite is public domain.
+- Qt 6.12.1 Core, Gui, Network, Widgets and platform plugins, copyright The Qt Company Ltd. and contributors, are used as shared libraries under LGPL-3.0. SQLite is public domain.
 - [Clipper2 2.0.1](https://github.com/openscad/Clipper2/tree/7ee8173d2483501799daf84bba14758313af771b), copyright Angus Johnson 2010–2025, supplies polygon offsets for DXF export. The [included subset](vendor/clipper2/NOTICE.txt) is covered by the [Boost Software License 1.0](vendor/clipper2/LICENSE).
 - [TinyGLTF](https://github.com/syoyo/tinygltf/tree/1a86212a13e5e863d7ce72f88c3dc2987351c492) supplies the C writer. Its [license](vendor/tinygltf/LICENSE) and [additional notices](vendor/tinygltf/NOTICE.txt) cover MIT and Boost Software License components.
 - This software uses libraries from the FFmpeg project under LGPL-2.1-or-later. FFmpeg and libtiff use the limited configurations in the Windows build scripts. FreeImage sources and patches are included in the MSYS2 source archive under the FreeImage Public License. Portions of the software are copyright The FreeType Project. This software is based in part on the work of the Independent JPEG Group.
