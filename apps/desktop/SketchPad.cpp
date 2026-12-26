@@ -9,6 +9,7 @@ namespace zx {
 namespace {
 using Points = std::vector<Vec>;
 using Rules = std::vector<Constraint>;
+const QString linkedHint="Edit or unlink dimensions in Design parameters (Ctrl+Shift+D).";
 const QStringList ruleNames={"Horizontal","Vertical","Fix X","Fix Y","Delta X","Delta Y","Length"};
 bool axisRule(Rule r) { return r==Rule::Vertical || r==Rule::Horizontal; }
 bool fixed(Rule r) { return r==Rule::FixX || r==Rule::FixY; }
@@ -86,13 +87,26 @@ public:
     QString warning;
     struct Snapshot { Points points; Rules rules; int selected,active,dof,redundant; };
     std::vector<Snapshot> past,future;
-    explicit Canvas(const Points& initial, const Rules& initialRules) : rules(initialRules) {
+    const QMap<int,QString> links;
+    int lastLinkedPoint=-1;
+    explicit Canvas(const Points& initial,const Rules& initialRules,const QMap<int,QString>& links)
+        :rules(initialRules),links(links) {
+        for(auto it=links.cbegin();it!=links.cend();++it){
+            if(it.key()<0||it.key()>=int(rules.size())||axisRule(rules[it.key()].rule))
+                throw std::runtime_error("Missing or non-dimensional sketch link.");
+            const auto& c=rules[it.key()];
+            lastLinkedPoint=std::max({lastLinkedPoint,c.a,c.b});
+        }
         install(solveSketch(initial,rules));
         setMinimumSize(360,310);
         setFocusPolicy(Qt::StrongFocus);
         setMouseTracking(true);
         setCursor(Qt::CrossCursor);
         selected=points.empty()?-1:0;
+    }
+    bool protectedRule(int i) const {return !links.isEmpty()&&i<=links.lastKey();}
+    QString dimensionText(int i) const {
+        return (links.contains(i)?"ƒ  ":"")+concise(rules[i].value);
     }
     void install(SolvedSketch solution) {
         points=std::move(solution.points);
@@ -167,11 +181,14 @@ public:
     }
     void changeRule(double value) {
         if(active<0 || value==rules[active].value)return;
+        if(links.contains(active)){fail(linkedHint);return;}
         auto proposed=rules;proposed[active].value=value;
         revise(points,std::move(proposed),selected,active,true);
     }
     void eraseRule() {
         if(active<0)return;
+        // Deleting an earlier row would bind the formula to a different rule.
+        if(protectedRule(active)){fail("This would remove or renumber a linked constraint. "+linkedHint);return;}
         auto proposed=rules;
         proposed.erase(proposed.begin()+active);
         revise(points,std::move(proposed),selected,-1);
@@ -218,6 +235,7 @@ public:
     void insert(int index,QPointF q) {
         if(points.size()>=capacity||std::abs(q.x())>limit||std::abs(q.y())>limit)return;
         auto next=points;auto updated=rules;
+        if(index<=lastLinkedPoint){fail("This would renumber a linked vertex. "+linkedHint);return;}
         next.insert(next.begin()+index,vertex(q));
         for(auto& c:updated){
             if(c.a>=index)++c.a;
@@ -231,6 +249,9 @@ public:
     }
     void remove(bool all) {
         if(selected<0||dragging)return;
+        if(!links.isEmpty()&&(all||selected<=lastLinkedPoint)){
+            fail("This would remove or renumber a linked vertex. "+linkedHint);return;
+        }
         if(all){revise({},{},-1,-1);return;}
         auto next=points;auto updated=rules;
         for(auto& c:updated){
@@ -388,13 +409,14 @@ protected:
                 p.setPen(Qt::white);p.drawText(box,Qt::AlignCenter,text);
             };
             std::vector<QString> flags(n),sizes(n);
-            for(const auto& r:rules){
+            for(int j=0;j<int(rules.size());++j){
+                const auto& r=rules[j];
                 if(fixed(r.rule))continue;
                 const int edge=(r.a+1)%n==r.b?r.a:(r.b+1)%n==r.a?r.b:-1;
                 if(edge<0)continue;
                 if(axisRule(r.rule))flags[edge]=(r.rule==Rule::Horizontal?"H":"V");
                 else if(sizes[edge].isEmpty()||r.rule==Rule::Length)
-                    sizes[edge]=(r.rule==Rule::DeltaX?"Δx  ":r.rule==Rule::DeltaY?"Δy  ":"")+concise(r.value);
+                    sizes[edge]=(r.rule==Rule::DeltaX?"Δx  ":r.rule==Rule::DeltaY?"Δy  ":"")+dimensionText(j);
             }
             for(int i=0;i<n;++i) {
                 const auto a=path[i],b=path[(i+1)%n];
@@ -426,7 +448,7 @@ protected:
                 if(!fixed(c.rule)&&((c.a+1)%n!=c.b)&&((c.b+1)%n!=c.a)){
                     const auto a=path[c.a],b=path[c.b];
                     p.setPen(QPen(accent,1.8,Qt::DashLine));p.drawLine(a,b);
-                    caption((a+b)*.5,axisRule(c.rule)?ruleNames[int(c.rule)]:concise(c.value)+" mm",accent);
+                    caption((a+b)*.5,axisRule(c.rule)?ruleNames[int(c.rule)]:dimensionText(active)+" mm",accent);
                 }
             }
             p.setFont(font());
@@ -474,7 +496,8 @@ public:
     QComboBox* type;
     QSpinBox* endpoint;
     QPushButton *add,*change,*eraseRule,*autoAxes,*pin;
-    explicit Editor(QWidget* owner,const Points& initial,const Rules& rules={},bool lathe=false) : QDialog(owner) {
+    explicit Editor(QWidget* owner,const Points& initial,const Rules& rules={},bool lathe=false,
+                    const QMap<int,QString>& links={}) : QDialog(owner) {
         setWindowTitle("Zerix   /   Sketch profile");
         resize(1200,660);
         auto root=new QVBoxLayout(this);root->setContentsMargins(0,0,0,0);root->setSpacing(0);
@@ -507,7 +530,7 @@ public:
         tools->addWidget(snap);tools->addWidget(step);tools->addWidget(ortho);
         root->addWidget(bar);
         auto row=new QHBoxLayout;row->setSpacing(0);root->addLayout(row,1);
-        pad=new Canvas(initial,rules);pad->lathe=lathe;
+        pad=new Canvas(initial,rules,links);pad->lathe=lathe;
         auto panel=new QWidget;panel->setObjectName("panel");panel->setFixedWidth(260);
         auto sidebar=new QVBoxLayout(panel);sidebar->setContentsMargins(14,8,14,10);
         row->addWidget(panel);
@@ -672,8 +695,12 @@ public:
             } else {x->setValue(0);y->setValue(0);}
             count->setText(QString("VERTICES     %1 / 256").arg(n));
             undo->setEnabled(!pad->past.empty());redo->setEnabled(!pad->future.empty());
-            erase->setEnabled(i>=0);insert->setEnabled(i>=0&&n>=2&&n<capacity);
-            clear->setEnabled(n>0);x->setEnabled(i>=0);y->setEnabled(i>=0);
+            erase->setEnabled(i>=0&&i>pad->lastLinkedPoint);
+            insert->setEnabled(i>=0&&n>=2&&n<capacity&&i+1>pad->lastLinkedPoint);
+            clear->setEnabled(n>0&&pad->links.isEmpty());
+            for(auto b:{erase,insert,clear})
+                b->setToolTip(!pad->links.isEmpty()&&!b->isEnabled()?linkedHint:QString{});
+            x->setEnabled(i>=0);y->setEnabled(i>=0);
             auto& shape=pad->stats;
             const bool ok=shape.error.isEmpty();
             acceptButton->setEnabled(ok);
@@ -682,7 +709,10 @@ public:
             bool warn=!pad->warning.isEmpty();
             note->setObjectName(warn||(!ok&&n>=3)?"error":"note");
             note->style()->unpolish(note);note->style()->polish(note);
-            note->setText(warn?pad->warning:ok?"Select an edge or point. Add a rule, then edit its value with Update. Click empty space to append.":shape.error);
+            const auto help=pad->links.isEmpty()?
+                QString("Select an edge or point. Add a rule, then edit its value with Update. Click empty space to append."):
+                "ƒ   Linked rows and their vertex numbers are fixed. "+linkedHint;
+            note->setText(warn?pad->warning:ok?help:shape.error);
             note->setToolTip(note->text());
             const QSignalBlocker block(constraints),to(endpoint);
             int r=int(pad->rules.size());
@@ -699,7 +729,9 @@ public:
             constraints->setRowCount(r);
             for(int j=0;j<r;++j){
                 const auto& c=pad->rules[j];
-                QStringList cells{ruleNames[int(c.rule)],reference(c),axisRule(c.rule)?"—":concise(c.value)};
+                const bool linked=pad->links.contains(j);
+                QStringList cells{ruleNames[int(c.rule)],reference(c),axisRule(c.rule)?"—":pad->dimensionText(j)};
+                const auto hint=linked?"ƒ   "+pad->links.value(j)+"\n"+linkedHint:cells.join("   ");
                 for(int k=0;k<3;++k){
                     auto cell=constraints->item(j,k);
                     if(!cell){
@@ -707,16 +739,24 @@ public:
                         cell->setTextAlignment(Qt::AlignCenter);
                         constraints->setItem(j,k,cell);
                     }
-                    cell->setText(cells[k]);cell->setToolTip(cells.join("   "));
+                    cell->setText(cells[k]);cell->setToolTip(hint);
+                    if(linked)cell->setForeground(QColor("#07645d"));
                 }
             }
-            const bool canEdit=current>=0&&!axisRule(pad->rules[current].rule);
-            change->setEnabled(canEdit);dimension->setEnabled(canEdit);
-            eraseRule->setEnabled(current>=0);
+            const bool numeric=current>=0&&!axisRule(pad->rules[current].rule);
+            const bool linked=pad->links.contains(current);
+            const bool protectedRow=current>=0&&pad->protectedRule(current);
+            dimension->setEnabled(numeric);dimension->setReadOnly(linked);
+            dimension->setToolTip(linked?pad->links.value(current):QString{});
+            dimension->setStyleSheet(linked?"color:#08665d;background:#e6f4f2;":"");
+            change->setEnabled(numeric&&!linked);change->setToolTip(linked?linkedHint:QString{});
+            eraseRule->setEnabled(current>=0&&!protectedRow);
+            eraseRule->setToolTip(protectedRow?"This would remove or renumber a linked row. "+linkedHint:QString{});
             if(current>=0){
                 constraints->setCurrentCell(current,0);
                 const auto& c=pad->rules[current];
-                active->setText(ruleNames[int(c.rule)]+"    ·    "+reference(c)+(canEdit?"    /    mm":""));
+                active->setText(linked?active->fontMetrics().elidedText("ƒ   "+pad->links.value(current),Qt::ElideRight,260):
+                    ruleNames[int(c.rule)]+"    ·    "+reference(c)+(numeric?"    /    mm":""));
                 auto bound=fixed(c.rule)?limit:3.*limit;
                 dimension->setRange(c.rule==Rule::Length?.000001:-bound,bound);
                 dimension->setValue(c.value);
@@ -724,7 +764,8 @@ public:
                 constraints->setCurrentCell(-1,-1);
                 active->setText("Select a rule to edit or remove it");
             }
-            if(!canEdit)dimension->clear();
+            active->setToolTip(linked?pad->links.value(current):QString{});
+            if(!numeric)dimension->clear();
         };
         pad->refresh();pad->setFocus();
     }
@@ -736,9 +777,9 @@ protected:
 };
 }
 
-bool editSketch(QWidget* parent,std::vector<Vec>& points,Rules& rules,bool lathe) {
+bool editSketch(QWidget* parent,std::vector<Vec>& points,Rules& rules,bool lathe,const QMap<int,QString>& links) {
     if(points.size()>capacity)throw std::runtime_error("Too many sketch vertices.");
-    Editor dialog(parent,points,rules,lathe);
+    Editor dialog(parent,points,rules,lathe,links);
     if(dialog.exec()!=QDialog::Accepted)return false;
     points=std::move(dialog.pad->points);
     rules=std::move(dialog.pad->rules);
@@ -845,5 +886,30 @@ void testSketchPad() {
     check(!analyze({{0,0},{2,0},{2,2}},true).error.isEmpty());
     check(analyze({{0,0},{2,0},{2,2},{0,2}},true).error.isEmpty());
     editor.reject();
+
+    // A formula owns its row and its vertex references. Other dimensions and
+    // appended geometry still participate in the ordinary local undo stack.
+    Editor linked(nullptr,{{0,0},{40,0},{40,20},{0,20}},
+        {{Rule::FixX,0,0,0},{Rule::DeltaX,0,1,40},{Rule::DeltaY,0,3,20}},false,{{1,"span / 2"}});
+    auto canvas=linked.pad;
+    linked.constraints->setCurrentCell(1,0);
+    check(linked.dimension->isReadOnly()&&!linked.change->isEnabled()&&!linked.eraseRule->isEnabled());
+    check(linked.constraints->item(1,2)->text().contains("ƒ")&&linked.constraints->item(1,2)->toolTip().contains("span / 2"));
+    canvas->changeRule(50);canvas->eraseRule();canvas->remove(true);canvas->midpoint();
+    check(canvas->past.empty()&&canvas->points.size()==4&&canvas->rules[1].value==40);
+    linked.constraints->setCurrentCell(0,0);
+    check(linked.change->isEnabled()&&!linked.eraseRule->isEnabled());
+    canvas->eraseRule();check(canvas->rules.size()==3&&canvas->warning.contains("Ctrl+Shift+D"));
+    linked.constraints->setCurrentCell(2,0);
+    check(linked.change->isEnabled()&&linked.eraseRule->isEnabled()&&!linked.dimension->isReadOnly());
+    linked.dimension->setValue(24);linked.change->click();check(canvas->rules.back().value==24);
+    linked.eraseRule->click();check(canvas->rules.size()==2);
+    canvas->history(false);check(canvas->rules.size()==3);
+    canvas->history(true);check(canvas->rules.size()==2&&canvas->rules.at(1).value==40);
+    canvas->select(1);canvas->midpoint();check(canvas->points.size()==5);
+    canvas->remove(false);check(canvas->points.size()==4);
+    canvas->addRules({{Rule::Horizontal,0,1}});
+    check(canvas->rules.size()==3&&canvas->rules[1].value==40);
+    linked.reject();
 }
 } // namespace zx

@@ -78,29 +78,39 @@ void writeStudyCsv(const QString& file,const QJsonObject& report) {
 }
 // Compare formulas independently of the shape cache. Two expressions can
 // produce the same solid now and behave differently on the next resize.
-QJsonArray equationChanges(const Assembly& current,const Assembly& proposed){
-    QJsonArray changes;
-    auto compare=[&](int slot,const QString& field,const QJsonArray& before,const QJsonArray& after){
-        QMap<QString,QJsonObject> edits;
-        auto collect=[&](const QJsonArray& rows,QString side){
-            for(auto item:rows){
-                auto row=item.toObject();
-                auto key=row.take(field).toString();
-                edits[key][side]=row;
-            }
-        };
-        collect(before,"before");collect(after,"after");
-        for(auto it=edits.begin();it!=edits.end();++it){
-            auto& edit=it.value();
-            if(edit.value("before")==edit.value("after"))continue;
-            edit[field]=it.key();
-            if(slot)edit["slot"]=slot;
-            changes.append(edit);
+namespace {
+void compareRows(QJsonArray& changes,int slot,const QString& field,const QJsonArray& before,const QJsonArray& after){
+    QMap<QString,QJsonObject> edits;
+    auto collect=[&](const QJsonArray& rows,QString side){
+        for(int i=0;i<rows.size();++i){
+            auto row=rows.at(i).toObject();
+            auto key=row.take(field).toString();
+            if(field=="key")row["position"]=i+1;
+            edits[key][side]=row;
         }
     };
-    compare(0,"name",parameterRows(current),parameterRows(proposed));
+    collect(before,"before");collect(after,"after");
+    for(auto it=edits.begin();it!=edits.end();++it){
+        auto& edit=it.value();
+        if(edit.value("before")==edit.value("after"))continue;
+        edit[field]=it.key();
+        if(slot)edit["slot"]=slot;
+        changes.append(edit);
+    }
+}
+}
+QJsonArray cutChanges(const Assembly& current,const Assembly& proposed){
+    QJsonArray changes;
     for(size_t i=0;i<std::max(current.parts.size(),proposed.parts.size());++i)
-        compare(int(i+1),"field",i<current.parts.size()?bindingRows(current.parts[i]):QJsonArray{},
+        compareRows(changes,int(i+1),"key",i<current.parts.size()?cutRows(current.parts[i].shape):QJsonArray{},
+                    i<proposed.parts.size()?cutRows(proposed.parts[i].shape):QJsonArray{});
+    return changes;
+}
+QJsonArray equationChanges(const Assembly& current,const Assembly& proposed){
+    QJsonArray changes;
+    compareRows(changes,0,"name",parameterRows(current),parameterRows(proposed));
+    for(size_t i=0;i<std::max(current.parts.size(),proposed.parts.size());++i)
+        compareRows(changes,int(i+1),"field",i<current.parts.size()?bindingRows(current.parts[i]):QJsonArray{},
             i<proposed.parts.size()?bindingRows(proposed.parts[i]):QJsonArray{});
     return changes;
 }
@@ -110,6 +120,7 @@ QString componentChanges(const Assembly& current,const Build& before,const Assem
     const auto& a=current.parts[i];
     const auto& b=proposed.parts[i];
     QStringList fields;
+    if(a.shape.cuts!=b.shape.cuts)fields.append("Feature history");
     if(a.bindings!=b.bindings)fields.append("Dimension links");
     if(a.name!=b.name)fields.append("Name");
     if(before.keys[i]!=after.keys[i])fields.append("Geometry");

@@ -84,7 +84,7 @@ class LiveMCP(unittest.IsolatedAsyncioTestCase):
                 live = {n for n in names if n.startswith("zerix_live_")}
                 expected = (reads if read_only else reads | writes) if token else set()
                 self.assertEqual(live, expected)
-                self.assertEqual(len(names - live), 16 if read_only else 34)
+                self.assertEqual(len(names - live), 17 if read_only else 37)
                 for tool in tools:
                     if tool.name.startswith("zerix_live_"):
                         self.assertEqual(tool.annotations.readOnlyHint, tool.name in reads)
@@ -196,6 +196,45 @@ class LiveMCP(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(current["pendingProposal"])
             self.assertFalse(current["canUndo"])
             await self.snapshot(client, current["revision"], "unchanged.zasm", 28)
+
+    async def test_machining(self):
+        async with self.editor("edit") as token, self.connect(token) as client:
+            start = await self.call(client, "live_state")
+            sample = await self.call(client, "sample", name="machining", output="plate.zasm")
+            loaded = await self.call(client, "live_propose", revision=start["revision"],
+                                     input="plate.zasm", expectedSha256=sample["sha256"], apply=True)
+            self.assertEqual(loaded["parts"], 5)
+            rev = loaded["revision"]
+            snap = await self.call(client, "live_snapshot", revision=rev, output="stock.zasm")
+            source = {"input": "stock.zasm", "expectedSha256": snap["sha256"]}
+            async with self.connect(token, read_only=True) as reader:
+                base = await self.call(reader, "features", **source, id=1)
+                self.assertEqual(len(base["cuts"]), 6)
+                self.assertAlmostEqual(base["baseVolumeMm3"], 120*78*16, places=5)
+                self.assertIn("CutTop.mount2", base["anchors"])
+            await self.call(client, "machine", **source, id=1, output="bad.zasm", error=True,
+                            actions=[{"op":"suppress", "key":"mount2", "suppressed":True}])
+            self.assertFalse((self.folder / "bad.zasm").exists())
+            cut = await self.call(client, "machine", **source, id=1, output="angle.zasm",
+                                  actions=[{"op":"update", "key":"guide", "angle":12},
+                                           {"op":"move", "key":"mount2", "position":1}])
+            wide = await self.call(client, "configure", input="angle.zasm", expectedSha256=cut["sha256"],
+                                   parameters=[{"name":"span", "value":144}], output="wide.zasm")
+            distance = await self.call(client, "measure", input="wide.zasm",
+                                       **{"from":{"id":2,"anchor":"Shoulder"}, "to":{"id":3,"anchor":"Shoulder"}})
+            self.assertAlmostEqual(distance["distanceMm"], 120)
+            after = await self.call(client, "live_propose", revision=rev, input="wide.zasm",
+                                    expectedSha256=wide["sha256"], apply=True)
+            self.assertAlmostEqual(after["massG"], wide["massG"], places=5)
+            await self.call(client, "live_snapshot", revision=after["revision"], output="final.zasm")
+            result = await self.call(client, "features", input="final.zasm", id=1)
+            self.assertEqual(result["cuts"][0]["key"], "mount2")
+            self.assertEqual(result["cuts"][0]["x"], 60)
+            self.assertEqual(result["cuts"][2]["angle"], 12)
+            back = await self.call(client, "live_history", revision=after["revision"], action="undo")
+            await self.call(client, "live_snapshot", revision=back["revision"], output="before.zasm")
+            restored = await self.call(client, "features", input="before.zasm", id=1)
+            self.assertEqual(restored["cuts"], base["cuts"])
 
     async def test_linked_dimensions(self):
         async with self.editor("edit") as token, self.connect(token) as client:

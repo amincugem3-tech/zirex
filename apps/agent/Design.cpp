@@ -133,8 +133,8 @@ Json partSchema(bool edit) {
         {"offset", xyz}, {"angles", angles},
         {"parentId", range(integer("Earlier part ID. 0 is world."), 0, lastEarlier)},
         {"mate", str("Origin if omitted on new parts. Other mates require a parent.", mates)},
-        {"target", str("Parent anchor for Fixed, Hinge or Slider.", anchors)},
-        {"source", str("Child anchor for Fixed, Hinge or Slider.", anchors)},
+        {"target", anchorField("Parent anchor for Fixed, Hinge or Slider.")},
+        {"source", anchorField("Child anchor for Fixed, Hinge or Slider.")},
         {"hole", hole}, {"sourceHole", hole},
         {"axis", str("Parent local axis.", {"X","Y","Z"})},
         {"lower", travel}, {"upper", travel}, {"travel", travel}
@@ -230,6 +230,7 @@ Json catalog(Context&, const Json&) {
     }
     return {{"presets", presets}, {"mates", QJsonArray::fromStringList(mates)},
             {"anchors", QJsonArray::fromStringList(anchors)},
+            {"cutAnchors","Use CutTop.<key> or CutFloor.<key> for the local center at the original stock top or tool floor. Discover enabled keys with zerix_features."},
             {"constraintRules", QJsonArray::fromStringList(rules())},
             {"units", "Millimetres, degrees, g/cm³. All IDs, holes and vertices start at 1. Parent ID 0 is world."},
             {"placement", "Parent must precede child. Stack places the local origin on top. Fixed/Hinge/Slider align the child source point (Bottom) to parent target (Top) plus offset. Hinge defaults to Z, Slider to X. Local joint limits default to 0..90."},
@@ -252,6 +253,7 @@ Json definition(Context& ctx, const Json& args) {
     for (int i = 0; i < int(assembly.parts.size()); ++i) {
         if (id && id != i+1) continue;
         auto row = partData(assembly.parts[i]);
+        if (!assembly.parts[i].shape.cuts.empty()) row["cuts"] = cutRows(assembly.parts[i].shape);
         if (!assembly.parts[i].bindings.empty()) row["bindings"] = bindingRows(assembly.parts[i]);
         row["id"] = i+1;
         parts.append(row);
@@ -269,6 +271,7 @@ Vec triple(const QJsonValue& value) {
 void patchComponent(Context& ctx, Component& part, const Json& changes, bool fresh) {
     if (changes.contains("import")) {
         require(!changes.contains("shape"), "Use import or shape, not both.");
+        require(part.shape.cuts.empty(), "Remove the cut history with zerix_machine before replacing stock.");
         require(part.bindings.empty(), "Remove dimension bindings with zerix_configure before importing a replacement.");
         auto file = changes["import"].toString();
         auto ext = QFileInfo(file).suffix().toLower();
@@ -287,6 +290,7 @@ void patchComponent(Context& ctx, Component& part, const Json& changes, bool fre
             require(k >= 0 && Kind(k) != Kind::Step, "Choose a primitive from zerix_catalog or use import.");
             if (fresh) part = preset(Kind(k));
             else if (part.shape.kind != Kind(k)) {
+                require(part.shape.cuts.empty(), "Remove the cut history with zerix_machine before changing shape kind.");
                 require(part.bindings.empty(), "Unbind dimensions with zerix_configure before changing shape kind.");
                 part.shape = preset(Kind(k)).shape;
                 part.step.clear();
@@ -294,6 +298,9 @@ void patchComponent(Context& ctx, Component& part, const Json& changes, bool fre
         }
         if (changes.contains("shape")) {
             require(!shape.isEmpty(), "Choose one or more shape properties.");
+            if (hasLinkedConstraints(part))
+                require(!shape.contains("points") && !shape.contains("constraints"),
+                        "Unlink sketch dimensions before replacing vertices or constraints. Use zerix_configure to resize.");
             patchShape(part.shape, shape);
         }
     }
@@ -336,6 +343,12 @@ void patchComponent(Context& ctx, Component& part, const Json& changes, bool fre
 }
 
 } // namespace
+
+Json anchorField(QString description) {
+    auto field=str(description+" Choose "+anchors.join(", ")+", CutTop.<key> or CutFloor.<key>.");
+    field["pattern"]="^("+anchors.join("|")+"|Cut(Top|Floor)[.][A-Za-z_][A-Za-z0-9_]{0,31})$";
+    return field;
+}
 
 // Called by every assembly tool using assemblyStats(), including operations
 // which delegate to the CLI. Keep storage and legacy CLI indices untouched.

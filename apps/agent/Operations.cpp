@@ -277,8 +277,8 @@ void addOperations(Registry& r){
     r.add("zerix_convert","Export .zasm, .zirex or STEP as STEP, STL, GLB or 3MF. Assemblies also support CSV bill of materials, A3 SVG and .zasm copies. Parts also support DXF, SVG, SCAD and .zirex copies.",
           object({{"input",input},{"output",output},{"dimensioned",boolean("Create a dimensioned .zirex to SVG sheet.")}},
                  {"input","output"}),true,convert);
-    r.add("zerix_sample","Build an editable sample assembly. Stage includes slider 6 and hinge 8, duct uses a hollow loft, parameters links a shaft, housing and washer.",
-          object({{"name",str("Sample name.",{"drive","flange","bearing","bracket","stage","duct","parameters"})},{"output",asmOut}},
+    r.add("zerix_sample","Build an editable sample assembly. Stage includes slider 6 and hinge 8, duct uses a hollow loft, parameters links a shaft and housing, machining uses a constrained plate with editable cuts.",
+          object({{"name",str("Sample name.",{"drive","flange","bearing","bracket","stage","duct","parameters","machining"})},{"output",asmOut}},
                  {"name","output"}),true,[](Context& c,const Json& a){
         return command({"sample",a["name"].toString(),path(c,a,true,{"zasm"})});
     });
@@ -323,7 +323,12 @@ void addOperations(Registry& r){
                  {"input","id","rule","value","output"}),true,[](Context& c,const Json& a){
         return command({"dimension",assembly(c,a),id(a),id(a,"rule"),scalar(a,"value"),path(c,a,true,{"zasm"})});
     });
-    r.add("zerix_profile","Export the local 2D boundary of a Sketch or Lathe component as DXF.",
+    r.add("zerix_layout","Export a DXF drawing of the stock and active machining contours on separate layers, in local XY mm. "
+          "Each tool outline retains its nominal dimensions, even at overlaps. For Plate or extruded Sketch. Not CNC toolpaths.",
+          object({{"input",asmIn},{"id",component},{"output",str("New .dxf file.")}},{"input","id","output"}),true,[](Context& c,const Json& a){
+        return command({"layout",assembly(c,a),id(a),path(c,a,true,{"dxf"})});
+    });
+    r.add("zerix_profile","Export only the base Sketch or Lathe boundary as DXF. Use zerix_layout for machining contours.",
           object({{"input",asmIn},{"id",component},{"offsetMm",num("Default 0. Positive expands and negative contracts.")},
                   {"output",str("New .dxf file.")}},{"input","id","output"}),true,[](Context& c,const Json& a){
         return command({"profile",assembly(c,a),id(a),scalar(a,"offsetMm"),path(c,a,true,{"dxf"})});

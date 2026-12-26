@@ -2,6 +2,7 @@
 #include "Viewport.h"
 #include "adapters/Parameters.h"
 #include <QtWidgets>
+#include <algorithm>
 #include <cmath>
 #include <stdexcept>
 
@@ -21,7 +22,14 @@ QString decimal(double value) {
 
 // Match the Design panel. For example, "length" denotes the shaft's outside
 // diameter. Store the stable automation key in item data, never in the label.
-QString fieldName(Kind kind,const QString& key) {
+QString fieldName(const Feature& feature,const QString& key) {
+    const auto kind=feature.kind;
+    if(key.startsWith("constraint.")){
+        const auto id=key.mid(11).toInt();
+        const auto& c=feature.constraints.at(id-1);
+        return QString("#%1  %2").arg(id).arg(ruleName(c.rule));
+    }
+    if(key.startsWith("cut."))return key.mid(4);
     if(key=="length"){
         switch(kind){
         case Kind::Plate:return "Length";
@@ -115,12 +123,16 @@ class ParametersDialog final : public QDialog {
         const auto previous=field->currentData().toString();
         field->clear();
         if(component->currentIndex()>=0){
-            auto available=parameterFields(source.parts.at(id).shape.kind);
+            int count=0;
+            auto available=parameterFields(source.parts.at(id).shape);
             for(int r=0;r<links->rowCount();++r)
-                if(links->item(r,0)->data(Qt::UserRole).toInt()==id)
+                if(links->item(r,0)->data(Qt::UserRole).toInt()==id){
+                    ++count;
                     available.removeAll(links->item(r,1)->data(Qt::UserRole).toString());
+                }
+            if(count>=64)available.clear();
             for(const auto& key:available){
-                field->addItem(fieldName(source.parts.at(id).shape.kind,key),key);
+                field->addItem(fieldName(source.parts.at(id).shape,key),key);
                 field->setItemData(field->count()-1,key,Qt::ToolTipRole);
             }
             if(available.contains(previous))field->setCurrentIndex(available.indexOf(previous));
@@ -179,7 +191,7 @@ class ParametersDialog final : public QDialog {
         auto name=new QTableWidgetItem(part(id));
         name->setToolTip(name->text());name->setData(Qt::UserRole,id);
         links->setItem(r,0,name);
-        auto target=new QTableWidgetItem(fieldName(source.parts.at(id).shape.kind,binding.field));
+        auto target=new QTableWidgetItem(fieldName(source.parts.at(id).shape,binding.field));
         target->setData(Qt::UserRole,binding.field);target->setToolTip(binding.field);
         links->setItem(r,1,target);
         edit(links,r,2,binding.expression,"Dimension formula");
@@ -303,13 +315,19 @@ class ParametersDialog final : public QDialog {
         targets->addWidget(link);
         component->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
         component->setMinimumContentsLength(8);
-        field->setMinimumWidth(126);
+        field->setMinimumWidth(152);
+        field->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+        field->setMinimumContentsLength(12);
+        if(std::any_of(source.parts.begin(),source.parts.end(),[](const auto& c){return !c.shape.cuts.empty()||isProfile(c.shape.kind);})){
+            links->setColumnWidth(0,142);
+            links->setColumnWidth(1,124);
+        }
         column->addLayout(targets);
         column->addWidget(links,5);
         for(const auto& p:source.parameters)parameterRow(p);
         for(int i=0;i<int(source.parts.size());++i){
             const auto& c=source.parts[i];
-            if(!parameterFields(c.shape.kind).isEmpty())component->addItem(part(i),i);
+            if(!parameterFields(c.shape).isEmpty())component->addItem(part(i),i);
             for(const auto& binding:c.bindings)bindingRow(i,binding);
         }
         if(component->findData(index)>=0)component->setCurrentIndex(component->findData(index));

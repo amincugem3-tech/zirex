@@ -1,0 +1,28 @@
+{
+  "steps": [
+    {"name":"zerix_sample","arguments":{"name":"machining","output":"base.zasm"}},
+    {"name":"zerix_features","arguments":{"input":"base.zasm","id":1}},
+    {"name":"zerix_machine","arguments":{
+      "input":"base.zasm","id":1,"output":"tools.zasm",
+      "actions":[
+        {"op":"update","key":"guide","angle":12},
+        {"op":"add","kind":"Hole","key":"oil","x":0,"y":15,"width":5},
+        {"op":"move","key":"oil","position":2}
+      ]
+    }},
+    {"name":"zerix_configure","arguments":{
+      "input":"tools.zasm","output":"wide.zasm",
+      "parameters":[{"name":"span","value":144},{"name":"breadth","value":84},{"name":"stock","value":20}],
+      "bindings":[{"id":1,"field":"cut.recess.depth","expression":"stock / 3"}]
+    }},
+    {"name":"zerix_measure","arguments":{
+      "input":"wide.zasm","from":{"id":1,"anchor":"CutTop.mount1"},"to":{"id":1,"anchor":"CutTop.mount2"}
+    }},
+    {"name":"zerix_compare","arguments":{"input":"base.zasm","candidate":"wide.zasm"}},
+    {"name":"zerix_scan","arguments":{"input":"wide.zasm"}},
+    {"name":"zerix_extract","arguments":{"input":"wide.zasm","id":1,"output":"base-only.step"}},
+    {"name":"zerix_convert","arguments":{"input":"wide.zasm","output":"wide.step"}},
+    {"name":"zerix_layout","arguments":{"input":"wide.zasm","id":1,"output":"layout.dxf"}},
+    {"name":"zerix_viewport","arguments":{"input":"wide.zasm","output":"wide.png","dimensions":true}}
+  ]
+}

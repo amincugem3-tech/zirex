@@ -49,10 +49,12 @@ struct Registry {
     QJsonArray list(bool readOnly) const;
 };
 QString sha256(const QString& path);
+Json anchorField(QString description);
 void addDesign(Registry& r);
 void addInspection(Registry& r);
 void addOperations(Registry& r);
 void addRender(Registry& r);
+void addCuts(Registry& r);
 void addParameters(Registry& r);
 void addPattern(Registry& r);
 void addLive(Registry& r);

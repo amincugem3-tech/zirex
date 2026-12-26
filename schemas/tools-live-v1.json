@@ -433,22 +433,8 @@
                   "type": "object"
                 },
                 "source": {
-                  "description": "Child anchor for Fixed, Hinge or Slider.",
-                  "enum": [
-                    "Origin",
-                    "Center",
-                    "Top",
-                    "Bottom",
-                    "Left",
-                    "Right",
-                    "Front",
-                    "Back",
-                    "Hole",
-                    "HoleTop",
-                    "Shoulder",
-                    "Inlet",
-                    "Outlet"
-                  ],
+                  "description": "Child anchor for Fixed, Hinge or Slider. Choose Origin, Center, Top, Bottom, Left, Right, Front, Back, Hole, HoleTop, Shoulder, Inlet, Outlet, CutTop.<key> or CutFloor.<key>.",
+                  "pattern": "^(Origin|Center|Top|Bottom|Left|Right|Front|Back|Hole|HoleTop|Shoulder|Inlet|Outlet|Cut(Top|Floor)[.][A-Za-z_][A-Za-z0-9_]{0,31})$",
                   "type": "string"
                 },
                 "sourceHole": {
@@ -458,22 +444,8 @@
                   "type": "integer"
                 },
                 "target": {
-                  "description": "Parent anchor for Fixed, Hinge or Slider.",
-                  "enum": [
-                    "Origin",
-                    "Center",
-                    "Top",
-                    "Bottom",
-                    "Left",
-                    "Right",
-                    "Front",
-                    "Back",
-                    "Hole",
-                    "HoleTop",
-                    "Shoulder",
-                    "Inlet",
-                    "Outlet"
-                  ],
+                  "description": "Parent anchor for Fixed, Hinge or Slider. Choose Origin, Center, Top, Bottom, Left, Right, Front, Back, Hole, HoleTop, Shoulder, Inlet, Outlet, CutTop.<key> or CutFloor.<key>.",
+                  "pattern": "^(Origin|Center|Top|Bottom|Left|Right|Front|Back|Hole|HoleTop|Shoulder|Inlet|Outlet|Cut(Top|Floor)[.][A-Za-z_][A-Za-z0-9_]{0,31})$",
                   "type": "string"
                 },
                 "travel": {
@@ -843,22 +815,8 @@
                   "type": "object"
                 },
                 "source": {
-                  "description": "Child anchor for Fixed, Hinge or Slider.",
-                  "enum": [
-                    "Origin",
-                    "Center",
-                    "Top",
-                    "Bottom",
-                    "Left",
-                    "Right",
-                    "Front",
-                    "Back",
-                    "Hole",
-                    "HoleTop",
-                    "Shoulder",
-                    "Inlet",
-                    "Outlet"
-                  ],
+                  "description": "Child anchor for Fixed, Hinge or Slider. Choose Origin, Center, Top, Bottom, Left, Right, Front, Back, Hole, HoleTop, Shoulder, Inlet, Outlet, CutTop.<key> or CutFloor.<key>.",
+                  "pattern": "^(Origin|Center|Top|Bottom|Left|Right|Front|Back|Hole|HoleTop|Shoulder|Inlet|Outlet|Cut(Top|Floor)[.][A-Za-z_][A-Za-z0-9_]{0,31})$",
                   "type": "string"
                 },
                 "sourceHole": {
@@ -868,22 +826,8 @@
                   "type": "integer"
                 },
                 "target": {
-                  "description": "Parent anchor for Fixed, Hinge or Slider.",
-                  "enum": [
-                    "Origin",
-                    "Center",
-                    "Top",
-                    "Bottom",
-                    "Left",
-                    "Right",
-                    "Front",
-                    "Back",
-                    "Hole",
-                    "HoleTop",
-                    "Shoulder",
-                    "Inlet",
-                    "Outlet"
-                  ],
+                  "description": "Parent anchor for Fixed, Hinge or Slider. Choose Origin, Center, Top, Bottom, Left, Right, Front, Back, Hole, HoleTop, Shoulder, Inlet, Outlet, CutTop.<key> or CutFloor.<key>.",
+                  "pattern": "^(Origin|Center|Top|Bottom|Left|Right|Front|Back|Hole|HoleTop|Shoulder|Inlet|Outlet|Cut(Top|Floor)[.][A-Za-z_][A-Za-z0-9_]{0,31})$",
                   "type": "string"
                 },
                 "travel": {
@@ -1328,7 +1272,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "description": "Build an editable sample assembly. Stage includes slider 6 and hinge 8, duct uses a hollow loft, parameters links a shaft, housing and washer.",
+      "description": "Build an editable sample assembly. Stage includes slider 6 and hinge 8, duct uses a hollow loft, parameters links a shaft and housing, machining uses a constrained plate with editable cuts.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1341,7 +1285,8 @@
               "bracket",
               "stage",
               "duct",
-              "parameters"
+              "parameters",
+              "machining"
             ],
             "type": "string"
           },
@@ -1661,7 +1606,47 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "description": "Export the local 2D boundary of a Sketch or Lathe component as DXF.",
+      "description": "Export a DXF drawing of the stock and active machining contours on separate layers, in local XY mm. Each tool outline retains its nominal dimensions, even at overlaps. For Plate or extruded Sketch. Not CNC toolpaths.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "id": {
+            "description": "One-based component ID from zerix_inspect.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "input": {
+            "description": "Existing .zasm assembly file.",
+            "type": "string"
+          },
+          "output": {
+            "description": "New .dxf file.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "input",
+          "id",
+          "output"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_layout"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Export only the base Sketch or Lathe boundary as DXF. Use zerix_layout for machining contours.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1775,22 +1760,8 @@
             "additionalProperties": false,
             "properties": {
               "anchor": {
-                "description": "Default Origin. Center and side anchors use local bounding boxes.",
-                "enum": [
-                  "Origin",
-                  "Center",
-                  "Top",
-                  "Bottom",
-                  "Left",
-                  "Right",
-                  "Front",
-                  "Back",
-                  "Hole",
-                  "HoleTop",
-                  "Shoulder",
-                  "Inlet",
-                  "Outlet"
-                ],
+                "description": "Default Origin. Center and side anchors use local bounding boxes. Choose Origin, Center, Top, Bottom, Left, Right, Front, Back, Hole, HoleTop, Shoulder, Inlet, Outlet, CutTop.<key> or CutFloor.<key>.",
+                "pattern": "^(Origin|Center|Top|Bottom|Left|Right|Front|Back|Hole|HoleTop|Shoulder|Inlet|Outlet|Cut(Top|Floor)[.][A-Za-z_][A-Za-z0-9_]{0,31})$",
                 "type": "string"
               },
               "hole": {
@@ -1829,22 +1800,8 @@
             "additionalProperties": false,
             "properties": {
               "anchor": {
-                "description": "Default Origin. Center and side anchors use local bounding boxes.",
-                "enum": [
-                  "Origin",
-                  "Center",
-                  "Top",
-                  "Bottom",
-                  "Left",
-                  "Right",
-                  "Front",
-                  "Back",
-                  "Hole",
-                  "HoleTop",
-                  "Shoulder",
-                  "Inlet",
-                  "Outlet"
-                ],
+                "description": "Default Origin. Center and side anchors use local bounding boxes. Choose Origin, Center, Top, Bottom, Left, Right, Front, Back, Hole, HoleTop, Shoulder, Inlet, Outlet, CutTop.<key> or CutFloor.<key>.",
+                "pattern": "^(Origin|Center|Top|Bottom|Left|Right|Front|Back|Hole|HoleTop|Shoulder|Inlet|Outlet|Cut(Top|Floor)[.][A-Za-z_][A-Za-z0-9_]{0,31})$",
                 "type": "string"
               },
               "hole": {
@@ -1892,7 +1849,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "Compare two assembly revisions by list position, including motion of attached parts, mass, named parameters and formula bindings. Reordering also counts as changes.",
+      "description": "Compare two assembly revisions by list position, including motion of attached parts, mass, named parameters, bindings and cut histories by stable key. Reordering also counts as changes.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -2368,7 +2325,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "Read named dimensions and their computed values in mm. Each part lists available fields and active formula bindings. Use id to restrict the part list.",
+      "description": "Read named dimensions and their computed values in mm. Each part lists available fields and active bindings. constraint.N uses a one-based dimensional rule in zerix_definition. cut.KEY.FIELD uses the machining key. Use id to restrict the part list.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -2402,7 +2359,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "description": "Rebuild a new assembly copy with named dimensions and linked fields. Supply parameters or bindings or both. Each parameter sets one of value, expression or remove:true. Each binding sets expression or remove:true. Unbinding keeps the existing dimension. Up to 64 named dimensions.",
+      "description": "Rebuild a new assembly copy with named dimensions and linked fields. Supply parameters or bindings or both. Each parameter sets one of value, expression or remove:true. Each binding sets expression or remove:true. Unbinding keeps the existing dimension. Up to 64 named dimensions and 64 bindings per part. Solve linked sketch dimensions together.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -2417,8 +2374,8 @@
                   "type": "string"
                 },
                 "field": {
-                  "description": "One of the part's fields from zerix_parameters.",
-                  "maxLength": 32,
+                  "description": "Choose a field from zerix_parameters, e.g. height, constraint.3 or cut.guide.width.",
+                  "maxLength": 48,
                   "minLength": 1,
                   "type": "string"
                 },
@@ -2439,7 +2396,7 @@
               ],
               "type": "object"
             },
-            "maxItems": 1920,
+            "maxItems": 6144,
             "minItems": 1,
             "type": "array"
           },
@@ -2595,6 +2552,169 @@
         "type": "object"
       },
       "name": "zerix_variants"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read one component's ordered cuts, available kinds, stable link fields for zerix_configure, active CutTop.<key> and CutFloor.<key> anchors for measurement and mates, base and final volumes in mm3, removed volume and component and assembly mass in g.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "id": {
+            "description": "Component ID, starting at 1.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "input": {
+            "description": "Source workspace .zasm.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "input",
+          "id"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_features"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Edit a Plate or extruded Sketch in a new assembly copy. Apply actions in order by key. Rebuild the final history of up to 32 cuts before saving. Use zerix_configure for linked fields. Returns changes, component volume in mm3 and mass in g.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "actions": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "angle": {
+                  "description": "Pocket or Slot rotation counterclockwise about local Z in degrees. Default 0.",
+                  "maximum": 360,
+                  "minimum": -360,
+                  "type": "number"
+                },
+                "depth": {
+                  "description": "0 through all (default), otherwise at least 0.1 mm down from the top and less than stock height.",
+                  "maximum": 10000,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "key": {
+                  "description": "Stable, case-sensitive cut identifier, unique within this component. Do not reuse removed keys in the same call.",
+                  "maxLength": 32,
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,31}$",
+                  "type": "string"
+                },
+                "kind": {
+                  "description": "Immutable cut type. Pocket is rectangular. Slot has round ends.",
+                  "enum": [
+                    "Hole",
+                    "Pocket",
+                    "Slot"
+                  ],
+                  "type": "string"
+                },
+                "length": {
+                  "description": "Pocket or Slot overall length along X before rotation, mm. Slot length must exceed width. Default 20.",
+                  "maximum": 10000,
+                  "minimum": 0.1,
+                  "type": "number"
+                },
+                "op": {
+                  "description": "Supply kind on add, dimensions on update, position on move, suppressed on suppress, only key on remove.",
+                  "enum": [
+                    "add",
+                    "update",
+                    "remove",
+                    "move",
+                    "suppress"
+                  ],
+                  "type": "string"
+                },
+                "position": {
+                  "description": "One-based final position, optional on add (default append).",
+                  "maximum": 32,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "suppressed": {
+                  "description": "True disables this cut without deleting it. Default false on add.",
+                  "type": "boolean"
+                },
+                "width": {
+                  "description": "Hole diameter or transverse width in mm. Default 8.",
+                  "maximum": 10000,
+                  "minimum": 0.1,
+                  "type": "number"
+                },
+                "x": {
+                  "description": "Center X in local mm. Default 0.",
+                  "maximum": 10000,
+                  "minimum": -10000,
+                  "type": "number"
+                },
+                "y": {
+                  "description": "Center Y in local mm. Default 0.",
+                  "maximum": 10000,
+                  "minimum": -10000,
+                  "type": "number"
+                }
+              },
+              "required": [
+                "op",
+                "key"
+              ],
+              "type": "object"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "type": "array"
+          },
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "id": {
+            "description": "Component ID, starting at 1.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "input": {
+            "description": "Source workspace .zasm.",
+            "type": "string"
+          },
+          "output": {
+            "description": "New workspace .zasm.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "input",
+          "id",
+          "output",
+          "actions"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_machine"
     },
     {
       "annotations": {
@@ -2804,5 +2924,5 @@
       "name": "zerix_live_history"
     }
   ],
-  "version": "0.7.0"
+  "version": "0.8.0"
 }

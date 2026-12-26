@@ -43,7 +43,7 @@ Json compare(Context& c,const Json& args){
         if(i<b.parts.size())row["after"]=b.parts[i].name;
         changes.append(row);
     }
-    return {{"changes",changes},{"equationChanges",equationChanges(a,b)},{"beforeTitle",a.title},{"afterTitle",b.title},
+    return {{"changes",changes},{"cutChanges",cutChanges(a,b)},{"equationChanges",equationChanges(a,b)},{"beforeTitle",a.title},{"afterTitle",b.title},
             {"massBeforeG",before.mass},{"massAfterG",after.mass},{"massChangeG",after.mass-before.mass},
             {"candidateSha256",sha256(c.input(second))}};
 }
@@ -93,12 +93,10 @@ void addInspection(Registry& r){
     auto hole=integer("1-based hole index, default 1.");hole["minimum"]=1;hole["maximum"]=64;
     auto offset=num();offset["minimum"]=-1e6;offset["maximum"]=1e6;
     auto point=object({{"id",id},{"hole",hole},{"offset",array(offset,3,3)},
-                       {"anchor",str("Default Origin. Center and side anchors use local bounding boxes.",
-                               {"Origin","Center","Top","Bottom","Left","Right","Front","Back",
-                                "Hole","HoleTop","Shoulder","Inlet","Outlet"})}},{"id"});
+                       {"anchor",anchorField("Default Origin. Center and side anchors use local bounding boxes.")}},{"id"});
     r.add("zerix_measure","Measure two design points after placement. Each optional XYZ offset in mm is local to the specified component. Returns global coordinates and distance. For surface clearance use zerix_pair.",
           object({{"input",input},{"from",point},{"to",point}},{"input","from","to"}),false,measure);
-    r.add("zerix_compare","Compare two assembly revisions by list position, including motion of attached parts, mass, named parameters and formula bindings. Reordering also counts as changes.",
+    r.add("zerix_compare","Compare two assembly revisions by list position, including motion of attached parts, mass, named parameters, bindings and cut histories by stable key. Reordering also counts as changes.",
           object({{"input",input},{"candidate",input}},{"input","candidate"}),false,compare);
     auto samples=integer("Sample count for study, default 12.");samples["minimum"]=2;samples["maximum"]=61;
     auto limit=num("Clearance limit for scan in mm, default 0.2.");limit["minimum"]=0;limit["maximum"]=1000;

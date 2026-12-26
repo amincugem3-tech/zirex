@@ -3,6 +3,7 @@
 #include "LiveSession.h"
 #include "PatternDialog.h"
 #include "ParametersDialog.h"
+#include "CutsDialog.h"
 #include "VariantsDialog.h"
 #include "adapters/Parameters.h"
 #include "Viewport.h"
@@ -11,6 +12,7 @@
 #include "MassReport.h"
 #include "StudyReport.h"
 #include "adapters/ProfileDxf.h"
+#include "adapters/CutLayout.h"
 #include "branding.h"
 #include "adapters/Assembly.h"
 #include "adapters/Exchange.h"
@@ -127,6 +129,7 @@ class Studio final : public QMainWindow {
             if(ok&&!n.isEmpty()&&n.size()<=120){auto next=data;next.title=n;change(std::move(next),selected);}
         });
         f->addSeparator();
+        tool(f,"Machined plate","hole","",[this]{replace(machiningDemo());tabs->setCurrentIndex(0);});
         tool(f,"Shaft and housing","cyl","",[this]{replace(parametersDemo());tabs->setCurrentIndex(0);});
         tool(f,"Linear stage","axes","",[this]{replace(stageDemo(),{},5);tabs->setCurrentIndex(1);});
         tool(f,"Transition duct","loft","",[this]{replace(ductDemo(),{},1);});
@@ -146,6 +149,7 @@ class Studio final : public QMainWindow {
             if(next)change(std::move(*next),int(data.parts.size()),true);
         });
         add->addSeparator();
+        tool(e,"Feature history…","hole","Ctrl+Shift+H",[this]{editCuts();});
         tool(e,"Design parameters…","measure","Ctrl+Shift+D",[this]{editParameters();});
         tool(e,"Duplicate","new","Ctrl+D",[this]{duplicate();});
         tool(e,"Remove component","out","Ctrl+Delete",[this]{removePart();});
@@ -184,6 +188,7 @@ class Studio final : public QMainWindow {
         tool(ex,"STL mesh","wire","",[this]{exportAs("stl");});
         tool(ex,"Drawing","draw","",[this]{exportAs("svg");},true);
         tool(ex,"BOM","grid","",[this]{exportAs("csv");},true);
+        tool(ex,"Cut layout DXF…","hole","",[this]{cutLayout();});
         tool(ex,"Profile DXF…","sketch","",[this]{profileDxf();});
         tool(ex,"Selected component as STEP…","out","",[this]{
             if(!ready())return;auto p=destination("step","Component");if(!p.isEmpty())writeStep(*model.world[selected],nativePath(p));});
@@ -197,11 +202,12 @@ class Studio final : public QMainWindow {
             if(!QFileInfo::exists(guide)||!QDesktopServices::openUrl(QUrl::fromLocalFile(guide)))
                 throw std::runtime_error("Open START.html in your extracted Zerix folder.");
         });
-        tool(help,"Assembly basics","measure","F1",[this]{QMessageBox::information(this,"Zerix 0.7   /   زریکس",
+        tool(help,"Assembly basics","measure","F1",[this]{QMessageBox::information(this,"Zerix 0.8   /   زریکس",
             "Insert a part or a custom XY sketch. Pick a component to edit it.\n"
             "Use Move to set a position or follow an earlier component.\n"
             "Preview before applying. Ctrl+S saves the assembly as .zasm.\n\n"
             "Sketch edits constraints. For Lathe, X is radius and Y is axial height.\n"
+            "Ctrl+Shift+H edits a sequence of holes, pockets and slots.\n"
             "Ctrl+Shift+D links dimensions. Ctrl+Shift+V compares design variants.\n"
             "Inspect compares two solids. Scan all checks the full assembly.\n"
             "Motion previews a joint or two gears. It does not simulate forces.\n"
@@ -328,6 +334,13 @@ class Studio final : public QMainWindow {
                 if(f.kind==Kind::Shaft||f.kind==Kind::Bolt||f.kind==Kind::Flange)
                     box->addItem("Shoulder");
                 if(f.kind==Kind::Loft)box->addItems({"Inlet","Outlet"});
+                for(const auto& cut:f.cuts){
+                    if(cut.suppressed)continue;
+                    const auto key=QString::fromStdString(cut.key);
+                    box->addItem("CutTop."+key);
+                    box->addItem("CutFloor."+key);
+                }
+                box->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Fixed);
                 if(box->findText(current)<0)box->addItem(current);
                 box->setCurrentText(current);form->addRow(label,box);
                 connect(box,&QComboBox::activated,this,[this,box,ptr=&current](int){safe([&]{
@@ -370,6 +383,11 @@ class Studio final : public QMainWindow {
         auto next=variantsDialog(this,data,model,selected);
         if(next)change(std::move(*next),selected,true);
     }
+    void editCuts(){
+        if(!ready())return;
+        auto next=cutsDialog(this,data,model,selected);
+        if(next)change(std::move(*next),selected,true);
+    }
     void editParameters(){
         if(!ready())return;
         auto next=parametersDialog(this,data,model,selected);
@@ -386,6 +404,14 @@ class Studio final : public QMainWindow {
             QString("Design parameters   ·   %1 linked").arg(draft.bindings.size()),[this]{editParameters();});
         parameters->setToolTip("Edit shared dimensions and formulas   /   Ctrl+Shift+D");
         design->addRow(parameters);
+        if(f.kind==Kind::Plate||f.kind==Kind::Sketch){
+            auto caption=f.cuts.empty()?QString("Add holes, pockets or slots…"):
+                QString("Feature history   ·   %1 cuts").arg(f.cuts.size());
+            auto cuts=button(caption,[this]{editCuts();});
+            cuts->setToolTip("Edit or reorder local machining operations   /   Ctrl+Shift+H");
+            design->addRow(cuts);
+            if(!f.cuts.empty())design->addRow(button("Cut layout DXF…",[this]{cutLayout();}));
+        }
         design->addRow(text("DIMENSIONS   /   mm","section"));
         auto drill=[&]{field(design,"Hole Ø",f.diameter);field(design,"Circle Ø",f.pitch);};
         switch(f.kind){
@@ -427,7 +453,9 @@ class Studio final : public QMainWindow {
                     auto edit=button("Change value…",[this,choose]{editDimension(choose->currentData().toInt());});
                     auto update=[this,edit,choose]{
                         auto index=choose->currentData().toInt();
-                        edit->setText("Change   "+fmt(draft.shape.constraints.at(index).value,4)+" mm…");
+                        const auto formula=constraintLinks().value(index);
+                        edit->setText((formula.isEmpty()?"Change   ":"ƒ   ")+fmt(draft.shape.constraints.at(index).value,4)+" mm…");
+                        edit->setToolTip(formula.isEmpty()?"Edit this dimension":formula+"   /   Ctrl+Shift+D");
                     };
                     connect(choose,&QComboBox::currentIndexChanged,this,update);
                     choose->setCurrentIndex(choose->count()>=3?2:0);update();
@@ -552,11 +580,18 @@ class Studio final : public QMainWindow {
         auto next=std::move(from.back());from.pop_back();
         data=std::move(next.data);selected=next.selection;id=next.id;model=std::move(b);live.changed();refresh(true);
     }
+    QMap<int,QString> constraintLinks() const {
+        QMap<int,QString> result;
+        for(const auto& link:draft.bindings)
+            if(link.field.startsWith("constraint."))result[link.field.mid(11).toInt()-1]=link.expression;
+        return result;
+    }
     void editProfile(){
         stopMotion();
-        if(editSketch(this,draft.shape.points,draft.shape.constraints,draft.shape.kind==Kind::Lathe)){changeField();panel();preview();}
+        if(editSketch(this,draft.shape.points,draft.shape.constraints,draft.shape.kind==Kind::Lathe,constraintLinks())){changeField();panel();preview();}
     }
     void editDimension(int index){
+        if(constraintLinks().contains(index)){editParameters();return;}
         auto& r=draft.shape.constraints.at(index);
         bool ok=false;
         auto value=QInputDialog::getDouble(this,"Drive sketch dimension",ruleName(r.rule)+" (mm)",r.value,
@@ -567,6 +602,17 @@ class Studio final : public QMainWindow {
         // Keep the accepted draft unchanged if the new contour collapses.
         makeFeature(updated);
         draft.shape=std::move(updated);changeField();panel();preview();
+    }
+    void cutLayout(){
+        if(!ready())return;
+        const auto& part=data.parts[selected];
+        if(std::none_of(part.shape.cuts.begin(),part.shape.cuts.end(),[](const auto& c){return !c.suppressed;}))
+            throw std::runtime_error("Select a component with active machining features.");
+        auto path=destination("dxf","Local cut layout");
+        if(path.isEmpty())return;
+        writeCutLayout(part,path);
+        note("Nominal tool outlines in local XY. Overlapping cuts stay separate.");
+        message("Exported "+path);
     }
     void profileDxf(){
         if(!ready())return;
@@ -968,7 +1014,7 @@ public:
         split->setStretchFactor(0,0);split->setStretchFactor(1,1);split->setStretchFactor(2,0);
         split->setSizes({235,906,297});l->addWidget(split,1);
         status->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
-        auto footer=row();footer->setSpacing(0);footer->addWidget(status,1);footer->addWidget(text("ASSEMBLY    /    mm    /    0.7","status"));
+        auto footer=row();footer->setSpacing(0);footer->addWidget(status,1);footer->addWidget(text("ASSEMBLY    /    mm    /    0.8","status"));
         l->addLayout(footer);
         connect(&motion,&QTimer::timeout,this,[this]{try{advance();}catch(const std::exception& e){stopMotion();note(e.what(),true);}});
         bindLive();
@@ -1035,6 +1081,15 @@ public:
         history(false);ensure(id==checkpoint);
         testAIWorkspace();
         testPatternDialog();
+        testCutsDialog();
+        replace(machiningDemo());
+        ensure(constraintLinks().size()==4);
+        auto plate=data;plate.parameters.at(0).value=150;
+        updateParameters(plate);change(std::move(plate),0);
+        ensure(std::abs(model.poses[1].origin.x+63)<1.e-6);
+        history(false);ensure(std::abs(model.poses[1].origin.x+48)<1.e-6&&id==checkpoint);
+        history(true);ensure(data.parts[0].shape.cuts.size()==6);
+        history(false);
         testParametersDialog();
         testVariantsDialog();
         replace(parametersDemo());

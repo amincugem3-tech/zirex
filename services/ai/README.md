@@ -136,3 +136,15 @@ py -3 -B .\services\ai\fit_study.py "$work"
 ```
 
 [راهنمای فرمول‌ها، خروجی CSV و کاربرد زنده](../../docs/parameters.md) · [گردش کار بدون پایتون](../../examples/parameters-job.json)
+
+## ساخت صفحه با اسکچ مقید و تاریخچهٔ عملیات
+
+در پوشهٔ اصلی برنامه، با پایتون [نمونهٔ ساخت صفحه](plate_design.py) را اجرا کنید. فایل‌ها با پیشوند یکتا در پوشهٔ کاری ساخته می‌شوند.
+
+```powershell
+$work = Join-Path $env:TEMP ("Zerix-" + [guid]::NewGuid())
+New-Item -ItemType Directory -Path $work | Out-Null
+python .\services\ai\plate_design.py "$work" --agent .\zerix-agent.exe
+```
+
+این مثال یک صفحهٔ ۱۰۰ میلی‌متری، شیار، حفره، دو سوراخ و دو پیچ می‌سازد. فاصلهٔ مراکز پیچ‌ها ابتدا ۷۶ و پس از تغییر طول به ۱۳۰، برابر ۱۰۶ میلی‌متر می‌شود. اسکریپت پیش از تولید STEP و PNG بررسی می‌کند که هر سه جفت ارزیابی شده باشند و تداخلی تشخیص داده نشده باشد. [راهنمای برش و DXF](../../docs/machining.md) · [نمونهٔ ۱۱ مرحله‌ای بدون پایتون](../../examples/machining-job.json)

@@ -184,36 +184,82 @@ struct Values {
     }
 };
 
-// First resolve the entire graph, then commit only scalar assignments.
-// A bad expression in the final component cannot update an earlier component.
+bool dimensional(Rule rule) {
+    return rule!=Rule::Horizontal&&rule!=Rule::Vertical;
+}
+
+// The same lookup handles discovery, read-only validation and the temporary
+// feature used by a transaction. Numeric constraint IDs match the sketch UI.
+template<class T> auto& fieldReference(T& f,const QString& field) {
+    if(field.startsWith("constraint.")){
+        bool ok=false;
+        const int id=field.mid(11).toInt(&ok);
+        require(ok&&isProfile(f.kind)&&id>=1&&id<=int(f.constraints.size())
+                &&field=="constraint."+QString::number(id)&&dimensional(f.constraints[id-1].rule),
+                "Choose a numeric sketch constraint, for example constraint.3.");
+        return f.constraints[id-1].value;
+    }
+    if(field.startsWith("cut.")){
+        const auto parts=field.split('.');
+        require(parts.size()==3&&(f.kind==Kind::Plate||f.kind==Kind::Sketch),"Use cut.<key>.<field> on a plate or sketch.");
+        for(auto& cut:f.cuts){
+            if(QString::fromStdString(cut.key)!=parts[1])continue;
+            if(parts[2]=="x")return (cut.x);
+            if(parts[2]=="y")return (cut.y);
+            if(parts[2]=="width")return (cut.width);
+            if(parts[2]=="depth")return (cut.depth);
+            if(parts[2]=="length"&&cut.kind!=CutKind::Hole)return (cut.length);
+        }
+        throw std::runtime_error(("Unknown cut or dimension '"+field.left(48)+"'.").toStdString());
+    }
+    return f.*dimension(f.kind,field).member;
+}
+
+// Resolve all driven values before solving a profile. Solving one dimension
+// at a time would reject valid simultaneous edits to redundant constraints.
 void checkOrUpdate(const Assembly& input,Assembly* target) {
     Values resolved(input.parameters);
-    struct Assignment {size_t part;Member member;double value;};
-    std::vector<Assignment> pending;
+    std::vector<std::pair<size_t,Feature>> pending;
     if(!target)for(size_t i=0;i<input.parameters.size();++i){
         const auto& p=input.parameters[i];
         require(std::abs(p.value-resolved.values[i])<=1.e-10,"Outdated value for derived parameter '"+p.name+"'.");
     }
     for(size_t i=0;i<input.parts.size();++i){
         const auto& part=input.parts[i];
-        require(part.bindings.size()<=20,"Use at most 20 dimension bindings per component.");
+        if(part.bindings.empty())continue;
+        require(part.bindings.size()<=64,"Use at most 64 dimension bindings per component.");
+        if(target)pending.emplace_back(i,part.shape);
         QSet<QString> seen;
+        bool profile=false;
         for(const auto& link:part.bindings){
-            const auto& d=dimension(part.shape.kind,link.field);
+            require(link.field.size()<=48,"Invalid binding field.");
             const auto label=QString("#%1 %2").arg(i+1).arg(link.field);
             require(!seen.contains(link.field),label+" has duplicate bindings.");
             seen.insert(link.field);
             const double n=resolved.expression(link.expression,label);
-            require(n>=d.minimum&&n<=d.maximum,
-                    label+QString(" must be within %1 to %2 mm.").arg(d.minimum).arg(d.maximum));
-            if(target)pending.push_back({i,d.member,n});
-            else require(std::abs(part.shape.*d.member-n)<=1.e-10,
+            if(link.field.startsWith("constraint."))profile=true;
+            else if(!link.field.startsWith("cut.")){
+                const auto& d=dimension(part.shape.kind,link.field);
+                require(n>=d.minimum&&n<=d.maximum,
+                        label+QString(" must be within %1 to %2 mm.").arg(d.minimum).arg(d.maximum));
+            }
+            if(target)fieldReference(pending.back().second,link.field)=n;
+            else require(std::abs(fieldReference(part.shape,link.field)-n)<=1.e-10,
                          label+" is driven by an expression. Edit the parameters or remove its binding first.");
+        }
+        const auto& f=target?pending.back().second:part.shape;
+        if(!f.cuts.empty())validateCuts(f.cuts);
+        if(profile){
+            auto points=solveSketch(f.points,f.constraints).points;
+            if(target)pending.back().second.points=std::move(points);
+            else for(size_t j=0;j<points.size();++j)
+                require(std::hypot(f.points[j].x-points[j].x,f.points[j].y-points[j].y)<1.e-7,
+                        "Recompute the linked sketch before building this assembly.");
         }
     }
     if(!target)return;
     for(size_t i=0;i<input.parameters.size();++i)target->parameters[i].value=resolved.values[i];
-    for(auto assignment:pending)target->parts[assignment.part].shape.*assignment.member=assignment.value;
+    for(auto& [i,feature]:pending)target->parts[i].shape=std::move(feature);
 }
 } // namespace
 
@@ -222,14 +268,68 @@ QStringList parameterFields(Kind kind) {
     for(const auto& d:dimensions)if(d.applies(kind))fields.append(d.name);
     return fields;
 }
+QStringList parameterFields(const Feature& feature) {
+    auto result=parameterFields(feature.kind);
+    if(isProfile(feature.kind))for(size_t i=0;i<feature.constraints.size();++i)
+        if(dimensional(feature.constraints[i].rule))result.append("constraint."+QString::number(i+1));
+    for(const auto& cut:feature.cuts){
+        const auto prefix="cut."+QString::fromStdString(cut.key)+".";
+        for(auto field:{"x","y","width","depth"})result.append(prefix+field);
+        if(cut.kind!=CutKind::Hole)result.append(prefix+"length");
+    }
+    return result;
+}
+bool hasLinkedConstraints(const Component& c){
+    return std::any_of(c.bindings.begin(),c.bindings.end(),[](const Binding& b){return b.field.startsWith("constraint.");});
+}
 const double& parameterFieldRef(const Feature& feature,const QString& field) {
-    return feature.*dimension(feature.kind,field).member;
+    return fieldReference(feature,field);
 }
 double parameterField(const Feature& feature,const QString& field) {
     return parameterFieldRef(feature,field);
 }
 void updateParameters(Assembly& a) {checkOrUpdate(a,&a);}
 void validateParameters(const Assembly& a) {checkOrUpdate(a,nullptr);}
+
+Assembly machiningDemo(){
+    Assembly a;
+    a.title="Adjustable mounting plate";
+    a.parameters={{"span",120,{}},{"breadth",78,{}},{"stock",16,{}},{"margin",12,{}},
+                  {"drill",8,{}},{"slot_w",12,{}}};
+    auto base=preset(Kind::Sketch);
+    base.name="Milled base";base.rgb=0x377c96;
+    auto& f=base.shape;
+    f.points={{-60,-39},{60,-39},{60,39},{-60,39}};
+    f.constraints={{Rule::FixX,0,0,-60},{Rule::FixY,0,0,-39},
+                   {Rule::DeltaX,0,1,120},{Rule::DeltaY,0,3,78},
+                   {Rule::Horizontal,0,1},{Rule::Vertical,1,2},
+                   {Rule::Horizontal,2,3},{Rule::Vertical,3,0}};
+    f.cuts={{"recess",CutKind::Pocket,0,0,44,72,5},{"guide",CutKind::Slot,0,0,12,48}};
+    base.bindings={{"constraint.1","-span / 2"},{"constraint.2","-breadth / 2"},
+                   {"constraint.3","span"},{"constraint.4","breadth"},{"height","stock"},
+                   {"cut.recess.length","span - 4 * margin"},{"cut.recess.width","breadth - 34"},
+                   {"cut.guide.length","span - 6 * margin"},{"cut.guide.width","slot_w"}};
+    for(int i=0;i<4;i++){
+        const auto key="mount"+QString::number(i+1);
+        f.cuts.push_back({key.toStdString(),CutKind::Hole});
+        const auto prefix="cut."+key+".";
+        base.bindings.push_back({prefix+"x",i%2?"span/2 - margin":"margin - span/2"});
+        base.bindings.push_back({prefix+"y",i<2?"margin - breadth/2":"breadth/2 - margin"});
+        base.bindings.push_back({prefix+"width","drill"});
+    }
+    a.parts.push_back(std::move(base));
+    for(int i=0;i<4;i++){
+        auto bolt=preset(Kind::Bolt);
+        bolt.name=QString("M6 fastener %1").arg(i+1);
+        bolt.shape.length=6;bolt.shape.hub=10;bolt.shape.rise=4;
+        bolt.rgb=0xe0a14d;
+        bolt.parent=0;bolt.mate=3;bolt.source="Shoulder";bolt.target="CutTop.mount"+QString::number(i+1);
+        bolt.bindings={{"height","stock + 4"}};
+        a.parts.push_back(std::move(bolt));
+    }
+    updateParameters(a);
+    return a;
+}
 
 Assembly parametersDemo() {
     Assembly a;

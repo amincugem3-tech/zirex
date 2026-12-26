@@ -23,7 +23,7 @@ Json describe(const Assembly& assembly,int selected=0) {
         if(selected && selected!=i+1)continue;
         const auto& part=assembly.parts[i];
         Json fields;
-        for(const auto& name:parameterFields(part.shape.kind))
+        for(const auto& name:parameterFields(part.shape))
             fields[name]=parameterField(part.shape,name);
         QJsonArray bindings;
         for(const auto& link:part.bindings)
@@ -140,22 +140,22 @@ void addParameters(Registry& r) {
     expression["minLength"]=1;
     expression["maxLength"]=160;
     auto remove=boolean("Use true to delete this entry instead of setting it.");
-    auto field=str("One of the part's fields from zerix_parameters.");
+    auto field=str("Choose a field from zerix_parameters, e.g. height, constraint.3 or cut.guide.width.");
     field["minLength"]=1;
-    field["maxLength"]=32;
+    field["maxLength"]=48;
     auto parameter=object({{"name",name},{"value",value},{"expression",expression},{"remove",remove}},{"name"});
     auto binding=object({{"id",id},{"field",field},{"expression",expression},{"remove",remove}},{"id","field"});
 
     r.add("zerix_parameters","Read named dimensions and their computed values in mm. Each part lists available "
-          "fields and active formula bindings. Use id to restrict the part list.",
+          "fields and active bindings. constraint.N uses a one-based dimensional rule in zerix_definition. cut.KEY.FIELD uses the machining key. Use id to restrict the part list.",
           object({{"input",input},{"id",id}},{"input"}),Effect::Read,[](Context& ctx,const Json& args){
               return describe(load(ctx,args),args["id"].toInt());
           });
     r.add("zerix_configure","Rebuild a new assembly copy with named dimensions and linked fields. Supply parameters "
           "or bindings or both. Each parameter sets one of value, expression or remove:true. Each binding sets "
-          "expression or remove:true. Unbinding keeps the existing dimension. Up to 64 named dimensions.",
+          "expression or remove:true. Unbinding keeps the existing dimension. Up to 64 named dimensions and 64 bindings per part. Solve linked sketch dimensions together.",
           object({{"input",input},{"output",str("New workspace .zasm.")},
-                  {"parameters",array(parameter,1,128)},{"bindings",array(binding,1,1920)}},
+                  {"parameters",array(parameter,1,128)},{"bindings",array(binding,1,6144)}},
                  {"input","output"}),Effect::Publish,configure);
 
     auto properties=variantProperties();

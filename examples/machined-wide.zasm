@@ -1,0 +1,468 @@
+{
+    "parameters": [
+        {
+            "name": "span",
+            "value": 144
+        },
+        {
+            "name": "breadth",
+            "value": 84
+        },
+        {
+            "name": "stock",
+            "value": 20
+        },
+        {
+            "name": "margin",
+            "value": 12
+        },
+        {
+            "name": "drill",
+            "value": 8
+        },
+        {
+            "name": "slot_w",
+            "value": 12
+        }
+    ],
+    "parts": [
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "bindings": [
+                {
+                    "expression": "-span / 2",
+                    "field": "constraint.1"
+                },
+                {
+                    "expression": "-breadth / 2",
+                    "field": "constraint.2"
+                },
+                {
+                    "expression": "span",
+                    "field": "constraint.3"
+                },
+                {
+                    "expression": "breadth",
+                    "field": "constraint.4"
+                },
+                {
+                    "expression": "stock",
+                    "field": "height"
+                },
+                {
+                    "expression": "span - 4 * margin",
+                    "field": "cut.recess.length"
+                },
+                {
+                    "expression": "breadth - 34",
+                    "field": "cut.recess.width"
+                },
+                {
+                    "expression": "span - 6 * margin",
+                    "field": "cut.guide.length"
+                },
+                {
+                    "expression": "slot_w",
+                    "field": "cut.guide.width"
+                },
+                {
+                    "expression": "margin - span/2",
+                    "field": "cut.mount1.x"
+                },
+                {
+                    "expression": "margin - breadth/2",
+                    "field": "cut.mount1.y"
+                },
+                {
+                    "expression": "drill",
+                    "field": "cut.mount1.width"
+                },
+                {
+                    "expression": "span/2 - margin",
+                    "field": "cut.mount2.x"
+                },
+                {
+                    "expression": "margin - breadth/2",
+                    "field": "cut.mount2.y"
+                },
+                {
+                    "expression": "drill",
+                    "field": "cut.mount2.width"
+                },
+                {
+                    "expression": "margin - span/2",
+                    "field": "cut.mount3.x"
+                },
+                {
+                    "expression": "breadth/2 - margin",
+                    "field": "cut.mount3.y"
+                },
+                {
+                    "expression": "drill",
+                    "field": "cut.mount3.width"
+                },
+                {
+                    "expression": "span/2 - margin",
+                    "field": "cut.mount4.x"
+                },
+                {
+                    "expression": "breadth/2 - margin",
+                    "field": "cut.mount4.y"
+                },
+                {
+                    "expression": "drill",
+                    "field": "cut.mount4.width"
+                },
+                {
+                    "expression": "stock / 3",
+                    "field": "cut.recess.depth"
+                }
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 0,
+            "name": "Milled base",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": -1,
+            "rgb": "377c96",
+            "shape": {
+                "bore": 0,
+                "constraints": [
+                    {
+                        "a": 0,
+                        "b": 0,
+                        "rule": "FixX",
+                        "value": -72
+                    },
+                    {
+                        "a": 0,
+                        "b": 0,
+                        "rule": "FixY",
+                        "value": -42
+                    },
+                    {
+                        "a": 0,
+                        "b": 1,
+                        "rule": "DeltaX",
+                        "value": 144
+                    },
+                    {
+                        "a": 0,
+                        "b": 3,
+                        "rule": "DeltaY",
+                        "value": 84
+                    },
+                    {
+                        "a": 0,
+                        "b": 1,
+                        "rule": "Horizontal",
+                        "value": 0
+                    },
+                    {
+                        "a": 1,
+                        "b": 2,
+                        "rule": "Vertical",
+                        "value": 0
+                    },
+                    {
+                        "a": 2,
+                        "b": 3,
+                        "rule": "Horizontal",
+                        "value": 0
+                    },
+                    {
+                        "a": 3,
+                        "b": 0,
+                        "rule": "Vertical",
+                        "value": 0
+                    }
+                ],
+                "count": 0,
+                "cuts": [
+                    {
+                        "angle": 0,
+                        "depth": 6.666666666666667,
+                        "key": "recess",
+                        "kind": "Pocket",
+                        "length": 96,
+                        "suppressed": false,
+                        "width": 50,
+                        "x": 0,
+                        "y": 0
+                    },
+                    {
+                        "depth": 0,
+                        "key": "oil",
+                        "kind": "Hole",
+                        "suppressed": false,
+                        "width": 5,
+                        "x": 0,
+                        "y": 15
+                    },
+                    {
+                        "angle": 12,
+                        "depth": 0,
+                        "key": "guide",
+                        "kind": "Slot",
+                        "length": 72,
+                        "suppressed": false,
+                        "width": 12,
+                        "x": 0,
+                        "y": 0
+                    },
+                    {
+                        "depth": 0,
+                        "key": "mount1",
+                        "kind": "Hole",
+                        "suppressed": false,
+                        "width": 8,
+                        "x": -60,
+                        "y": -30
+                    },
+                    {
+                        "depth": 0,
+                        "key": "mount2",
+                        "kind": "Hole",
+                        "suppressed": false,
+                        "width": 8,
+                        "x": 60,
+                        "y": -30
+                    },
+                    {
+                        "depth": 0,
+                        "key": "mount3",
+                        "kind": "Hole",
+                        "suppressed": false,
+                        "width": 8,
+                        "x": -60,
+                        "y": 30
+                    },
+                    {
+                        "depth": 0,
+                        "key": "mount4",
+                        "kind": "Hole",
+                        "suppressed": false,
+                        "width": 8,
+                        "x": 60,
+                        "y": 30
+                    }
+                ],
+                "diameter": 8,
+                "fillet": 0,
+                "height": 20,
+                "hub": 35,
+                "kind": "Sketch",
+                "length": 80,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                    [
+                        -72,
+                        -42
+                    ],
+                    [
+                        72,
+                        -42
+                    ],
+                    [
+                        72,
+                        42
+                    ],
+                    [
+                        -72,
+                        42
+                    ]
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "bindings": [
+                {
+                    "expression": "stock + 4",
+                    "field": "height"
+                }
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 3,
+            "name": "M6 fastener 1",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 0,
+            "rgb": "e0a14d",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 24,
+                "hub": 10,
+                "kind": "Bolt",
+                "length": 6,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 4,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Shoulder",
+            "sourceHole": 0,
+            "target": "CutTop.mount1"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "bindings": [
+                {
+                    "expression": "stock + 4",
+                    "field": "height"
+                }
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 3,
+            "name": "M6 fastener 2",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 0,
+            "rgb": "e0a14d",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 24,
+                "hub": 10,
+                "kind": "Bolt",
+                "length": 6,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 4,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Shoulder",
+            "sourceHole": 0,
+            "target": "CutTop.mount2"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "bindings": [
+                {
+                    "expression": "stock + 4",
+                    "field": "height"
+                }
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 3,
+            "name": "M6 fastener 3",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 0,
+            "rgb": "e0a14d",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 24,
+                "hub": 10,
+                "kind": "Bolt",
+                "length": 6,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 4,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Shoulder",
+            "sourceHole": 0,
+            "target": "CutTop.mount3"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "bindings": [
+                {
+                    "expression": "stock + 4",
+                    "field": "height"
+                }
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 3,
+            "name": "M6 fastener 4",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 0,
+            "rgb": "e0a14d",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 24,
+                "hub": 10,
+                "kind": "Bolt",
+                "length": 6,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 4,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Shoulder",
+            "sourceHole": 0,
+            "target": "CutTop.mount4"
+        }
+    ],
+    "schema": "zirex.assembly/3",
+    "title": "Adjustable mounting plate"
+}

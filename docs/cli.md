@@ -4,12 +4,15 @@
 
 For general AI integration, use [zerix-agent](ai.md). Its JSON tool descriptions and Python adapters are shared with the MCP server. The commands below target zerix-cli.
 
-## Assembly commands in 0.7.0
+## Assembly commands in 0.8.0
 
-Assembly projects use `.zasm`. Assemblies with named dimensions or links use `zirex.assembly/2`, which requires Zerix 0.7 or later. Others retain `zirex.assembly/1`. Run these PowerShell commands in the application folder. Use a new filename for each output. The [assembly walkthrough](assembly.md) describes the seven examples and the desktop controls.
+Assembly projects use `.zasm`. Machined parts, linked constraints and components with over 20 bindings require `zirex.assembly/3` (Zerix 0.8+). Other assemblies with parameters or links retain `zirex.assembly/2` (0.7+). Plain assemblies retain `zirex.assembly/1`. Run these PowerShell commands in the application folder. Use a new filename for each output. The [assembly walkthrough](assembly.md) describes the eight examples and the desktop controls.
 
 ```powershell
 $zx = (Resolve-Path .\zerix-cli.exe).Path
+& $zx assembly sample machining plate.zasm
+& $zx assembly configure plate.zasm span 144 wide.zasm
+& $zx assembly layout wide.zasm 1 operations.dxf
 & $zx assembly sample stage linear.zasm
 & $zx assembly study linear.zasm 6 6 5 12
 & $zx assembly joint linear.zasm 6 100 contact.zasm
@@ -25,7 +28,7 @@ $zx = (Resolve-Path .\zerix-cli.exe).Path
 
 | Command | Result |
 | --- | --- |
-| `assembly sample NAME OUTPUT` | Generate a built-in `drive`, `flange`, `bearing`, `bracket`, `stage`, `duct` or `parameters` model as an assembly or export file |
+| `assembly sample NAME OUTPUT` | Generate a built-in `drive`, `flange`, `bearing`, `bracket`, `stage`, `duct`, `parameters` or `machining` model as an assembly or export file |
 | `assembly configure INPUT NAME VALUE [NAME VALUE ...] OUTPUT.zasm` | Change independent [named dimensions](parameters.md) once each, evaluate all formulas and save a new assembly. Try `assembly configure examples/parameters.zasm shaft_d 28 clearance 0.2 wide.zasm` |
 | `assembly inspect INPUT` | Dimensions, solids, faces, sum of component volumes, estimated mass and individual part records |
 | `assembly pair INPUT A B` | Minimum gap in mm, overlap in mm³ and state at the design positions |
@@ -34,6 +37,7 @@ $zx = (Resolve-Path .\zerix-cli.exe).Path
 | `assembly study INPUT JOINT MOVING FIXED SAMPLES` | [Sample a joint](travel.md) at 2–61 equally spaced positions, including both limits. MOVING must be the joint or its descendant. FIXED must lie outside that branch. Collisions between samples can be missed |
 | `assembly mass INPUT` | [Mass properties](mass.md) with per-part centres, total mass in g, global centre in mm, inertia tensor at that centre and sorted principal moments in g·mm² |
 | `assembly dimension INPUT ID RULE VALUE OUTPUT.zasm` | [Drive a dimension](sketch.md) in a Sketch or Lathe profile. Both part ID and rule number start at one. Use the rule order in the latest inspect result |
+| `assembly layout INPUT ID OUTPUT.dxf` | Export [stock and active operations](machining.md) as nominal local XY contours on separate layers, in mm. Requires a Plate or extruded Sketch with an active cut. Excludes assembly transforms, suppression and cutter compensation |
 | `assembly profile INPUT ID OFFSET_MM OUTPUT.dxf` | Export a [local DXF contour](profile.md). Use zero for the original, positive for outward and negative for inward offsets |
 | `assembly boolean INPUT A B OP OUTPUT` | Apply `cut`, `fuse` or `common` to two solids and export the result, for example to STEP. For `cut`, the result is A minus B |
 | `assembly convert INPUT OUTPUT` | Save an assembly copy or export STEP, STL, 3MF, SVG, CSV or GLB |

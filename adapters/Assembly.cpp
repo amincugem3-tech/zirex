@@ -5,6 +5,7 @@
 #include "MassProperties.h"
 #include "TravelStudy.h"
 #include "ProfileDxf.h"
+#include "CutLayout.h"
 #include "Exchange.h"
 #include "sqlite/Project.h"
 #include "SceneGlb.h"
@@ -71,6 +72,16 @@ Vec anchor(const Feature& shape,const Geometry& g,const QString& name,int index)
         if(name=="Inlet")return {};
         if(name=="Outlet")return {shape.shiftX,shape.shiftY,shape.height};
     }
+    if(name.startsWith("CutTop.")||name.startsWith("CutFloor.")){
+        const auto key=name.section('.',1);
+        for(const auto& cut:shape.cuts){
+            if(QString::fromStdString(cut.key)!=key)continue;
+            check(!cut.suppressed,"Enable the cut '"+key+"' or reattach its dependent components.");
+            const double floor=cut.depth>0?shape.height-cut.depth:0.;
+            return {cut.x,cut.y,name.startsWith("CutTop.")?shape.height:floor};
+        }
+        throw std::runtime_error(("Unknown cut anchor '"+key.left(32)+"'.").toStdString());
+    }
     if(name=="Hole"||name=="HoleTop"){
         int count=shape.kind==Kind::Gear?shape.webHoles:
                   shape.kind==Kind::Flange||shape.kind==Kind::Plate?shape.count:0;
@@ -128,6 +139,7 @@ QJsonObject shapeValue(const Feature& f){
         shape["twist"]=f.twist;shape["wall"]=f.wall;
     }
     if(f.kind==Kind::Lathe)shape["sweep"]=f.sweep;
+    if(!f.cuts.empty())shape["cuts"]=cutRows(f);
     if(!f.constraints.empty())shape["constraints"]=writeConstraints(f);
     return shape;
 }
@@ -168,6 +180,26 @@ Feature shapeFrom(const QJsonObject& o){
         read("shiftX",f.shiftX);read("shiftY",f.shiftY);read("twist",f.twist);read("wall",f.wall);
     }
     if(f.kind==Kind::Lathe)read("sweep",f.sweep);
+    if(o.contains("cuts")){
+        check((f.kind==Kind::Plate||f.kind==Kind::Sketch)&&o["cuts"].isArray()&&o["cuts"].toArray().size()<=32,
+              "Use up to 32 cuts on a plate or extruded sketch.");
+        for(auto entry:o["cuts"].toArray()){
+            const auto row=entry.toObject();
+            const auto kind=QStringList{"Hole","Pocket","Slot"}.indexOf(row["kind"].toString());
+            check(kind>=0&&row["key"].isString()&&row["suppressed"].isBool(),"Invalid machining operation.");
+            CutFeature cut;
+            cut.key=row["key"].toString().toStdString();
+            cut.kind=CutKind(kind);
+            cut.suppressed=row["suppressed"].toBool();
+            cut.x=number(row["x"]);cut.y=number(row["y"]);
+            cut.width=number(row["width"]);cut.depth=number(row["depth"]);
+            if(cut.kind!=CutKind::Hole){
+                cut.length=number(row["length"]);cut.angle=number(row["angle"]);
+            }else check(!row.contains("length")&&!row.contains("angle"),"Holes use width for diameter.");
+            f.cuts.push_back(std::move(cut));
+        }
+        validateCuts(f.cuts);
+    }
     if(o.contains("constraints")){
         check(isProfile(f.kind)&&o.contains("points")&&o["constraints"].isArray()&&o["constraints"].toArray().size()<=512,
               "Use up to 512 constraints on an explicit Sketch or Lathe profile.");
@@ -188,6 +220,10 @@ QString cleanName(const QString& name){
 }
 void validateComponent(const Component& c,int index){
     cleanName(c.name);
+    if(!c.shape.cuts.empty()){
+        check(c.shape.kind==Kind::Plate||c.shape.kind==Kind::Sketch,"Invalid stock for a cut.");
+        validateCuts(c.shape.cuts);
+    }
     check(c.density>0&&c.density<=30&&c.rgb<=0xffffff,"Invalid material.");
     check(c.parent>=-1&&c.parent<index,"Attach only to a component above this one.");
     check(c.mate>=0&&c.mate<=5&&(c.parent>=0||!c.mate),"Select a valid mate reference.");
@@ -357,6 +393,17 @@ Component fromProject(const QString& path){
     else f.bore=p.holes?p.diameter:0;
     return c;
 }
+QJsonArray cutRows(const Feature& feature){
+    QJsonArray rows;
+    for(const auto& cut:feature.cuts){
+        QJsonObject row{{"key",QString::fromStdString(cut.key)},
+            {"kind",QStringList{"Hole","Pocket","Slot"}.at(int(cut.kind))},
+            {"x",cut.x},{"y",cut.y},{"width",cut.width},{"depth",cut.depth},{"suppressed",cut.suppressed}};
+        if(cut.kind!=CutKind::Hole){row["length"]=cut.length;row["angle"]=cut.angle;}
+        rows.append(row);
+    }
+    return rows;
+}
 QJsonArray parameterRows(const Assembly& a){
     QJsonArray rows;
     for(const auto& p:a.parameters){
@@ -374,9 +421,10 @@ QJsonArray bindingRows(const Component& c){
 }
 Assembly loadAssembly(const QString& path){
     auto obj=QJsonDocument::fromJson(readLimited(path,maxFile)).object();
-    const bool linked=obj["schema"]=="zirex.assembly/2";
-    check(linked||obj["schema"]=="zirex.assembly/1","Expected a Zerix assembly v1 or v2.");
-    check(linked?obj["parameters"].isArray():!obj.contains("parameters"),"Linked dimensions require assembly v2.");
+    const bool advanced=obj["schema"]=="zirex.assembly/3";
+    const bool linked=advanced||obj["schema"]=="zirex.assembly/2";
+    check(linked||obj["schema"]=="zirex.assembly/1","Expected a Zerix assembly v1, v2 or v3.");
+    check(linked?obj["parameters"].isArray():!obj.contains("parameters"),"Linked dimensions require assembly v2 or later.");
     auto rows=obj["parts"].toArray();
     check(rows.size()>=1&&rows.size()<=maxParts,"Expected 1 to 96 components.");
     Assembly a;a.title=cleanName(obj["title"].toString());
@@ -390,16 +438,30 @@ Assembly loadAssembly(const QString& path){
     }
     for(auto item:rows){
         auto row=item.toObject();
-        Component c;c.name=cleanName(row["name"].toString());c.shape=shapeFrom(row["shape"].toObject());
+        const auto shape=row["shape"].toObject();
+        check(advanced||!shape.contains("cuts"),"Cut history requires assembly v3.");
+        Component c;c.name=cleanName(row["name"].toString());c.shape=shapeFrom(shape);
         if(row.contains("bindings")){
-            check(linked&&row["bindings"].isArray()&&row["bindings"].toArray().size()<=20,
-                  "Expected up to 20 dimension bindings in an assembly v2 component.");
+            check(linked&&row["bindings"].isArray()&&row["bindings"].toArray().size()<=(advanced?64:20),
+                  "Use a bindings array within this assembly version’s limits.");
             for(auto entry:row["bindings"].toArray()){
                 const auto link=entry.toObject();
                 auto field=link["field"].toString();
-                check(row["shape"].toObject()[field].isDouble()&&link["expression"].isString(),
-                      "Each bound field needs an explicit numeric dimension and a formula.");
+                const bool special=field.startsWith("constraint.")||field.startsWith("cut.");
+                check((special?advanced:shape[field].isDouble())&&link["expression"].isString(),
+                      "Each bound field needs a dimension and a formula. Sketch links and cuts require v3.");
                 c.bindings.push_back({field,link["expression"].toString()});
+            }
+        }
+        if(hasLinkedConstraints(c)){
+            // shapeFrom solves the input profile. A linked file must already
+            // contain that solution, so review cannot silently change its shape.
+            const auto vertices=shape["points"].toArray();
+            for(size_t i=0;i<c.shape.points.size();++i){
+                auto p=vertices.at(int(i)).toArray();
+                const auto& v=c.shape.points[i];
+                check(std::hypot(p[0].toDouble()-v.x,p[1].toDouble()-v.y)<1.e-7,
+                      "Saved sketch points are inconsistent with the linked constraints.");
             }
         }
         c.offset=vectorFrom(row["offset"]);c.angles=vectorFrom(row["angles"]);
@@ -427,11 +489,12 @@ Assembly loadAssembly(const QString& path){
 }
 void saveAssembly(const Assembly& a,const QString& path){
     validateParameters(a);
-    bool linked=!a.parameters.empty();
+    bool linked=!a.parameters.empty(),advanced=false;
     QJsonArray rows;
     check(!a.parts.empty()&&a.parts.size()<=maxParts,"Expected 1 to 96 components.");
     for(const auto& c:a.parts){
         validateComponent(c,int(rows.size()));
+        advanced=advanced||!c.shape.cuts.empty()||hasLinkedConstraints(c)||c.bindings.size()>20;
         QJsonObject row{{"name",c.name},{"shape",shapeValue(c.shape)},{"offset",vectorValue(c.offset)},
             {"angles",vectorValue(c.angles)},{"parent",c.parent},{"mate",c.mate},{"hole",c.hole},
             {"rgb",QString("%1").arg(c.rgb,6,16,QChar('0'))},{"density",c.density}};
@@ -441,9 +504,9 @@ void saveAssembly(const Assembly& a,const QString& path){
         rows.append(row);
     }
     // A v1 reader must fail closed instead of silently detaching formulas.
-    QJsonObject doc{{"schema",linked?"zirex.assembly/2":"zirex.assembly/1"},
+    QJsonObject doc{{"schema",advanced?"zirex.assembly/3":linked?"zirex.assembly/2":"zirex.assembly/1"},
                     {"title",cleanName(a.title)},{"parts",rows}};
-    if(linked)doc["parameters"]=parameterRows(a);
+    if(linked||advanced)doc["parameters"]=parameterRows(a);
     auto data=QJsonDocument(doc).toJson();
     check(data.size()<=maxFile,"Assembly file exceeds 64 MiB.");
     saveBytes(path,data);
@@ -517,6 +580,7 @@ QJsonObject assemblyStats(const Assembly& a,const Build& b){
         row["parentId"]=c.parent+1;row["mate"]=c.mate;row["hole"]=c.hole;
         addJointFields(row,c);
         if(!c.bindings.empty())row["bindings"]=bindingRows(c);
+        if(!c.shape.cuts.empty())row["cuts"]=cutRows(c.shape);
         if(c.shape.kind==Kind::Loft)row["loft"]=shapeValue(c.shape);
         if(isProfile(c.shape.kind)){
             auto solution=solveSketch(c.shape.points,c.shape.constraints);
@@ -564,7 +628,7 @@ QJsonObject assemblyCli(const QStringList& args){
     if(op=="sample"&&args.size()==3){
         static const QMap<QString,Assembly(*)()> demos{
             {"drive",driveDemo},{"flange",flangeDemo},{"bearing",bearingDemo},
-            {"bracket",bracketDemo},{"stage",stageDemo},{"duct",ductDemo},{"parameters",parametersDemo}};
+            {"bracket",bracketDemo},{"stage",stageDemo},{"duct",ductDemo},{"parameters",parametersDemo},{"machining",machiningDemo}};
         auto sample=demos.value(args[1]);
         check(sample,"Choose a sample from "+demos.keys().join(", ")+".");
         auto a=sample();
@@ -608,7 +672,10 @@ QJsonObject assemblyCli(const QStringList& args){
         check(QFileInfo(path).suffix().toLower()=="zasm","Use .zasm for a revised assembly.");
         bool ok=false;const int rule=args[3].toInt(&ok);
         check(ok&&rule>0,"Use a positive dimension number.");
-        driveDimension(a.parts[index(args[2])].shape,rule-1,scalar(args[4]));
+        auto& component=a.parts[index(args[2])];
+        for(const auto& binding:component.bindings)
+            check(binding.field!="constraint."+QString::number(rule),"This constraint is linked. Use configure or unlink it first.");
+        driveDimension(component.shape,rule-1,scalar(args[4]));
         auto updated=rebuild(a);
         auto reply=assemblyStats(a,updated);reply["output"]=path;
         saveAssembly(a,path);
@@ -623,6 +690,12 @@ QJsonObject assemblyCli(const QStringList& args){
     }
     if(op=="scan"&&(args.size()==2||args.size()==3))
         return scanAssembly(a,b,args.size()==3?scalar(args[2]):.2);
+    if(op=="layout"&&args.size()==4){
+        const auto& c=a.parts[index(args[2])];
+        writeCutLayout(c,dest(args[3]));
+        const auto count=std::count_if(c.shape.cuts.begin(),c.shape.cuts.end(),[](const auto& cut){return !cut.suppressed;});
+        return {{"activeCuts",int(count)},{"unit","mm"},{"frame","local XY"},{"output",args[3]}};
+    }
     if(op=="profile"&&args.size()==5){
         const auto& f=a.parts[index(args[2])].shape;
         check(isProfile(f.kind),"Choose a Sketch or Lathe component.");
@@ -643,6 +716,6 @@ QJsonObject assemblyCli(const QStringList& args){
         exportFile(dest(args[5]),g);
         return {{"output",args[5]},{"volumeMm3",g.volume},{"solids",g.solids}};
     }
-    throw std::runtime_error("assembly sample drive|flange|bearing|bracket|stage|duct OUT | joint FILE ID VALUE OUT.zasm | study FILE JOINT MOVING FIXED SAMPLES | mass FILE | scan FILE [MM] | profile FILE A MM OUT.dxf | dimension FILE A RULE VALUE OUT.zasm | inspect FILE | pair FILE A B | convert FILE OUT | boolean FILE A B cut|fuse|common OUT");
+    throw std::runtime_error("assembly sample drive|flange|bearing|bracket|stage|duct|parameters|machining OUT | configure FILE NAME VALUE [NAME VALUE ...] OUT.zasm | layout FILE ID OUT.dxf | joint FILE ID VALUE OUT.zasm | study FILE JOINT MOVING FIXED SAMPLES | mass FILE | scan FILE [MM] | profile FILE A MM OUT.dxf | dimension FILE A RULE VALUE OUT.zasm | inspect FILE | pair FILE A B | convert FILE OUT | boolean FILE A B cut|fuse|common OUT");
 }
 }

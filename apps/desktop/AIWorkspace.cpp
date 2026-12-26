@@ -150,6 +150,22 @@ bool compare(QWidget* parent,const Assembly& current,const Build& before,
             link?"Link   ·   "+entry["field"].toString():"Parameter   ·   "+entry["name"].toString()});
         for(int col=1;col<=3;++col)item->setToolTip(col,item->text(col));
     }
+    for(auto change:cutChanges(current,proposed)){
+        auto entry=change.toObject();
+        auto display=[](QJsonValue v){
+            if(!v.isObject())return QString("—");
+            const auto row=v.toObject();
+            auto result=QString("%1 · %2").arg(row["position"].toInt()).arg(row["kind"].toString());
+            if(row["suppressed"].toBool())result+=" (off)";
+            return result+QString("   X %1   Y %2   W %3").arg(row["x"].toDouble()).arg(row["y"].toDouble())
+                .arg(row["width"].toDouble())+(row.contains("length")?
+                 QString("   L %1   %2°").arg(row["length"].toDouble()).arg(row["angle"].toDouble()):QString{})
+                +(row["depth"].toDouble()==0?"   Through":QString("   Depth %1").arg(row["depth"].toDouble()));
+        };
+        auto item=new QTreeWidgetItem(rows,{QString::number(entry["slot"].toInt()),display(entry["before"]),
+            display(entry["after"]),"Cut   ·   "+entry["key"].toString()});
+        for(int col=1;col<=3;++col)item->setToolTip(col,item->text(col));
+    }
     rows->setFixedHeight(154);
     if(rows->topLevelItemCount())layout->addWidget(rows);
     else {delete rows;layout->addWidget(label("No component differences found.","note"));}

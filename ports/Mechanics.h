@@ -7,6 +7,16 @@ namespace zx {
 // Stock parts use the local Z axis. Profiles and imports keep their own origins.
 // Dimensions in mm; points give an arbitrary closed XY profile without a repeated endpoint.
 enum class Kind { Plate, Cylinder, Flange, Bolt, Nut, Gear, Sketch, Shaft, Lathe, Loft, Step };
+enum class CutKind { Hole, Pocket, Slot };
+// Stable keys preserve dimension links across insertion and reordering.
+// Local XY centre and overall size in mm. Zero depth means through all.
+struct CutFeature {
+    std::string key;
+    CutKind kind=CutKind::Hole;
+    double x=0,y=0,width=8,length=20,depth=0,angle=0;
+    bool suppressed=false;
+    bool operator==(const CutFeature&) const = default;
+};
 struct Feature {
     Kind kind = Kind::Plate;
     double length=80, width=50, height=10, fillet=0; // length=outside diameter for round stock
@@ -20,7 +30,7 @@ struct Feature {
     std::vector<Constraint> constraints;
     double midX=53,midY=37,endX=46,endY=30;
     double shiftX=15,shiftY=7,wall=3,twist=35;
-
+    std::vector<CutFeature> cuts;
 };
 struct Pose {
     Vec origin;
@@ -28,6 +38,8 @@ struct Pose {
 };
 Geometry loftBody(const Feature& feature);
 Geometry revolveProfile(const std::vector<Vec>& points,double degrees);
+void validateCuts(const std::vector<CutFeature>& cuts);
+Geometry mill(const Geometry& blank,const std::vector<CutFeature>& cuts);
 Geometry makeFeature(const Feature& feature);
 Geometry placed(const Geometry& g, const Pose& pose);
 Geometry compound(const std::vector<const Geometry*>& parts);

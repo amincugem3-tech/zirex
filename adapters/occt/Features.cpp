@@ -291,10 +291,13 @@ TopoDS_Shape mechanicalShape(const Feature& f) {
 }
 
 Geometry makeFeature(const Feature& f) {
+    check(f.cuts.empty()||f.kind==Kind::Plate||f.kind==Kind::Sketch,
+          "Machining is available on plates and extruded sketches.");
     if (f.kind==Kind::Loft) return loftBody(f);
     if (f.kind==Kind::Lathe) return revolveProfile(f.points,f.sweep);
     auto g=measureShape(mechanicalShape(f));
     check(g.solids==1,"Expected a single solid for this feature.");
+    if(!f.cuts.empty())return mill(g,f.cuts);
     return g;
 }
 }
