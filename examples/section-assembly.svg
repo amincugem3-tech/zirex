@@ -1,0 +1,132 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1400' height='1016' viewBox='0 0 1400 1016' font-family='DejaVu Sans, Segoe UI, sans-serif'>
+<title>Zerix cross section</title>
+<rect x='0' y='0' width='1400' height='1016' fill='white' stroke='none'/>
+<defs>
+<pattern id='hatch-01' patternUnits='userSpaceOnUse' width='10' height='10' patternTransform='rotate(45)'>
+<rect x='0' y='0' width='10' height='10' fill='white' stroke='none'/>
+<rect width='10' height='10' fill='#377c96' fill-opacity='.27'/>
+<path d='M5 0L5 10' stroke='#516c7d' stroke-width='0.85' fill='none'/>
+</pattern>
+<pattern id='hatch-02' patternUnits='userSpaceOnUse' width='10' height='10' patternTransform='rotate(-45)'>
+<rect x='0' y='0' width='10' height='10' fill='white' stroke='none'/>
+<rect width='10' height='10' fill='#e0a14d' fill-opacity='.27'/>
+<path d='M5 0L5 10' stroke='#516c7d' stroke-width='0.85' fill='none'/>
+</pattern>
+<pattern id='hatch-03' patternUnits='userSpaceOnUse' width='10' height='10' patternTransform='rotate(45)'>
+<rect x='0' y='0' width='10' height='10' fill='white' stroke='none'/>
+<rect width='10' height='10' fill='#e0a14d' fill-opacity='.27'/>
+<path d='M5 0L5 10' stroke='#516c7d' stroke-width='0.85' fill='none'/>
+</pattern>
+<pattern id='hatch-04' patternUnits='userSpaceOnUse' width='10' height='10' patternTransform='rotate(-45)'>
+<rect x='0' y='0' width='10' height='10' fill='white' stroke='none'/>
+<rect width='10' height='10' fill='#e0a14d' fill-opacity='.27'/>
+<path d='M5 0L5 10' stroke='#516c7d' stroke-width='0.85' fill='none'/>
+</pattern>
+<pattern id='hatch-05' patternUnits='userSpaceOnUse' width='10' height='10' patternTransform='rotate(45)'>
+<rect x='0' y='0' width='10' height='10' fill='white' stroke='none'/>
+<rect width='10' height='10' fill='#e0a14d' fill-opacity='.27'/>
+<path d='M5 0L5 10' stroke='#516c7d' stroke-width='0.85' fill='none'/>
+</pattern>
+</defs>
+<rect x='40' y='36' width='7' height='60' fill='#006a75' stroke='none'/>
+<text x='68' y='55' font-size='16' font-weight='700' fill='#006a75' text-anchor='start'>ZERIX    /    SECTION ANALYSIS</text>
+<text x='66' y='94' font-size='32' font-weight='700' fill='#17354b' text-anchor='start'>Plane Z = 8 mm</text>
+<text x='1360' y='56' font-size='16' font-weight='700' fill='#006a75' text-anchor='end'>ASSEMBLY</text>
+<text x='1360' y='92' font-size='19' font-weight='400' fill='#17354b' text-anchor='end'>5 components in section</text>
+<rect x='40' y='126' width='920' height='604' fill='white' stroke='#d6e3e8'/>
+<text x='60' y='158' font-size='15' font-weight='700' fill='#516c7d' text-anchor='start'>SECTION   /   XY   ·   mm</text>
+<text x='940' y='158' font-size='15' font-weight='700' fill='#ce4627' text-anchor='end'>C    Area centroid</text>
+<path id='part-01' d='M149.23076923 192L149.23076923 648L850.76923077 648L850.76923077 192L149.23076923 192ZM242.76923077 577.84615385A23.384615385 23.384615385 0 0 0 196 577.84615385A23.384615385 23.384615385 0 0 0 242.76923077 577.84615385ZM804 577.84615385A23.384615385 23.384615385 0 0 0 757.23076923 577.84615385A23.384615385 23.384615385 0 0 0 804 577.84615385ZM242.76923077 262.15384615A23.384615385 23.384615385 0 0 0 196 262.15384615A23.384615385 23.384615385 0 0 0 242.76923077 262.15384615ZM394.76923077 384.92307692L605.23076923 384.92307692A35.076923077 35.076923077 0 0 1 605.23076923 455.07692308L394.76923077 455.07692308A35.076923077 35.076923077 0 0 1 394.76923077 384.92307692ZM804 262.15384615A23.384615385 23.384615385 0 0 0 757.23076923 262.15384615A23.384615385 23.384615385 0 0 0 804 262.15384615Z' fill='url(#hatch-01)' fill-rule='evenodd' stroke='#18384b' stroke-linejoin='round' stroke-width='1.8'><title>Milled base</title></path>
+<path id='part-02' d='M236.92307692 577.84615385A17.538461538 17.538461538 0 0 0 201.84615385 577.84615385A17.538461538 17.538461538 0 0 0 236.92307692 577.84615385Z' fill='url(#hatch-02)' fill-rule='evenodd' stroke='#18384b' stroke-linejoin='round' stroke-width='1.8'><title>M6 fastener 1</title></path>
+<path id='part-03' d='M798.15384615 577.84615385A17.538461538 17.538461538 0 0 0 763.07692308 577.84615385A17.538461538 17.538461538 0 0 0 798.15384615 577.84615385Z' fill='url(#hatch-03)' fill-rule='evenodd' stroke='#18384b' stroke-linejoin='round' stroke-width='1.8'><title>M6 fastener 2</title></path>
+<path id='part-04' d='M236.92307692 262.15384615A17.538461538 17.538461538 0 0 0 201.84615385 262.15384615A17.538461538 17.538461538 0 0 0 236.92307692 262.15384615Z' fill='url(#hatch-04)' fill-rule='evenodd' stroke='#18384b' stroke-linejoin='round' stroke-width='1.8'><title>M6 fastener 3</title></path>
+<path id='part-05' d='M798.15384615 262.15384615A17.538461538 17.538461538 0 0 0 763.07692308 262.15384615A17.538461538 17.538461538 0 0 0 798.15384615 262.15384615Z' fill='url(#hatch-05)' fill-rule='evenodd' stroke='#18384b' stroke-linejoin='round' stroke-width='1.8'><title>M6 fastener 4</title></path>
+<g id='centroid' transform='translate(500 420)'>
+<circle cx='0' cy='0' r='8' fill='white' stroke='#ce4627' stroke-width='2'/>
+<path d='M0 -14L0 14' stroke='#ce4627' stroke-width='2' fill='none'/>
+<path d='M-14 0L14 0' stroke='#ce4627' stroke-width='2' fill='none'/>
+<text x='14' y='-9' font-size='15' font-weight='700' fill='#ce4627' text-anchor='start'>C</text>
+</g>
+<g transform='translate(149.23076923 678)'>
+<path d='M-7 0L708.53846154 0' stroke='#006a75' stroke-width='1' fill='none'/>
+<path d='M0 -21L0 8' stroke='#006a75' stroke-width='1' fill='none'/>
+<path d='M-5 5L5 -5' stroke='#006a75' stroke-width='2' fill='none'/>
+<path d='M701.53846154 -21L701.53846154 8' stroke='#006a75' stroke-width='1' fill='none'/>
+<path d='M696.53846154 5L706.53846154 -5' stroke='#006a75' stroke-width='2' fill='none'/>
+<text x='350.76923077' y='24' font-size='16' font-weight='700' fill='#006a75' text-anchor='middle'>X   120</text>
+</g>
+<g transform='translate(878.76923077 648) rotate(-90)'>
+<path d='M-7 0L463 0' stroke='#006a75' stroke-width='1' fill='none'/>
+<path d='M0 -21L0 8' stroke='#006a75' stroke-width='1' fill='none'/>
+<path d='M-5 5L5 -5' stroke='#006a75' stroke-width='2' fill='none'/>
+<path d='M456 -21L456 8' stroke='#006a75' stroke-width='1' fill='none'/>
+<path d='M451 5L461 -5' stroke='#006a75' stroke-width='2' fill='none'/>
+<text x='228' y='24' font-size='16' font-weight='700' fill='#006a75' text-anchor='middle'>Y   78</text>
+</g>
+<rect x='982' y='126' width='378' height='604' fill='#f4f8fa' stroke='#d6e3e8'/>
+<rect x='982' y='126' width='378' height='120' fill='#17354b' stroke='none'/>
+<text x='1008' y='163' font-size='15' font-weight='700' fill='#a4d8da' text-anchor='start'>SECTION AREA    /    mm²</text>
+<text x='1008' y='219' font-size='36' font-weight='700' fill='white' text-anchor='start'>8726.938</text>
+<text x='1008' y='285' font-size='16' font-weight='400' fill='#516c7d' text-anchor='start'>Perimeter  (mm)</text>
+<text x='1334' y='285' font-size='17' font-weight='700' fill='#17354b' text-anchor='end'>681.628</text>
+<text x='1008' y='324' font-size='16' font-weight='400' fill='#516c7d' text-anchor='start'>Centroid  X  (mm)</text>
+<text x='1334' y='324' font-size='17' font-weight='700' fill='#17354b' text-anchor='end'>0</text>
+<text x='1008' y='363' font-size='16' font-weight='400' fill='#516c7d' text-anchor='start'>Centroid  Y  (mm)</text>
+<text x='1334' y='363' font-size='17' font-weight='700' fill='#17354b' text-anchor='end'>0</text>
+<path d='M1008 393L1334 393' stroke='#d6e3e8' stroke-width='1' fill='none'/>
+<text x='1008' y='431' font-size='15' font-weight='700' fill='#006a75' text-anchor='start'>CENTROIDAL MOMENTS   /   mm⁴</text>
+<text x='1008' y='471' font-size='16' font-weight='400' fill='#516c7d' text-anchor='start'>I XX</text>
+<text x='1334' y='471' font-size='17' font-weight='700' fill='#17354b' text-anchor='end'>4674642.156</text>
+<text x='1008' y='510' font-size='16' font-weight='400' fill='#516c7d' text-anchor='start'>I YY</text>
+<text x='1334' y='510' font-size='17' font-weight='700' fill='#17354b' text-anchor='end'>1.09341e+07</text>
+<text x='1008' y='549' font-size='16' font-weight='400' fill='#516c7d' text-anchor='start'>I XY   (product)</text>
+<text x='1334' y='549' font-size='17' font-weight='700' fill='#17354b' text-anchor='end'>0</text>
+<path d='M1008 579L1334 579' stroke='#d6e3e8' stroke-width='1' fill='none'/>
+<text x='1008' y='619' font-size='16' font-weight='400' fill='#516c7d' text-anchor='start'>Principal min</text>
+<text x='1334' y='619' font-size='17' font-weight='700' fill='#17354b' text-anchor='end'>4674642.156</text>
+<text x='1008' y='658' font-size='16' font-weight='400' fill='#516c7d' text-anchor='start'>Principal max</text>
+<text x='1334' y='658' font-size='17' font-weight='700' fill='#17354b' text-anchor='end'>1.09341e+07</text>
+<text x='1008' y='703' font-size='15' font-weight='400' fill='#516c7d' text-anchor='start'>Axes parallel to the world frame</text>
+<text x='40' y='786' font-size='14' font-weight='700' fill='#006a75' text-anchor='start'>ID</text>
+<text x='134' y='786' font-size='14' font-weight='700' fill='#006a75' text-anchor='start'>COMPONENT</text>
+<text x='520' y='786' font-size='14' font-weight='700' fill='#006a75' text-anchor='end'>AREA  /  mm²</text>
+<text x='688' y='786' font-size='14' font-weight='700' fill='#006a75' text-anchor='end'>PERIMETER  /  mm</text>
+<path d='M40 800L688 800' stroke='#d6e3e8' stroke-width='1' fill='none'/>
+<text x='40' y='829' font-size='16' font-weight='700' fill='#516c7d' text-anchor='start'>01</text>
+<rect x='86' y='815' width='28' height='16' fill='#377c96' stroke='#d6e3e8'/>
+<text x='134' y='829' font-size='16' font-weight='400' fill='#17354b' text-anchor='start'>Milled base</text>
+<text x='520' y='829' font-size='16' font-weight='700' fill='#17354b' text-anchor='end'>8613.841</text>
+<text x='688' y='829' font-size='16' font-weight='400' fill='#17354b' text-anchor='end'>606.23</text>
+<path d='M40 842L688 842' stroke='#d6e3e8' stroke-width='1' fill='none'/>
+<text x='40' y='871' font-size='16' font-weight='700' fill='#516c7d' text-anchor='start'>02</text>
+<rect x='86' y='857' width='28' height='16' fill='#e0a14d' stroke='#d6e3e8'/>
+<text x='134' y='871' font-size='16' font-weight='400' fill='#17354b' text-anchor='start'>M6 fastener 1</text>
+<text x='520' y='871' font-size='16' font-weight='700' fill='#17354b' text-anchor='end'>28.274</text>
+<text x='688' y='871' font-size='16' font-weight='400' fill='#17354b' text-anchor='end'>18.85</text>
+<path d='M40 884L688 884' stroke='#d6e3e8' stroke-width='1' fill='none'/>
+<text x='40' y='913' font-size='16' font-weight='700' fill='#516c7d' text-anchor='start'>03</text>
+<rect x='86' y='899' width='28' height='16' fill='#e0a14d' stroke='#d6e3e8'/>
+<text x='134' y='913' font-size='16' font-weight='400' fill='#17354b' text-anchor='start'>M6 fastener 2</text>
+<text x='520' y='913' font-size='16' font-weight='700' fill='#17354b' text-anchor='end'>28.274</text>
+<text x='688' y='913' font-size='16' font-weight='400' fill='#17354b' text-anchor='end'>18.85</text>
+<path d='M40 926L688 926' stroke='#d6e3e8' stroke-width='1' fill='none'/>
+<text x='712' y='786' font-size='14' font-weight='700' fill='#006a75' text-anchor='start'>ID</text>
+<text x='806' y='786' font-size='14' font-weight='700' fill='#006a75' text-anchor='start'>COMPONENT</text>
+<text x='1192' y='786' font-size='14' font-weight='700' fill='#006a75' text-anchor='end'>AREA  /  mm²</text>
+<text x='1360' y='786' font-size='14' font-weight='700' fill='#006a75' text-anchor='end'>PERIMETER  /  mm</text>
+<path d='M712 800L1360 800' stroke='#d6e3e8' stroke-width='1' fill='none'/>
+<text x='712' y='829' font-size='16' font-weight='700' fill='#516c7d' text-anchor='start'>04</text>
+<rect x='758' y='815' width='28' height='16' fill='#e0a14d' stroke='#d6e3e8'/>
+<text x='806' y='829' font-size='16' font-weight='400' fill='#17354b' text-anchor='start'>M6 fastener 3</text>
+<text x='1192' y='829' font-size='16' font-weight='700' fill='#17354b' text-anchor='end'>28.274</text>
+<text x='1360' y='829' font-size='16' font-weight='400' fill='#17354b' text-anchor='end'>18.85</text>
+<path d='M712 842L1360 842' stroke='#d6e3e8' stroke-width='1' fill='none'/>
+<text x='712' y='871' font-size='16' font-weight='700' fill='#516c7d' text-anchor='start'>05</text>
+<rect x='758' y='857' width='28' height='16' fill='#e0a14d' stroke='#d6e3e8'/>
+<text x='806' y='871' font-size='16' font-weight='400' fill='#17354b' text-anchor='start'>M6 fastener 4</text>
+<text x='1192' y='871' font-size='16' font-weight='700' fill='#17354b' text-anchor='end'>28.274</text>
+<text x='1360' y='871' font-size='16' font-weight='400' fill='#17354b' text-anchor='end'>18.85</text>
+<path d='M712 884L1360 884' stroke='#d6e3e8' stroke-width='1' fill='none'/>
+<text x='40' y='986' font-size='15' font-weight='400' fill='#516c7d' text-anchor='start'>Shared regions count once per component.  /  Dimensions in mm.</text>
+<text x='1360' y='986' font-size='15' font-weight='400' fill='#516c7d' text-anchor='end'>Do not scale</text>
+</svg>

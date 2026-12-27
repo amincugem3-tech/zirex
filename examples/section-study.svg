@@ -1,0 +1,79 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1400' height='932' viewBox='0 0 1400 932' font-family='DejaVu Sans, Segoe UI, sans-serif'>
+<title>Zerix cross section</title>
+<rect x='0' y='0' width='1400' height='932' fill='white' stroke='none'/>
+<defs>
+<pattern id='hatch-01' patternUnits='userSpaceOnUse' width='10' height='10' patternTransform='rotate(45)'>
+<rect x='0' y='0' width='10' height='10' fill='white' stroke='none'/>
+<rect width='10' height='10' fill='#377c96' fill-opacity='.27'/>
+<path d='M5 0L5 10' stroke='#516c7d' stroke-width='0.85' fill='none'/>
+</pattern>
+</defs>
+<rect x='40' y='36' width='7' height='60' fill='#006a75' stroke='none'/>
+<text x='68' y='55' font-size='16' font-weight='700' fill='#006a75' text-anchor='start'>ZERIX    /    SECTION ANALYSIS</text>
+<text x='66' y='94' font-size='32' font-weight='700' fill='#17354b' text-anchor='start'>Plane Z = 11.5 mm</text>
+<text x='1360' y='56' font-size='16' font-weight='700' fill='#006a75' text-anchor='end'>COMPONENT  01</text>
+<text x='1360' y='92' font-size='19' font-weight='400' fill='#17354b' text-anchor='end'>1 component in section</text>
+<rect x='40' y='126' width='920' height='604' fill='white' stroke='#d6e3e8'/>
+<text x='60' y='158' font-size='15' font-weight='700' fill='#516c7d' text-anchor='start'>SECTION   /   XY   ·   mm</text>
+<text x='940' y='158' font-size='15' font-weight='700' fill='#ce4627' text-anchor='end'>C    Area centroid</text>
+<path id='part-01' d='M149.23076923 192L149.23076923 648L850.76923077 648L850.76923077 192L149.23076923 192ZM242.76923077 577.84615385A23.384615385 23.384615385 0 0 0 196 577.84615385A23.384615385 23.384615385 0 0 0 242.76923077 577.84615385ZM804 577.84615385A23.384615385 23.384615385 0 0 0 757.23076923 577.84615385A23.384615385 23.384615385 0 0 0 804 577.84615385ZM242.76923077 262.15384615A23.384615385 23.384615385 0 0 0 196 262.15384615A23.384615385 23.384615385 0 0 0 242.76923077 262.15384615ZM710.46153846 548.61538462L289.53846154 548.61538462L289.53846154 291.38461538L710.46153846 291.38461538L710.46153846 548.61538462ZM804 262.15384615A23.384615385 23.384615385 0 0 0 757.23076923 262.15384615A23.384615385 23.384615385 0 0 0 804 262.15384615Z' fill='url(#hatch-01)' fill-rule='evenodd' stroke='#18384b' stroke-linejoin='round' stroke-width='1.8'><title>Milled base</title></path>
+<g id='centroid' transform='translate(500 420)'>
+<circle cx='0' cy='0' r='8' fill='white' stroke='#ce4627' stroke-width='2'/>
+<path d='M0 -14L0 14' stroke='#ce4627' stroke-width='2' fill='none'/>
+<path d='M-14 0L14 0' stroke='#ce4627' stroke-width='2' fill='none'/>
+<text x='14' y='-9' font-size='15' font-weight='700' fill='#ce4627' text-anchor='start'>C</text>
+</g>
+<g transform='translate(149.23076923 678)'>
+<path d='M-7 0L708.53846154 0' stroke='#006a75' stroke-width='1' fill='none'/>
+<path d='M0 -21L0 8' stroke='#006a75' stroke-width='1' fill='none'/>
+<path d='M-5 5L5 -5' stroke='#006a75' stroke-width='2' fill='none'/>
+<path d='M701.53846154 -21L701.53846154 8' stroke='#006a75' stroke-width='1' fill='none'/>
+<path d='M696.53846154 5L706.53846154 -5' stroke='#006a75' stroke-width='2' fill='none'/>
+<text x='350.76923077' y='24' font-size='16' font-weight='700' fill='#006a75' text-anchor='middle'>X   120</text>
+</g>
+<g transform='translate(878.76923077 648) rotate(-90)'>
+<path d='M-7 0L463 0' stroke='#006a75' stroke-width='1' fill='none'/>
+<path d='M0 -21L0 8' stroke='#006a75' stroke-width='1' fill='none'/>
+<path d='M-5 5L5 -5' stroke='#006a75' stroke-width='2' fill='none'/>
+<path d='M456 -21L456 8' stroke='#006a75' stroke-width='1' fill='none'/>
+<path d='M451 5L461 -5' stroke='#006a75' stroke-width='2' fill='none'/>
+<text x='228' y='24' font-size='16' font-weight='700' fill='#006a75' text-anchor='middle'>Y   78</text>
+</g>
+<rect x='982' y='126' width='378' height='604' fill='#f4f8fa' stroke='#d6e3e8'/>
+<rect x='982' y='126' width='378' height='120' fill='#17354b' stroke='none'/>
+<text x='1008' y='163' font-size='15' font-weight='700' fill='#a4d8da' text-anchor='start'>SECTION AREA    /    mm²</text>
+<text x='1008' y='219' font-size='36' font-weight='700' fill='white' text-anchor='start'>5990.938</text>
+<text x='1008' y='285' font-size='16' font-weight='400' fill='#516c7d' text-anchor='start'>Perimeter  (mm)</text>
+<text x='1334' y='285' font-size='17' font-weight='700' fill='#17354b' text-anchor='end'>728.531</text>
+<text x='1008' y='324' font-size='16' font-weight='400' fill='#516c7d' text-anchor='start'>Centroid  X  (mm)</text>
+<text x='1334' y='324' font-size='17' font-weight='700' fill='#17354b' text-anchor='end'>0</text>
+<text x='1008' y='363' font-size='16' font-weight='400' fill='#516c7d' text-anchor='start'>Centroid  Y  (mm)</text>
+<text x='1334' y='363' font-size='17' font-weight='700' fill='#17354b' text-anchor='end'>0</text>
+<path d='M1008 393L1334 393' stroke='#d6e3e8' stroke-width='1' fill='none'/>
+<text x='1008' y='431' font-size='15' font-weight='700' fill='#006a75' text-anchor='start'>CENTROIDAL MOMENTS   /   mm⁴</text>
+<text x='1008' y='471' font-size='16' font-weight='400' fill='#516c7d' text-anchor='start'>I XX</text>
+<text x='1334' y='471' font-size='17' font-weight='700' fill='#17354b' text-anchor='end'>4087037.605</text>
+<text x='1008' y='510' font-size='16' font-weight='400' fill='#516c7d' text-anchor='start'>I YY</text>
+<text x='1334' y='510' font-size='17' font-weight='700' fill='#17354b' text-anchor='end'>9399373.066</text>
+<text x='1008' y='549' font-size='16' font-weight='400' fill='#516c7d' text-anchor='start'>I XY   (product)</text>
+<text x='1334' y='549' font-size='17' font-weight='700' fill='#17354b' text-anchor='end'>0</text>
+<path d='M1008 579L1334 579' stroke='#d6e3e8' stroke-width='1' fill='none'/>
+<text x='1008' y='619' font-size='16' font-weight='400' fill='#516c7d' text-anchor='start'>Principal min</text>
+<text x='1334' y='619' font-size='17' font-weight='700' fill='#17354b' text-anchor='end'>4087037.605</text>
+<text x='1008' y='658' font-size='16' font-weight='400' fill='#516c7d' text-anchor='start'>Principal max</text>
+<text x='1334' y='658' font-size='17' font-weight='700' fill='#17354b' text-anchor='end'>9399373.066</text>
+<text x='1008' y='703' font-size='15' font-weight='400' fill='#516c7d' text-anchor='start'>Axes parallel to the world frame</text>
+<text x='40' y='786' font-size='14' font-weight='700' fill='#006a75' text-anchor='start'>ID</text>
+<text x='134' y='786' font-size='14' font-weight='700' fill='#006a75' text-anchor='start'>COMPONENT</text>
+<text x='520' y='786' font-size='14' font-weight='700' fill='#006a75' text-anchor='end'>AREA  /  mm²</text>
+<text x='688' y='786' font-size='14' font-weight='700' fill='#006a75' text-anchor='end'>PERIMETER  /  mm</text>
+<path d='M40 800L688 800' stroke='#d6e3e8' stroke-width='1' fill='none'/>
+<text x='40' y='829' font-size='16' font-weight='700' fill='#516c7d' text-anchor='start'>01</text>
+<rect x='86' y='815' width='28' height='16' fill='#377c96' stroke='#d6e3e8'/>
+<text x='134' y='829' font-size='16' font-weight='400' fill='#17354b' text-anchor='start'>Milled base</text>
+<text x='520' y='829' font-size='16' font-weight='700' fill='#17354b' text-anchor='end'>5990.938</text>
+<text x='688' y='829' font-size='16' font-weight='400' fill='#17354b' text-anchor='end'>728.531</text>
+<path d='M40 842L688 842' stroke='#d6e3e8' stroke-width='1' fill='none'/>
+<text x='40' y='902' font-size='15' font-weight='400' fill='#516c7d' text-anchor='start'>Shared regions count once per component.  /  Dimensions in mm.</text>
+<text x='1360' y='902' font-size='15' font-weight='400' fill='#516c7d' text-anchor='end'>Do not scale</text>
+</svg>

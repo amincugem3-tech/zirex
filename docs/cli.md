@@ -4,12 +4,15 @@
 
 For general AI integration, use [zerix-agent](ai.md). Its JSON tool descriptions and Python adapters are shared with the MCP server. The commands below target zerix-cli.
 
-## Assembly commands in 0.8.0
+## Assembly commands in 0.9.0
 
 Assembly projects use `.zasm`. Machined parts, linked constraints and components with over 20 bindings require `zirex.assembly/3` (Zerix 0.8+). Other assemblies with parameters or links retain `zirex.assembly/2` (0.7+). Plain assemblies retain `zirex.assembly/1`. Run these PowerShell commands in the application folder. Use a new filename for each output. The [assembly walkthrough](assembly.md) describes the eight examples and the desktop controls.
 
 ```powershell
 $zx = (Resolve-Path .\zerix-cli.exe).Path
+& $zx assembly section examples/machining.zasm Z 8 0 assembly.svg
+& $zx assembly section examples/machining.zasm Z 8 1 plate.dxf
+& $zx assembly sections examples/machining.zasm Z 16 1 thickness.csv
 & $zx assembly sample machining plate.zasm
 & $zx assembly configure plate.zasm span 144 wide.zasm
 & $zx assembly layout wide.zasm 1 operations.dxf
@@ -37,6 +40,8 @@ $zx = (Resolve-Path .\zerix-cli.exe).Path
 | `assembly study INPUT JOINT MOVING FIXED SAMPLES` | [Sample a joint](travel.md) at 2–61 equally spaced positions, including both limits. MOVING must be the joint or its descendant. FIXED must lie outside that branch. Collisions between samples can be missed |
 | `assembly mass INPUT` | [Mass properties](mass.md) with per-part centres, total mass in g, global centre in mm, inertia tensor at that centre and sorted principal moments in g·mm² |
 | `assembly dimension INPUT ID RULE VALUE OUTPUT.zasm` | [Drive a dimension](sketch.md) in a Sketch or Lathe profile. Both part ID and rule number start at one. Use the rule order in the latest inspect result |
+| `assembly section INPUT AXIS OFFSET_MM ID [OUTPUT]` | [Intersect placed solids](sections.md) with a world X, Y or Z plane at the signed coordinate. Use ID 0 for all components. Optional .dxf, .svg, .csv or .json with contours |
+| `assembly sections INPUT AXIS SAMPLES ID [OUTPUT]` | Sample 2–61 equally spaced bin midpoints over the chosen extent. Optional .csv or .json. The signed volume error compares the midpoint sum with the B-rep volume. Thin features may be missed |
 | `assembly layout INPUT ID OUTPUT.dxf` | Export [stock and active operations](machining.md) as nominal local XY contours on separate layers, in mm. Requires a Plate or extruded Sketch with an active cut. Excludes assembly transforms, suppression and cutter compensation |
 | `assembly profile INPUT ID OFFSET_MM OUTPUT.dxf` | Export a [local DXF contour](profile.md). Use zero for the original, positive for outward and negative for inward offsets |
 | `assembly boolean INPUT A B OP OUTPUT` | Apply `cut`, `fuse` or `common` to two solids and export the result, for example to STEP. For `cut`, the result is A minus B |
@@ -101,6 +106,8 @@ Dimensions must be finite and between 0.1 and 10,000 mm. The fillet is either ze
 | `convert INPUT OUTPUT` | Native projects support every output above. STEP inputs support STEP, STL, 3MF and GLB |
 | `preview PROJECT TEXT` | Native project. Uses a fixed English or Persian thickness grammar |
 | `propose PROJECT` | Native project. Reads a single versioned JSON request from standard input |
+
+Both section commands also accept .zirex, .step and .stp as one component (ID 1). Standalone parts retain their original corner-based XY coordinates. For world normals X, Y and Z the in-plane axes are YZ, ZX and XY respectively. Areas and perimeters add per component even for overlapping parts. Section moments use centroidal axes in mm⁴. Use `minAxisDeg` for the angle from U toward V of the minimum moment axis, modulo 180°. A null angle indicates no unique direction.
 
 The single-part SQLite file preserves editable parameters and history. Imported STEP solids are measurable without reconstructing the design history. The STEP reader accepts closed solids up to 64 MiB subject to geometric and triangle limits. DXF and SVG carry the native 1:1 XY profile. STL uses millimetre coordinates, although STL itself has no unit metadata. GLB uses metres and Y-up. Blender studio rendering is a separate workflow.
 

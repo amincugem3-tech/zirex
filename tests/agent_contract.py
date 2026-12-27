@@ -54,7 +54,17 @@ class AgentContract(unittest.TestCase):
         source = (ROOT / "adapters/Assembly.cpp").read_text(encoding="utf-8")
         commands = set(re.findall(r'\bop\s*==\s*"([a-z]+)"', source))
         self.assertTrue(commands)
-        self.assertEqual({"zerix_" + c for c in commands} - names, set())
+        # The CLI uses optional output files, MCP splits analysis from publication.
+        mapping = {"section": {"zerix_section", "zerix_section_export"},
+                   "sections": {"zerix_section_study", "zerix_section_study_export"}}
+        self.assertTrue(mapping.keys() <= commands)
+        for command in commands:
+            required = mapping.get(command, {"zerix_" + command})
+            self.assertEqual(required - names, set(), command)
+        allowed = {t["name"] for t in readonly}
+        for read in ("zerix_section", "zerix_section_study"):
+            self.assertIn(read, allowed)
+            self.assertNotIn(read + "_export", allowed)
 
     def test_independent_readers_and_revision_conflict(self):
         a = self.client.call("zerix_sample", {"name": "duct", "output": "پایه.zasm"})

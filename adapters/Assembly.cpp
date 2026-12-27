@@ -2,6 +2,7 @@
 #include "Assembly.h"
 #include "Parameters.h"
 #include "Clash.h"
+#include "SectionStudy.h"
 #include "MassProperties.h"
 #include "TravelStudy.h"
 #include "ProfileDxf.h"
@@ -635,6 +636,33 @@ QJsonObject assemblyCli(const QStringList& args){
         auto b=rebuild(a);
         outputAssembly(a,b,dest(args[2]));return assemblyStats(a,b);
     }
+    if((op=="section"||op=="sections")&&(args.size()==5||args.size()==6)){
+        auto model=sectionSource(args[1]);
+        auto geometry=rebuild(model);
+        const auto axis=args[2];
+        bool ok=false;
+        int id=args[4].toInt(&ok);
+        check(ok&&id>=0&&id<=int(model.parts.size()),"Choose a component number or 0 for all.");
+        QString path;
+        if(args.size()==6)path=dest(args[5]);
+        QJsonObject answer;
+        if(op=="section"){
+            double offset=args[3].toDouble(&ok);
+            check(ok&&std::isfinite(offset),"A finite section coordinate is required.");
+            auto s=sectionAt(model,geometry,axis,offset,id);
+            answer=sectionJson(s);
+            auto [low,high]=sectionRange(geometry,axis,id);
+            answer["rangeMm"]=QJsonArray{low,high};
+            if(args.size()==6)exportSection(s,path);
+        }else{
+            int count=args[3].toInt(&ok);
+            check(ok,"A whole number of samples is required.");
+            answer=sectionStudy(model,geometry,axis,id,count);
+            if(args.size()==6)exportSectionStudy(answer,path);
+        }
+        if(args.size()==6)answer["output"]=path;
+        return answer;
+    }
     check(args.size()>=2,"Choose a .zasm file.");
     auto a=loadAssembly(args[1]);
     auto index=[&](const QString& v){bool ok=false;int id=v.toInt(&ok);
@@ -716,6 +744,6 @@ QJsonObject assemblyCli(const QStringList& args){
         exportFile(dest(args[5]),g);
         return {{"output",args[5]},{"volumeMm3",g.volume},{"solids",g.solids}};
     }
-    throw std::runtime_error("assembly sample drive|flange|bearing|bracket|stage|duct|parameters|machining OUT | configure FILE NAME VALUE [NAME VALUE ...] OUT.zasm | layout FILE ID OUT.dxf | joint FILE ID VALUE OUT.zasm | study FILE JOINT MOVING FIXED SAMPLES | mass FILE | scan FILE [MM] | profile FILE A MM OUT.dxf | dimension FILE A RULE VALUE OUT.zasm | inspect FILE | pair FILE A B | convert FILE OUT | boolean FILE A B cut|fuse|common OUT");
+    throw std::runtime_error("assembly sample drive|flange|bearing|bracket|stage|duct|parameters|machining OUT | configure FILE NAME VALUE [NAME VALUE ...] OUT.zasm | section FILE X|Y|Z OFFSET_MM ID [OUT] | sections FILE X|Y|Z COUNT ID [OUT] | layout FILE ID OUT.dxf | joint FILE ID VALUE OUT.zasm | study FILE JOINT MOVING FIXED SAMPLES | mass FILE | scan FILE [MM] | profile FILE A MM OUT.dxf | dimension FILE A RULE VALUE OUT.zasm | inspect FILE | pair FILE A B | convert FILE OUT | boolean FILE A B cut|fuse|common OUT");
 }
 }

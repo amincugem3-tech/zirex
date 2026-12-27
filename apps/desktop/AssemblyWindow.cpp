@@ -9,6 +9,8 @@
 #include "Viewport.h"
 #include "SketchPad.h"
 #include "ScanReport.h"
+#include "SectionDialog.h"
+#include "SectionStudyDialog.h"
 #include "MassReport.h"
 #include "StudyReport.h"
 #include "adapters/ProfileDxf.h"
@@ -180,6 +182,7 @@ class Studio final : public QMainWindow {
         spin=toggle(tools,"Motion","gear",[this](bool b){play(b);});
         tool(tools,"Travel study…","graph","Ctrl+Shift+T",[this]{study();},true);
         tool(tools,"Compare variants…","graph","Ctrl+Shift+V",[this]{compareVariants();});
+        tool(tools,"Section properties…","cross","Ctrl+Shift+K",[this]{sectionReport();});
         tool(tools,"Mass properties…","dim","Ctrl+Shift+M",[this]{massReport();});
         toolbar->addSeparator();
         tool(ex,"STEP","out","Ctrl+E",[this]{exportAs("step");},true);
@@ -202,11 +205,12 @@ class Studio final : public QMainWindow {
             if(!QFileInfo::exists(guide)||!QDesktopServices::openUrl(QUrl::fromLocalFile(guide)))
                 throw std::runtime_error("Open START.html in your extracted Zerix folder.");
         });
-        tool(help,"Assembly basics","measure","F1",[this]{QMessageBox::information(this,"Zerix 0.8   /   زریکس",
+        tool(help,"Assembly basics","measure","F1",[this]{QMessageBox::information(this,"Zerix 0.9   /   زریکس",
             "Insert a part or a custom XY sketch. Pick a component to edit it.\n"
             "Use Move to set a position or follow an earlier component.\n"
             "Preview before applying. Ctrl+S saves the assembly as .zasm.\n\n"
             "Sketch edits constraints. For Lathe, X is radius and Y is axial height.\n"
+            "Ctrl+Shift+K measures a solid section and exports a drawing.\n"
             "Ctrl+Shift+H edits a sequence of holes, pockets and slots.\n"
             "Ctrl+Shift+D links dimensions. Ctrl+Shift+V compares design variants.\n"
             "Inspect compares two solids. Scan all checks the full assembly.\n"
@@ -250,6 +254,9 @@ class Studio final : public QMainWindow {
             stopMotion();showModel(model,data,true);});});
         bottom->addSpacing(12);section->addItems({"Section off","X cut","Y cut","Z cut"});bottom->addWidget(section);
         slice->setRange(0,100);slice->setValue(50);bottom->addWidget(slice,1);bottom->addWidget(reverse);
+        auto examine=button("Section properties…",[this]{sectionReport();});
+        examine->setToolTip("Analyze the placed solids independently of viewport clipping   /   Ctrl+Shift+K");
+        bottom->addWidget(examine);
         auto update=[this]{
             slice->setEnabled(section->currentIndex()!=0);reverse->setEnabled(slice->isEnabled());
             view->setSection(section->currentIndex()-1,slice->value()/100.,reverse->isChecked());};
@@ -779,6 +786,9 @@ class Studio final : public QMainWindow {
         changeField();panel();preview();
         note("Previewing travel "+fmt(draft.travel)+reply["unit"].toString()+". Apply to keep or Reset to return.");
     }
+    void sectionReport(){
+        if(ready())showSectionDialog(this,data,model,isolate->isChecked()?selected:-1);
+    }
     void massReport(){
         if(!ready())return;
         auto reply=runAnalysis("mass");
@@ -1014,7 +1024,7 @@ public:
         split->setStretchFactor(0,0);split->setStretchFactor(1,1);split->setStretchFactor(2,0);
         split->setSizes({235,906,297});l->addWidget(split,1);
         status->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
-        auto footer=row();footer->setSpacing(0);footer->addWidget(status,1);footer->addWidget(text("ASSEMBLY    /    mm    /    0.8","status"));
+        auto footer=row();footer->setSpacing(0);footer->addWidget(status,1);footer->addWidget(text("ASSEMBLY    /    mm    /    0.9","status"));
         l->addLayout(footer);
         connect(&motion,&QTimer::timeout,this,[this]{try{advance();}catch(const std::exception& e){stopMotion();note(e.what(),true);}});
         bindLive();
@@ -1083,6 +1093,10 @@ public:
         testPatternDialog();
         testCutsDialog();
         replace(machiningDemo());
+        showSectionDialog(this,data,model,-1,dir.filePath("section.png"));
+        ensure(QFileInfo(dir.filePath("section.png")).size()>1000);
+        auto pick=chooseSectionSample(this,data,model,"Z",1,dir.filePath("section-study.png"));
+        ensure(pick&&std::abs(*pick-11.5)<1.e-5&&QFileInfo(dir.filePath("section-study.png")).size()>1000);
         ensure(constraintLinks().size()==4);
         auto plate=data;plate.parameters.at(0).value=150;
         updateParameters(plate);change(std::move(plate),0);

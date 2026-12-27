@@ -1747,6 +1747,218 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
+      "description": "Intersect B-rep solids with a world plane. Return area, total perimeter including holes, centroid, centroidal and principal second moments of area (mm^4), and per-part results. An empty section has no centroid. Coincident faces may contribute.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "axis": {
+            "description": "World normal. X uses Y/Z in plane, Y uses Z/X, Z uses X/Y.",
+            "enum": [
+              "X",
+              "Y",
+              "Z"
+            ],
+            "type": "string"
+          },
+          "contours": {
+            "description": "Include ordered UV boundary loops in mm, circular sweeps in signed degrees, and polylines for general curves.",
+            "type": "boolean"
+          },
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "id": {
+            "description": "Optional component ID. Omit or use 0 for all components. Overlapping parts add separately.",
+            "maximum": 96,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "input": {
+            "description": "Saved .zasm assembly or one .zirex, .step or .stp component.",
+            "type": "string"
+          },
+          "offsetMm": {
+            "description": "Absolute coordinate along the normal in world mm, not a fraction.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "input",
+          "axis",
+          "offsetMm"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_section"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Save the actual section of placed solids. DXF in UV mm, SVG sheet, CSV metrics or JSON with ordered contours. Use zerix_layout for nominal machining profiles instead.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "axis": {
+            "description": "World normal. X uses Y/Z in plane, Y uses Z/X, Z uses X/Y.",
+            "enum": [
+              "X",
+              "Y",
+              "Z"
+            ],
+            "type": "string"
+          },
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "id": {
+            "description": "Optional component ID. Omit or use 0 for all components. Overlapping parts add separately.",
+            "maximum": 96,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "input": {
+            "description": "Saved .zasm assembly or one .zirex, .step or .stp component.",
+            "type": "string"
+          },
+          "offsetMm": {
+            "description": "Absolute coordinate along the normal in world mm, not a fraction.",
+            "type": "number"
+          },
+          "output": {
+            "description": "New .dxf, .svg, .csv or .json file in this workspace.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "input",
+          "axis",
+          "offsetMm",
+          "output"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_section_export"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Sample parallel B-rep sections across the selected bounds. Returns per-sample metrics, minimum occupied and maximum area sample numbers (one-based), and midpoint volume estimate compared with solid volume. Sampling can miss features. This does not evaluate strength.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "axis": {
+            "description": "World normal. X uses Y/Z in plane, Y uses Z/X, Z uses X/Y.",
+            "enum": [
+              "X",
+              "Y",
+              "Z"
+            ],
+            "type": "string"
+          },
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "id": {
+            "description": "Optional component ID. Omit or use 0 for all components. Overlapping parts add separately.",
+            "maximum": 96,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "input": {
+            "description": "Saved .zasm assembly or one .zirex, .step or .stp component.",
+            "type": "string"
+          },
+          "samples": {
+            "description": "Number of equal-width midpoint samples, default 12.",
+            "maximum": 61,
+            "minimum": 2,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input",
+          "axis"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_section_study"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Save a midpoint section study across the selected bounds as CSV rows or full JSON. The estimated volume and extrema depend on sample count.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "axis": {
+            "description": "World normal. X uses Y/Z in plane, Y uses Z/X, Z uses X/Y.",
+            "enum": [
+              "X",
+              "Y",
+              "Z"
+            ],
+            "type": "string"
+          },
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "id": {
+            "description": "Optional component ID. Omit or use 0 for all components. Overlapping parts add separately.",
+            "maximum": 96,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "input": {
+            "description": "Saved .zasm assembly or one .zirex, .step or .stp component.",
+            "type": "string"
+          },
+          "output": {
+            "description": "New .csv or .json report.",
+            "type": "string"
+          },
+          "samples": {
+            "description": "Number of equal-width midpoint samples, default 12.",
+            "maximum": 61,
+            "minimum": 2,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input",
+          "axis",
+          "output"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_section_study_export"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
       "description": "Measure two design points after placement. Each optional XYZ offset in mm is local to the specified component. Returns global coordinates and distance. For surface clearance use zerix_pair.",
       "inputSchema": {
         "additionalProperties": false,
@@ -2924,5 +3136,5 @@
       "name": "zerix_live_history"
     }
   ],
-  "version": "0.8.0"
+  "version": "0.9.0"
 }

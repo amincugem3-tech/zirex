@@ -51,6 +51,7 @@ struct Registry {
 QString sha256(const QString& path);
 Json anchorField(QString description);
 void addDesign(Registry& r);
+void addSections(Registry& r);
 void addInspection(Registry& r);
 void addOperations(Registry& r);
 void addRender(Registry& r);

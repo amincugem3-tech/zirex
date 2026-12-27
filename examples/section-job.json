@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {"name":"zerix_sample","arguments":{"name":"machining","output":"plate.zasm"}},
+    {"name":"zerix_section","arguments":{"input":"plate.zasm","axis":"Z","offsetMm":8,"id":1,"contours":true}},
+    {"name":"zerix_section_export","arguments":{"input":"plate.zasm","axis":"Z","offsetMm":8,"output":"assembly-Z8.svg"}},
+    {"name":"zerix_section_export","arguments":{"input":"plate.zasm","axis":"Z","offsetMm":8,"id":1,"output":"plate-Z8.dxf"}},
+    {"name":"zerix_section_export","arguments":{"input":"plate.zasm","axis":"Z","offsetMm":13,"id":1,"output":"plate-Z13.svg"}},
+    {"name":"zerix_section_study_export","arguments":{"input":"plate.zasm","axis":"Z","samples":16,"id":1,"output":"plate-thickness.csv"}},
+    {"name":"zerix_configure","arguments":{"input":"plate.zasm","bindings":[{"id":1,"field":"cut.recess.depth","expression":"stock / 2"}],"output":"deep.zasm"}},
+    {"name":"zerix_section_study","arguments":{"input":"deep.zasm","axis":"Z","samples":16,"id":1}},
+    {"name":"zerix_section_export","arguments":{"input":"deep.zasm","axis":"Z","offsetMm":9,"id":1,"output":"deeper-Z9.json"}},
+    {"name":"zerix_scan","arguments":{"input":"deep.zasm"}}
+  ]
+}

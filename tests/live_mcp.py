@@ -84,7 +84,7 @@ class LiveMCP(unittest.IsolatedAsyncioTestCase):
                 live = {n for n in names if n.startswith("zerix_live_")}
                 expected = (reads if read_only else reads | writes) if token else set()
                 self.assertEqual(live, expected)
-                self.assertEqual(len(names - live), 17 if read_only else 37)
+                self.assertEqual(len(names - live), 19 if read_only else 41)
                 for tool in tools:
                     if tool.name.startswith("zerix_live_"):
                         self.assertEqual(tool.annotations.readOnlyHint, tool.name in reads)
@@ -196,6 +196,30 @@ class LiveMCP(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(current["pendingProposal"])
             self.assertFalse(current["canUndo"])
             await self.snapshot(client, current["revision"], "unchanged.zasm", 28)
+
+    async def test_section_analysis(self):
+        async with self.editor("edit") as token, self.connect(token) as client:
+            start = await self.call(client, "live_state")
+            sample = await self.call(client, "sample", name="machining", output="plate.zasm")
+            loaded = await self.call(client, "live_propose", revision=start["revision"],
+                                     input="plate.zasm", expectedSha256=sample["sha256"], apply=True)
+            revision = loaded["revision"]
+            snap = await self.call(client, "live_snapshot", revision=revision, output="source.zasm")
+            source = {"input": "source.zasm", "expectedSha256": snap["sha256"], "axis": "Z", "id": 1}
+            async with self.connect(token, read_only=True) as reader:
+                low = await self.call(reader, "section", **source, offsetMm=8, contours=True)
+                profile = await self.call(reader, "section_study", **source, samples=16)
+                self.assertEqual(len(low["parts"][0]["contours"]), 6)
+                self.assertEqual(profile["minOccupiedSample"], 12)
+                self.assertAlmostEqual(profile["volumeErrorPercent"], 0, places=5)
+            sheet = await self.call(client, "section_export", **source, offsetMm=11.5, output="نقشه.svg")
+            self.assertLess(sheet["areaMm2"], low["areaMm2"])
+            report = await self.call(client, "section_study_export", **source, samples=16, output="profile.csv")
+            for name, result in [("نقشه.svg", sheet), ("profile.csv", report)]:
+                self.assertEqual(hashlib.sha256((self.folder / name).read_bytes()).hexdigest(), result["sha256"])
+            await self.call(client, "section_export", error=True, **source, offsetMm=90, output="empty.dxf")
+            self.assertFalse((self.folder / "empty.dxf").exists())
+            self.assertEqual((await self.call(client, "live_state"))["revision"], revision)
 
     async def test_machining(self):
         async with self.editor("edit") as token, self.connect(token) as client:
