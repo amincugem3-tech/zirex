@@ -4,6 +4,8 @@
 #include "PatternDialog.h"
 #include "ParametersDialog.h"
 #include "CutsDialog.h"
+#include "SheetDialog.h"
+#include "MotionDialog.h"
 #include "VariantsDialog.h"
 #include "adapters/Parameters.h"
 #include "Viewport.h"
@@ -99,10 +101,10 @@ class Studio final : public QMainWindow {
         auto logo=text("");logo->setPixmap(windowIcon().pixmap(32,32));toolbar->addWidget(logo);
         toolbar->addWidget(text("ZERIX","brand"));toolbar->addSeparator();
         tool(f,"New","new","Ctrl+N",[this]{
-            bool ok=false;auto options=kinds();options.removeLast();
+            bool ok=false;auto options=kinds();options.removeAll("STEP");
             auto choice=QInputDialog::getItem(this,"New assembly","First component",options,0,false,&ok);
             if(!ok)return;
-            auto c=preset(Kind(options.indexOf(choice)));
+            auto c=preset(Kind(kinds().indexOf(choice)));
             if(isProfile(c.shape.kind)&&!editSketch(this,c.shape.points,c.shape.constraints,c.shape.kind==Kind::Lathe))return;
             Assembly a;a.parts={c};replace(a);
         },true);
@@ -131,6 +133,7 @@ class Studio final : public QMainWindow {
             if(ok&&!n.isEmpty()&&n.size()<=120){auto next=data;next.title=n;change(std::move(next),selected);}
         });
         f->addSeparator();
+        tool(f,"Sheet metal rail","sketch","",[this]{replace(sheetDemo());tabs->setCurrentIndex(0);});
         tool(f,"Machined plate","hole","",[this]{replace(machiningDemo());tabs->setCurrentIndex(0);});
         tool(f,"Shaft and housing","cyl","",[this]{replace(parametersDemo());tabs->setCurrentIndex(0);});
         tool(f,"Linear stage","axes","",[this]{replace(stageDemo(),{},5);tabs->setCurrentIndex(1);});
@@ -151,6 +154,7 @@ class Studio final : public QMainWindow {
             if(next)change(std::move(*next),int(data.parts.size()),true);
         });
         add->addSeparator();
+        tool(e,"Sheet metal…","sketch","Ctrl+Shift+B",[this]{editSheet();});
         tool(e,"Feature history…","hole","Ctrl+Shift+H",[this]{editCuts();});
         tool(e,"Design parameters…","measure","Ctrl+Shift+D",[this]{editParameters();});
         tool(e,"Duplicate","new","Ctrl+D",[this]{duplicate();});
@@ -159,6 +163,7 @@ class Studio final : public QMainWindow {
         for(int i=0;i<int(Kind::Step);++i)
             tool(add,kinds()[i],QStringList{"cube","cyl","hole","bolt","bolt","gear","sketch","cyl","lathe","loft"}[i],"",
                  [this,i]{insert(Kind(i));});
+        tool(add,"Sheet metal","sketch","",[this]{insert(Kind::Sheet);});
         add->addSeparator();
         tool(add,"From STEP or .zirex…","open","Ctrl+I",[this]{insert(Kind::Step);});
         auto menu=new QToolButton;menu->setText("Insert");menu->setIcon(art::icon("new"));menu->setMenu(add);
@@ -187,6 +192,11 @@ class Studio final : public QMainWindow {
         toolbar->addSeparator();
         tool(ex,"STEP","out","Ctrl+E",[this]{exportAs("step");},true);
         tool(ex,"GLB","cube","",[this]{exportAs("glb");});
+        tool(ex,"Motion clip…","graph","Ctrl+Shift+M",[this]{
+            if(!ready())return;
+            const auto path=motionDialog(this,data,model,jointForSelection());
+            if(!path.isEmpty())message("Saved animated GLB to "+path);
+        });
         tool(ex,"3MF assembly","cube","",[this]{exportAs("3mf");});
         tool(ex,"STL mesh","wire","",[this]{exportAs("stl");});
         tool(ex,"Drawing","draw","",[this]{exportAs("svg");},true);
@@ -205,11 +215,13 @@ class Studio final : public QMainWindow {
             if(!QFileInfo::exists(guide)||!QDesktopServices::openUrl(QUrl::fromLocalFile(guide)))
                 throw std::runtime_error("Open START.html in your extracted Zerix folder.");
         });
-        tool(help,"Assembly basics","measure","F1",[this]{QMessageBox::information(this,"Zerix 0.9   /   زریکس",
+        tool(help,"Assembly basics","measure","F1",[this]{QMessageBox::information(this,"Zerix 0.10   /   زریکس",
             "Insert a part or a custom XY sketch. Pick a component to edit it.\n"
             "Use Move to set a position or follow an earlier component.\n"
             "Preview before applying. Ctrl+S saves the assembly as .zasm.\n\n"
             "Sketch edits constraints. For Lathe, X is radius and Y is axial height.\n"
+            "Ctrl+Shift+M previews and exports a GLB animation.\n"
+            "Ctrl+Shift+B edits sheet bends and exports flat patterns.\n"
             "Ctrl+Shift+K measures a solid section and exports a drawing.\n"
             "Ctrl+Shift+H edits a sequence of holes, pockets and slots.\n"
             "Ctrl+Shift+D links dimensions. Ctrl+Shift+V compares design variants.\n"
@@ -390,6 +402,13 @@ class Studio final : public QMainWindow {
         auto next=variantsDialog(this,data,model,selected);
         if(next)change(std::move(*next),selected,true);
     }
+    void editSheet(){
+        if(!ready())return;
+        if(data.parts.at(selected).shape.kind!=Kind::Sheet)
+            throw std::runtime_error("Select a Sheet, use Insert > Sheet metal, or open File > Sheet metal rail.");
+        auto next=sheetDialog(this,data,model,selected);
+        if(next)change(std::move(*next),selected,true);
+    }
     void editCuts(){
         if(!ready())return;
         auto next=cutsDialog(this,data,model,selected);
@@ -481,6 +500,18 @@ class Studio final : public QMainWindow {
             field(design,"Shift X",f.shiftX,-10000);field(design,"Shift Y",f.shiftY,-10000);
             field(design,"Twist (°)",f.twist,-60,60);
             break;
+        case Kind::Sheet:{
+            auto edit=button("Bends and flat pattern…",[this]{editSheet();});
+            edit->setToolTip("Edit bend sequence and export   /   Ctrl+Shift+B");
+            design->addRow(edit);
+            auto plan=sheetPlan(f);
+            const auto count=f.bends.size();
+            design->addRow(text(QString("%1 %2   /   %3 mm flat").arg(count).arg(count==1?"bend":"bends")
+                                .arg(fmt(plan.flatLength)),"stat"));
+            field(design,"First straight",f.length,.1);field(design,"Width",f.width,.1);
+            field(design,"Thickness",f.height,.1,100);
+            break;
+        }
         case Kind::Step:design->addRow(text("Imported solid  /  STEP","muted"));break;
         }
         design->addRow(text("MATERIAL","section"));
@@ -531,9 +562,12 @@ class Studio final : public QMainWindow {
         auto g=std::make_shared<Geometry>(compound(list));
         view->setGeometryData(g,fit);view->setFaceColors(colors);
         if(!isolate->isChecked()&&!motion.isActive())view->setHighlight(ranges[selected].first,ranges[selected].second);
-        stats->setText(QString("%1 parts   /   %2 faces").arg(list.size()).arg(g->faces));
+        auto countLabel=[](int n,QString singular){
+            return QString::number(n)+" "+singular+(n==1?"":"s");
+        };
+        stats->setText(countLabel(int(list.size()),"part")+"   /   "+countLabel(g->faces,"face"));
         mass->setText(fmt(b.mass)+" g");
-        info->setText(QString("%1 components   /   %2 solids").arg(a.parts.size()).arg(g->solids));
+        info->setText(countLabel(int(a.parts.size()),"component")+"   /   "+countLabel(g->solids,"solid"));
     }
     void refresh(bool fit=false){
         loading=true;
@@ -659,6 +693,7 @@ class Studio final : public QMainWindow {
         }
         if(isProfile(k)&&!editSketch(this,c.shape.points,c.shape.constraints,c.shape.kind==Kind::Lathe))return;
         if(k!=Kind::Step){c.parent=selected;c.mate=1;}
+        if(k==Kind::Sheet)c.mate=3; // align the bottom of the folded bounds to the support
         auto next=data;next.parts.push_back(c);int i=int(next.parts.size())-1;
         change(std::move(next),i,true);tabs->setCurrentIndex(0);
     }
@@ -1024,7 +1059,7 @@ public:
         split->setStretchFactor(0,0);split->setStretchFactor(1,1);split->setStretchFactor(2,0);
         split->setSizes({235,906,297});l->addWidget(split,1);
         status->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
-        auto footer=row();footer->setSpacing(0);footer->addWidget(status,1);footer->addWidget(text("ASSEMBLY    /    mm    /    0.9","status"));
+        auto footer=row();footer->setSpacing(0);footer->addWidget(status,1);footer->addWidget(text("ASSEMBLY    /    mm    /    0.10","status"));
         l->addLayout(footer);
         connect(&motion,&QTimer::timeout,this,[this]{try{advance();}catch(const std::exception& e){stopMotion();note(e.what(),true);}});
         bindLive();
@@ -1091,6 +1126,18 @@ public:
         history(false);ensure(id==checkpoint);
         testAIWorkspace();
         testPatternDialog();
+        testMotionDialog();
+        testSheetDialog();
+        replace(sheetDemo());
+        ensure(data.parts[0].shape.kind==Kind::Sheet);
+        const auto initial=model.local[0];
+        auto calibrated=data;
+        calibrated.parts[0].shape.kFactor=.36;
+        change(std::move(calibrated),0);
+        ensure(model.local[0]==initial);
+        history(false);ensure(data.parts[0].shape.kFactor==.42);
+        history(true);ensure(data.parts[0].shape.kFactor==.36);
+        history(false);ensure(id==checkpoint);
         testCutsDialog();
         replace(machiningDemo());
         showSectionDialog(this,data,model,-1,dir.filePath("section.png"));

@@ -26,9 +26,9 @@ struct Dimension {
 };
 using enum Kind;
 const Dimension dimensions[]{
-    {"length",&Feature::length,{Plate,Cylinder,Flange,Bolt,Nut,Shaft,Loft},.1},
-    {"width",&Feature::width,{Plate,Loft},.1},
-    {"height",&Feature::height,{Plate,Cylinder,Flange,Bolt,Nut,Gear,Sketch,Shaft,Loft},.1},
+    {"length",&Feature::length,{Plate,Cylinder,Flange,Bolt,Nut,Shaft,Loft,Sheet},.1},
+    {"width",&Feature::width,{Plate,Loft,Sheet},.1},
+    {"height",&Feature::height,{Plate,Cylinder,Flange,Bolt,Nut,Gear,Sketch,Shaft,Loft,Sheet},.1},
     {"fillet",&Feature::fillet,{Plate}},
     {"bore",&Feature::bore,{Cylinder,Flange,Nut,Gear,Shaft}},
     {"diameter",&Feature::diameter,{Plate,Flange,Gear}},

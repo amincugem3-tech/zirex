@@ -54,9 +54,10 @@ struct Dimension {
     double low = 0, high = 10000;
 };
 constexpr Dimension dimensions[]{
-    {"length", &Feature::length, "Plate length, outer diameter, bolt shank diameter, nut across flats or Loft base X diameter.", .1},
-    {"width", &Feature::width, "Plate width or Loft base Y diameter.", .1},
-    {"height", &Feature::height, "Body height, gear face width or bolt shank length.", .1},
+    {"length", &Feature::length, "First Sheet straight, plate length, outer diameter, bolt shank diameter, nut across flats or Loft base X diameter.", .1},
+    {"width", &Feature::width, "Sheet width, plate width or Loft base Y diameter.", .1},
+    {"height", &Feature::height, "Sheet thickness (up to 100 mm), body height, gear face width or bolt shank length.", .1},
+    {"kFactor", &Feature::kFactor, "Sheet neutral axis fraction from inside face. Calibrate for your tooling.", 0, .5},
     {"fillet", &Feature::fillet, "Plate corner radius."},
     {"bore", &Feature::bore, "Axial bore diameter. Zero for solid stock."},
     {"diameter", &Feature::diameter, "Pattern hole diameter."},
@@ -87,6 +88,7 @@ QStringList fields(Kind kind) {
     case Kind::Sketch: return {"points","constraints","height"};
     case Kind::Lathe: return {"points","constraints","sweep"};
     case Kind::Loft: return {"length","width","height","midX","midY","endX","endY","shiftX","shiftY","twist","wall"};
+    case Kind::Sheet: return {"length","width","height","kFactor","bends"};
     case Kind::Step: return {};
     }
     throw std::runtime_error("Feature has no automation schema.");
@@ -101,13 +103,19 @@ Json shapeSchema() {
         {"a", vertex}, {"b", vertex},
         {"value", range(num("Required except Horizontal/Vertical, which use zero."), -30000, 30000)}
     }, {"rule", "a", "b"});
+    auto bends = array(object({
+        {"angle", range(num("Signed turn in degrees, magnitude 1..175. Positive bends towards +Z from +X."),-175,175)},
+        {"radius", range(num("Inside radius in mm."),.1,1000)},
+        {"length", range(num("Tangent straight after this bend in mm."),.1,10000)}
+    }, {"angle", "radius", "length"}), 1, 12);
+    bends["description"]="Ordered Sheet bends about parallel axes. Replaces the complete sequence.";
     auto points = array(array(range(num(), -10000, 10000), 2, 2), 3, 256);
     points["description"] = "Closed polygon [x,y] or Lathe [radius,z]. Omit repeated closing point.";
     Json props{
         {"kind", str("Required for new primitives. See zerix_catalog for applicable fields and defaults.", types)},
         {"count", range(integer("Plate or flange holes (0-64), gear teeth (12-96)."), 0, 96)},
         {"webHoles", range(integer("Gear web holes."), 0, 64)},
-        {"points", points}, {"constraints", array(constraint, 0, 512)}
+        {"bends", bends}, {"points", points}, {"constraints", array(constraint, 0, 512)}
     };
     for (const auto& d : dimensions) props[d.key] = range(num(d.meaning), d.low, d.high);
     return object(props);
@@ -148,6 +156,7 @@ Json shapeData(const Feature& f) {
     Json shape{{"kind", kinds().at(int(f.kind))}};
     for (const auto& d : dimensions)
         if (allowed.contains(d.key)) shape[d.key] = f.*(d.member);
+    if (f.kind == Kind::Sheet) shape["bends"] = bendRows(f);
     if (allowed.contains("count")) shape["count"] = f.count;
     if (allowed.contains("webHoles")) shape["webHoles"] = f.webHoles;
     if (isProfile(f.kind)) {
@@ -171,6 +180,7 @@ void patchShape(Feature& f, const Json& patch) {
                     .arg(key, kinds().at(int(f.kind))));
     for (const auto& d : dimensions)
         if (patch.contains(d.key)) f.*(d.member) = patch[d.key].toDouble();
+    if (patch.contains("bends")) readBends(f,patch["bends"]);
     if (patch.contains("count")) f.count = patch["count"].toInt();
     if (patch.contains("webHoles")) f.webHoles = patch["webHoles"].toInt();
     if (patch.contains("points")) {
@@ -235,6 +245,7 @@ Json catalog(Context&, const Json&) {
             {"units", "Millimetres, degrees, g/cm³. All IDs, holes and vertices start at 1. Parent ID 0 is world."},
             {"placement", "Parent must precede child. Stack places the local origin on top. Fixed/Hinge/Slider align the child source point (Bottom) to parent target (Top) plus offset. Hinge defaults to Z, Slider to X. Local joint limits default to 0..90."},
             {"holes", "Hole and HoleTop use hole on the parent or sourceHole on the child, default 1. Plate, Flange and Gear patterns only. FlangeHole places the origin on a flange hole at its base."},
+            {"sheet", "Sheet starts at its first edge mid-thickness, tangent +X. Width along Y, centered. Height is thickness. One to twelve signed turns in XZ, each followed by a tangent straight. Use zerix_unfold for stock length and bend centers."},
             {"profiles", "Sketch uses XY. Lathe uses radius and Z. Vertices close automatically. Constraints stay attached to vertex numbers."},
             {"import", "Use import with a workspace .step, .stp or .zirex instead of shape. STEP stays embedded."}};
 }

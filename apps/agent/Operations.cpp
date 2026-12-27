@@ -277,8 +277,8 @@ void addOperations(Registry& r){
     r.add("zerix_convert","Export .zasm, .zirex or STEP as STEP, STL, GLB or 3MF. Assemblies also support CSV bill of materials, A3 SVG and .zasm copies. Parts also support DXF, SVG, SCAD and .zirex copies.",
           object({{"input",input},{"output",output},{"dimensioned",boolean("Create a dimensioned .zirex to SVG sheet.")}},
                  {"input","output"}),true,convert);
-    r.add("zerix_sample","Build an editable sample assembly. Stage includes slider 6 and hinge 8, duct uses a hollow loft, parameters links a shaft and housing, machining uses a constrained plate with editable cuts.",
-          object({{"name",str("Sample name.",{"drive","flange","bearing","bracket","stage","duct","parameters","machining"})},{"output",asmOut}},
+    r.add("zerix_sample","Build an editable sample assembly. Stage includes slider 6 and hinge 8, duct uses a hollow loft, parameters links a shaft and housing, machining uses a constrained plate with editable cuts, sheet creates a four-bend hat section.",
+          object({{"name",str("Sample name.",{"drive","flange","bearing","bracket","stage","duct","parameters","machining","sheet"})},{"output",asmOut}},
                  {"name","output"}),true,[](Context& c,const Json& a){
         return command({"sample",a["name"].toString(),path(c,a,true,{"zasm"})});
     });
@@ -305,6 +305,16 @@ void addOperations(Registry& r){
           object({{"input",asmIn}},{"input"}),false,[](Context& c,const Json& a){
         return command({"mass",assembly(c,a)});
     });
+    r.add("zerix_motion","Export one animated GLB 2.0 clip in metres, Y up. Move a hinge or slider plus all descendants from lower "
+          "to upper travel, optionally returning to the start. Other joints stay fixed. No collision checks. "
+          "Use zerix_study to sample clearances first.",
+          object({{"input",asmIn},{"joint",component},
+                  {"seconds",bounded(num("Total clip duration including any return trip."),.1,120)},
+                  {"mode",str("once for one pass, loop for out and back.",{"once","loop"})},
+                  {"output",str("New .glb scene with an animation track.")}},
+                 {"input","joint","seconds","mode","output"}),Effect::Publish,[](Context& c,const Json& a){
+        return command({"motion",assembly(c,a),id(a,"joint"),scalar(a,"seconds"),a["mode"].toString(),path(c,a,true,{"glb"})});
+    });
     r.add("zerix_study","Sample joint travel between both limits. Moving is the joint or a descendant. Fixed lies outside that branch. Collisions between samples can be missed.",
           object({{"input",asmIn},{"joint",component},{"moving",component},{"fixed",component},
                   {"samples",bounded(integer("Number of positions, default 12."),2,61)}},
@@ -322,6 +332,26 @@ void addOperations(Registry& r){
                   {"value",num("New driving dimension in mm.")},{"output",asmOut}},
                  {"input","id","rule","value","output"}),true,[](Context& c,const Json& a){
         return command({"dimension",assembly(c,a),id(a),id(a,"rule"),scalar(a,"value"),path(c,a,true,{"zasm"})});
+    });
+    r.add("zerix_calibrate","Fit one effective Sheet K-factor to a measured blank length in mm for these exact bends and "
+          "tangent lengths. Returns a proposed kFactor and a recalculated schedule. Use zerix_edit to apply to a copy.",
+          object({{"input",asmIn},{"id",component},{"blankLengthMm",bounded(num("Unbent test strip length in mm."),.1,100000)}},
+                 {"input","id","blankLengthMm"}),Effect::Read,[](Context& c,const Json& a){
+        return command({"calibrate",assembly(c,a),id(a),scalar(a,"blankLengthMm")});
+    });
+    r.add("zerix_unfold","Calculate the developed blank of one Sheet. Returns local bend centers from the first edge, "
+          "signed turns, neutral-axis allowances and estimated blank mass. Calibrate the K-factor before production.",
+          object({{"input",asmIn},{"id",component}},{"input","id"}),Effect::Read,[](Context& c,const Json& a){
+        return command({"unfold",assembly(c,a),id(a)});
+    });
+    r.add("zerix_unfold_export","Publish a Sheet blank as full-scale DXF in mm (CUT outline, BEND_UP and BEND_DOWN markings), "
+          "dimensioned SVG or CSV bend schedule. Bend lines are references. No kerf or springback compensation.",
+          object({{"input",asmIn},{"id",component},{"output",str("New .dxf, .svg or .csv file.")}},
+                 {"input","id","output"}),Effect::Publish,[](Context& c,const Json& a){
+        auto result=command({"unfold",assembly(c,a),id(a),path(c,a,true,{"dxf","svg","csv"})});
+        const auto ext=extension(a["output"].toString());
+        result["mimeType"]=ext=="csv"?"text/csv":ext=="svg"?"image/svg+xml":"image/vnd.dxf";
+        return result;
     });
     r.add("zerix_layout","Export a DXF drawing of the stock and active machining contours on separate layers, in local XY mm. "
           "Each tool outline retains its nominal dimensions, even at overlaps. For Plate or extruded Sketch. Not CNC toolpaths.",

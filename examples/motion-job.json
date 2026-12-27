@@ -1,0 +1,7 @@
+{
+  "steps": [
+    {"name":"zerix_sample","arguments":{"name":"stage","output":"stage.zasm"}},
+    {"name":"zerix_motion","arguments":{"input":"stage.zasm","joint":8,"seconds":4,"mode":"loop","output":"hinge.glb"}},
+    {"name":"zerix_motion","arguments":{"input":"stage.zasm","joint":6,"seconds":4,"mode":"loop","output":"slider.glb"}}
+  ]
+}

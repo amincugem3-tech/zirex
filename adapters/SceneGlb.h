@@ -3,6 +3,8 @@
 #include <QString>
 
 namespace zx {
+struct Assembly;
+struct Build;
 struct SceneMesh {
     const Geometry* shape;
     QString name;
@@ -10,4 +12,8 @@ struct SceneMesh {
 };
 // Each input mesh is already positioned in the assembly frame in millimetres.
 void writeSceneGlb(const std::vector<SceneMesh>& parts, const std::filesystem::path& path);
+// Animate one joint (zero-based) and all of its descendants as a rigid branch.
+// Seconds specifies the entire clip, including the return leg when requested.
+void writeMotionGlb(const Assembly& a,const Build& b,int joint,double seconds,bool pingPong,
+                    const std::filesystem::path& path);
 }

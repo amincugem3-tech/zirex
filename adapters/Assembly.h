@@ -1,6 +1,7 @@
 #pragma once
 #include "ports/Mechanics.h"
 #include <QJsonObject>
+#include <QJsonArray>
 #include <QStringList>
 #include <memory>
 
@@ -50,6 +51,11 @@ Assembly bearingDemo();
 Assembly bracketDemo();
 Assembly stageDemo();
 Assembly ductDemo();
+Assembly sheetDemo();
+QJsonArray bendRows(const Feature& f);
+void readBends(Feature& f,const QJsonValue& rows);
+QJsonObject sheetReport(const Component& part);
+void exportSheet(const Component& part,const QString& path);
 inline bool isProfile(Kind kind){return kind==Kind::Sketch||kind==Kind::Lathe;}
 QString ruleName(Rule rule);
 void driveDimension(Feature& shape, int index, double value);

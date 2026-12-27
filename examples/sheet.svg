@@ -1,0 +1,149 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='297mm' height='210mm' viewBox='0 0 1400 990' data-length-mm='186.41061688674918' data-width-mm='55' font-family='DejaVu Sans, Segoe UI, sans-serif'>
+<title>Zerix flat pattern · Formed rail</title>
+<rect x='0' y='0' width='1400' height='990' fill='white' stroke='none' stroke-width='1'/>
+<rect x='40' y='29' width='7' height='58' fill='#006478' stroke='none' stroke-width='1'/>
+<text x='68' y='45' font-size='16' font-weight='700' fill='#006478' text-anchor='start'>ZERIX    /    SHEET METAL</text>
+<text x='66' y='85' font-size='34' font-weight='700' fill='#143449' text-anchor='start'>Flat pattern</text>
+<text x='1360' y='45' font-size='16' font-weight='700' fill='#006478' text-anchor='end'>COMPONENT    /    4 BENDS</text>
+<text x='1360' y='83' font-size='23' font-weight='700' fill='#143449' text-anchor='end'>Formed rail</text>
+<rect x='40' y='108' width='934' height='558' fill='white' stroke='#c7d7e0' stroke-width='1'/>
+<text x='60' y='142' font-size='16' font-weight='700' fill='#006478' text-anchor='start'>UNFOLDED BLANK</text>
+<path d='M363 136L411 136' fill='none' stroke='#143449' stroke-width='2'/>
+<text x='420' y='142' font-size='16' font-weight='400' fill='#143449' text-anchor='start'>Cut outline</text>
+<path d='M555 136L603 136' fill='none' stroke='#006478' stroke-width='2' stroke-dasharray='12 5'/>
+<text x='612' y='142' font-size='16' font-weight='400' fill='#143449' text-anchor='start'>Bend up</text>
+<path d='M725 136L773 136' fill='none' stroke='#a13b16' stroke-width='2' stroke-dasharray='6 4 2 4'/>
+<text x='782' y='142' font-size='16' font-weight='400' fill='#143449' text-anchor='start'>Bend down</text>
+<rect x='85' y='275.27601857' width='798' height='235.44796285' fill='#f1f6f9' stroke='none' stroke-width='1'/>
+<g id='B01' data-center-mm='25.80132711084365' data-direction='UP'>
+<rect x='179.17918514' y='275.27601857' width='32.545989978' height='235.44796285' fill='#c8e8ec' stroke='none' stroke-width='1'/>
+<path d='M195.45218013 275.27601857L195.45218013 510.72398143' fill='none' stroke='#006478' stroke-width='2' stroke-dasharray='12 5'/>
+<path d='M195.45218013 275.27601857L195.45218013 268.27601857' fill='none' stroke='#006478' stroke-width='1'/>
+<path d='M195.45218013 268.27601857L195.45218013 237.27601857' fill='none' stroke='#006478' stroke-width='1'/>
+<rect x='172.45218013' y='213.27601857' width='46' height='24' fill='#006478' stroke='none' stroke-width='1'/>
+<text x='195.45218013' y='230.27601857' font-size='15' font-weight='700' fill='white' text-anchor='middle'>B01</text>
+</g>
+<g id='B02' data-center-mm='61.403981332530954' data-direction='DOWN'>
+<rect x='331.58959257' y='275.27601857' width='32.545989978' height='235.44796285' fill='#fbe1cf' stroke='none' stroke-width='1'/>
+<path d='M347.86258756 275.27601857L347.86258756 510.72398143' fill='none' stroke='#a13b16' stroke-width='2' stroke-dasharray='6 4 2 4'/>
+<path d='M347.86258756 275.27601857L347.86258756 268.27601857' fill='none' stroke='#a13b16' stroke-width='1'/>
+<path d='M347.86258756 268.27601857L347.86258756 237.27601857' fill='none' stroke='#a13b16' stroke-width='1'/>
+<rect x='324.86258756' y='213.27601857' width='46' height='24' fill='#a13b16' stroke='none' stroke-width='1'/>
+<text x='347.86258756' y='230.27601857' font-size='15' font-weight='700' fill='white' text-anchor='middle'>B02</text>
+</g>
+<g id='B03' data-center-mm='125.00663555421825' data-direction='DOWN'>
+<rect x='603.86441745' y='275.27601857' width='32.545989978' height='235.44796285' fill='#fbe1cf' stroke='none' stroke-width='1'/>
+<path d='M620.13741244 275.27601857L620.13741244 510.72398143' fill='none' stroke='#a13b16' stroke-width='2' stroke-dasharray='6 4 2 4'/>
+<path d='M620.13741244 275.27601857L620.13741244 268.27601857' fill='none' stroke='#a13b16' stroke-width='1'/>
+<path d='M620.13741244 268.27601857L620.13741244 237.27601857' fill='none' stroke='#a13b16' stroke-width='1'/>
+<rect x='597.13741244' y='213.27601857' width='46' height='24' fill='#a13b16' stroke='none' stroke-width='1'/>
+<text x='620.13741244' y='230.27601857' font-size='15' font-weight='700' fill='white' text-anchor='middle'>B03</text>
+</g>
+<g id='B04' data-center-mm='160.60928977590555' data-direction='UP'>
+<rect x='756.27482488' y='275.27601857' width='32.545989978' height='235.44796285' fill='#c8e8ec' stroke='none' stroke-width='1'/>
+<path d='M772.54781987 275.27601857L772.54781987 510.72398143' fill='none' stroke='#006478' stroke-width='2' stroke-dasharray='12 5'/>
+<path d='M772.54781987 275.27601857L772.54781987 268.27601857' fill='none' stroke='#006478' stroke-width='1'/>
+<path d='M772.54781987 268.27601857L772.54781987 237.27601857' fill='none' stroke='#006478' stroke-width='1'/>
+<rect x='749.54781987' y='213.27601857' width='46' height='24' fill='#006478' stroke='none' stroke-width='1'/>
+<text x='772.54781987' y='230.27601857' font-size='15' font-weight='700' fill='white' text-anchor='middle'>B04</text>
+</g>
+<rect x='85' y='275.27601857' width='798' height='235.44796285' fill='none' stroke='#143449' stroke-width='2'/>
+<g transform='translate(85 537.72398143)'>
+<path d='M-7 0L805 0' fill='none' stroke='#456277' stroke-width='1'/>
+<path d='M0 -20L0 8' fill='none' stroke='#456277' stroke-width='1'/>
+<path d='M-5 5L5 -5' fill='none' stroke='#456277' stroke-width='2'/>
+<path d='M798 -20L798 8' fill='none' stroke='#456277' stroke-width='1'/>
+<path d='M793 5L803 -5' fill='none' stroke='#456277' stroke-width='2'/>
+<text x='399' y='24' font-size='17' font-weight='700' fill='#143449' text-anchor='middle'>186.411</text>
+</g>
+<g transform='translate(911 510.72398143) rotate(-90)'>
+<path d='M-7 0L242.44796285 0' fill='none' stroke='#456277' stroke-width='1'/>
+<path d='M0 -20L0 8' fill='none' stroke='#456277' stroke-width='1'/>
+<path d='M-5 5L5 -5' fill='none' stroke='#456277' stroke-width='2'/>
+<path d='M235.44796285 -20L235.44796285 8' fill='none' stroke='#456277' stroke-width='1'/>
+<path d='M230.44796285 5L240.44796285 -5' fill='none' stroke='#456277' stroke-width='2'/>
+<text x='117.72398143' y='24' font-size='17' font-weight='700' fill='#143449' text-anchor='middle'>55</text>
+</g>
+<text x='60' y='649' font-size='15' font-weight='400' fill='#456277' text-anchor='start'>X = 0 at the left edge. Shaded bands show bend allowances.</text>
+<rect x='996' y='108' width='364' height='558' fill='#f1f6f9' stroke='#c7d7e0' stroke-width='1'/>
+<rect x='996' y='108' width='364' height='81' fill='#143449' stroke='none' stroke-width='1'/>
+<text x='1016' y='136' font-size='15' font-weight='700' fill='#a4d8da' text-anchor='start'>BLANK SIZE   /   mm</text>
+<text x='1016' y='171' font-size='23' font-weight='700' fill='white' text-anchor='start'>186.411 × 55</text>
+<text x='1016' y='219' font-size='16' font-weight='400' fill='#456277' text-anchor='start'>Thickness</text>
+<text x='1340' y='219' font-size='17' font-weight='700' fill='#143449' text-anchor='end'>2 mm</text>
+<text x='1016' y='249' font-size='16' font-weight='400' fill='#456277' text-anchor='start'>K factor</text>
+<text x='1340' y='249' font-size='17' font-weight='700' fill='#143449' text-anchor='end'>0.42</text>
+<text x='1016' y='279' font-size='16' font-weight='400' fill='#456277' text-anchor='start'>First straight</text>
+<text x='1340' y='279' font-size='17' font-weight='700' fill='#143449' text-anchor='end'>22 mm</text>
+<path d='M1016 295L1340 295' fill='none' stroke='#c7d7e0' stroke-width='1'/>
+<text x='1016' y='323' font-size='15' font-weight='700' fill='#006478' text-anchor='start'>FOLDED   /   XZ</text>
+<rect x='1255' y='311' width='10' height='10' fill='#a13b16' stroke='none' stroke-width='1'/>
+<text x='1273' y='322' font-size='15' font-weight='400' fill='#456277' text-anchor='start'>Start</text>
+<g id='folded' transform='translate(1033.4098361 539.28688525) scale(2.4098360656)'>
+<path d='M0 0L22 0A5 5 0 0 0 27 -5L27 -33A5 5 0 0 1 32 -38L88 -38A5 5 0 0 1 93 -33L93 -5A5 5 0 0 0 98 0L120 0' stroke='#143449' stroke-width='2' fill='none'/>
+<circle cx='0' cy='0' r='2.074829932' fill='#a13b16' stroke='white' stroke-width='0.41496598639'/>
+</g>
+<text x='40' y='702' font-size='18' font-weight='700' fill='#143449' text-anchor='start'>BEND SCHEDULE</text>
+<text x='1360' y='702' font-size='15' font-weight='400' fill='#456277' text-anchor='end'>X from left edge   /   Inside radius   /   Signed turn   /   Lengths in mm</text>
+<rect x='40' y='716' width='1320' height='38' fill='#143449' stroke='none' stroke-width='1'/>
+<text x='57' y='741' font-size='15' font-weight='700' fill='white' text-anchor='start'>ID</text>
+<text x='142' y='741' font-size='15' font-weight='700' fill='white' text-anchor='start'>Turn</text>
+<text x='328' y='741' font-size='15' font-weight='700' fill='white' text-anchor='end'>Angle</text>
+<text x='450' y='741' font-size='15' font-weight='700' fill='white' text-anchor='end'>Radius</text>
+<text x='604' y='741' font-size='15' font-weight='700' fill='white' text-anchor='end'>Allowance</text>
+<text x='756' y='741' font-size='15' font-weight='700' fill='white' text-anchor='end'>Start X</text>
+<text x='915' y='741' font-size='15' font-weight='700' fill='white' text-anchor='end'>Center X</text>
+<text x='1060' y='741' font-size='15' font-weight='700' fill='white' text-anchor='end'>End X</text>
+<text x='1203' y='741' font-size='15' font-weight='700' fill='white' text-anchor='end'>Before</text>
+<text x='1340' y='741' font-size='15' font-weight='700' fill='white' text-anchor='end'>After</text>
+<rect x='40' y='754' width='1320' height='31' fill='#f1f6f9' stroke='none' stroke-width='1'/>
+<rect x='40' y='754' width='5' height='31' fill='#006478' stroke='none' stroke-width='1'/>
+<text x='57' y='776' font-size='16' font-weight='700' fill='#143449' text-anchor='start'>B01</text>
+<text x='142' y='776' font-size='15' font-weight='700' fill='#006478' text-anchor='start'>UP</text>
+<text x='328' y='776' font-size='16' font-weight='400' fill='#143449' text-anchor='end'>90°</text>
+<text x='450' y='776' font-size='16' font-weight='400' fill='#143449' text-anchor='end'>4</text>
+<text x='604' y='776' font-size='16' font-weight='400' fill='#143449' text-anchor='end'>7.603</text>
+<text x='756' y='776' font-size='16' font-weight='400' fill='#143449' text-anchor='end'>22</text>
+<text x='915' y='776' font-size='16' font-weight='700' fill='#143449' text-anchor='end'>25.801</text>
+<text x='1060' y='776' font-size='16' font-weight='400' fill='#143449' text-anchor='end'>29.603</text>
+<text x='1203' y='776' font-size='16' font-weight='400' fill='#143449' text-anchor='end'>22</text>
+<text x='1340' y='776' font-size='16' font-weight='400' fill='#143449' text-anchor='end'>28</text>
+<rect x='40' y='785' width='5' height='31' fill='#a13b16' stroke='none' stroke-width='1'/>
+<text x='57' y='807' font-size='16' font-weight='700' fill='#143449' text-anchor='start'>B02</text>
+<text x='142' y='807' font-size='15' font-weight='700' fill='#a13b16' text-anchor='start'>DOWN</text>
+<text x='328' y='807' font-size='16' font-weight='400' fill='#143449' text-anchor='end'>-90°</text>
+<text x='450' y='807' font-size='16' font-weight='400' fill='#143449' text-anchor='end'>4</text>
+<text x='604' y='807' font-size='16' font-weight='400' fill='#143449' text-anchor='end'>7.603</text>
+<text x='756' y='807' font-size='16' font-weight='400' fill='#143449' text-anchor='end'>57.603</text>
+<text x='915' y='807' font-size='16' font-weight='700' fill='#143449' text-anchor='end'>61.404</text>
+<text x='1060' y='807' font-size='16' font-weight='400' fill='#143449' text-anchor='end'>65.205</text>
+<text x='1203' y='807' font-size='16' font-weight='400' fill='#143449' text-anchor='end'>28</text>
+<text x='1340' y='807' font-size='16' font-weight='400' fill='#143449' text-anchor='end'>56</text>
+<rect x='40' y='816' width='1320' height='31' fill='#f1f6f9' stroke='none' stroke-width='1'/>
+<rect x='40' y='816' width='5' height='31' fill='#a13b16' stroke='none' stroke-width='1'/>
+<text x='57' y='838' font-size='16' font-weight='700' fill='#143449' text-anchor='start'>B03</text>
+<text x='142' y='838' font-size='15' font-weight='700' fill='#a13b16' text-anchor='start'>DOWN</text>
+<text x='328' y='838' font-size='16' font-weight='400' fill='#143449' text-anchor='end'>-90°</text>
+<text x='450' y='838' font-size='16' font-weight='400' fill='#143449' text-anchor='end'>4</text>
+<text x='604' y='838' font-size='16' font-weight='400' fill='#143449' text-anchor='end'>7.603</text>
+<text x='756' y='838' font-size='16' font-weight='400' fill='#143449' text-anchor='end'>121.205</text>
+<text x='915' y='838' font-size='16' font-weight='700' fill='#143449' text-anchor='end'>125.007</text>
+<text x='1060' y='838' font-size='16' font-weight='400' fill='#143449' text-anchor='end'>128.808</text>
+<text x='1203' y='838' font-size='16' font-weight='400' fill='#143449' text-anchor='end'>56</text>
+<text x='1340' y='838' font-size='16' font-weight='400' fill='#143449' text-anchor='end'>28</text>
+<rect x='40' y='847' width='5' height='31' fill='#006478' stroke='none' stroke-width='1'/>
+<text x='57' y='869' font-size='16' font-weight='700' fill='#143449' text-anchor='start'>B04</text>
+<text x='142' y='869' font-size='15' font-weight='700' fill='#006478' text-anchor='start'>UP</text>
+<text x='328' y='869' font-size='16' font-weight='400' fill='#143449' text-anchor='end'>90°</text>
+<text x='450' y='869' font-size='16' font-weight='400' fill='#143449' text-anchor='end'>4</text>
+<text x='604' y='869' font-size='16' font-weight='400' fill='#143449' text-anchor='end'>7.603</text>
+<text x='756' y='869' font-size='16' font-weight='400' fill='#143449' text-anchor='end'>156.808</text>
+<text x='915' y='869' font-size='16' font-weight='700' fill='#143449' text-anchor='end'>160.609</text>
+<text x='1060' y='869' font-size='16' font-weight='400' fill='#143449' text-anchor='end'>164.411</text>
+<text x='1203' y='869' font-size='16' font-weight='400' fill='#143449' text-anchor='end'>28</text>
+<text x='1340' y='869' font-size='16' font-weight='400' fill='#143449' text-anchor='end'>22</text>
+<path d='M40 878L1360 878' fill='none' stroke='#c7d7e0' stroke-width='1'/>
+<text x='40' y='907' font-size='16' font-weight='400' fill='#456277' text-anchor='start'>Before and after are straight tangent lengths. Bend IDs follow the profile from the start edge.</text>
+<text x='40' y='942' font-size='16' font-weight='700' fill='#a13b16' text-anchor='start'>Verify K factor, tooling and springback with a test bend before cutting.</text>
+<text x='1360' y='942' font-size='15' font-weight='700' fill='#456277' text-anchor='end'>A4    /    Do not scale    /    1 of 1</text>
+</svg>

@@ -1,6 +1,6 @@
 # Building and testing Zerix
 
-Zerix 0.9.0 uses C++20, Qt Widgets and Open CASCADE. Both the desktop editor and CLI rebuild exact geometry from dimensions. The viewport draws a tessellation in software. Two-point picking uses triangles, while assembly interference checks use the underlying solids. Single-part projects (`.zirex`) store parameters and edit history in SQLite. Assembly projects (`.zasm`) store the current components, parent relationships, offsets and embedded STEP geometry in JSON. Assembly undo history lasts for the session.
+Zerix 0.10.0 uses C++20, Qt Widgets and Open CASCADE. Both the desktop editor and CLI rebuild exact geometry from dimensions. The viewport draws a tessellation in software. Two-point picking uses triangles, while assembly interference checks use the underlying solids. Single-part projects (`.zirex`) store parameters and edit history in SQLite. Assembly projects (`.zasm`) store the current components, parent relationships, offsets and embedded STEP geometry in JSON. Assembly undo history lasts for the session.
 
 ## Linux build
 
@@ -68,3 +68,19 @@ CTest exercises B-rep sections and section studies, ordered cuts, linked sketche
 ## Host contract
 
 Use [the CLI](cli.md) without a desktop session. For an assembly, use the [assembly commands](assembly.md) to inspect components, compare a pair or generate a drawing and parts list. The proposal interface applies only to single-part projects. A proposal reports expected changes and never writes to the original. The host should keep track of the exact file and revision and request user review. The schema covers a single parameter change. Import of STEP preserves solids without reconstructing the original design history.
+
+## Motion and mesh checks
+
+The meshoptimizer subset is included in `vendor/meshoptimizer`. Verify the pinned files against its `NOTICE.txt`. CTest runs the independent GLB parser without requiring a graphics application. To evaluate the animation in an installed Blender as well, run `python3 -B tests/motion_glb.py build/zerix-cli --blender /usr/bin/blender`. To rebuild both packaged examples, use a fresh workspace and `build/zerix-agent --workspace ./clips batch < examples/motion-job.json`.
+
+## Sheet metal checks
+
+CTest includes the folded-solid and STEP tests, drawing writers and the agent workflow. With ezdxf and the Python MCP client installed, run the independent readers and live integration checks from the repository root. Replace the build folder as needed.
+
+```sh
+python3 -B tests/sheet_dxf.py build/zerix-cli
+python3 -B tests/live_mcp.py build/Zerix build/zerix-agent
+QT_QPA_PLATFORM=offscreen build/Zerix --screenshot --sheet sheet-preview.png
+```
+
+The [sheet workbench](sheet-metal.md) uses the same OCCT solids as the assembly editor. K affects the neutral-axis development. Folded solids retain a fixed gauge and use the mid-thickness radius for volume. Validate material and tooling assumptions independently.

@@ -7,6 +7,7 @@
 #include "TravelStudy.h"
 #include "ProfileDxf.h"
 #include "CutLayout.h"
+#include "Calibration.h"
 #include "Exchange.h"
 #include "sqlite/Project.h"
 #include "SceneGlb.h"
@@ -140,6 +141,10 @@ QJsonObject shapeValue(const Feature& f){
         shape["twist"]=f.twist;shape["wall"]=f.wall;
     }
     if(f.kind==Kind::Lathe)shape["sweep"]=f.sweep;
+    if(f.kind==Kind::Sheet){
+        shape["kFactor"]=f.kFactor;
+        shape["bends"]=bendRows(f);
+    }
     if(!f.cuts.empty())shape["cuts"]=cutRows(f);
     if(!f.constraints.empty())shape["constraints"]=writeConstraints(f);
     return shape;
@@ -168,6 +173,11 @@ Feature shapeFrom(const QJsonObject& o){
     read("rise",f.rise);read("module",f.module);
     if(o.contains("count"))f.count=integer(o["count"]);
     if(o.contains("webHoles"))f.webHoles=integer(o["webHoles"]);
+    if(f.kind==Kind::Sheet){
+        f.length=number(o["length"]);f.width=number(o["width"]);f.height=number(o["height"]);
+        f.kFactor=number(o["kFactor"]);
+        readBends(f,o["bends"]);
+    }else check(!o.contains("kFactor")&&!o.contains("bends"),"Bends and K-factor require Sheet stock.");
     if(o.contains("points")){
         check(o["points"].isArray()&&o["points"].toArray().size()<=256,"Invalid polygon.");
         f.points.clear();
@@ -221,6 +231,10 @@ QString cleanName(const QString& name){
 }
 void validateComponent(const Component& c,int index){
     cleanName(c.name);
+    if(c.shape.kind==Kind::Sheet){
+        check(c.shape.points.empty(),"Sheet stock requires straight segments and bends.");
+        sheetPlan(c.shape);
+    }else check(c.shape.bends.empty(),"Invalid stock for a bend.");
     if(!c.shape.cuts.empty()){
         check(c.shape.kind==Kind::Plate||c.shape.kind==Kind::Sketch,"Invalid stock for a cut.");
         validateCuts(c.shape.cuts);
@@ -243,7 +257,11 @@ void validateComponent(const Component& c,int index){
         check(std::isfinite(n)&&std::abs(n)<=1000000,"Transform out of range.");
 }
 QByteArray keyFor(const Component& c){
-    auto source=c.shape.kind==Kind::Step?c.step:QJsonDocument(shapeValue(c.shape)).toJson(QJsonDocument::Compact);
+    if(c.shape.kind==Kind::Step)return QCryptographicHash::hash(c.step,QCryptographicHash::Sha256);
+    auto value=shapeValue(c.shape);
+    // K only changes the developed length. Keep the existing folded solid.
+    value.remove("kFactor");
+    auto source=QJsonDocument(value).toJson(QJsonDocument::Compact);
     return QCryptographicHash::hash(source,QCryptographicHash::Sha256);
 }
 Geometry localBody(const Component& c){
@@ -274,7 +292,7 @@ void driveDimension(Feature& shape,int index,double value){
     shape.points=std::move(result.points);
     shape.constraints=std::move(rules);
 }
-QStringList kinds(){return {"Plate","Cylinder","Flange","Bolt","Nut","Gear","Sketch","Shaft","Lathe","Loft","STEP"};}
+QStringList kinds(){return {"Plate","Cylinder","Flange","Bolt","Nut","Gear","Sketch","Shaft","Lathe","Loft","STEP","Sheet"};}
 Component preset(Kind kind){
     Component c;c.name=kinds().value(int(kind));
     auto& f=c.shape;f.kind=kind;
@@ -291,6 +309,10 @@ Component preset(Kind kind){
         f.points={{10,0},{28,0},{30,2},{30,7},{28,9},{18,9},{18,24},{16,26},{10,26}};
         c.rgb=0x508ba3;c.density=7.85;break;
     case Kind::Loft:f.length=74;f.width=62;f.height=68;c.rgb=0xba7334;break;
+    case Kind::Sheet:
+        f.length=22;f.width=55;f.height=2;
+        f.bends={{90,4,28},{-90,4,56},{-90,4,28},{90,4,22}};
+        c.rgb=0x47899f;c.density=7.85;break;
     case Kind::Step:break;
     }
     return c;
@@ -422,9 +444,10 @@ QJsonArray bindingRows(const Component& c){
 }
 Assembly loadAssembly(const QString& path){
     auto obj=QJsonDocument::fromJson(readLimited(path,maxFile)).object();
-    const bool advanced=obj["schema"]=="zirex.assembly/3";
+    const bool folded=obj["schema"]=="zirex.assembly/4";
+    const bool advanced=folded||obj["schema"]=="zirex.assembly/3";
     const bool linked=advanced||obj["schema"]=="zirex.assembly/2";
-    check(linked||obj["schema"]=="zirex.assembly/1","Expected a Zerix assembly v1, v2 or v3.");
+    check(linked||obj["schema"]=="zirex.assembly/1","Expected a Zerix assembly v1 through v4.");
     check(linked?obj["parameters"].isArray():!obj.contains("parameters"),"Linked dimensions require assembly v2 or later.");
     auto rows=obj["parts"].toArray();
     check(rows.size()>=1&&rows.size()<=maxParts,"Expected 1 to 96 components.");
@@ -440,6 +463,7 @@ Assembly loadAssembly(const QString& path){
     for(auto item:rows){
         auto row=item.toObject();
         const auto shape=row["shape"].toObject();
+        check(folded||shape["kind"]!="Sheet","Sheet stock requires assembly v4.");
         check(advanced||!shape.contains("cuts"),"Cut history requires assembly v3.");
         Component c;c.name=cleanName(row["name"].toString());c.shape=shapeFrom(shape);
         if(row.contains("bindings")){
@@ -490,11 +514,12 @@ Assembly loadAssembly(const QString& path){
 }
 void saveAssembly(const Assembly& a,const QString& path){
     validateParameters(a);
-    bool linked=!a.parameters.empty(),advanced=false;
+    bool linked=!a.parameters.empty(),advanced=false,folded=false;
     QJsonArray rows;
     check(!a.parts.empty()&&a.parts.size()<=maxParts,"Expected 1 to 96 components.");
     for(const auto& c:a.parts){
         validateComponent(c,int(rows.size()));
+        folded=folded||c.shape.kind==Kind::Sheet;
         advanced=advanced||!c.shape.cuts.empty()||hasLinkedConstraints(c)||c.bindings.size()>20;
         QJsonObject row{{"name",c.name},{"shape",shapeValue(c.shape)},{"offset",vectorValue(c.offset)},
             {"angles",vectorValue(c.angles)},{"parent",c.parent},{"mate",c.mate},{"hole",c.hole},
@@ -505,9 +530,9 @@ void saveAssembly(const Assembly& a,const QString& path){
         rows.append(row);
     }
     // A v1 reader must fail closed instead of silently detaching formulas.
-    QJsonObject doc{{"schema",advanced?"zirex.assembly/3":linked?"zirex.assembly/2":"zirex.assembly/1"},
+    QJsonObject doc{{"schema",folded?"zirex.assembly/4":advanced?"zirex.assembly/3":linked?"zirex.assembly/2":"zirex.assembly/1"},
                     {"title",cleanName(a.title)},{"parts",rows}};
-    if(linked||advanced)doc["parameters"]=parameterRows(a);
+    if(linked||advanced||folded)doc["parameters"]=parameterRows(a);
     auto data=QJsonDocument(doc).toJson();
     check(data.size()<=maxFile,"Assembly file exceeds 64 MiB.");
     saveBytes(path,data);
@@ -582,6 +607,7 @@ QJsonObject assemblyStats(const Assembly& a,const Build& b){
         addJointFields(row,c);
         if(!c.bindings.empty())row["bindings"]=bindingRows(c);
         if(!c.shape.cuts.empty())row["cuts"]=cutRows(c.shape);
+        if(c.shape.kind==Kind::Sheet)row["sheet"]=sheetReport(c);
         if(c.shape.kind==Kind::Loft)row["loft"]=shapeValue(c.shape);
         if(isProfile(c.shape.kind)){
             auto solution=solveSketch(c.shape.points,c.shape.constraints);
@@ -629,7 +655,7 @@ QJsonObject assemblyCli(const QStringList& args){
     if(op=="sample"&&args.size()==3){
         static const QMap<QString,Assembly(*)()> demos{
             {"drive",driveDemo},{"flange",flangeDemo},{"bearing",bearingDemo},
-            {"bracket",bracketDemo},{"stage",stageDemo},{"duct",ductDemo},{"parameters",parametersDemo},{"machining",machiningDemo}};
+            {"bracket",bracketDemo},{"stage",stageDemo},{"duct",ductDemo},{"parameters",parametersDemo},{"machining",machiningDemo},{"sheet",sheetDemo}};
         auto sample=demos.value(args[1]);
         check(sample,"Choose a sample from "+demos.keys().join(", ")+".");
         auto a=sample();
@@ -718,6 +744,50 @@ QJsonObject assemblyCli(const QStringList& args){
     }
     if(op=="scan"&&(args.size()==2||args.size()==3))
         return scanAssembly(a,b,args.size()==3?scalar(args[2]):.2);
+    if(op=="motion"&&args.size()==6){
+        const int joint=index(args[2]);
+        const double seconds=scalar(args[3]);
+        check(seconds>=.1&&seconds<=120,"Choose a total clip duration between 0.1 and 120 seconds.");
+        check(args[4]=="once"||args[4]=="loop","Use once or loop for the joint path.");
+        const auto path=dest(args[5]);
+        check(QFileInfo(path).suffix().toLower()=="glb","Use a .glb motion file.");
+        const auto& c=a.parts.at(joint);
+        check(c.mate==4||c.mate==5,"Select a hinge or slider joint.");
+        QJsonArray animated;
+        int triangles=0;
+        for(int i=0;i<int(a.parts.size());++i){
+            triangles+=int(b.world[i]->triangles.size());
+            int ancestor=i;
+            while(ancestor>joint)ancestor=a.parts[ancestor].parent;
+            if(ancestor==joint)animated.append(i+1);
+        }
+        writeMotionGlb(a,b,joint,seconds,args[4]=="loop",nativePath(path));
+        return {{"output",path},{"mimeType","model/gltf-binary"},{"joint",joint+1},
+                {"type",c.mate==4?"Hinge":"Slider"},{"axis",c.axis},{"mode",args[4]},
+                {"durationSeconds",seconds},{"start",c.lower},{"limit",c.upper},
+                {"unit",c.mate==4?"deg":"mm"},{"animatedIds",animated},{"triangles",triangles},
+                {"meshCount",int(a.parts.size())},{"bytes",QFileInfo(path).size()}};
+    }
+    if(op=="calibrate"&&args.size()==4){
+        const auto& c=a.parts[index(args[2])];
+        auto calibrated=c;
+        const double measured=scalar(args[3]);
+        calibrated.shape.kFactor=calibratedK(c.shape,measured);
+        auto report=sheetReport(calibrated);
+        report["previousKFactor"]=c.shape.kFactor;
+        report["measuredBlankMm"]=measured;
+        report["previousFlatLengthMm"]=sheetPlan(c.shape).flatLength;
+        return report;
+    }
+    if(op=="unfold"&&(args.size()==3||args.size()==4)){
+        const auto& c=a.parts[index(args[2])];
+        auto report=sheetReport(c);
+        if(args.size()==4){
+            exportSheet(c,dest(args[3]));
+            report["output"]=args[3];
+        }
+        return report;
+    }
     if(op=="layout"&&args.size()==4){
         const auto& c=a.parts[index(args[2])];
         writeCutLayout(c,dest(args[3]));

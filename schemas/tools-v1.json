@@ -224,6 +224,41 @@
                 "shape": {
                   "additionalProperties": false,
                   "properties": {
+                    "bends": {
+                      "description": "Ordered Sheet bends about parallel axes. Replaces the complete sequence.",
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "angle": {
+                            "description": "Signed turn in degrees, magnitude 1..175. Positive bends towards +Z from +X.",
+                            "maximum": 175,
+                            "minimum": -175,
+                            "type": "number"
+                          },
+                          "length": {
+                            "description": "Tangent straight after this bend in mm.",
+                            "maximum": 10000,
+                            "minimum": 0.1,
+                            "type": "number"
+                          },
+                          "radius": {
+                            "description": "Inside radius in mm.",
+                            "maximum": 1000,
+                            "minimum": 0.1,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "angle",
+                          "radius",
+                          "length"
+                        ],
+                        "type": "object"
+                      },
+                      "maxItems": 12,
+                      "minItems": 1,
+                      "type": "array"
+                    },
                     "bore": {
                       "description": "Axial bore diameter. Zero for solid stock.",
                       "maximum": 10000,
@@ -308,7 +343,7 @@
                       "type": "number"
                     },
                     "height": {
-                      "description": "Body height, gear face width or bolt shank length.",
+                      "description": "Sheet thickness (up to 100 mm), body height, gear face width or bolt shank length.",
                       "maximum": 10000,
                       "minimum": 0.1,
                       "type": "number"
@@ -316,6 +351,12 @@
                     "hub": {
                       "description": "Hub or shoulder diameter, bolt head across flats.",
                       "maximum": 10000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "kFactor": {
+                      "description": "Sheet neutral axis fraction from inside face. Calibrate for your tooling.",
+                      "maximum": 0.5,
                       "minimum": 0,
                       "type": "number"
                     },
@@ -331,12 +372,13 @@
                         "Sketch",
                         "Shaft",
                         "Lathe",
-                        "Loft"
+                        "Loft",
+                        "Sheet"
                       ],
                       "type": "string"
                     },
                     "length": {
-                      "description": "Plate length, outer diameter, bolt shank diameter, nut across flats or Loft base X diameter.",
+                      "description": "First Sheet straight, plate length, outer diameter, bolt shank diameter, nut across flats or Loft base X diameter.",
                       "maximum": 10000,
                       "minimum": 0.1,
                       "type": "number"
@@ -424,7 +466,7 @@
                       "type": "integer"
                     },
                     "width": {
-                      "description": "Plate width or Loft base Y diameter.",
+                      "description": "Sheet width, plate width or Loft base Y diameter.",
                       "maximum": 10000,
                       "minimum": 0.1,
                       "type": "number"
@@ -606,6 +648,41 @@
                 "shape": {
                   "additionalProperties": false,
                   "properties": {
+                    "bends": {
+                      "description": "Ordered Sheet bends about parallel axes. Replaces the complete sequence.",
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "angle": {
+                            "description": "Signed turn in degrees, magnitude 1..175. Positive bends towards +Z from +X.",
+                            "maximum": 175,
+                            "minimum": -175,
+                            "type": "number"
+                          },
+                          "length": {
+                            "description": "Tangent straight after this bend in mm.",
+                            "maximum": 10000,
+                            "minimum": 0.1,
+                            "type": "number"
+                          },
+                          "radius": {
+                            "description": "Inside radius in mm.",
+                            "maximum": 1000,
+                            "minimum": 0.1,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "angle",
+                          "radius",
+                          "length"
+                        ],
+                        "type": "object"
+                      },
+                      "maxItems": 12,
+                      "minItems": 1,
+                      "type": "array"
+                    },
                     "bore": {
                       "description": "Axial bore diameter. Zero for solid stock.",
                       "maximum": 10000,
@@ -690,7 +767,7 @@
                       "type": "number"
                     },
                     "height": {
-                      "description": "Body height, gear face width or bolt shank length.",
+                      "description": "Sheet thickness (up to 100 mm), body height, gear face width or bolt shank length.",
                       "maximum": 10000,
                       "minimum": 0.1,
                       "type": "number"
@@ -698,6 +775,12 @@
                     "hub": {
                       "description": "Hub or shoulder diameter, bolt head across flats.",
                       "maximum": 10000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "kFactor": {
+                      "description": "Sheet neutral axis fraction from inside face. Calibrate for your tooling.",
+                      "maximum": 0.5,
                       "minimum": 0,
                       "type": "number"
                     },
@@ -713,12 +796,13 @@
                         "Sketch",
                         "Shaft",
                         "Lathe",
-                        "Loft"
+                        "Loft",
+                        "Sheet"
                       ],
                       "type": "string"
                     },
                     "length": {
-                      "description": "Plate length, outer diameter, bolt shank diameter, nut across flats or Loft base X diameter.",
+                      "description": "First Sheet straight, plate length, outer diameter, bolt shank diameter, nut across flats or Loft base X diameter.",
                       "maximum": 10000,
                       "minimum": 0.1,
                       "type": "number"
@@ -806,7 +890,7 @@
                       "type": "integer"
                     },
                     "width": {
-                      "description": "Plate width or Loft base Y diameter.",
+                      "description": "Sheet width, plate width or Loft base Y diameter.",
                       "maximum": 10000,
                       "minimum": 0.1,
                       "type": "number"
@@ -1272,7 +1356,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "description": "Build an editable sample assembly. Stage includes slider 6 and hinge 8, duct uses a hollow loft, parameters links a shaft and housing, machining uses a constrained plate with editable cuts.",
+      "description": "Build an editable sample assembly. Stage includes slider 6 and hinge 8, duct uses a hollow loft, parameters links a shaft and housing, machining uses a constrained plate with editable cuts, sheet creates a four-bend hat section.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1286,7 +1370,8 @@
               "stage",
               "duct",
               "parameters",
-              "machining"
+              "machining",
+              "sheet"
             ],
             "type": "string"
           },
@@ -1450,6 +1535,62 @@
     {
       "annotations": {
         "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Export one animated GLB 2.0 clip in metres, Y up. Move a hinge or slider plus all descendants from lower to upper travel, optionally returning to the start. Other joints stay fixed. No collision checks. Use zerix_study to sample clearances first.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "input": {
+            "description": "Existing .zasm assembly file.",
+            "type": "string"
+          },
+          "joint": {
+            "description": "One-based component ID from zerix_inspect.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "mode": {
+            "description": "once for one pass, loop for out and back.",
+            "enum": [
+              "once",
+              "loop"
+            ],
+            "type": "string"
+          },
+          "output": {
+            "description": "New .glb scene with an animation track.",
+            "type": "string"
+          },
+          "seconds": {
+            "description": "Total clip duration including any return trip.",
+            "maximum": 120,
+            "minimum": 0.1,
+            "type": "number"
+          }
+        },
+        "required": [
+          "input",
+          "joint",
+          "seconds",
+          "mode",
+          "output"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_motion"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false,
         "readOnlyHint": true
@@ -1598,6 +1739,123 @@
         "type": "object"
       },
       "name": "zerix_dimension"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Fit one effective Sheet K-factor to a measured blank length in mm for these exact bends and tangent lengths. Returns a proposed kFactor and a recalculated schedule. Use zerix_edit to apply to a copy.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "blankLengthMm": {
+            "description": "Unbent test strip length in mm.",
+            "maximum": 100000,
+            "minimum": 0.1,
+            "type": "number"
+          },
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "id": {
+            "description": "One-based component ID from zerix_inspect.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "input": {
+            "description": "Existing .zasm assembly file.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "input",
+          "id",
+          "blankLengthMm"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_calibrate"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Calculate the developed blank of one Sheet. Returns local bend centers from the first edge, signed turns, neutral-axis allowances and estimated blank mass. Calibrate the K-factor before production.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "id": {
+            "description": "One-based component ID from zerix_inspect.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "input": {
+            "description": "Existing .zasm assembly file.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "input",
+          "id"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_unfold"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Publish a Sheet blank as full-scale DXF in mm (CUT outline, BEND_UP and BEND_DOWN markings), dimensioned SVG or CSV bend schedule. Bend lines are references. No kerf or springback compensation.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "id": {
+            "description": "One-based component ID from zerix_inspect.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "input": {
+            "description": "Existing .zasm assembly file.",
+            "type": "string"
+          },
+          "output": {
+            "description": "New .dxf, .svg or .csv file.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "input",
+          "id",
+          "output"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_unfold_export"
     },
     {
       "annotations": {
@@ -2929,5 +3187,5 @@
       "name": "zerix_machine"
     }
   ],
-  "version": "0.9.0"
+  "version": "0.10.0"
 }

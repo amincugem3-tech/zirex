@@ -1,0 +1,66 @@
+{
+    "parameters": [
+    ],
+    "parts": [
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 0,
+            "name": "Formed rail",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": -1,
+            "rgb": "47899f",
+            "shape": {
+                "bends": [
+                    {
+                        "angle": 90,
+                        "length": 28,
+                        "radius": 4
+                    },
+                    {
+                        "angle": -90,
+                        "length": 56,
+                        "radius": 4
+                    },
+                    {
+                        "angle": -90,
+                        "length": 28,
+                        "radius": 4
+                    },
+                    {
+                        "angle": 90,
+                        "length": 22,
+                        "radius": 4
+                    }
+                ],
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 2,
+                "hub": 35,
+                "kFactor": 0.42,
+                "kind": "Sheet",
+                "length": 22,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 55
+            }
+        }
+    ],
+    "schema": "zirex.assembly/4",
+    "title": "Top hat section"
+}

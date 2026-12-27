@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {"name":"zerix_sample","arguments":{"name":"sheet","output":"rail.zasm"}},
+    {"name":"zerix_unfold","arguments":{"input":"rail.zasm","id":1}},
+    {"name":"zerix_calibrate","arguments":{"input":"rail.zasm","id":1,"blankLengthMm":185.5}},
+    {"name":"zerix_edit","arguments":{"input":"rail.zasm","output":"fitted.zasm","parts":[{"id":1,"shape":{"kFactor":0.34753541060545856}}]}},
+    {"name":"zerix_compare","arguments":{"input":"rail.zasm","candidate":"fitted.zasm"}},
+    {"name":"zerix_unfold_export","arguments":{"input":"fitted.zasm","id":1,"output":"flat.dxf"}},
+    {"name":"zerix_unfold_export","arguments":{"input":"fitted.zasm","id":1,"output":"flat.svg"}},
+    {"name":"zerix_unfold_export","arguments":{"input":"fitted.zasm","id":1,"output":"bends.csv"}},
+    {"name":"zerix_section","arguments":{"input":"fitted.zasm","axis":"Y","offsetMm":0,"id":1}},
+    {"name":"zerix_convert","arguments":{"input":"fitted.zasm","output":"rail.step"}}
+  ]
+}

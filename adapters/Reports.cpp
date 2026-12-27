@@ -120,6 +120,9 @@ QString componentChanges(const Assembly& current,const Build& before,const Assem
     const auto& a=current.parts[i];
     const auto& b=proposed.parts[i];
     QStringList fields;
+    if(a.shape.bends!=b.shape.bends)fields.append("Bend sequence");
+    if(a.shape.kind==Kind::Sheet&&b.shape.kind==Kind::Sheet&&a.shape.kFactor!=b.shape.kFactor)
+        fields.append(QString("K-factor  %1 → %2").arg(a.shape.kFactor).arg(b.shape.kFactor));
     if(a.shape.cuts!=b.shape.cuts)fields.append("Feature history");
     if(a.bindings!=b.bindings)fields.append("Dimension links");
     if(a.name!=b.name)fields.append("Name");

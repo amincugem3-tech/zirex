@@ -15,6 +15,7 @@ QString instructions(const Config& config){
         "Pass inputSha256 as expectedSha256 for revision checks. "
         "Lengths are mm, rotations degrees, densities g/cm3 and IDs one-based. "
         "Use zerix_catalog for feature defaults, zerix_definition for component properties, zerix_parameters for linked dimensions and sketch constraints, zerix_features for a cut history, "
+        "zerix_unfold for a Sheet blank and bend schedule, "
         "zerix_section for actual section geometry, zerix_section_study for parallel samples, "
         "zerix_image for PNGs, zerix_scan and zerix_mass to check saved assemblies. "
         "Failed or incomplete checks are inconclusive. Travel studies sample a single pair and can miss collisions. "
@@ -26,7 +27,7 @@ QString instructions(const Config& config){
         "Example design arguments: {\"output\":\"base.zasm\",\"parts\":[{\"shape\":{\"kind\":\"Plate\","
         "\"length\":80,\"width\":40,\"height\":10,\"fillet\":2}}]}. "
         "Use zerix_viewport for a fast PNG, zerix_render for optional Blender output, "
-        "and zerix_convert for engineering exports. ");
+        "zerix_motion for a GLB animation of one joint, and zerix_convert for engineering exports. ");
     if(!config.live.isEmpty()){
         guide+="Check zerix_live_state for the shared assembly and zerix_live_image for the actual viewport. ";
         if(!config.readOnly)guide+=QStringLiteral(

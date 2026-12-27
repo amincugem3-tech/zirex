@@ -38,7 +38,7 @@ class AgentDesign(unittest.TestCase):
         catalog = self.call("catalog")
         presets = catalog["presets"]
         self.assertEqual({p["shape"]["kind"] for p in presets}, {
-            "Plate", "Cylinder", "Flange", "Bolt", "Nut", "Gear", "Sketch", "Shaft", "Lathe", "Loft"})
+            "Plate", "Cylinder", "Flange", "Bolt", "Nut", "Gear", "Sketch", "Shaft", "Lathe", "Loft", "Sheet"})
         model = self.call("design", output="stock.zasm", parts=presets)
         self.assertEqual(model["solids"], len(presets))
         saved = self.call("definition", input="stock.zasm")

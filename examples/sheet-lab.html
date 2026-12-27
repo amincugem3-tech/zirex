@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>کارگاه ورق‌کاری زریکس | ریل چهارخم</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eff4f7;color:#163649;font:16px/1.9 Tahoma,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1150px,96%);margin:0 auto;padding:20px 10px 38px}
+header,section,.line,form div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:20px}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,3vw,34px)}h2{font-size:18px}
+header p,.minor,footer{font-size:14px;color:#516c7c}
+.logo{letter-spacing:4px;color:#156f79;font:800 21px Arial}
+section{align-items:stretch;display:grid;grid-template-columns: minmax(0,1.65fr) minmax(355px,1fr);gap:18px}
+article,aside,.table{border:1px solid #d5e0e7;border-radius:16px;background:white;padding:clamp(14px,2vw,24px)}
+article{background:#102e42;color:#eef8ff;border:none;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+article small{color:#a7c7d7}
+figure{margin:0;background:radial-gradient(#bedde422 1px,transparent 1px) 0 0/14px 14px}
+figcaption{font-size:15px;display:flex;justify-content:space-between;align-items:center}
+svg{display:block;width:100%;direction:ltr;overflow:visible}
+svg text{text-anchor:middle;dominant-baseline:central;font:700 5px Tahoma,sans-serif;fill:currentColor}
+svg [data-i],tbody tr{cursor:pointer}
+svg [data-i]:hover{filter:brightness(1.25)}
+#insight{background:#1b4055;color:#ffdc94;padding:9px 13px;border-radius:9px;font-size:15px}
+button,input{font:inherit;border:1px solid #b5cbd6;border-radius:8px;padding:5px 12px;color:#114763;background:#fff;min-width:0}
+button{cursor:pointer;font-size:14px}button:hover{background:#e2f1f8}
+:focus-visible{outline:3px solid #f09228;outline-offset:3px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:17px 0}
+.metrics div{background:#edf5f8;border-radius:10px;padding:10px}
+.metrics div:first-child{grid-column:span 2;color:#fff;background:#126675}
+.metrics small{display:block}
+.metrics strong{font-size:22px;line-height:1.25}
+.metrics div:first-child strong{font-size:36px}
+output{font:bold 20px Tahoma;color:#106272}
+input[type=range]{width:100%;margin:12px 0 0;padding:0;accent-color:#147683;cursor:pointer}
+form{margin-top:14px;border-top:1px solid #dbe6eb;padding-top:12px}
+form div{margin:8px 0;gap:8px}
+form input{flex:1;min-width:0}
+form button{background:#146575;color:white;border-color:#146575}form button:hover{background:#125165}
+#message{font-size:14px;color:#217368}
+#message.error{color:#b83f1a}
+.table{margin-top:18px}
+table{border-collapse:collapse;width:100%;margin-top:10px;text-align:center}
+td,th{padding:7px 3px;border-bottom:1px solid #deeaee;font-size:15px}
+thead th{font-weight:normal;background:#edf5f8}
+tbody tr:hover{background:#eff8fa}
+tr.active{background:#fff1d2;color:#703b00}
+.active button{background:#ffd085;border-color:#e8992d;color:#643500}
+details{margin-top:16px}summary{cursor:pointer;color:#126675;font-weight:bold}
+code{display:block;direction:ltr;text-align:center;background:#f1f7fa;padding:7px;margin:10px 0}
+footer{padding:14px 5px 0}
+@media(max-width:850px){
+section{grid-template-columns:1fr}aside{grid-row:1}
+.metrics{grid-template-columns:1.4fr 1fr 1fr;margin:10px 0}
+.metrics div:first-child{grid-column:auto}
+.metrics div:first-child strong,.metrics strong{font-size:21px}
+.metrics div{padding:7px}.metrics small{font-size:12px}
+header{flex-wrap:wrap}.logo{font-size:15px}
+body{font-size:15px}main{padding:12px 2px}
+th,td,tbody button{font-size:13px}tbody button{padding:3px 6px}
+}
+@media(max-width:470px){.logo{display:none}.table{padding:12px 5px}.table h2,.table p{padding:0 6px}th,td{font-size:12px;padding:6px 1px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>کارگاه ورق‌کاری زریکس</h1><p>ریل چهارخم · تمرین تعاملی با مدل <bdi>sheet.zasm</bdi> · همهٔ اندازه‌ها به میلی‌متر</p></div><b class="logo">ZERIX</b></header>
+<noscript>برای محاسبه و نمایش نقشه‌ها جاوااسکریپت مرورگر را فعال کنید.</noscript>
+<section>
+<article>
+<figure>
+<figcaption><b>مقطع ریل پس از خم‌کاری</b><small>بیرون به بیرون، ۱۲۰ در ۴۰</small></figcaption>
+<svg id="folded" viewBox="-7 -13 134 63" aria-label="مقطع ریل، نمای انتهایی"></svg>
+</figure>
+<figure>
+<figcaption><b>الگوی تخت</b><small>عرض ورق ۵۵</small></figcaption>
+<svg id="flat" viewBox="0 0 200 88" aria-label="محل خط‌های خم روی ورق تخت"></svg>
+</figure>
+<p id="insight" aria-live="polite"></p>
+</article>
+<aside>
+<div class="line"><h2>طول ورق پیش از خم</h2><button id="reset">بازنشانی</button></div>
+<div class="metrics">
+<div><small>طول کل ورق</small><strong id="total"></strong></div>
+<div><small>سهم هر خم</small><strong id="one"></strong></div>
+<div><small>مجموع چهار خم</small><strong id="all"></strong></div>
+</div>
+<div class="line"><label for="factor"><b>ضریب K</b></label><output id="value" for="factor"></output></div>
+<input type="range" dir="ltr" id="factor" min="0" max="0.5" step="0.001" value="0.42">
+<div class="line minor" dir="ltr"><span>۰</span><span>۰٫۵</span></div>
+<p class="minor">ضریب را تغییر دهید و به جابه‌جایی خط‌های خم دقت کنید. ابعاد نهایی ریل ثابت می‌ماند.</p>
+<form id="fit">
+<label for="blank"><b>محاسبهٔ K از طول ورق نمونه</b></label>
+<div><input id="blank" dir="ltr" inputmode="decimal" autocomplete="off" placeholder="۱۸۶٫۴۱" required><button>محاسبهٔ K</button></div>
+<p id="message" role="status"></p>
+<p class="minor">طول ورق را پیش از خم‌کاری وارد کنید. نمونه باید پس از خم‌کاری همین ابعاد، زاویه‌ها و شعاع‌ها را داشته باشد.</p>
+</form>
+</aside>
+</section>
+<div class="table">
+<h2>محل خم‌ها از لبهٔ چپ ورق</h2>
+<p class="minor">روی شمارهٔ خم در نقشه یا ردیف آن در جدول بزنید. خط‌چین، مرکز ناحیهٔ هر خم را نشان می‌دهد.</p>
+<table>
+<thead><tr><th>خم</th><th>جهت</th><th>شروع</th><th>مرکز</th><th>پایان</th><th>مستقیم بعدی</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<details><summary>طول ورق چگونه به دست می‌آید؟</summary>
+<p>پنج بخش مستقیم با طول‌های ۲۲، ۲۸، ۵۶، ۲۸ و ۲۲ در مجموع ۱۵۶ میلی‌مترند. هر خم ۹۰ درجه است. شعاع داخلی خم ۴ و ضخامت ورق ۲ میلی‌متر است. ضریب K نسبت فاصلهٔ لایهٔ خنثی از سطح داخلی به ضخامت ورق است. طول قوس این لایه، سهم هر خم در طول ورق است.</p>
+<code>BA = (π / 2) × (4 + 2K)<br>L = 156 + 4 × BA</code>
+<p>محاسبه با مقدار کامل انجام می‌شود و نتیجهٔ نمایشی گرد می‌شود. در نتیجه جمع اعداد نمایش‌داده‌شده ممکن است اندکی با طول کل تفاوت داشته باشد.</p>
+</details>
+</div>
+<footer>این تمرین آفلاین فقط همین ریل را محاسبه می‌کند. تغییرها در فایل زریکس ذخیره نمی‌شوند. اعداد نمونه محاسباتی‌اند. پیش از برش، ضریب و ابعاد را با جنس ورق و ابزار واقعی روی یک نمونه بررسی کنید.</footer>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const fa=(n,d=2)=>n.toLocaleString('fa-IR',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:false});
+const colors=['#55dac4','#8dbaff','#8dbaff','#55dac4'],after=[28,56,28,22];
+const turns=['M22 40 A5 5 0 0 0 27 35','M27 7 A5 5 0 0 1 32 2',
+ 'M88 2 A5 5 0 0 1 93 7','M93 35 A5 5 0 0 0 98 40'];
+const positions=[[19,28],[19,-3],[101,-3],[101,28]];
+const lower=156+8*Math.PI,upper=156+10*Math.PI;
+let k=.42,focusBend=1;
+function chip(i,x,y,r){
+ return `<circle cx="${x}" cy="${y}" r="${r}" fill="currentColor"/><text x="${x}" y="${y}" style="color:#102e42;font-size:${r*1.14}px">${fa(i+1,0)}</text>`;
+}
+function draw(){
+ const ba=Math.PI*(2+k),length=156+4*ba,edge=(200-length)/2;
+ el('total').textContent=fa(length);el('one').textContent=fa(ba);el('all').textContent=fa(4*ba);
+ el('value').textContent=fa(k,Math.abs(k*1000-Math.round(k*1000))<1e-8?3:6);
+ el('factor').value=k;
+ let folded='<path d="M0 40H22 M27 35V7 M32 2H88 M93 7V35 M98 40H120" stroke="#d4e5ed" stroke-width="2"/>';
+ let flat=`<rect x="${edge}" y="19" width="${length}" height="55" fill="#204b62" stroke="#b3d6e4" stroke-width=".6"/>`;
+ let start=22;
+ after.forEach((straight,i)=>{
+  const center=start+ba/2,end=start+ba,x=edge+center;
+  const [a,b]=positions[i],active=i===focusBend,color=active?'#ffbf57':colors[i];
+  const attr=`data-i="${i}" style="color:${color}"`;
+  folded+=`<g ${attr}><path d="${turns[i]}" stroke="currentColor" fill="none" stroke-width="${active?3:2}"/>
+  <line x1="${a}" y1="${b}" x2="${[25.536,28.464,91.536,94.464][i]}" y2="${i===0||i===3?38.536:3.464}" stroke="currentColor" stroke-width=".45"/>
+  ${chip(i,a,b,4.7)}</g>`;
+  flat+=`<g ${attr}><rect x="${edge+start}" y="19" width="${ba}" height="55" fill="currentColor" opacity="${active?.38:.16}"/>
+  <path d="M${x} 16 V74" stroke="currentColor" stroke-dasharray="2.5 1.4" stroke-width="${active?.95:.55}"/>
+  ${chip(i,x,10,6)}<text x="${x}" y="81">${fa(center)}</text></g>`;
+  const dir=i===0||i===3?'بالا':'پایین';
+  const tr=el('rows').children[i];
+  tr.className=active?'active':'';
+  tr.querySelector('button').setAttribute('aria-pressed',active);
+  [dir,fa(start),fa(center),fa(end),fa(straight,0)].forEach((v,j)=>tr.cells[j+1].textContent=v);
+  if(active)el('insight').textContent=`خم ${fa(i+1,0)} · ۹۰ درجه به ${dir} · مرکز خم در فاصلهٔ ${fa(center)} میلی‌متری از لبهٔ چپ`;
+  start=end+straight;
+ });
+ el('folded').innerHTML=folded;el('flat').innerHTML=flat;
+}
+function notice(text='',error=false){
+ el('message').textContent=text;
+ el('message').className=error?'error':'';
+}
+el('rows').innerHTML=after.map((_,i)=>`<tr data-i="${i}"><th scope="row"><button aria-label="خم ${fa(i+1,0)}">${fa(i+1,0)}</button></th><td></td><td></td><td></td><td></td><td></td></tr>`).join('');
+document.addEventListener('click',event=>{
+ const target=event.target.closest('[data-i]');
+ if(target){focusBend=Number(target.dataset.i);draw();}
+});
+el('factor').addEventListener('input',event=>{k=Number(event.target.value);notice();draw();});
+el('fit').addEventListener('submit',event=>{
+ event.preventDefault();
+ const s=el('blank').value.trim().replace(/[۰-۹٠-٩]/g,d=>d.charCodeAt(0)%16).replace(/[٫,]/g,'.');
+ const n=Number(s);
+ if(!/^\d+(\.\d+)?$/.test(s)||n<lower-1e-9||n>upper+1e-9){
+  notice(`برای این ریل طول مجاز تقریباً از ${fa(lower,6)} تا ${fa(upper,6)} میلی‌متر است. مقدار قبلی حفظ شد.` ,true);return;
+ }
+ k=Math.min(.5,Math.max(0,(n-lower)/(4*Math.PI)));draw();notice('ضریب از روی طول واردشده محاسبه شد.');
+});
+el('reset').addEventListener('click',()=>{k=.42;focusBend=1;el('blank').value='';notice();draw();});
+draw();
+</script>
+</body>
+</html>

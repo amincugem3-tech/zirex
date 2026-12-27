@@ -276,6 +276,7 @@ TopoDS_Shape create(const Feature& f) {
         return extrude(hexagon(f.length),f.height,f.bore);
     case Kind::Gear: return gear(f);
     case Kind::Sketch: return sketch(f);
+    case Kind::Sheet: return sheetShape(f);
     default: throw std::runtime_error("Choose a supported feature or import a STEP solid.");
     }
 }
