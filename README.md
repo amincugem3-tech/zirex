@@ -27,6 +27,14 @@
 
 [راهنمای استودیوی حرکت](https://github.com/amincugem3-tech/zirex/blob/v0.11.0-alpha.11/docs/sequence.md) · [گزارش آزمون‌ها](https://github.com/amincugem3-tech/zirex/blob/v0.11.0-alpha.11/docs/validation.md) · [مدل متحرک GLB](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.11.0-win64.11/Zerix-robot.glb)
 
+## نمونهٔ بزرگ‌تر با شش ربات
+
+[دانلود مونتاژ شش ایستگاه](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.11.0-win64.11/Zerix-cell.zip) · [روش بازسازی از طریق عامل](https://github.com/amincugem3-tech/zirex/blob/v0.11.0-alpha.11/labs/workcell/README.md)
+
+در این نمونهٔ جداگانه، ۹۶ قطعه با ۱۶ مسیر حرکت و ۱۰۲۴ کلید در یک صحنه قرار دارند. فایل `cell.zasm` را باز کنید و در استودیوی حرکت فایل `cell.zmotion` را بخوانید.
+
+![شش ربات در زریکس](https://raw.githubusercontent.com/amincugem3-tech/zirex/v0.11.0-alpha.11/labs/workcell/cell.png)
+
 ## حدود آزمون
 
 در Blender 4.3.2 مسیر مچ و فک راست در ۹۷ لحظه با روابط هندسی مقایسه شد. بیشترین اختلاف اندازه‌گیری‌شده برای این نمونه حدود ۰٫۰۰۱۳ میلی‌متر بود. اعتبارسنج Khronos برای این GLB خطا یا هشداری گزارش نکرد. حرکت از نوع سینماتیک مستقیم است. تحلیل نمونه‌ای ممکن است برخورد بین دو نمونه را نشان ندهد.
@@ -36,6 +44,7 @@
 ### SHA256
 
 ```text
+9ec133fdf6f7172d1b4a567fa48df7fcb6cc6feb5193d0be350d795331c65d8f  Zerix-cell.zip
 697401fa8fc6743b4df2b173b4eed782b0a36d37a4bba422045eb5912e6906af  Zerix-windows-x64.zip
 3094d61209e2107a7e1db8b91bde8724df376419a7745e19f0b12749e881f785  Zerix-robot.zip
 93ae4fa883c0c3405ff2477c49a810b040ab75a520e0489aa08b19d05a39695a  Zerix-robot.mp4
