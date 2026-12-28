@@ -8,6 +8,7 @@
 #include "MotionDialog.h"
 #include "SequenceDialog.h"
 #include "TraceDialog.h"
+#include "SweepDialog.h"
 #include "adapters/Sequence.h"
 #include "VariantsDialog.h"
 #include "SketchPad.h"
@@ -155,7 +156,7 @@ class Workbench final: public QMainWindow {
         action(ex,"Choose FreeCADCmd executable…","","open",[this]{chooseFreeCAD();});
         action(ex,"Choose Blender executable…","","open",[this]{chooseBlender();});
         action(help,"Controls & scope","F1","measure",[this]{
-            QMessageBox::information(this,"Zerix 0.11  /  Part design",
+            QMessageBox::information(this,"Zerix 0.12  /  Part design",
                 "Edit dimensions in mm. Preview is temporary until Apply.\n"
                 "Use File > New plate for the 80 × 50 × 10 benchmark.\n"
                 "The local command accepts one thickness in English or Persian.\n\n"
@@ -601,9 +602,10 @@ void zx::launchPart(const QString& path){
 }
 int main(int argc,char** argv){
     QApplication app(argc,argv);
-    app.setApplicationName("Zerix");app.setOrganizationName("Zerix");app.setApplicationVersion("0.11.0");
+    app.setApplicationName("Zerix");app.setOrganizationName("Zerix");app.setApplicationVersion("0.12.0");
     auto args=app.arguments().mid(1);const bool check=args.value(0)=="--test-live"||args.value(0)=="--self-test"||args.value(0)=="--test-assembly";
     const bool agent=args.value(0)=="--agent-view";
+    const bool shot=args.value(0)=="--screenshot"&&args.size()>=2;
     try{
         configureResources();art::theme();
         if(agent){agentView(args);return 0;}
@@ -612,10 +614,10 @@ int main(int argc,char** argv){
             if(args.first()=="--test-assembly"){testAssemblyWindow();return 0;}
             Workbench window;window.show();app.processEvents();window.test(args.size()==2?args.last():QString{});return 0;
         }
-        const bool shot=args.value(0)=="--screenshot"&&args.size()>=2;
         QString picture;if(shot){args.removeFirst();picture=args.takeLast();}
         auto path=args.value(0);
         if(shot&&path=="--variants"){testVariantsDialog(picture);return 0;}
+        if(shot&&path=="--sweep"){testSweepDialog(picture);return 0;}
         if(shot&&path=="--trace"){testTraceDialog(picture);return 0;}
         if(shot&&path=="--sequence"){testSequenceDialog(picture);return 0;}
         if(shot&&path=="--motion"){testMotionDialog(picture);return 0;}
@@ -652,6 +654,6 @@ int main(int argc,char** argv){
         if(shot){app.processEvents();app.processEvents();return window->grab().save(picture)?0:1;}
         window->setAttribute(Qt::WA_DeleteOnClose);window.release();return app.exec();
     }catch(const std::exception& e){
-        qCritical("%s",e.what());if(!check&&!agent)QMessageBox::critical(nullptr,"Zerix",QString::fromUtf8(e.what()));return 1;
+        qCritical("%s",e.what());if(!check&&!agent&&!shot)QMessageBox::critical(nullptr,"Zerix",QString::fromUtf8(e.what()));return 1;
     }
 }

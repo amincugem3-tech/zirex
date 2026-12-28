@@ -84,7 +84,7 @@ class LiveMCP(unittest.IsolatedAsyncioTestCase):
                 live = {n for n in names if n.startswith("zerix_live_")}
                 expected = (reads if read_only else reads | writes) if token else set()
                 self.assertEqual(live, expected)
-                self.assertEqual(len(names - live), 23 if read_only else 50)
+                self.assertEqual(len(names - live), 24 if read_only else 52)
                 for tool in tools:
                     if tool.name.startswith("zerix_live_"):
                         self.assertEqual(tool.annotations.readOnlyHint, tool.name in reads)
@@ -241,6 +241,38 @@ class LiveMCP(unittest.IsolatedAsyncioTestCase):
             self.assertAlmostEqual(json.loads((self.folder/"applied.zasm").read_bytes())["parts"][7]["travel"], 37.5)
             undone = await self.call(client, "live_history", revision=changed["revision"], action="undo")
             await self.snapshot(client, undone["revision"], "restored.zasm", 28)
+
+    async def test_sweep(self):
+        async with self.editor("edit") as token, self.connect(token) as client:
+            start = await self.call(client, "live_state")
+            fixture = await self.call(client, "sample", name="fixture", output="fixture.zasm")
+            loaded = await self.call(client, "live_propose", revision=start["revision"],
+                                     input="fixture.zasm", expectedSha256=fixture["sha256"], apply=True)
+            rev = loaded["revision"]
+            snap = await self.call(client, "live_snapshot", revision=rev, output="source.zasm")
+            source = dict(input="source.zasm", expectedSha256=snap["sha256"])
+            clip = await self.call(client, "keyframes", **source, output="cycle.zmotion")
+            scan = dict(clip="cycle.zmotion", expectedClipSha256=clip["sha256"], samples=41, clearanceMm=4)
+            async with self.connect(token, read_only=True) as reader:
+                before = await self.call(reader, "sweep", **source, **scan)
+                self.assertEqual((before["pairs"], before["interferences"], before["errors"]), (190, 16, 0))
+            lower = await self.call(client, "configure", **source, output="lower.zasm",
+                                    parameters=[dict(name="divider", value=42)])
+            after = await self.call(client, "sweep_export", input="lower.zasm", expectedSha256=lower["sha256"],
+                                    **scan, output="بازبینی.json")
+            self.assertTrue(after["complete"])
+            self.assertEqual(after["interferences"], 0)
+            self.assertEqual(after["sha256"], hashlib.sha256((self.folder/"بازبینی.json").read_bytes()).hexdigest())
+            self.assertEqual((await self.call(client, "live_state"))["revision"], rev)
+            changed = await self.call(client, "live_propose", revision=rev, input="lower.zasm",
+                                      expectedSha256=lower["sha256"], apply=True)
+            await self.call(client, "live_snapshot", revision=changed["revision"], output="applied.zasm")
+            result = await self.call(client, "sweep", input="applied.zasm", **scan)
+            self.assertEqual(result["events"], after["events"])
+            undo = await self.call(client, "live_history", revision=changed["revision"], action="undo")
+            await self.call(client, "live_snapshot", revision=undo["revision"], output="undo.zasm")
+            restored = await self.call(client, "sweep", input="undo.zasm", **scan)
+            self.assertEqual(restored["events"], before["events"])
 
     async def test_sheet_metal(self):
         async with self.editor("edit") as token, self.connect(token) as client:

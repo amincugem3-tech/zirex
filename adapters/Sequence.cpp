@@ -74,7 +74,7 @@ Sequence defaultSequence(const Assembly& a){
             if(j==7)track.keys=std::vector<MotionKey>{{0,-30},{1,-30},{2,105},{3,105},{4,-30}};
         }
         // The example keeps the tool raised while travelling between stations.
-        if(a.parts.size()==16&&a.parts[4].name=="Shoulder link"&&a.parts[8].name=="Elbow link"){
+        if(a.parts.size()>=16&&a.parts[4].name=="Shoulder link"&&a.parts[8].name=="Elbow link"){
             if(j==4&&c.mate==4)track.keys=std::vector<MotionKey>{{0,-45},{.5,-45},{1.8,45},{2.2,45},{3.5,-45},{4,-45}};
             if(j==8&&c.mate==4)track.keys=std::vector<MotionKey>{{0,60},{.5,60},{1.8,-60},{2.2,-60},{3.5,60},{4,60}};
             if(j==12&&c.mate==5)track.keys=std::vector<MotionKey>{{0,-35},{.5,0},{1.8,0},{2,-35},{2.2,0},{3.5,0},{4,-35}};

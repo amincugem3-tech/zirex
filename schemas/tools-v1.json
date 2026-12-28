@@ -1356,7 +1356,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "description": "Build an editable sample assembly. Stage includes slider 6 and hinge 8, duct uses a hollow loft, parameters links a shaft and housing, machining uses a constrained plate with editable cuts, sheet creates a four-bend hat section, robot has four SCARA axes (5, 9, 13, 14).",
+      "description": "Build an editable sample assembly. Stage includes slider 6 and hinge 8, duct uses a hollow loft, parameters links a shaft and housing, machining uses a constrained plate with editable cuts, sheet creates a four-bend hat section, robot has four SCARA axes (5, 9, 13, 14), fixture adds an adjustable divider for collision review.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1372,7 +1372,8 @@
               "parameters",
               "machining",
               "sheet",
-              "robot"
+              "robot",
+              "fixture"
             ],
             "type": "string"
           },
@@ -3279,6 +3280,109 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
+      "description": "Measure all pairs across a clip. Counts are pair-sample observations. Each event groups consecutive samples and identifies its worst time. Inspect complete, errors and truncated. Only the first 2000 prioritized events are returned. Intervening collisions can be missed.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "clearanceMm": {
+            "description": "Report near gaps up to this many mm. Default 0.2.",
+            "maximum": 1000,
+            "minimum": 0,
+            "type": "number"
+          },
+          "clip": {
+            "description": "Optional workspace .zmotion file. Omit for the default 4 second cycle.",
+            "type": "string"
+          },
+          "expectedClipSha256": {
+            "description": "Optional SHA-256 of the .zmotion file. Requires clip.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "input": {
+            "description": "Workspace .zasm assembly.",
+            "type": "string"
+          },
+          "samples": {
+            "description": "Equally spaced poses including both endpoints. Default 17.",
+            "maximum": 121,
+            "minimum": 2,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_sweep"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Export a sampled all-pair motion report. Up to 2000 events. Check complete and truncated. Measurements do not certify clearance between samples.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "clearanceMm": {
+            "description": "Report near gaps up to this many mm. Default 0.2.",
+            "maximum": 1000,
+            "minimum": 0,
+            "type": "number"
+          },
+          "clip": {
+            "description": "Optional workspace .zmotion file. Omit for the default 4 second cycle.",
+            "type": "string"
+          },
+          "expectedClipSha256": {
+            "description": "Optional SHA-256 of the .zmotion file. Requires clip.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "input": {
+            "description": "Workspace .zasm assembly.",
+            "type": "string"
+          },
+          "output": {
+            "description": "New .csv event list or .json report.",
+            "type": "string"
+          },
+          "samples": {
+            "description": "Equally spaced poses including both endpoints. Default 17.",
+            "maximum": 121,
+            "minimum": 2,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_sweep_export"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
       "description": "Read the matched motion tracks and optionally inspect the full assembly at time.",
       "inputSchema": {
         "additionalProperties": false,
@@ -3481,5 +3585,5 @@
       "name": "zerix_trace_export"
     }
   ],
-  "version": "0.11.0"
+  "version": "0.12.0"
 }

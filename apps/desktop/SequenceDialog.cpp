@@ -1,5 +1,6 @@
 #include "SequenceDialog.h"
 #include "TraceDialog.h"
+#include "SweepDialog.h"
 #include "Viewport.h"
 #include "branding.h"
 #include "adapters/Exchange.h"
@@ -453,6 +454,15 @@ class Studio final:public QDialog{
         lanes->seek=[this](int i,double t){seek(i,t);};
         auto bottom=new QHBoxLayout;root->addLayout(bottom);
         status->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);bottom->addWidget(status,1);
+        auto scan=new QPushButton(art::icon("measure"),"Motion scan…");bottom->addWidget(scan);
+        scan->setToolTip("Check all component pairs at sampled positions and jump to a conflict");
+        connect(scan,&QPushButton::clicked,this,[this]{
+            pause();selection();
+            try{
+                const auto t=sweepDialog(this,source,state.clip);
+                if(t>=0)seek(state.row,t);
+            }catch(const std::exception& e){note(QString::fromUtf8(e.what()),true);}
+        });
         auto trace=new QPushButton(art::icon("graph"),"Trace…");bottom->addWidget(trace);
         trace->setToolTip("Measure sampled paths and clearances using the current keyframes");
         connect(trace,&QPushButton::clicked,this,[this]{

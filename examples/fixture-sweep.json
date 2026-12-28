@@ -1,0 +1,722 @@
+{
+    "checked": 162,
+    "clearanceMm": 4,
+    "complete": true,
+    "contacts": 697,
+    "errors": 0,
+    "eventCount": 30,
+    "events": [
+        {
+            "a": 15,
+            "b": 20,
+            "first": 1,
+            "gapMm": 0,
+            "hits": 4,
+            "last": 1.3,
+            "overlapMm3": 395.99870282709696,
+            "state": "Interference",
+            "time": 1.1
+        },
+        {
+            "a": 16,
+            "b": 20,
+            "first": 1,
+            "gapMm": 0,
+            "hits": 4,
+            "last": 1.3,
+            "overlapMm3": 395.99870282709696,
+            "state": "Interference",
+            "time": 1.1
+        },
+        {
+            "a": 15,
+            "b": 20,
+            "first": 2.7,
+            "gapMm": 0,
+            "hits": 4,
+            "last": 3,
+            "overlapMm3": 395.99870282709696,
+            "state": "Interference",
+            "time": 2.9
+        },
+        {
+            "a": 16,
+            "b": 20,
+            "first": 2.7,
+            "gapMm": 0,
+            "hits": 4,
+            "last": 3,
+            "overlapMm3": 395.99870282709685,
+            "state": "Interference",
+            "time": 2.9
+        },
+        {
+            "a": 1,
+            "b": 2,
+            "first": 0,
+            "gapMm": 0,
+            "hits": 41,
+            "last": 4,
+            "overlapMm3": 0,
+            "state": "Contact",
+            "time": 0
+        },
+        {
+            "a": 2,
+            "b": 3,
+            "first": 0,
+            "gapMm": 0,
+            "hits": 41,
+            "last": 4,
+            "overlapMm3": 0,
+            "state": "Contact",
+            "time": 0
+        },
+        {
+            "a": 3,
+            "b": 4,
+            "first": 0,
+            "gapMm": 0,
+            "hits": 41,
+            "last": 4,
+            "overlapMm3": 0,
+            "state": "Contact",
+            "time": 0
+        },
+        {
+            "a": 4,
+            "b": 5,
+            "first": 0,
+            "gapMm": 0,
+            "hits": 41,
+            "last": 4,
+            "overlapMm3": 0,
+            "state": "Contact",
+            "time": 0
+        },
+        {
+            "a": 5,
+            "b": 6,
+            "first": 0,
+            "gapMm": 0,
+            "hits": 41,
+            "last": 4,
+            "overlapMm3": 0,
+            "state": "Contact",
+            "time": 0
+        },
+        {
+            "a": 5,
+            "b": 7,
+            "first": 0,
+            "gapMm": 0,
+            "hits": 41,
+            "last": 4,
+            "overlapMm3": 0,
+            "state": "Contact",
+            "time": 0
+        },
+        {
+            "a": 7,
+            "b": 8,
+            "first": 0,
+            "gapMm": 0,
+            "hits": 41,
+            "last": 4,
+            "overlapMm3": 0,
+            "state": "Contact",
+            "time": 0
+        },
+        {
+            "a": 8,
+            "b": 9,
+            "first": 0,
+            "gapMm": 0,
+            "hits": 41,
+            "last": 4,
+            "overlapMm3": 0,
+            "state": "Contact",
+            "time": 0
+        },
+        {
+            "a": 9,
+            "b": 10,
+            "first": 0,
+            "gapMm": 0,
+            "hits": 41,
+            "last": 4,
+            "overlapMm3": 0,
+            "state": "Contact",
+            "time": 0
+        },
+        {
+            "a": 9,
+            "b": 11,
+            "first": 0,
+            "gapMm": 0,
+            "hits": 41,
+            "last": 4,
+            "overlapMm3": 0,
+            "state": "Contact",
+            "time": 0
+        },
+        {
+            "a": 9,
+            "b": 12,
+            "first": 0,
+            "gapMm": 0,
+            "hits": 41,
+            "last": 4,
+            "overlapMm3": 0,
+            "state": "Contact",
+            "time": 0
+        },
+        {
+            "a": 13,
+            "b": 14,
+            "first": 0,
+            "gapMm": 0,
+            "hits": 41,
+            "last": 4,
+            "overlapMm3": 0,
+            "state": "Contact",
+            "time": 0
+        },
+        {
+            "a": 14,
+            "b": 15,
+            "first": 0,
+            "gapMm": 0,
+            "hits": 41,
+            "last": 4,
+            "overlapMm3": 0,
+            "state": "Contact",
+            "time": 0
+        },
+        {
+            "a": 14,
+            "b": 16,
+            "first": 0,
+            "gapMm": 0,
+            "hits": 41,
+            "last": 4,
+            "overlapMm3": 0,
+            "state": "Contact",
+            "time": 0
+        },
+        {
+            "a": 17,
+            "b": 18,
+            "first": 0,
+            "gapMm": 0,
+            "hits": 41,
+            "last": 4,
+            "overlapMm3": 0,
+            "state": "Contact",
+            "time": 0
+        },
+        {
+            "a": 17,
+            "b": 19,
+            "first": 0,
+            "gapMm": 0,
+            "hits": 41,
+            "last": 4,
+            "overlapMm3": 0,
+            "state": "Contact",
+            "time": 0
+        },
+        {
+            "a": 17,
+            "b": 20,
+            "first": 0,
+            "gapMm": 0,
+            "hits": 41,
+            "last": 4,
+            "overlapMm3": 0,
+            "state": "Contact",
+            "time": 0
+        },
+        {
+            "a": 9,
+            "b": 13,
+            "first": 0,
+            "gapMm": 0.9999999999999668,
+            "hits": 41,
+            "last": 4,
+            "overlapMm3": 0,
+            "state": "Near",
+            "time": 0.4
+        },
+        {
+            "a": 11,
+            "b": 13,
+            "first": 0,
+            "gapMm": 0.9999999999999777,
+            "hits": 41,
+            "last": 4,
+            "overlapMm3": 0,
+            "state": "Near",
+            "time": 0.4
+        },
+        {
+            "a": 12,
+            "b": 13,
+            "first": 0,
+            "gapMm": 0.999999999999976,
+            "hits": 41,
+            "last": 4,
+            "overlapMm3": 0,
+            "state": "Near",
+            "time": 0.4
+        },
+        {
+            "a": 15,
+            "b": 18,
+            "first": 0,
+            "gapMm": 2,
+            "hits": 1,
+            "last": 0,
+            "overlapMm3": 0,
+            "state": "Near",
+            "time": 0
+        },
+        {
+            "a": 16,
+            "b": 18,
+            "first": 0,
+            "gapMm": 2,
+            "hits": 1,
+            "last": 0,
+            "overlapMm3": 0,
+            "state": "Near",
+            "time": 0
+        },
+        {
+            "a": 15,
+            "b": 19,
+            "first": 2,
+            "gapMm": 2,
+            "hits": 1,
+            "last": 2,
+            "overlapMm3": 0,
+            "state": "Near",
+            "time": 2
+        },
+        {
+            "a": 16,
+            "b": 19,
+            "first": 2,
+            "gapMm": 2,
+            "hits": 1,
+            "last": 2,
+            "overlapMm3": 0,
+            "state": "Near",
+            "time": 2
+        },
+        {
+            "a": 15,
+            "b": 18,
+            "first": 4,
+            "gapMm": 2,
+            "hits": 1,
+            "last": 4,
+            "overlapMm3": 0,
+            "state": "Near",
+            "time": 4
+        },
+        {
+            "a": 16,
+            "b": 18,
+            "first": 4,
+            "gapMm": 2,
+            "hits": 1,
+            "last": 4,
+            "overlapMm3": 0,
+            "state": "Near",
+            "time": 4
+        }
+    ],
+    "frames": [
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 0,
+            "near": 5,
+            "time": 0
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 0,
+            "near": 3,
+            "time": 0.1
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 0,
+            "near": 3,
+            "time": 0.2
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 0,
+            "near": 3,
+            "time": 0.3
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 0,
+            "near": 3,
+            "time": 0.4
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 0,
+            "near": 3,
+            "time": 0.5
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 0,
+            "near": 3,
+            "time": 0.6
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 0,
+            "near": 3,
+            "time": 0.7
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 0,
+            "near": 3,
+            "time": 0.8
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 0,
+            "near": 3,
+            "time": 0.9
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 2,
+            "near": 3,
+            "time": 1
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 2,
+            "near": 3,
+            "time": 1.1
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 2,
+            "near": 3,
+            "time": 1.2
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 2,
+            "near": 3,
+            "time": 1.3
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 0,
+            "near": 3,
+            "time": 1.4
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 0,
+            "near": 3,
+            "time": 1.5
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 0,
+            "near": 3,
+            "time": 1.6
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 0,
+            "near": 3,
+            "time": 1.7
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 0,
+            "near": 3,
+            "time": 1.8
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 0,
+            "near": 3,
+            "time": 1.9
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 0,
+            "near": 5,
+            "time": 2
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 0,
+            "near": 3,
+            "time": 2.1
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 0,
+            "near": 3,
+            "time": 2.2
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 0,
+            "near": 3,
+            "time": 2.3
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 0,
+            "near": 3,
+            "time": 2.4
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 0,
+            "near": 3,
+            "time": 2.5
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 0,
+            "near": 3,
+            "time": 2.6
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 2,
+            "near": 3,
+            "time": 2.7
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 2,
+            "near": 3,
+            "time": 2.8
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 2,
+            "near": 3,
+            "time": 2.9
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 2,
+            "near": 3,
+            "time": 3
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 0,
+            "near": 3,
+            "time": 3.1
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 0,
+            "near": 3,
+            "time": 3.2
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 0,
+            "near": 3,
+            "time": 3.3
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 0,
+            "near": 3,
+            "time": 3.4
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 0,
+            "near": 3,
+            "time": 3.5
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 0,
+            "near": 3,
+            "time": 3.6
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 0,
+            "near": 3,
+            "time": 3.7
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 0,
+            "near": 3,
+            "time": 3.8
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 0,
+            "near": 3,
+            "time": 3.9
+        },
+        {
+            "contacts": 17,
+            "errors": 0,
+            "interferences": 0,
+            "near": 5,
+            "time": 4
+        }
+    ],
+    "interferences": 16,
+    "near": 129,
+    "pairs": 190,
+    "parts": [
+        {
+            "id": 1,
+            "name": "Foot plate"
+        },
+        {
+            "id": 2,
+            "name": "Pedestal"
+        },
+        {
+            "id": 3,
+            "name": "Drive collar"
+        },
+        {
+            "id": 4,
+            "name": "Shoulder drive"
+        },
+        {
+            "id": 5,
+            "name": "Shoulder link"
+        },
+        {
+            "id": 6,
+            "name": "Shoulder cover"
+        },
+        {
+            "id": 7,
+            "name": "Elbow collar"
+        },
+        {
+            "id": 8,
+            "name": "Elbow drive"
+        },
+        {
+            "id": 9,
+            "name": "Elbow link"
+        },
+        {
+            "id": 10,
+            "name": "Elbow cover"
+        },
+        {
+            "id": 11,
+            "name": "Spindle guide"
+        },
+        {
+            "id": 12,
+            "name": "Lower bushing"
+        },
+        {
+            "id": 13,
+            "name": "Sliding spindle"
+        },
+        {
+            "id": 14,
+            "name": "Rotary wrist"
+        },
+        {
+            "id": 15,
+            "name": "Left jaw"
+        },
+        {
+            "id": 16,
+            "name": "Right jaw"
+        },
+        {
+            "id": 17,
+            "name": "Fixture bed"
+        },
+        {
+            "id": 18,
+            "name": "Load pad"
+        },
+        {
+            "id": 19,
+            "name": "Unload pad"
+        },
+        {
+            "id": 20,
+            "name": "Transfer divider"
+        }
+    ],
+    "reused": 2986,
+    "sampledOnly": true,
+    "samples": 41,
+    "schema": "zerix.sweep/1",
+    "seconds": 4,
+    "skipped": 4642,
+    "truncated": false,
+    "warning": "Only sampled positions were checked. Event times bound observations, not continuous contact."
+}

@@ -1,5 +1,6 @@
 #include "Assembly.h"
 #include "Sequence.h"
+#include "Sweep.h"
 
 namespace zx {
 namespace {
@@ -114,6 +115,22 @@ Assembly robotDemo(){
         auto jaw=plate(dir<0?"Left jaw":"Right jaw",7,16,20,2,orange);
         attach(jaw,13,"Bottom","Top");jaw.offset.x=16*dir;p.push_back(jaw);
     }
+    return a;
+}
+
+Assembly fixtureDemo(){
+    auto a=robotDemo();
+    a.title="SCARA fixture";
+    a.parameters={{"divider",51,{}}};
+    auto base=plate("Fixture bed",152,162,9,10,0x354f67);
+    base.offset.x=169;a.parts.push_back(base);
+    for(int dir:{-1,1}){
+        auto pad=plate(dir<0?"Load pad":"Unload pad",84,50,8,7,0x468d91);
+        attach(pad,16);pad.offset={-16,dir*49.,0};a.parts.push_back(pad);
+    }
+    auto wall=plate("Transfer divider",80,12,51,2,0xdf6740);
+    attach(wall,16);wall.offset.x=16;wall.bindings={{"height","divider"}};
+    a.parts.push_back(wall);
     return a;
 }
 }

@@ -180,6 +180,17 @@ struct Viewport::State {
             const auto v=cam.project(corner(*g,i)).p-cam.origin;
             x=std::max(x,std::abs(v.x())); y=std::max(y,std::abs(v.y()));
         }
+        // Compact inspection views have no witness lines or grid. Fit the
+        // projected solid, since most corners of a robot's bounding box are empty.
+        if(!dimensions&&!grid&&!g->triangles.empty()){
+            x=y=1e-8;
+            for(const auto& t:g->triangles)for(auto vertex:{t.a,t.b,t.c}){
+                const auto v=cam.project(vertex).p-cam.origin;
+                x=std::max(x,std::abs(v.x()));y=std::max(y,std::abs(v.y()));
+            }
+            zoom=std::min(size.width()*.71/(2*x),size.height()*.82/(2*y));
+            return;
+        }
         // Keep room for witness lines and the compass on a small viewport.
         zoom=std::min(std::max(size.width()*.48,size.width()*.8-40)/(2*x),
                       std::max(size.height()*.46,size.height()*.82-98)/(2*y));

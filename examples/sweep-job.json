@@ -1,0 +1,12 @@
+{
+  "steps": [
+    {"name":"zerix_sample","arguments":{"name":"fixture","output":"fixture.zasm"}},
+    {"name":"zerix_keyframes","arguments":{"input":"fixture.zasm","output":"cycle.zmotion"}},
+    {"name":"zerix_sweep_export","arguments":{"input":"fixture.zasm","clip":"cycle.zmotion","samples":41,"clearanceMm":4,"output":"conflicts.json"}},
+    {"name":"zerix_configure","arguments":{"input":"fixture.zasm","parameters":[{"name":"divider","value":42}],"output":"lower.zasm"}},
+    {"name":"zerix_sweep_export","arguments":{"input":"lower.zasm","clip":"cycle.zmotion","samples":41,"clearanceMm":4,"output":"recheck.csv"}},
+    {"name":"zerix_sequence_export","arguments":{"input":"fixture.zasm","clip":"cycle.zmotion","time":1.1,"output":"first-peak.zasm"}},
+    {"name":"zerix_viewport","arguments":{"input":"first-peak.zasm","output":"first-peak.png"}},
+    {"name":"zerix_sequence_export","arguments":{"input":"lower.zasm","clip":"cycle.zmotion","output":"revised.glb"}}
+  ]
+}

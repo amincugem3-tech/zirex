@@ -1,0 +1,788 @@
+{
+    "parameters": [
+        {
+            "name": "divider",
+            "value": 42
+        }
+    ],
+    "parts": [
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 0,
+            "name": "Foot plate",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": -1,
+            "rgb": "203950",
+            "shape": {
+                "bore": 0,
+                "count": 2,
+                "diameter": 7,
+                "fillet": 10,
+                "height": 12,
+                "hub": 35,
+                "kind": "Plate",
+                "length": 86,
+                "module": 2,
+                "pitch": 72,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 84
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 3,
+            "name": "Pedestal",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 0,
+            "rgb": "e1e9ed",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 60,
+                "hub": 35,
+                "kind": "Cylinder",
+                "length": 55,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Bottom",
+            "sourceHole": 0,
+            "target": "Top"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 3,
+            "name": "Drive collar",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 1,
+            "rgb": "f2872f",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 7,
+                "hub": 35,
+                "kind": "Cylinder",
+                "length": 58,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Bottom",
+            "sourceHole": 0,
+            "target": "Top"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 3,
+            "name": "Shoulder drive",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 2,
+            "rgb": "203950",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 15,
+                "hub": 35,
+                "kind": "Cylinder",
+                "length": 45,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Bottom",
+            "sourceHole": 0,
+            "target": "Top"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "axis": "Z",
+            "density": 2.7,
+            "hole": 0,
+            "lower": -90,
+            "mate": 4,
+            "name": "Shoulder link",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 3,
+            "rgb": "e1e9ed",
+            "shape": {
+                "bore": 0,
+                "count": 2,
+                "diameter": 18,
+                "fillet": 19,
+                "height": 16,
+                "hub": 35,
+                "kind": "Plate",
+                "length": 140,
+                "module": 2,
+                "pitch": 100,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 40
+            },
+            "source": "Hole",
+            "sourceHole": 0,
+            "target": "Top",
+            "travel": -45,
+            "upper": 90
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 3,
+            "name": "Shoulder cover",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 4,
+            "rgb": "198b8e",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 5,
+                "hub": 35,
+                "kind": "Cylinder",
+                "length": 32,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Bottom",
+            "sourceHole": 0,
+            "target": "HoleTop"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 1,
+            "mate": 3,
+            "name": "Elbow collar",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 4,
+            "rgb": "f2872f",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 5,
+                "hub": 35,
+                "kind": "Cylinder",
+                "length": 38,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Bottom",
+            "sourceHole": 0,
+            "target": "HoleTop"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 3,
+            "name": "Elbow drive",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 6,
+            "rgb": "203950",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 14,
+                "hub": 35,
+                "kind": "Cylinder",
+                "length": 32,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Bottom",
+            "sourceHole": 0,
+            "target": "Top"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "axis": "Z",
+            "density": 2.7,
+            "hole": 0,
+            "lower": -130,
+            "mate": 4,
+            "name": "Elbow link",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 7,
+            "rgb": "e1e9ed",
+            "shape": {
+                "bore": 0,
+                "count": 2,
+                "diameter": 16,
+                "fillet": 16,
+                "height": 14,
+                "hub": 35,
+                "kind": "Plate",
+                "length": 119,
+                "module": 2,
+                "pitch": 85,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 34
+            },
+            "source": "Hole",
+            "sourceHole": 0,
+            "target": "Top",
+            "travel": 60,
+            "upper": 130
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 3,
+            "name": "Elbow cover",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 8,
+            "rgb": "198b8e",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 5,
+                "hub": 35,
+                "kind": "Cylinder",
+                "length": 28,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Bottom",
+            "sourceHole": 0,
+            "target": "HoleTop"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 1,
+            "mate": 3,
+            "name": "Spindle guide",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 8,
+            "rgb": "203950",
+            "shape": {
+                "bore": 16,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 17,
+                "hub": 35,
+                "kind": "Cylinder",
+                "length": 29,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Bottom",
+            "sourceHole": 0,
+            "target": "HoleTop"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 1,
+            "mate": 3,
+            "name": "Lower bushing",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 8,
+            "rgb": "f2872f",
+            "shape": {
+                "bore": 16,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 9,
+                "hub": 35,
+                "kind": "Cylinder",
+                "length": 28,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Top",
+            "sourceHole": 0,
+            "target": "Hole"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "axis": "Z",
+            "density": 2.7,
+            "hole": 1,
+            "lower": -35,
+            "mate": 5,
+            "name": "Sliding spindle",
+            "offset": [
+                0,
+                0,
+                -45
+            ],
+            "parent": 8,
+            "rgb": "aac0d0",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 120,
+                "hub": 35,
+                "kind": "Cylinder",
+                "length": 14,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Bottom",
+            "sourceHole": 0,
+            "target": "Hole",
+            "travel": -35,
+            "upper": 0
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "axis": "Z",
+            "density": 2.7,
+            "hole": 0,
+            "lower": -180,
+            "mate": 4,
+            "name": "Rotary wrist",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": 12,
+            "rgb": "203950",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 4,
+                "height": 10,
+                "hub": 35,
+                "kind": "Plate",
+                "length": 40,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 18
+            },
+            "source": "Top",
+            "sourceHole": 0,
+            "target": "Bottom",
+            "travel": -15,
+            "upper": 180
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 3,
+            "name": "Left jaw",
+            "offset": [
+                -16,
+                0,
+                0
+            ],
+            "parent": 13,
+            "rgb": "f2872f",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 2,
+                "height": 20,
+                "hub": 35,
+                "kind": "Plate",
+                "length": 7,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 16
+            },
+            "source": "Top",
+            "sourceHole": 0,
+            "target": "Bottom"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 3,
+            "name": "Right jaw",
+            "offset": [
+                16,
+                0,
+                0
+            ],
+            "parent": 13,
+            "rgb": "f2872f",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 2,
+                "height": 20,
+                "hub": 35,
+                "kind": "Plate",
+                "length": 7,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 16
+            },
+            "source": "Top",
+            "sourceHole": 0,
+            "target": "Bottom"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 0,
+            "name": "Fixture bed",
+            "offset": [
+                169,
+                0,
+                0
+            ],
+            "parent": -1,
+            "rgb": "354f67",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 10,
+                "height": 9,
+                "hub": 35,
+                "kind": "Plate",
+                "length": 152,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 162
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 3,
+            "name": "Load pad",
+            "offset": [
+                -16,
+                -49,
+                0
+            ],
+            "parent": 16,
+            "rgb": "468d91",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 7,
+                "height": 8,
+                "hub": 35,
+                "kind": "Plate",
+                "length": 84,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Bottom",
+            "sourceHole": 0,
+            "target": "Top"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 3,
+            "name": "Unload pad",
+            "offset": [
+                -16,
+                49,
+                0
+            ],
+            "parent": 16,
+            "rgb": "468d91",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 7,
+                "height": 8,
+                "hub": 35,
+                "kind": "Plate",
+                "length": 84,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 50
+            },
+            "source": "Bottom",
+            "sourceHole": 0,
+            "target": "Top"
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "bindings": [
+                {
+                    "expression": "divider",
+                    "field": "height"
+                }
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 3,
+            "name": "Transfer divider",
+            "offset": [
+                16,
+                0,
+                0
+            ],
+            "parent": 16,
+            "rgb": "df6740",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 2,
+                "height": 42,
+                "hub": 35,
+                "kind": "Plate",
+                "length": 80,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 12
+            },
+            "source": "Bottom",
+            "sourceHole": 0,
+            "target": "Top"
+        }
+    ],
+    "schema": "zirex.assembly/2",
+    "title": "SCARA fixture"
+}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>زریکس | بررسی حرکت ربات چهارمحوره</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f7;color:#122d43;font:16px/1.95 Tahoma,"Segoe UI",sans-serif}main,header{max-width:1060px;margin:auto;padding:0 4%}header{display:flex;justify-content:space-between;padding-top:22px;padding-bottom:18px;border-bottom:1px solid #cad7df;font-size:14px}header b{font:700 19px/1.5 system-ui;letter-spacing:2px;color:#0c615e}h1{font-size:clamp(23px,3vw,34px);line-height:1.55;margin:26px 0 6px}p{margin:0 0 18px;color:#415b6e}video{display:block;width:100%;aspect-ratio:8/5;background:#0d2438;border-radius:10px}aside{font-size:14px;color:#586e7b;margin:8px 0 28px}h2{font-size:21px;margin:18px 0 8px}article{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}section{display:flex;flex-direction:column;justify-content:space-between;background:white;padding:16px 18px;border-top:4px solid var(--t);border-radius:4px;box-shadow:0 2px 6px #2637480d}h3{margin:0 0 8px;font-size:20px;color:var(--t)}section p{font-size:15px}a{color:#006460;text-underline-offset:4px}a:hover,a:focus{color:#a73518}.full{display:block;border-radius:6px;padding:7px 10px;background:#12384f;color:white;text-decoration:none;text-align:center;margin:8px auto 10px;font-weight:bold}.full:hover,.full:focus{background:#086a69;color:white}nav{font-size:14px;text-align:center}footer{margin:26px 0 32px;padding:14px 0;border-top:1px solid #cad7df}small{display:block;color:#546a77}kbd{direction:ltr;unicode-bidi:isolate;background:#e4edf1;padding:2px 5px;border-radius:4px;white-space:nowrap}strong{color:#17394e}@media(max-width:720px){article{grid-template-columns:1fr}body{font-size:15px}header{font-size:13px}}
+</style>
+<header><span>آزمایشگاه حرکت ربات</span><b dir="ltr">ZERIX / 0.12</b></header>
+<main>
+<h1>گیره از روی مانع عبور می‌کند؟</h1>
+<p>اگر فقط ابتدا و انتهای این حرکت چهارثانیه‌ای را بررسی کنید، هیچ تداخلی نمی‌بینید. فیلم را در نمای نزدیک متوقف کنید و عبور دو فک را در دو ارتفاع مقایسه کنید.</p>
+<video playsinline controls muted preload="auto" src="fixture.mp4" aria-label="مقایسهٔ تداخل شش میلی‌متری و فاصلهٔ سه میلی‌متری"></video>
+<aside>زمان روی فیلم، زمان حرکت ربات است. نمایش برای بررسی دو لحظه مکث می‌کند. <a href="fixture.mp4">فایل فیلم</a> · <a href="fixture-comparison.png">تصویر اندازه‌گذاری‌شده</a></aside>
+<h2>سه ارتفاع برای یک مسیر</h2>
+<p>شرط انتخاب این تمرین <strong>فاصلهٔ بیشتر از ۴ میلی‌متر</strong> بین هر فک و مانع است. در گزارش هر طرح، خانهٔ مشترک قطعهٔ ۱۵ یا ۱۶ و قطعهٔ ۲۰ را در جدول جفت‌ها انتخاب کنید.</p>
+<article>
+<section style="--t:#a53a1e"><div><h3>۵۱ میلی‌متر</h3><p>در ۴۱ نمونه، هر دو فک هنگام رفت و برگشت به مانع می‌رسند. حجم تداخل هر فک در نمونه‌های ریزتر به ۵۰۴ میلی‌متر مکعب می‌رسد.</p></div>
+<nav><a class="full" href="fixture-sweep.html">گزارش ۴۱ نمونه</a><a href="fixture.zasm" download>مونتاژ</a> · <a href="fixture.glb" download>مدل متحرک</a></nav></section>
+<section style="--t:#94570b"><div><h3>۴۲ میلی‌متر</h3><p>تداخل در نمونه‌ها برطرف شده است. هر دو فک تا ۳ میلی‌متری مانع نزدیک می‌شوند و هنوز هشدار نزدیکی دارند.</p></div>
+<nav><a class="full" href="fixture-low-sweep.html">گزارش ۴۱ نمونه</a><a href="fixture-low.zasm" download>مونتاژ</a> · <a href="fixture-low.glb" download>مدل متحرک</a></nav></section>
+<section style="--t:#00695c"><div><h3>۴۰ میلی‌متر</h3><p>از بین شش ارتفاع، این بلندترین گزینهٔ پذیرفته‌شده است. در ۱۲۱ نمونه، کمترین فاصلهٔ هر دو فک از مانع ۵ میلی‌متر است.</p></div>
+<nav><a class="full" href="fixture-selected-sweep.html">گزارش ۱۲۱ نمونه</a><a href="fixture-selected.zasm" download>مونتاژ</a> · <a href="fixture-selected.glb" download>مدل متحرک</a></nav></section>
+</article>
+<h2>اثر فاصلهٔ زمانی نمونه‌ها را ببینید</h2>
+<p>در <a href="fixture-fine-sweep.html">گزارش ۸۱ نمونه‌ای مانع اولیه</a> بیشترین تداخل را پیدا کنید. زمان‌های ۱٫۱۵ و ۲٫۸۵ ثانیه در بررسی ۴۱ نمونه‌ای بین دو مشاهده قرار می‌گیرند. در هر دو بررسی، چهار رویداد ثبت شده است. اندازهٔ بیشترین تداخل ثبت‌شده با افزایش تعداد نمونه‌ها تغییر می‌کند.</p>
+<p>برای تغییر طرح، فایل مونتاژ را در زریکس باز کنید و با <kbd>Ctrl + Shift + D</kbd> مقدار <bdi>divider</bdi> را عوض کنید. با <kbd>Ctrl + Shift + J</kbd> وارد استودیو شوید. <a href="fixture.zmotion" download>مسیر مشترک</a> را با <kbd>Open…</kbd> باز کنید و <kbd>Motion scan…</kbd> را بزنید.</p>
+<footer><a href="fixture-sweep.csv" download>جدول رویدادهای طرح اولیه</a> · <a href="sweep-job.json" download>دستورهای اجرای خودکار</a><small>بررسی فقط در لحظه‌های نمونه‌برداری انجام می‌شود. برای تأیید ایمنی حرکت واقعی، فاصلهٔ بین نمونه‌ها و تلرانس ساخت هم باید بررسی شوند.</small></footer>
+</main></html>

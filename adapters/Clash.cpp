@@ -12,10 +12,12 @@ bool ordered(double low, double high) {
     return std::isfinite(low) && std::isfinite(high) && low <= high;
 }
 
+} // namespace
+
 // placed() computes world-space bounds directly from each transformed B-rep
 // with AddOptimal(..., false, false). The distance between these enclosing
 // boxes is a lower bound, even for rotated parts and hollow or concave solids.
-double boxDistance(const Geometry& a, const Geometry& b) {
+double solidBoxGap(const Geometry& a, const Geometry& b) {
     auto gap = [](double loA, double hiA, double loB, double hiB) {
         return std::max({0., loA - hiB, loB - hiA});
     };
@@ -23,7 +25,6 @@ double boxDistance(const Geometry& a, const Geometry& b) {
                       gap(a.low.y, a.high.y, b.low.y, b.high.y),
                       gap(a.low.z, a.high.z, b.low.z, b.high.z));
 }
-} // namespace
 
 QJsonObject scanAssembly(const Assembly& a, const Build& b, double clearanceMm) {
     if (!std::isfinite(clearanceMm) || clearanceMm < 0 || clearanceMm > 1000)
@@ -48,7 +49,7 @@ QJsonObject scanAssembly(const Assembly& a, const Build& b, double clearanceMm) 
         const auto& first = *b.world[i];
         for (int j = i + 1; j < n; ++j) {
             const auto& second = *b.world[j];
-            if (boxDistance(first, second) > limit) continue;
+            if (solidBoxGap(first, second) > limit) continue;
 
             ++checked;
             QJsonObject row{{"a", i + 1}, {"b", j + 1}};

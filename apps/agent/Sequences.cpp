@@ -1,5 +1,6 @@
 #include "Agent.h"
 #include "adapters/Sequence.h"
+#include "adapters/Sweep.h"
 #include "adapters/Exchange.h"
 #include "adapters/SceneGlb.h"
 #include <QFileInfo>
@@ -75,6 +76,20 @@ Json sequence(Context& c,const Json& args){
     if(!hash.isEmpty())result["clipSha256"]=hash;
     return result;
 }
+Json sweep(Context& c,const Json& args){
+    const auto a=source(c,args);
+    QString hash;
+    const auto seq=readClip(a,c,args,hash);
+    auto result=motionSweep(a,seq,args["samples"].toInt(17),args["clearanceMm"].toDouble(.2));
+    if(!hash.isEmpty())result["clipSha256"]=hash;
+    if(args.contains("output")){
+        const auto path=c.output(args["output"].toString());
+        result["inputSha256"]=sha256(c.input(args["input"].toString()));
+        writeSweepReport(result,path);
+        result["mimeType"]=path.endsWith(".csv",Qt::CaseInsensitive)?"text/csv":"application/json";
+    }
+    return result;
+}
 Json trace(Context& c,const Json& args){
     const auto a=source(c,args);
     QString hash;
@@ -105,6 +120,17 @@ void addSequences(Registry& r){
     hash["pattern"]="^[0-9a-fA-F]{64}$";
     Json common{{"input",input},{"clip",str("Optional workspace .zmotion file. Omit for the default 4 second cycle.")},
                 {"expectedClipSha256",hash}};
+    auto scan=common;
+    scan["samples"]=bounded(integer("Equally spaced poses including both endpoints. Default 17."),2,121);
+    scan["clearanceMm"]=bounded(num("Report near gaps up to this many mm. Default 0.2."),0,1000);
+    r.add("zerix_sweep","Measure all pairs across a clip. Counts are pair-sample observations. "
+          "Each event groups consecutive samples and identifies its worst time. Inspect complete, errors "
+          "and truncated. Only the first 2000 prioritized events are returned. Intervening collisions can be missed.",
+          object(scan,{"input"}),Effect::Read,sweep);
+    scan["output"]=str("New .csv event list or .json report.");
+    r.add("zerix_sweep_export","Export a sampled all-pair motion report. Up to 2000 events. Check complete and "
+          "truncated. Measurements do not certify clearance between samples.",
+          object(scan,{"input","output"}),Effect::Publish,sweep);
     auto render=common;
     render["time"]=bounded(num("Optional time in seconds within the clip. Returns an editable assembly pose."),0,120);
     r.add("zerix_sequence","Read the matched motion tracks and optionally inspect the full assembly at time.",

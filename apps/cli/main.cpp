@@ -23,7 +23,7 @@ using Json = QJsonObject;
 constexpr auto usage =
     "version | self-test | create OUTPUT [--profile plate|cylinder] [--length N --width N "
     "--thickness N --fillet N --holes N --diameter N --pitch N] | inspect INPUT | "
-    "convert INPUT OUTPUT | preview PROJECT TEXT | propose PROJECT < command.json | assembly sample drive|flange|bracket|bearing|stage|duct|parameters|machining|sheet|robot OUT | assembly sequence FILE default|CLIP.zmotion [OUT.zmotion | OUT.glb | TIME OUT.zasm | trace ID SAMPLES [OTHER] [OUT.csv]] | assembly motion FILE JOINT SECONDS once|loop OUT.glb | assembly calibrate FILE ID BLANK_MM | assembly unfold FILE ID [OUT.dxf|OUT.svg|OUT.csv] | assembly configure FILE NAME VALUE [NAME VALUE ...] OUT.zasm | assembly joint FILE ID VALUE OUT.zasm | assembly study FILE JOINT MOVING FIXED SAMPLES | assembly mass FILE | assembly pair FILE ID ID | assembly scan FILE [MM] | assembly section FILE X|Y|Z OFFSET_MM ID [OUT] | assembly sections FILE X|Y|Z COUNT ID [OUT] | assembly layout FILE ID OUT.dxf | assembly profile FILE ID OFFSET OUT.dxf | assembly dimension FILE ID RULE VALUE OUT.zasm";
+    "convert INPUT OUTPUT | preview PROJECT TEXT | propose PROJECT < command.json | assembly sample drive|flange|bracket|bearing|stage|duct|parameters|machining|sheet|robot|fixture OUT | assembly sweep FILE default|CLIP.zmotion SAMPLES CLEARANCE_MM [OUT.csv|OUT.json] | assembly sequence FILE default|CLIP.zmotion [OUT.zmotion | OUT.glb | TIME OUT.zasm | trace ID SAMPLES [OTHER] [OUT.csv]] | assembly motion FILE JOINT SECONDS once|loop OUT.glb | assembly calibrate FILE ID BLANK_MM | assembly unfold FILE ID [OUT.dxf|OUT.svg|OUT.csv] | assembly configure FILE NAME VALUE [NAME VALUE ...] OUT.zasm | assembly joint FILE ID VALUE OUT.zasm | assembly study FILE JOINT MOVING FIXED SAMPLES | assembly mass FILE | assembly pair FILE ID ID | assembly scan FILE [MM] | assembly section FILE X|Y|Z OFFSET_MM ID [OUT] | assembly sections FILE X|Y|Z COUNT ID [OUT] | assembly layout FILE ID OUT.dxf | assembly profile FILE ID OFFSET OUT.dxf | assembly dimension FILE ID RULE VALUE OUT.zasm";
 
 void require(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
@@ -231,7 +231,7 @@ Json dispatch(const QStringList& args) {
     if ((action == "inspect" || action == "convert") && suffix(args.value(1))=="zasm")
         return assemblyCli(args);
     if (action == "version" && args.size() == 1)
-        return {{"product", "Zerix"}, {"version", "0.11.0"}, {"protocol", "zenix.command/1"}};
+        return {{"product", "Zerix"}, {"version", "0.12.0"}, {"protocol", "zenix.command/1"}};
     if ((action == "help" || action == "--help") && args.size() == 1) return {{"usage", usage}};
     if (action == "self-test" && args.size() == 1) return selfTest();
     if (action == "inspect" && args.size() == 2) return inspect(openModel(args[1]));

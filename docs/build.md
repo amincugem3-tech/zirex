@@ -1,6 +1,6 @@
 # Building and testing Zerix
 
-Zerix 0.11.0 uses C++20, Qt Widgets and Open CASCADE. Both the desktop editor and CLI rebuild exact geometry from dimensions. The viewport draws a tessellation in software. Two-point picking uses triangles, while assembly interference checks use the underlying solids. Single-part projects (`.zirex`) store parameters and edit history in SQLite. Assembly projects (`.zasm`) store the current components, parent relationships, offsets and embedded STEP geometry in JSON. Assembly undo history lasts for the session.
+Zerix 0.12.0 uses C++20, Qt Widgets and Open CASCADE. Both the desktop editor and CLI rebuild exact geometry from dimensions. The viewport draws a tessellation in software. Two-point picking uses triangles, while assembly interference checks use the underlying solids. Single-part projects (`.zirex`) store parameters and edit history in SQLite. Assembly projects (`.zasm`) store the current components, parent relationships, offsets and embedded STEP geometry in JSON. Assembly undo history lasts for the session.
 
 ## Linux build
 
@@ -62,6 +62,8 @@ QT_QPA_PLATFORM=offscreen ./out/Zerix --self-test /usr/bin/freecadcmd
 python3 tests/blender/test_studio.py -v
 python3 tests/scene.py ./out/zerix-cli
 ```
+
+Run `ZERIX_SWEEP_STRESS=1 ctest --test-dir out -R sweep --output-on-failure` to include the event-cap test. The sweep suites cover static cross-checks, report exports, a six-height fixture study and browser-independent validation. With Playwright installed, run `python3 -B tests/sweep_report.py ./out/zerix-agent --browser /usr/bin/chromium` to test browser interaction. Install the editor and CLI in the same folder because Motion scan runs its snapshot in the CLI process.
 
 CTest exercises B-rep sections and section studies, ordered cuts, linked sketches, the constraint solver, revolved sections, three-section lofts, geometry, mechanical features, placement, document history, the single-part CLI workflow and both desktop environments. The two desktop cases run with the offscreen Qt plugin. To isolate the assembly and sketch checks, run `QT_QPA_PLATFORM=offscreen ./out/Zerix --test-assembly`. Additional Python tests cover invalid dimensions, stale proposals, STEP round trips, parent and hole references, nested motion, sampled contact, mass and inertia, Boolean operations, independent DXF and 3MF readers, live dimensional changes in OpenSCAD and FreeCAD, and single-part and multi-object Blender output. See [the validation record](validation.md) for tested configurations and limitations.
 
