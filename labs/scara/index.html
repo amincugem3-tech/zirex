@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>زریکس | مسیر ربات SCARA</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#163248;background:#eef3f6;font:14px/1.8 Tahoma,"Segoe UI",sans-serif}main{max-width:1280px;margin:auto;padding:20px 24px}header,.row,.tools,.playback,.brand,.split{display:flex;align-items:center;gap:10px}header,.split{justify-content:space-between}header{margin-bottom:20px;flex-wrap:wrap}.brand{direction:ltr;gap:13px;font:700 19px/1.1 Arial;letter-spacing:3px}.brand small{display:block;color:#567282;font:11px/1.5 monospace;letter-spacing:1px}h1,h2,p{margin:0}h1{font-size:21px}h2{font-size:16px}.tools{flex-wrap:wrap}button,input,select{font:inherit;color:inherit;background:white;border:1px solid #c6d4dd;border-radius:6px;min-height:36px;padding:4px 11px}button{cursor:pointer;font-weight:600;white-space:nowrap}button:hover:enabled{border-color:#008b84;background:#f1fffd}button.primary{color:white;background:#066767;border-color:#066767}button.primary:hover:enabled{background:#005054}button:disabled{opacity:.42;cursor:default}input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid #f39338;outline-offset:1px}
+.grid{display:grid;grid-template-columns:324px minmax(0,1fr);gap:16px}section{border:1px solid #d6e0e6;background:white;border-radius:12px;min-width:0;overflow:hidden}aside{padding:16px 18px}.sub{color:#526b7a;font-size:12px}.num,bdi,td,output,input[type=number]{direction:ltr;unicode-bidi:isolate;font-family:Consolas,monospace;font-variant-numeric:tabular-nums}output{color:#056865;font-weight:bold}.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:12px 0}.fields label{font-size:12px;color:#425b6d}.fields input,.fields select{width:100%;margin-top:3px;font-size:15px;color:#143149;background:#f6fafb}input[readonly]{opacity:.75}#msg{min-height:44px;font-size:12px;color:#046b64;margin:8px 0}#msg.bad{color:#9e3b1b}.actions button{flex:1}
+.joints{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;border-top:1px solid #dae5e9;padding-top:12px;margin-top:16px}.joints span{display:flex;justify-content:space-between;align-items:center;color:#537085;font-size:12px}.joints output{font-size:14px}.art{display:flex;flex-direction:column;background:#122d41;color:#daeaf0;border-color:#122d41}#board{width:100%;display:block;touch-action:none;flex:1;min-height:248px;max-height:490px;cursor:crosshair;direction:ltr}#board text{font:12px Consolas,monospace;fill:#9eb7c6;pointer-events:none}#board .reading{fill:#fff;font-size:15px}.art .split{padding:12px 18px 0;font-size:12px;color:#b8d2df}.playback{padding:13px 18px;direction:ltr;border-top:1px solid #345063;background:#17384e}.playback input{flex:1;min-width:0;padding:0;cursor:pointer;accent-color:#58d4c3}.playback output{color:#e2f5f4}.playback button{min-width:78px;background:#d3fbf4;border:0;color:#153a49}.list{margin-top:16px}.list .split{padding:12px 18px;flex-wrap:wrap}.scroll{overflow-x:auto;direction:ltr}table{border-collapse:collapse;width:100%;text-align:center;direction:ltr;min-width:540px}td,th{padding:6px 8px;border-top:1px solid #e0e9ed;font-size:13px}th{background:#f2f7f9;font-weight:500;white-space:nowrap;color:#526b7a}tbody tr{cursor:pointer}tbody tr:hover{background:#f3fafa}tr.active{background:#def5f2;color:#035653;box-shadow:inset 4px 0 #05827c}td button{font:inherit;min-height:24px;padding:0 10px}details{margin-top:15px;line-height:2;color:#425b6d}summary{cursor:pointer;font-weight:bold}footer{margin-top:14px;color:#526b7a;font-size:12px}
+@media(max-width:850px){.grid{grid-template-columns:minmax(0,1fr)}.art{grid-row:1}main{padding:12px}#board{min-height:0;max-height:none;flex:none}header{gap:14px}.brand{font-size:16px}.fields{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:540px){h1{font-size:17px}.brand small{font-size:9px}.brand{gap:6px;letter-spacing:1px}.brand svg{width:30px}.fields{grid-template-columns:1fr 1fr}.tools,.playback{gap:6px}button{font-size:12px}header .tools{width:100%}header button{flex:1;padding:5px 7px}.playback{padding:8px}.art .split{display:block;padding:9px 10px 0;font-size:11px}.art .split bdi{float:left}.playback output{font-size:11px}.playback button{min-width:52px}}
+</style>
+<main>
+<header>
+<h1>مسیر ربات چهارمحوره</h1>
+<div class="tools"><button id="download" class="primary">ذخیرهٔ حرکت</button><button id="batch">دریافت فرمان‌های عامل</button></div>
+<div class="brand"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#133b52"/><path d="M8 11H30L10 29H32" stroke="#61ddc8" stroke-width="4" fill="none"/></svg><div>ZERIX<small>SCARA / 01</small></div></div>
+</header>
+<div class="grid">
+<section><aside>
+<div class="split"><h2>موقعیت مچ</h2><output id="key"></output></div>
+<p class="sub">هدف را روی نقشه بکشید یا مختصات را وارد کنید.</p>
+<div class="fields">
+<label>محور <bdi>X · mm</bdi><input id="x" type="number" step="any"></label>
+<label>محور <bdi>Y · mm</bdi><input id="y" type="number" step="any"></label>
+<label>ارتفاع <bdi>Z · mm</bdi><input id="z" type="number" step="any" min="39" max="74"></label>
+<label>زاویهٔ گیره <bdi>°</bdi><input id="yaw" type="number" step="any" min="-180" max="180"></label>
+<label>زمان <bdi>s</bdi><input id="time" type="number" step="any"></label>
+<label>حالت آرنج<select id="branch"><option value="1">مثبت</option><option value="-1">منفی</option></select></label>
+</div>
+<div id="msg" role="status"></div>
+<div class="row actions"><button class="primary" id="apply">ثبت نقطه</button><button id="discard">لغو ویرایش</button></div>
+<div class="joints"><span>شانه <output id="j0"></output></span><span>آرنج <output id="j1"></output></span><span>کشویی <output id="j2"></output></span><span>مچ <output id="j3"></output></span></div>
+</aside></section>
+<section class="art">
+<div class="split"><span>نمای بالا · مسیر مچ با درون‌یابی مفصل‌ها</span><bdi>XY / 10 mm</bdi></div>
+<svg id="board" viewBox="0 0 600 390" xmlns="http://www.w3.org/2000/svg" aria-label="صفحهٔ تعیین مختصات افقی گیره">
+<defs>
+<pattern id="grid" width="10" height="10" x="0" y="5" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#294559" stroke-width=".55"/></pattern>
+<linearGradient id="alloy" x2="0" y2="100%"><stop stop-color="#fff"/><stop offset="1" stop-color="#a1b6c4"/></linearGradient>
+<radialGradient id="cap"><stop stop-color="#66dccc"/><stop offset="1" stop-color="#138b87"/></radialGradient>
+</defs>
+<rect x="10" y="5" width="470" height="380" fill="url(#grid)"/>
+<g transform="translate(230 195)">
+<g stroke="#618599" fill="none"><circle r="185" stroke-dasharray="4 5"/><circle r="100" opacity=".45"/><circle r="79.355" stroke-dasharray="3 5"/><path d="M-216 0H235M0-187V187" opacity=".63"/></g>
+<text x="212" y="-8">+X</text><text x="6" y="-172">+Y</text>
+<rect x="-43" y="-42" width="86" height="84" rx="10" fill="#315671" stroke="#6c92a5"/>
+<g fill="#132f43"><circle cx="-36" r="4"/><circle cx="36" r="4"/></g>
+<circle r="29" fill="#ed8739" stroke="#ffa756"/>
+<g id="arm1"><rect x="-20" y="-15" width="140" height="40" rx="19" fill="#648198"/><rect x="-20" y="-20" width="140" height="40" rx="19" fill="url(#alloy)"/><circle r="15" fill="url(#cap)"/><circle cx="100" r="18" fill="#ec8633"/></g>
+<g id="arm2"><rect x="-17" y="-12" width="119" height="34" rx="16" fill="#678398"/><rect x="-17" y="-17" width="119" height="34" rx="16" fill="url(#alloy)"/><circle r="13" fill="url(#cap)"/></g>
+<path id="curve" fill="none" stroke="#67e5c7" stroke-width="2.5" stroke-dasharray="4 3"/>
+<g id="spots" fill="#99ffee"></g>
+<g id="wrist"><rect x="-20" y="-9" width="40" height="18" rx="4" fill="#263e53"/><path d="M-16-8V8M16-8V8" stroke="#ff9942" stroke-width="7"/><circle r="13" fill="#203849" stroke="#bce0ed" stroke-width="1.5"/><circle r="7" fill="#b9c9d2"/><circle r="26" fill="none" stroke="#ffc660" stroke-width="1.6"/><path d="M26 0H34M0 26V34M-26 0H-34M0-26V-34" stroke="#ffc660" stroke-width="2"/></g>
+</g>
+<g transform="translate(532 0)" text-anchor="middle">
+<text y="47">Z / mm</text><text y="77">74</text>
+<rect x="-4" y="90" width="8" height="210" rx="4" fill="#416075"/>
+<path d="M-11 90H11M-11 120H11M-11 150H11M-11 180H11M-11 210H11M-11 240H11M-11 270H11M-11 300H11" stroke="#7195a5"/>
+<g id="elevation"><rect x="-31" y="-12" width="62" height="24" rx="5" fill="#0c7575"/><text id="zText" y="5" class="reading"></text></g>
+<text y="327">39</text><text y="357" id="toolAngle"></text></g></svg>
+<div class="playback"><button id="play">پخش</button><input id="seek" type="range" min="0" max="4" step="0.001" value="0" aria-label="زمان پخش"><output id="clock"></output></div>
+</section>
+</div>
+<section class="list">
+<div class="split"><h2>نقاط مسیر</h2><div class="tools"><button id="insert">افزودن نقطهٔ میانی</button><button id="remove">حذف نقطه</button><button id="reset">بازیابی نمونه</button></div></div>
+<div class="scroll"><table id="keys"><thead><tr><th>#</th><th>t (s)</th><th>X (mm)</th><th>Y (mm)</th><th>Z (mm)</th><th>زاویهٔ گیره</th><th>آرنج</th></tr></thead><tbody></tbody></table></div>
+</section>
+<details><summary>چطور حرکت را در زریکس اجرا کنم؟</summary>
+<p>در زریکس ۰٫۱۱ نمونهٔ <bdi>File → SCARA robot</bdi> را باز کنید. <bdi>Ctrl+Shift+J</bdi> را بزنید و با <bdi>Open…</bdi> فایل <bdi>.zmotion</bdi> ذخیره‌شده را باز کنید. با <bdi>Play</bdi> حرکت را ببینید و با <bdi>Trace…</bdi> فاصلهٔ قطعات را بسنجید.</p>
+<p>برای اجرای خودکار، فایل فرمان‌ها را در پوشهٔ زریکس ذخیره کنید و در PowerShell دستورهای زیر را با یک پوشهٔ خالی اجرا کنید.</p>
+<p dir="ltr"><code>mkdir arm-run<br>Get-Content -Raw .\arm-job.json | .\zerix-agent.exe --workspace "$PWD\arm-run" batch</code></p>
+<p>حل معکوس بر پایهٔ طول بازوهای ۱۰۰ و ۸۵ میلی‌متری و مبدأ زیر مچ است. با انتخاب علامت آرنج، یکی از دو حالت هندسی مشخص می‌شود. در میان نقاط، زاویهٔ مفصل‌ها و ارتفاع به شکل خطی تغییر می‌کنند و مسیر مچ می‌تواند منحنی باشد. عوض کردن علامت آرنج ممکن است باعث باز شدن کامل بازو شود.</p></details>
+<footer>این ابزار مخصوص نمونهٔ استاندارد ربات زریکس است. تداخل قطعات، نیرو و محدودیت‌های سرعت بررسی نمی‌شوند. خروجی برای پیش‌نمایش CAD است و نباید به کنترلر ربات واقعی فرستاده شود.</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const pi=Math.PI,rad=pi/180, L=100, M=85;
+const joints=[[5,"Shoulder link","Hinge"],[9,"Elbow link","Hinge"],[13,"Sliding spindle","Slider"],[14,"Rotary wrist","Hinge"]];
+const fields=["x","y","z","yaw","time","branch"];
+let points=[],idx=0,draft,dirty=false,playing=false,stamp=0,now=0;
+const fixed=(v,n=2)=>Number(v.toFixed(n));
+function forward(q){
+  const [a,b,h,c]=q;
+  return {x:L*Math.cos(a*rad)+M*Math.cos((a+b)*rad),y:L*Math.sin(a*rad)+M*Math.sin((a+b)*rad),z:74+h,yaw:a+b+c};
+}
+function inverse(p){
+  if(!fields.every(f=>Number.isFinite(p[f])))throw Error("همهٔ مقدارها را به صورت عدد وارد کنید.");
+  if(p.z<39||p.z>74)throw Error("ارتفاع مچ باید بین ۳۹ و ۷۴ میلی‌متر باشد.");
+  if(Math.abs(p.yaw)>180)throw Error("زاویهٔ گیره باید بین منفی ۱۸۰ و مثبت ۱۸۰ درجه باشد.");
+  const co=(p.x*p.x+p.y*p.y-L*L-M*M)/(2*L*M);
+  if(co<Math.cos(130*rad)-1e-10||co>1+1e-10)throw Error("این نقطه خارج از دسترس بازوهاست. هدف را بین دو دایرهٔ خط‌چین بگذارید.");
+  const b=p.branch*Math.acos(Math.max(-1,Math.min(1,co)));
+  const a=Math.atan2(p.y,p.x)-Math.atan2(M*Math.sin(b), L+M*Math.cos(b));
+  if(Math.abs(a)>pi/2+1e-10)throw Error("محدودهٔ شانه ۹۰± درجه است. حالت دیگر آرنج را امتحان کنید.");
+  const wrist=p.yaw-(a+b)/rad;
+  const c=wrist>180?wrist-360:wrist< -180?wrist+360:wrist;
+  return [Math.max(-90,Math.min(90,a/rad)),Math.max(-130,Math.min(130,b/rad)),p.z-74,c];
+}
+function stateAt(list,t){
+  const i=Math.max(1,list.findIndex(p=>p.time>=t));
+  const l=list[i-1],r=list[i],u=(t-l.time)/(r.time-l.time);
+  return l.q.map((v,j)=>v+(r.q[j]-v)*u);
+}
+function display(q,t){
+  const [a,b]=q,p=forward(q);
+  $("arm1").setAttribute("transform","rotate("+(-a)+")");
+  $("arm2").setAttribute("transform","translate("+L*Math.cos(a*rad)+" "+(-L*Math.sin(a*rad))+") rotate("+(-a-b)+")");
+  $("wrist").setAttribute("transform","translate("+p.x+" "+(-p.y)+") rotate("+(-p.yaw)+")");
+  $("elevation").setAttribute("transform","translate(0 "+(90+6*(74-p.z))+")");
+  $("zText").textContent=p.z.toFixed(2);
+  $("toolAngle").textContent=fixed(p.yaw,1)+"°";
+  q.forEach((v,i)=>$("j"+i).textContent=fixed(v,2)+(i===2?" mm":"°"));
+  now=t;$("seek").value=t;$("clock").textContent=t.toFixed(3)+" / 4 s";
+}
+function draw(list){
+  let d="";
+  for(let n=1;n<list.length;n++){
+    const l=list[n-1],r=list[n];
+    for(let i=0;i<=36;i++){
+      const p=forward(l.q.map((v,j)=>v+(r.q[j]-v)*i/36));
+      d+=(d?"L":"M")+fixed(p.x,3)+","+fixed(-p.y,3);
+    }
+  }
+  $("curve").setAttribute("d",d);
+  $("spots").innerHTML=list.map(p=>'<circle cx="'+p.x+'" cy="'+(-p.y)+'" r="3.5"/>').join("");
+}
+function stop(){playing=false;$("play").textContent="پخش"}
+function controls(){
+  const blocked=dirty||playing;
+  ["download","batch","play","seek"].forEach(id=>$(id).disabled=dirty);
+  $("apply").disabled=!draft||playing;
+  $("discard").disabled=!dirty&&!playing&&now===points[idx].time;
+  $("remove").disabled=blocked||idx===0||idx===points.length-1;
+  $("insert").disabled=blocked||idx===points.length-1||points.length>=64||points[idx+1].time-points[idx].time<.002-1e-12;
+  for(const name of fields)$(name).disabled=playing;
+}
+function edit(){
+  stop();dirty=true;
+  const p=Object.fromEntries(fields.map(f=>[f,f==="branch"?Number($(f).value):$(f).valueAsNumber]));
+  try{
+    p.q=inverse(p);
+    if((idx>0&&p.time-points[idx-1].time<.001-1e-12)||(idx<points.length-1&&points[idx+1].time-p.time<.001-1e-12))
+      throw Error("زمان باید بین نقاط مجاور با فاصلهٔ حداقل یک میلی‌ثانیه باشد.");
+    draft=p;
+    const list=points.slice();list[idx]=p;
+    draw(list);display(p.q,p.time);
+    $("msg").className="";
+    $("msg").textContent="پیش‌نمایش آماده است. برای ذخیره در مسیر، نقطه را ثبت کنید.";
+  }catch(error){
+    draft=null;$("msg").className="bad";$("msg").textContent=error.message;
+    draw(points);display(points[idx].q,points[idx].time);
+  }
+  controls();
+}
+function select(i){
+  stop();idx=i;draft=points[i];dirty=false;
+  for(const f of fields)$(f).value=draft[f];
+  $("time").readOnly=i===0||i===points.length-1;
+  $("key").textContent=String(i+1).padStart(2,"0")+" / "+points.length;
+  const tbody=$("keys").tBodies[0];
+  tbody.replaceChildren();
+  points.forEach((p,n)=>{
+    const row=tbody.insertRow();if(n===idx)row.className="active";
+    const button=document.createElement("button");button.textContent=n+1;
+    row.insertCell().append(button);
+    for(const text of [fixed(p.time,6),fixed(p.x,4),fixed(p.y,4),fixed(p.z,4),fixed(p.yaw,3)+"°",p.branch>0?"+":"−"])
+      row.insertCell().textContent=text;
+    row.onclick=()=>{if(dirty){$("msg").textContent="ابتدا تغییر نقطه را ثبت یا لغو کنید.";return}select(n)};
+  });
+  const singular=Math.abs(draft.q[1])<.001;
+  const rotation=points.some((p,n)=>n&&Math.abs(p.q[3]-points[n-1].q[3])>180);
+  $("msg").className=rotation||singular?"bad":"";
+  $("msg").textContent=rotation?"چرخش مچ در بخشی از مسیر از ۱۸۰ درجه بیشتر است. پیش از خروجی، حرکت را ببینید.":singular?"در این نقطه دو بازو کاملاً بازند و آرنج در وضعیت تکین است.":"نقطه در محدودهٔ مفصل‌هاست. فاصله از قطعات دیگر را در زریکس بررسی کنید.";
+  draw(points);display(draft.q,draft.time);controls();
+}
+function reset(){
+  points=[0,.5,1.8,2,2.2,3.5,4].map((time,i)=>{
+    const branch=i<2||i>4?1:-1;
+    const q=[-45*branch,60*branch,[0,3,6].includes(i)?-35:0,-15*branch];
+    const p=forward(q);
+    return {...p,x:fixed(p.x,6),y:fixed(p.y,6),branch,q,time};
+  });
+  select(0);
+}
+fields.forEach(f=>$(f).oninput=edit);
+$("apply").onclick=()=>{if(draft){points[idx]=draft;select(idx)}};
+$("discard").onclick=()=>select(idx);
+$("reset").onclick=reset;
+$("insert").onclick=()=>{
+  const time=(points[idx].time+points[idx+1].time)/2;
+  const q=stateAt(points,time),p=forward(q);
+  if(p.yaw>180)p.yaw-=360;if(p.yaw< -180)p.yaw+=360;
+  points.splice(idx+1,0,{...p,branch:q[1]<0?-1:1,q,time});select(idx+1);
+};
+$("remove").onclick=()=>{points.splice(idx,1);select(idx-1)};
+$("seek").oninput=()=>{stop();const t=$("seek").valueAsNumber;display(stateAt(points,t),t);controls()};
+function step(t){
+  if(!playing)return;
+  const time=Math.min(4,Math.max(0,(t-stamp)/1000));
+  display(stateAt(points,time),time);
+  if(time<4)requestAnimationFrame(step);
+  else{stop();controls()}
+}
+$("play").onclick=()=>{
+  if(playing){stop();controls();return}
+  playing=true;stamp=performance.now()-(now>=4?0:now*1000);
+  $("play").textContent="مکث";controls();requestAnimationFrame(step);
+};
+const board=$("board");
+function target(e){
+  const at=new DOMPoint(e.clientX,e.clientY).matrixTransform(board.getScreenCTM().inverse());
+  if(at.x>480){$("z").value=fixed(Math.max(39,Math.min(74,74-(at.y-90)/6)),2)}
+  else{$("x").value=fixed(at.x-230);$("y").value=fixed(195-at.y)}
+  edit();
+}
+board.onpointerdown=e=>{if(e.isPrimary&&e.button===0){stop();controls();board.setPointerCapture(e.pointerId);target(e)}};
+board.onpointermove=e=>{if(board.hasPointerCapture(e.pointerId))target(e)};
+function save(batch){
+  if(dirty)return;
+  const tracks=joints.map(([joint,name,type],i)=>({joint,name,type,axis:"Z",keys:points.map(p=>({time:p.time,value:p.q[i]}))}));
+  const doc={schema:"zerix.motion/1",seconds:4,tracks};
+  const item=(name,args)=>({name:"zerix_"+name,arguments:args});
+  const data=batch?{steps:[
+    item("sample",{name:"robot",output:"arm.zasm"}),
+    item("keyframes",{input:"arm.zasm",seconds:4,tracks:tracks.map(({joint,keys})=>({joint,keys})),output:"arm.zmotion"}),
+    item("sequence_export",{input:"arm.zasm",clip:"arm.zmotion",output:"arm.glb"}),
+    item("trace_export",{input:"arm.zasm",clip:"arm.zmotion",id:14,other:1,samples:81,output:"path.csv"})
+  ]}:doc;
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+  a.download=batch?"arm-job.json":"arm.zmotion";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+$("download").onclick=()=>save(false);$("batch").onclick=()=>save(true);
+reset();
+</script>
+</html>

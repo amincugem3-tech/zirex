@@ -1,0 +1,104 @@
+"""FreeCADCmd worker. Use robot_freecad.py to stage STEP and CAD references."""
+import json
+import math
+import os
+from pathlib import Path
+
+import FreeCAD as App
+import Part
+
+
+def build(root):
+    if App.GuiUp:
+        raise ValueError("Use FreeCADCmd.")
+    reference = json.loads((root / "checks.json").read_bytes())
+    solids = Part.read(str(root / "robot.step")).Solids
+    if len(solids) != 16 or len(reference["parts"]) != 16:
+        raise ValueError("Expected the 16-piece SCARA sample.")
+    doc = App.newDocument("SCARA")
+    doc.Label = "Zerix SCARA"
+    doc.CreatedBy = "Zerix contributors"
+    drive = doc.addObject("App::VarSet", "Drive")
+    drive.Label = "Axes | Zerix SCARA"
+    axes = ["Shoulder", "Elbow", "Lift", "Wrist"]
+    for key, desc in zip(axes, ["-90 to 90 deg", "-130 to 130 deg", "-35 to 0 mm", "-180 to 180 deg"]):
+        kind = "Distance" if key == "Lift" else "Angle"
+        drive.addProperty("App::Property"+kind, key, "01 Joint positions", desc)
+
+    def set_axes(values):
+        for key, val in zip(axes, values):
+            setattr(drive, key, val)
+        doc.recompute()
+
+    set_axes([-45, 60, -35, -15])
+    formulas = {
+        "ElbowX": "100 mm * cos(Drive.Shoulder)",
+        "ElbowY": "100 mm * sin(Drive.Shoulder)",
+        "WristX": "Drive.ElbowX + 85 mm * cos(Drive.Shoulder + Drive.Elbow)",
+        "WristY": "Drive.ElbowY + 85 mm * sin(Drive.Shoulder + Drive.Elbow)",
+        "WristZ": "74 mm + Drive.Lift",
+        "JawAngle": "Drive.Shoulder + Drive.Elbow + Drive.Wrist",
+    }
+    for key, expression in formulas.items():
+        kind = "Angle" if key == "JawAngle" else "Distance"
+        drive.addProperty("App::Property"+kind, key, "02 Calculated")
+        drive.setExpression(key, expression)
+        drive.setEditorMode(key, 1)
+    doc.recompute()
+    # Reference joint frames in the saved STEP, then linked revolute/prismatic
+    # frames in the document. The original boundary representations are retained.
+    groups = [
+        (1, 4, (0, 0, 0, 0), None),
+        (5, 8, (0, 0, 0, -45), ("0 mm", "0 mm", "0 mm", "Drive.Shoulder")),
+        (9, 12, (*reference["parts"][6]["originMm"][:2], 0, 15),
+         ("Drive.ElbowX", "Drive.ElbowY", "0 mm", "Drive.Shoulder + Drive.Elbow")),
+        (13, 13, (*reference["parts"][13]["originMm"], 15),
+         ("Drive.WristX", "Drive.WristY", "Drive.WristZ", "Drive.Shoulder + Drive.Elbow")),
+        (14, 16, (*reference["parts"][13]["originMm"], 0),
+         ("Drive.WristX", "Drive.WristY", "Drive.WristZ", "Drive.JawAngle")),
+    ]
+    for low, high, anchor, linked in groups:
+        base = App.Placement(App.Vector(*anchor[:3]), App.Rotation(App.Vector(0,0,1), anchor[3]))
+        for i in range(low-1, high):
+            row = reference["parts"][i]
+            obj = doc.addObject("Part::Feature", "RobotPart%02d" % (i+1))
+            obj.Label = "%02d | %s" % (i+1, row["name"])
+            shape = solids[i].copy()
+            shape.Placement = base.inverse().multiply(shape.Placement)
+            obj.Shape = Part.makeCompound([shape])
+            if linked:
+                x, y, z, angle = linked
+                expr = f"placement(vector({x}; {y}; {z}); rotation(vector(0;0;1); {angle}))"
+                obj.setExpression("Placement", expr)
+    doc.recompute()
+    set_axes(reference["samples"][0]["controls"])
+    path = root / "robot.FCStd"
+    doc.saveAs(str(path))
+    App.closeDocument(doc.Name)
+    doc = App.openDocument(str(path))
+    drive = doc.getObject("Drive")
+    errors = []
+    for sample in reference["samples"]:
+        set_axes(sample["controls"])
+        for i, center in enumerate(sample["centers"], 1):
+            obj = doc.getObject("RobotPart%02d" % i)
+            if "Invalid" in obj.State or len(obj.Shape.Solids) != 1 or not obj.Shape.isValid():
+                raise ValueError(f"Invalid component {i}.")
+            shape = obj.Shape.Solids[0]
+            if not math.isclose(shape.Volume, reference["parts"][i-1]["volumeMm3"], rel_tol=1e-7):
+                raise ValueError(f"Volume mismatch for part {i}.")
+            error = math.dist(tuple(shape.CenterOfMass), center)
+            if not math.isfinite(error) or error > 1e-5:
+                raise ValueError(f"Placement mismatch for part {i}, {error} mm. Check {obj.State}")
+            errors.append(error)
+    App.closeDocument(doc.Name)
+    return {"ok": True, "parts": 16, "centerChecks": len(errors), "maxErrorMm": max(errors)}
+
+
+root = Path(os.environ["ZERIX_SCARA"])
+try:
+    result = build(root)
+except Exception as error:
+    result = {"ok": False, "error": str(error)[:512]}
+with (root / "result.json").open("x", encoding="utf-8") as file:
+    json.dump(result, file)

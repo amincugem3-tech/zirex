@@ -12,6 +12,8 @@
 
 [فیلم حرکت ربات](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.11.0-win64.11/Zerix-robot.mp4) · [دریافت نمونه و گزارش تعاملی فارسی](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.11.0-win64.11/Zerix-robot.zip) · [راهنمای استودیوی حرکت](docs/sequence.md) · [مدل متحرک GLB](examples/robot.glb) · [مثال عامل هوش مصنوعی](examples/sequence-job.json)
 
+در [آزمایشگاه فارسی ربات](labs/scara/README.md) می‌توانید به جای تعیین دستی زاویه‌ها، هدف مچ را روی نقشه بکشید و حرکت حاصل را وارد زریکس کنید. فایل `labs/scara/index.html` را از بستهٔ استخراج‌شده باز کنید. [پروژهٔ بلندر](labs/scara/robot.blend)، [مونتاژ FreeCAD با چهار کنترل](labs/scara/robot.FCStd)، [STEP](labs/scara/robot.step) و [نقشهٔ اندازه‌گذاری‌شده](labs/scara/links.svg) همراه آن هستند.
+
 با **Trace…** مسیر مچ و فاصلهٔ آن تا یک قطعهٔ دیگر را در زمان‌های انتخابی بسنجید. نمونه‌برداری ممکن است برخورد بین دو زمان را از دست بدهد. این نمایش سینماتیکی نیروها، توان موتور و محدودیت شتاب را محاسبه نمی‌کند.
 
 ## حرکت مکانیزم را به یک صحنهٔ سه‌بعدی ببرید
