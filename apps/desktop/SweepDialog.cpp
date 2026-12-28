@@ -1,4 +1,5 @@
 #include "SweepDialog.h"
+#include "GuardDialog.h"
 #include "Viewport.h"
 #include "branding.h"
 #include "adapters/Sweep.h"
@@ -126,6 +127,8 @@ class Sweep final:public QDialog{
     QJsonObject report;
     QJsonArray events,frames;
     int chosen=-1,active=-1;
+    QPushButton* guard=new QPushButton("Check pair…");
+    double guardTime=-1;
     QProcess worker;
     std::unique_ptr<QTemporaryDir> snapshot;
     bool cancelled=false,closing=false;
@@ -146,7 +149,7 @@ class Sweep final:public QDialog{
             const auto state=rebuild(pose,&initial);
             const auto event=active<0?QJsonObject():events[active].toObject();
             const auto a=event["a"].toInt(),b=event["b"].toInt();
-            isolate->setEnabled(active>=0);
+            isolate->setEnabled(active>=0);guard->setEnabled(active>=0);
             auto caption=[](QLabel* text,const QString& value){text->setToolTip(value);text->setText(value);};
             caption(aName,a?name(a):"Full assembly");
             caption(bName,b?name(b):"");
@@ -409,6 +412,16 @@ class Sweep final:public QDialog{
         auto close=new QPushButton("Close");status->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
         progress->setRange(0,0);progress->setTextVisible(false);progress->setFixedSize(116,10);progress->hide();
         footer->addWidget(status,1);footer->addWidget(progress);footer->addWidget(close);
+        footer->addWidget(guard);
+        guard->setToolTip("Search for the first breach on this pair across the entire clip");
+        connect(guard,&QPushButton::clicked,this,[this]{
+            if(snapshot||active<0)return;
+            const auto row=events[active].toObject();
+            try{
+                guardTime=guardDialog(this,model,clip,row["a"].toInt()-1,row["b"].toInt()-1,clearance->value());
+                if(guardTime>=0)accept();
+            }catch(const std::exception& e){note(QString::fromUtf8(e.what()),true);}
+        });
         jump->setObjectName("primary");jump->setMinimumWidth(134);footer->addWidget(jump);
         connect(close,&QPushButton::clicked,this,[this]{reject();});
         for(auto b:findChildren<QPushButton*>())b->setAutoDefault(false);
@@ -439,7 +452,7 @@ public:
         });
         connect(jump,&QPushButton::clicked,this,[this]{if(!snapshot&&chosen>=0)accept();});
     }
-    double selectedTime()const{return result()==QDialog::Accepted&&chosen>=0?at(chosen):-1;}
+    double selectedTime()const{return result()==QDialog::Accepted&&chosen>=0?(guardTime>=0?guardTime:at(chosen)):-1;}
     void check(const QString& picture, bool fixture){
         if(!picture.isEmpty())resize(1150,700);
         show();qApp->processEvents();

@@ -30,6 +30,8 @@ class MotionScan(unittest.TestCase):
         selected = result["selected"]
         self.assertEqual(selected["heightMm"], 40)
         self.assertEqual(selected["minJawGapsMm"], [5, 5])
+        self.assertEqual(len(selected["jawLowerBoundsMm"]), 2)
+        self.assertTrue(all(4.99 < gap <= 5 for gap in selected["jawLowerBoundsMm"]))
         self.assertEqual((self.folder/selected["animation"]).read_bytes()[:4], b"glTF")
         report = json.loads((self.folder/selected["report"]).read_bytes())
         self.assertEqual((report["samples"], report["interferences"]), (121, 0))

@@ -27,7 +27,7 @@ QString instructions(const Config& config){
         "Example design arguments: {\"output\":\"base.zasm\",\"parts\":[{\"shape\":{\"kind\":\"Plate\","
         "\"length\":80,\"width\":40,\"height\":10,\"fillet\":2}}]}. "
         "Use zerix_viewport for a fast PNG, zerix_render for optional Blender output, "
-        "zerix_motion for one joint, zerix_keyframes and zerix_sequence_export for multiple axes, zerix_trace for paths, zerix_sweep for all pairs at sample times, and zerix_convert for engineering exports. ");
+        "zerix_motion for one joint, zerix_keyframes and zerix_sequence_export for multiple axes, zerix_trace for paths, zerix_sweep for all pairs at sample times, zerix_guard for adaptive first-breach search on one pair, and zerix_convert for engineering exports. ");
     if(!config.live.isEmpty()){
         guide+="Check zerix_live_state for the shared assembly and zerix_live_image for the actual viewport. ";
         if(!config.readOnly)guide+=QStringLiteral(

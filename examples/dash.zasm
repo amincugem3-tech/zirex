@@ -1,0 +1,28 @@
+{
+    "schema": "zirex.assembly/1",
+    "title": "Dash fixture",
+    "parts": [
+        {
+            "name": "Guide base",
+            "shape": {"kind":"Plate","length":80,"width":32,"height":4,"fillet":2,"count":0},
+            "offset": [0,0,0], "angles": [0,0,0],
+            "parent": -1, "mate": 0, "hole": 0,
+            "rgb": "385776", "density": 2.7
+        },
+        {
+            "name": "Slider",
+            "shape": {"kind":"Plate","length":4,"width":16,"height":10,"fillet":0,"count":0},
+            "offset": [-30,0,5], "angles": [0,0,0],
+            "parent": 0, "mate": 5, "source": "Origin", "target": "Origin", "hole": 0,
+            "axis": "X", "lower": 0, "upper": 60, "travel": 0,
+            "rgb": "00a693", "density": 2.7
+        },
+        {
+            "name": "Stop",
+            "shape": {"kind":"Plate","length":2,"width":8,"height":14,"fillet":0,"count":0},
+            "offset": [5,0,4], "angles": [0,0,0],
+            "parent": 0, "mate": 0, "hole": 0,
+            "rgb": "eb7235", "density": 7.85
+        }
+    ]
+}

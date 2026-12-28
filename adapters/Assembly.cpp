@@ -2,6 +2,7 @@
 #include "Assembly.h"
 #include "Sequence.h"
 #include "Sweep.h"
+#include "Guard.h"
 #include "Parameters.h"
 #include "Clash.h"
 #include "SectionStudy.h"
@@ -654,12 +655,13 @@ QJsonObject assemblyCli(const QStringList& args){
         check(!QFileInfo::exists(path)&&!QFileInfo(path).isSymLink(),"Choose a new output file.");
         return path;
     };
+    if(op=="guard")return guardCli(args);
     if(op=="sweep")return sweepCli(args);
     if(op=="sequence")return sequenceCli(args);
     if(op=="sample"&&args.size()==3){
         static const QMap<QString,Assembly(*)()> demos{
             {"drive",driveDemo},{"flange",flangeDemo},{"bearing",bearingDemo},
-            {"bracket",bracketDemo},{"stage",stageDemo},{"duct",ductDemo},{"parameters",parametersDemo},{"machining",machiningDemo},{"sheet",sheetDemo},{"robot",robotDemo},{"fixture",fixtureDemo}};
+            {"bracket",bracketDemo},{"stage",stageDemo},{"duct",ductDemo},{"parameters",parametersDemo},{"machining",machiningDemo},{"sheet",sheetDemo},{"robot",robotDemo},{"fixture",fixtureDemo},{"dash",dashDemo}};
         auto sample=demos.value(args[1]);
         check(sample,"Choose a sample from "+demos.keys().join(", ")+".");
         auto a=sample();

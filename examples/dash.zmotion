@@ -1,0 +1,15 @@
+{
+    "schema": "zerix.motion/1",
+    "seconds": 1.2,
+    "tracks": [
+        {
+            "joint": 2, "name": "Slider", "type": "Slider", "axis": "X",
+            "keys": [
+                {"time": 0, "value": 0},
+                {"time": 0.57, "value": 0},
+                {"time": 0.63, "value": 60},
+                {"time": 1.2, "value": 60}
+            ]
+        }
+    ]
+}

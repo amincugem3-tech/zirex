@@ -206,3 +206,29 @@ foreach ($model in "fixture.zasm", "fixture-low.zasm") {
 ### انتخاب ارتفاع مانع از روی فاصلهٔ دو فک
 
 [نمونهٔ انتخاب مانع](fixture_study.py) با استفاده از ابزارهای عامل، شش ارتفاع را مقایسه می‌کند و پیش از ساخت GLB نتیجه را در ۱۲۱ موقعیت و با دو بررسی مستقل مسیر می‌سنجد. [روش اجرا، جدول و فایل‌های نتیجه](../../docs/sweep.md) را ببینید. با `--threshold 4` شرط پذیرش، فاصلهٔ بیشتر از چهار میلی‌متر برای هر دو فک است. در این مثال فقط دو ارتفاع ۳۸ و ۴۰ پذیرفته می‌شوند.
+
+## تشخیص اولین عبور از حد فاصله برای یک جفت
+
+این نمونه را از پوشهٔ اصلی زریکس در پایتون اجرا کنید. عامل فقط دو فایل موجود در `examples` را می‌خواند. در این حرکت، کشویی طی شش میلی‌ثانیه از مانع عبور می‌کند.
+
+```python
+from pathlib import Path
+import sys
+sys.path.insert(0, str(Path("services/ai").resolve()))
+from zerix_ai import Zerix
+
+client = Zerix(Path("examples"), read_only=True, only={"zerix_guard"})
+result = client.call("zerix_guard", dict(
+    input="dash.zasm", clip="dash.zmotion", a=2, b=3,
+    clearanceMm=0, toleranceMs=0.1, budget=512,
+))
+if result["status"] == "Violation":
+    print("Onset bracket (ms)", 1000 * result["possibleFrom"], 1000 * result["firstHit"])
+    print("Within requested tolerance", result["resolved"])
+elif result["status"] == "Clear":
+    print("Gap lower bound (mm)", result["lowerBoundMm"])
+else:
+    print("Unresolved from (s)", result["possibleFrom"], "Budget exhausted", result["exhausted"])
+```
+
+برای ذخیرهٔ نتیجه، عامل را با امکان نوشتن اجرا کنید و در `zerix_guard_export` پارامتر `output` را با نام یک فایل تازهٔ JSON بفرستید. برای بررسی همان حرکت پس از تغییر طرح، هش هر فایل را با `expectedSha256` و `expectedClipSha256` مشخص کنید. [راهنمای محاسبه و محدودیت‌ها](../../docs/guard.md) · [مثال دسته‌ای ربات](../../examples/guard-job.json)

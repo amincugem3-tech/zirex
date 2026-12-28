@@ -1,6 +1,7 @@
 #include "Agent.h"
 #include "adapters/Sequence.h"
 #include "adapters/Sweep.h"
+#include "adapters/Guard.h"
 #include "adapters/Exchange.h"
 #include "adapters/SceneGlb.h"
 #include <QFileInfo>
@@ -44,9 +45,11 @@ Json keyframes(Context& c,const Json& args){
         }
     }else{
         seq=defaultSequence(a);
-        for(auto& track:seq.tracks)
-            for(auto& key:track.keys)key.time=key.time==seq.seconds?seconds:(key.time/seq.seconds)*seconds;
-        seq.seconds=seconds;
+        if(args.contains("seconds")){
+            for(auto& track:seq.tracks)
+                for(auto& key:track.keys)key.time=key.time==seq.seconds?seconds:(key.time/seq.seconds)*seconds;
+            seq.seconds=seconds;
+        }
     }
     auto result=sequenceJson(a,seq);
     rebuild(a);
@@ -74,6 +77,21 @@ Json sequence(Context& c,const Json& args){
         result["mimeType"]="model/gltf-binary";
     }
     if(!hash.isEmpty())result["clipSha256"]=hash;
+    return result;
+}
+Json guard(Context& c,const Json& args){
+    const auto model=source(c,args);
+    QString hash;
+    const auto seq=readClip(model,c,args,hash);
+    auto result=motionGuard(model,seq,args["a"].toInt(),args["b"].toInt(),
+                            args["clearanceMm"].toDouble(0),args["toleranceMs"].toDouble(1),
+                            args["budget"].toInt(512));
+    if(!hash.isEmpty())result["clipSha256"]=hash;
+    if(args.contains("output")){
+        result["inputSha256"]=sha256(c.input(args["input"].toString()));
+        saveGuard(result,c.output(args["output"].toString()));
+        result["mimeType"]="application/json";
+    }
     return result;
 }
 Json sweep(Context& c,const Json& args){
@@ -113,13 +131,27 @@ void addSequences(Registry& r){
                             {"keys",array(key,2,64)}},{"joint","keys"});
     r.add("zerix_keyframes","Create a motion file with linear joint tracks. Begin at 0 and end at seconds. "
           "Omit tracks to time-scale the default cycle for up to 16 joints.",
-          object({{"input",input},{"seconds",bounded(num("Clip duration, default 4."),.1,120)},
+          object({{"input",input},{"seconds",bounded(num("Seconds. Defaults to the preset duration, or 4 for explicit tracks."),.1,120)},
                   {"tracks",array(lane,1,16)},{"output",str("New .zmotion motion file.")}},
                  {"input","output"}),Effect::Publish,keyframes);
     auto hash=str("Optional SHA-256 of the .zmotion file. Requires clip.");
     hash["pattern"]="^[0-9a-fA-F]{64}$";
-    Json common{{"input",input},{"clip",str("Optional workspace .zmotion file. Omit for the default 4 second cycle.")},
+    Json common{{"input",input},{"clip",str("Optional workspace .zmotion file. Omit for the preset cycle (1.2 s for dash, otherwise 4 s).")},
                 {"expectedClipSha256",hash}};
+    auto pair=common;
+    pair["a"]=bounded(integer("First component ID, one-based."),1,96);
+    pair["b"]=bounded(integer("Different second component ID, one-based."),1,96);
+    pair["clearanceMm"]=bounded(num("Find contact or a gap at or below this threshold in mm. Default 0."),0,1000);
+    pair["toleranceMs"]=bounded(num("Requested first-breach time bracket in milliseconds. Default 1."),.01,100);
+    pair["budget"]=bounded(integer("Maximum number of solid measurements. Default 512."),8,4096);
+    r.add("zerix_guard","Find the first clearance breach for one pair with adaptive rigid motion bounds. "
+          "Violation has a measured firstHit in seconds. Inspect possibleFrom and resolved. "
+          "Unresolved never implies clearance. Clear applies only to this pair and motion.",
+          object(pair,{"input","a","b"}),Effect::Read,guard);
+    pair["output"]=str("New .json report including time bracket, measured gaps and volumes.");
+    r.add("zerix_guard_export","Save the first-breach search for one pair. Check status and resolved before "
+          "using firstHit in seconds. Unresolved requires review.",
+          object(pair,{"input","a","b","output"}),Effect::Publish,guard);
     auto scan=common;
     scan["samples"]=bounded(integer("Equally spaced poses including both endpoints. Default 17."),2,121);
     scan["clearanceMm"]=bounded(num("Report near gaps up to this many mm. Default 0.2."),0,1000);

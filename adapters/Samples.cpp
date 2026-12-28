@@ -1,6 +1,7 @@
 #include "Assembly.h"
 #include "Sequence.h"
 #include "Sweep.h"
+#include "Guard.h"
 
 namespace zx {
 namespace {
@@ -118,6 +119,18 @@ Assembly robotDemo(){
     return a;
 }
 
+Assembly dashDemo(){
+    Assembly a;a.title="Dash fixture";
+    auto guide=plate("Guide base",80,32,4,2,0x385776);
+    auto slide=plate("Slider",4,16,10,0,0x00a693);
+    auto stop=plate("Stop",2,8,14,0,0xeb7235);
+    for(auto* c:{&guide,&slide,&stop})c->shape.count=0;
+    attach(slide,0,"Origin","Origin");
+    slide.offset={-30,0,5};slide.axis="X";slide.mate=5;slide.upper=60;
+    stop.parent=0;stop.offset={5,0,4};stop.density=7.85;
+    a.parts={guide,slide,stop};
+    return a;
+}
 Assembly fixtureDemo(){
     auto a=robotDemo();
     a.title="SCARA fixture";

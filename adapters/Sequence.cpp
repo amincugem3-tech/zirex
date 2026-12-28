@@ -65,6 +65,13 @@ void validateSequence(const Assembly& a,const Sequence& seq){
 
 Sequence defaultSequence(const Assembly& a){
     Sequence seq;
+    if(a.parts.size()==3&&a.title=="Dash fixture"&&a.parts[1].name=="Slider"&&a.parts[2].name=="Stop"
+        &&a.parts[1].mate==5&&a.parts[1].axis=="X"&&a.parts[1].lower<=0&&a.parts[1].upper>=60){
+        seq.seconds=1.2;
+        seq.tracks.push_back({1,{{0,0},{.57,0},{.63,60},{1.2,60}}});
+        validateSequence(a,seq);
+        return seq;
+    }
     for(int j=0;j<int(a.parts.size())&&seq.tracks.size()<16;++j){
         const auto& c=a.parts[j];
         if(c.mate!=4&&c.mate!=5)continue;

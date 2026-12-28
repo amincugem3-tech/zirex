@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>زریکس | شش میلی‌ثانیه بین دو نمونه</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#122f45;--mint:#006f66;--paper:#f0f4f6;--line:#d6e0e5;--dim:#516b7d;--hot:#b03b24}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.9 Tahoma,"Segoe UI",sans-serif}
+button,input,select{font:inherit;color:inherit;cursor:pointer}
+button,select{background:white;border:1px solid #c9d7de;border-radius:7px;padding:5px 12px}
+button:hover,select:hover{background:#eaf3f3;border-color:#789995}
+:focus-visible{outline:3px solid #f3ad50;outline-offset:3px}
+button.on,.run{background:var(--mint);border-color:var(--mint);color:white}
+button.on:hover,.run:hover{background:#005e58}
+button:disabled{opacity:.55;cursor:default}
+bdi,.num,output{direction:ltr;unicode-bidi:isolate;font:600 14px/1.5 Consolas,monospace;font-variant-numeric:tabular-nums}
+header{background:#102e43;color:#f2f8fc}
+header>div,main{max-width:1230px;padding-inline:24px;margin:auto}
+header>div{height:60px;display:flex;align-items:center;justify-content:space-between}
+header b{font:700 19px/1.4 system-ui;letter-spacing:2px;display:flex;align-items:center;gap:14px}
+header i{display:inline-block;width:28px;height:24px;transform:skew(-22deg);border:6px solid #62e2ce;border-left:0;border-right:0;background:linear-gradient(145deg,transparent 37%,#62e2ce 38% 62%,transparent 63%)}
+header small{font:500 13px/1.5 monospace;color:#9eb8c9;letter-spacing:1px}
+.intro{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-block:21px}
+h1,h2,p{margin:0}h1{font-size:clamp(22px,2.4vw,31px);line-height:1.55}h2{font-size:17px}
+p{color:var(--dim)}.intro p{margin-top:5px}.intro bdi{font-size:13px;color:var(--mint);white-space:nowrap;letter-spacing:1px}
+.grid{display:grid;grid-template-columns: minmax(0,1.98fr) minmax(315px,1fr);gap:17px}
+.panel{min-width:0;background:white;box-shadow:0 2px 6px #21374508;border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.scene{background:#122e42;color:white;padding:16px 18px 13px}
+.scene .row{color:#c6d9e3;font-size:13px}
+#clock{color:white;font-size:20px;letter-spacing:.3px}
+svg{display:block;width:100%;direction:ltr;user-select:none;touch-action:pan-y}
+svg text{font:500 14px Consolas,monospace;fill:currentColor}
+.scene .key{justify-content:center;gap:20px;font-size:13px;margin-top:3px}
+.key span:before{display:inline-block;width:11px;height:11px;border-radius:3px;content:"";background:var(--color);vertical-align:middle;margin-left:6px}
+.readout{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;background:#f8fafb;border-bottom:1px solid var(--line)}
+.readout div{padding:9px 3px;color:var(--dim);font-size:13px}
+.readout div+div{border-right:1px solid var(--line)}
+.readout output{display:block;color:var(--ink);font-size:17px}
+#phase{font:700 16px/1.6 Tahoma,"Segoe UI",sans-serif}
+.timeline{padding:15px 19px 17px}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.controls button{font-size:13px;padding:4px 10px}
+#plot{cursor:crosshair;margin-top:10px;display:block}
+input[type=range]{accent-color:var(--mint);width:100%;margin:0;display:block;height:24px;direction:ltr}
+.help{font-size:13px;line-height:1.85;color:var(--dim)}
+.side{display:flex;flex-direction:column;gap:17px}
+.side .panel{padding:15px 18px}
+.eyebrow{display:block;color:var(--mint);font:600 12px/1.7 Consolas,monospace;direction:ltr;text-align:right;letter-spacing:1px}
+.side h2{margin-bottom:4px}
+#sampleResult{display:block;margin:11px 0;padding:7px 10px;font-weight:600;background:#fbefe7;color:#9f4126;border-right:3px solid currentColor}
+#sampleResult.found{background:#e4f6f1;color:#00665f}
+#bracket{display:flex;gap:6px;justify-content:center;direction:ltr;align-items:center;background:#e6f4f2;margin:10px 0;border-radius:7px;color:var(--mint);font-size:clamp(16px,1.6vw,21px);padding:11px 3px}
+.stat{display:flex;justify-content:space-between;gap:5px;padding:5px 0;border-bottom:1px solid #ebeff1;font-size:14px;align-items:center}
+.stat output{color:var(--mint)}
+#guardJump{width:100%;margin:12px 0 7px}
+details{margin:8px 0 0}
+summary{cursor:pointer;font-size:14px;color:var(--mint);font-weight:bold}
+#probes{max-height:226px;overflow:auto;border-top:1px solid var(--line);margin-top:6px}
+#probes button{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 4px;display:flex;justify-content:space-between;align-items:center;width:100%;font-size:13px}
+#probes button.selected{background:#dff2ef;color:#00665f}
+.guide{margin-top:17px;padding:17px 21px;display:flex;gap:26px}
+.guide>div{flex:1}
+.guide p{font-size:14px}.guide bdi{color:var(--ink)}
+footer{padding:14px 0 26px;color:var(--dim);font-size:13px}
+@media(max-width:910px){.grid{grid-template-columns:1fr}.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.intro bdi{display:none}}
+@media(max-width:660px){header>div,main{padding-inline:11px}body{font-size:14px}header b{font-size:16px;gap:8px}header small{display:none}.side{grid-template-columns:1fr}.intro{padding-block:15px}.scene{padding:12px 9px}.scene .key{gap:10px;font-size:12px}.timeline{padding:12px}.controls{gap:5px}.controls button{padding:5px 8px}.readout div{font-size:12px}.readout output,#phase{font-size:14px}.guide{display:block;padding:14px}.guide>div+div{margin-top:16px}.grid,.side{gap:12px}#clock{font-size:17px}}
+#time{width:93.33%;margin:auto}
+#plot text{fill:#4a6478}#plot{overflow:visible}
+#bracket{font-size:clamp(15px,1.4vw,20px)}
+#probes bdi{font-size:13px}
+#play{min-width:100px}
+@media(max-width:540px){#stage{width:114%;margin-inline:-7%}#plot text{font-size:21px}#locator,#distance{font-size:23px!important}#ticks text{font-size:20px}}
+</style>
+</head>
+<body>
+<header><div><span>آزمایشگاه حرکت زریکس</span><b dir="ltr"><i></i>ZERIX <small>DASH &nbsp; / &nbsp; 0.13</small></b></div></header>
+<main>
+<div class="intro"><div><h1>شش میلی‌ثانیه بین دو نمونه</h1>
+<p>کشویی از مانع عبور می‌کند. چرا با ۱۲۱ نمونه، هیچ تداخلی بین این دو قطعه ثبت نمی‌شود؟</p></div><bdi>02 / 03 &nbsp; · &nbsp; X AXIS</bdi></div>
+<div class="grid">
+<section class="panel">
+<div class="scene">
+<div class="row"><strong>نمای بالا · مسیر ۶۰ میلی‌متری</strong><output id="clock"></output></div>
+<svg id="stage" viewBox="0 0 720 232" role="img" aria-label="نمای بالا از حرکت کشویی روی پایه و هم‌پوشانی آن با مانع">
+<defs>
+<pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" stroke="#68879b" opacity=".19" fill="none"/></pattern>
+<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="6" height="6" fill="#c13e2d"/><path d="M0 0V6" stroke="white" stroke-width="2.8"/></pattern>
+<linearGradient id="track" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#375b73"/><stop offset="1" stop-color="#2b485d"/></linearGradient>
+</defs>
+<rect id="base" x="120" y="12" width="480" height="192" fill="url(#track)" stroke="#6688a1" rx="12"/>
+<rect width="720" height="212" fill="url(#grid)"/>
+<path d="M34 108H686" stroke="#bad6e5" stroke-dasharray="9 7" opacity=".58"/>
+<rect id="stop" y="84" height="48" stroke="#ffd19e" stroke-width="2" fill="#f78842"/>
+<rect id="slider" y="60" height="96" fill="#21c7b2" stroke="#8ef0de" stroke-width="2"/>
+<rect id="overlap" y="84" height="48" fill="url(#hatch)"/>
+<path id="pointer" stroke="#71ead7" stroke-width="1.5" fill="none"/>
+<text id="locator" y="41" text-anchor="middle" style="fill:#aff5ea;font-size:18px"/>
+<path id="scale" stroke="#c1d9e6" stroke-width="1.2" fill="none"/>
+<text id="distance" y="190" text-anchor="middle" style="fill:#ffe0b9;font-size:17px"/>
+<g id="ticks" color="#c0d8e6"></g>
+</svg>
+<div class="row key"><span style="--color:#21c7b2">۲ · کشویی</span><span style="--color:#f78842">۳ · مانع</span><span style="--color:#ff8268">حجم مشترک</span></div>
+</div>
+<div class="readout"><div>وضعیت فعلی<output id="phase" dir="rtl"></output></div><div>فاصله<output id="gap"></output></div><div>حجم مشترک<output id="volume"></output></div></div>
+<div class="timeline">
+<div class="row"><div class="controls"><button id="play" class="run">پخش آهسته</button><button id="start">اولین تماس</button><button id="peak">اوج تداخل</button></div>
+<div class="controls"><button id="zoom" class="on" aria-pressed="true">نمای نزدیک</button><button id="full" aria-pressed="false">کل حرکت</button></div></div>
+<svg id="plot" role="img" aria-label="خط زمان حجم مشترک و زمان‌های نمونه‌برداری بر حسب میلی‌ثانیه"></svg>
+<input type="range" dir="ltr" id="time" aria-label="زمان حرکت بر حسب میلی‌ثانیه" min="590" max="620" step="any" value="605">
+<div class="row"><div class="key help"><span style="--color:#5d7a93">نمونهٔ یکنواخت</span> &nbsp; <span style="--color:#007a71">بررسی زریکس</span></div><bdi>ms</bdi></div>
+<p class="help">روی نمودار بزنید یا با کلیدهای جهت‌نما زمان را تغییر دهید. خط نارنجی حجم مشترک را از روی ابعاد محاسبه می‌کند.</p>
+</div>
+</section>
+<aside class="side">
+<section class="panel"><span class="eyebrow">01 &nbsp; / &nbsp; MOTION SCAN</span><h2>بررسی در زمان‌های مساوی</h2>
+<div class="row"><label for="samples">تعداد نمونه</label><select id="samples"><option value="121">۱۲۱</option><option value="120">۱۲۰</option><option value="81">۸۱</option><option value="41">۴۱</option></select></div>
+<div class="stat">گام زمانی<output id="step"></output></div>
+<span id="sampleResult" aria-live="polite"></span>
+<p class="help" id="why"></p><div class="controls" style="margin-top:9px"><button id="before"></button><button id="after"></button></div>
+</section>
+<section class="panel"><span class="eyebrow">02 &nbsp; / &nbsp; CLEARANCE GUARD</span><h2>جست‌وجوی نخستین تماس</h2>
+<p class="help">بازهٔ آغاز تماس را زریکس برای همین دو قطعه و فاصلهٔ مجاز صفر به دست آورده است.</p>
+<output id="bracket"></output>
+<div class="stat">پهنای بازه<output id="width"></output></div>
+<div class="stat">دقت زمانی درخواستی<output id="precision"></output></div>
+<div class="stat">دفعات بررسی هندسی<output id="checks"></output></div>
+<button id="guardJump" class="run">رفتن به نخستین برخورد ثبت‌شده</button>
+<details><summary>زمان‌ها و فاصله‌های بررسی‌شده</summary><div id="probes"></div></details>
+</section>
+</aside>
+</div>
+<section class="panel guide">
+<div><h2>محاسبه با ابعاد قطعه</h2><p>مرکز کشویی در ۶۰ میلی‌ثانیه از مختصات منفی ۳۰ به مثبت ۳۰ می‌رسد. لبهٔ جلویی آن ۲ میلی‌متر جلوتر است. در زمان ۶۰۲ میلی‌ثانیه به لبهٔ مانع در مختصات ۴ می‌رسد. آخرین تماس در ۶۰۸ میلی‌ثانیه است.</p></div>
+<div><h2>سنجش مستقل نتیجه</h2><p>وسط عبور، هر دو میلی‌متر طول مانع داخل کشویی است. عرض مشترک ۸ و ارتفاع مشترک ۱۰ میلی‌متر است. پس حجم مشترک به <bdi>2 × 8 × 10 = 160 mm³</bdi> می‌رسد. بازهٔ محاسبه‌شدهٔ زریکس باید زمان ۶۰۲ میلی‌ثانیه را پوشش دهد.</p></div>
+</section>
+<footer>این تمرین حرکت تجویزشده را حتی پس از برخورد ادامه می‌دهد. تغییر شکل، ضربه و توقف فیزیکی شبیه‌سازی نمی‌شوند. نمودار از روابط هندسی این مدل ساخته شده است و نقاط سبز نتیجهٔ اجرای واقعی زریکس هستند.</footer>
+</main>
+<script type="application/json" id="report">{"a":2,"b":3,"bracketMs":0.05859375000005773,"budget":512,"checks":13,"clearanceMm":0,"cleared":5,"exhausted":false,"firstHit":0.60205078125,"lowerBoundMm":0,"nameA":"Slider","nameB":"Stop","ok":true,"possibleFrom":0.6019921874999999,"probes":[{"gapMm":32,"overlapMm3":0,"state":"Clear","time":0},{"gapMm":32,"overlapMm3":0,"state":"Clear","time":0.57},{"gapMm":2,"overlapMm3":0,"state":"Clear","time":0.6},{"gapMm":0.12500000000003908,"overlapMm3":0,"state":"Clear","time":0.6018749999999999},{"gapMm":0.00781250000003908,"overlapMm3":0,"state":"Clear","time":0.6019921874999999},{"gapMm":0,"overlapMm3":4.062500000001704,"state":"Interference","time":0.60205078125},{"gapMm":0,"overlapMm3":8.749999999997156,"state":"Interference","time":0.602109375},{"gapMm":0,"overlapMm3":27.49999999999772,"state":"Interference","time":0.60234375},{"gapMm":0,"overlapMm3":64.99999999999942,"state":"Interference","time":0.6028125},{"gapMm":0,"overlapMm3":140.00000000000227,"state":"Interference","time":0.60375},{"gapMm":0,"overlapMm3":40.00000000000455,"state":"Interference","time":0.6074999999999999},{"gapMm":7,"overlapMm3":0,"state":"Clear","time":0.615},{"gapMm":22,"overlapMm3":0,"state":"Clear","time":0.63}],"resolved":true,"schema":"zerix.guard/1","seconds":1.2,"segments":3,"splits":10,"status":"Violation","toleranceMs":0.1,"warning":"One pair only. Rigid, piecewise-linear joint motion and numerical solid distances. A hit is a measured threshold breach. An unresolved interval cannot establish clearance."}</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const report=JSON.parse($("report").textContent);
+const probes=report.probes.map(row=>({...row,ms:row.time*1000}));
+const persian=n=>n.toLocaleString("fa-IR");
+const setText=(id,text)=>{$(id).textContent=text;};
+const attr=(id,fields)=>Object.entries(fields).forEach(([k,v])=>$(id).setAttribute(k,v));
+const clamp=(x,low,high)=>Math.max(low,Math.min(x,high));
+let ms=605,from=590,to=620,frameId=0;
+function model(time){
+  const center=clamp(time-600,-30,30);
+  const a=Math.max(4,center-2),b=Math.min(6,center+2);
+  return {center,a,b,gap:Math.max(0,a-b),volume:80*Math.max(0,b-a)};
+}
+const pos=x=>360+6*x;
+attr("stop",{x:pos(4),width:12});
+attr("slider",{width:24});
+for(let i=-40;i<=40;i+=10){
+  const x=pos(i);
+  $("ticks").insertAdjacentHTML("beforeend",`<path d="M`+x+` 204v5" stroke="#afc7d6"/><text x="`+x+`" y="229" text-anchor="middle">`+i+`</text>`);
+}
+function display(time){
+  ms=clamp(time,from,to);
+  const {center,a,b,gap,volume}=model(ms);
+  const phase=gap>0?"فاصله":volume>0?"تداخل":"تماس";
+  const x=pos(center),l=pos(Math.min(a,b)),r=pos(Math.max(a,b));
+  attr("slider",{x:x-12});
+  attr("pointer",{d:"M"+x+" 46v13"});
+  attr("overlap",{x:l,width:volume>0?r-l:0});
+  attr("locator",{x});
+  setText("locator","X = "+center.toFixed(3)+" mm");
+  attr("scale",{d:`M`+l+` 161v10m0 -5H`+r+`m0 -5v10`,stroke:volume>0?"#ff9470":"#ffe0b9"});
+  attr("distance",{x:(l+r)/2});
+  setText("distance",(volume>0?"∩ ":"") +Math.abs(b-a).toFixed(3)+" mm");
+  setText("clock",ms.toFixed(4)+" ms");
+  setText("gap",gap.toFixed(3)+" mm");
+  setText("volume",volume.toFixed(3)+" mm³");
+  setText("phase",phase);
+  $("phase").style.color=volume>0?"var(--hot)":"var(--mint)";
+  $("time").value=ms;
+  attr("time",{"aria-valuetext":ms.toFixed(4)+" میلی‌ثانیه، "+phase});
+  attr("cursor",{transform:"translate("+tx(ms)+",0)"});
+  Array.from($("probes").children).forEach((el,i)=>{
+    const selected=Math.abs(probes[i].ms-ms)<1e-8;
+    el.classList.toggle("selected",selected);
+    el.setAttribute("aria-pressed",selected);
+  });
+}
+const tx=t=>24+672*(t-from)/(to-from);
+const ty=v=>84-v*.42;
+function plot(){
+  const n=Number($("samples").value),delta=1200/(n-1);
+  const times=Array.from({length:n},(_,i)=>i*delta);
+  const hits=times.filter(t=>model(t).volume>0);
+  const before=times.filter(t=>t<602).pop(),after=times.find(t=>t>=602);
+  setText("step",delta.toFixed(3)+" ms");
+  setText("sampleResult",hits.length?persian(hits.length)+" نمونه با تداخل":"بدون تداخل ثبت‌شده");
+  $("sampleResult").classList.toggle("found",!!hits.length);
+  setText("why",hits.length?"یک نمونه داخل بازهٔ برخورد قرار دارد. تعداد را دوباره به ۱۲۱ برسانید و جای نقاط را مقایسه کنید.":"دو نمونهٔ نزدیک به برخورد را بررسی کنید. هر دو بیرون بازهٔ تداخل‌اند. تعداد نمونه را به ۱۲۰ تغییر دهید.");
+  for(const [id,t] of [["before",before],["after",after]]){
+    $(id).dir="ltr";setText(id,Number(t.toFixed(3))+" ms");
+    $(id).onclick=()=>seek(t);
+  }
+  const inRange=t=>from<=t&&t<=to;
+  let markup="";
+  const put=(tag,params,inner="")=>"<"+tag+" "+Object.entries(params).map(([k,v])=>k+'="'+v+'"').join(" ")+">"+inner+"</"+tag+">";
+  const line=(x,y,x2,y2,stroke)=>put("line",{x1:x,y1:y,x2,y2,stroke});
+  for(let i=0;i<=6;++i){
+    const t=from+(to-from)*i/6,x=tx(t);
+    markup+=line(x,7,x,116,"#dce4e9");
+    markup+=put("text",{x,y:139,"text-anchor":"middle"},t);
+  }
+  const path=[from,602,604,606,608,to].map(t=>tx(t)+","+ty(model(t).volume)).join(" ");
+  markup+=put("polygon",{points:path,fill:"#fee7d5"});
+  markup+=put("polyline",{points:path,stroke:"#cc6328","stroke-width":3,"stroke-linejoin":"round",fill:"none"});
+  for(const t of times.filter(inRange)){
+    const value=model(t).volume;
+    markup+=line(tx(t),ty(value),tx(t),97,"#839cab");
+    markup+=put("circle",{cx:tx(t),cy:97,r:n>81&&to>620?2:4.7,fill:"#5d7a93"});
+    if(value>0)markup+=put("circle",{cx:tx(t),cy:ty(value),r:5,fill:"#5d7a93",stroke:"white"});
+  }
+  for(const {ms:t} of probes.filter(p=>inRange(p.ms))){
+    markup+=put("circle",{cx:tx(t),cy:112,r:4.8,stroke:"white",fill:"#007a71"});
+  }
+  markup+='<g id="cursor" fill="#13394e"><path d="M0 5V118" stroke="#13394e" stroke-width="2.4"/><path d="M-7 3H7L0 12Z"/></g>';
+  attr("plot",{viewBox:"0 0 720 148"});
+  $("plot").innerHTML=markup;
+  display(ms);
+}
+function pause(){
+  cancelAnimationFrame(frameId);frameId=0;
+  setText("play","پخش آهسته");
+}
+function range(close){
+  pause();
+  [from,to]=close?[590,620]:[0,1200];
+  attr("time",{min:from,max:to});
+  for(const id of ["zoom","full"]){
+    const active=(id==="zoom")===close;
+    $(id).classList.toggle("on",active);
+    attr(id,{"aria-pressed":active});
+  }
+  if(ms<from||ms>to)ms=605;
+  plot();
+}
+function seek(time){
+  pause();
+  if(time<from||time>to)range(false);
+  display(time);
+}
+$("play").onclick=()=>{
+  if(frameId){pause();return;}
+  if(ms>=to)display(from);
+  const start=performance.now(),origin=ms,speed=(to-from)/6000;
+  setText("play","توقف");
+  const tick=now=>{
+    display(origin+(now-start)*speed);
+    if(ms<to)frameId=requestAnimationFrame(tick);
+    else pause();
+  };
+  frameId=requestAnimationFrame(tick);
+};
+$("time").oninput=e=>seek(Number(e.target.value));
+$("time").onkeydown=e=>{
+  const delta={ArrowLeft:-1,ArrowRight:1,ArrowDown:-1,ArrowUp:1}[e.key];
+  if(!delta)return;
+  e.preventDefault();
+  const step=e.shiftKey?.01:to===620?.1:1;
+  seek(clamp(Math.round((ms+delta*step)*1e6)/1e6,from,to));
+};
+$("plot").onpointerdown=e=>{
+  const rect=$("plot").getBoundingClientRect();
+  const x=(e.clientX-rect.left)*720/rect.width;
+  seek(from+clamp((x-24)/672,0,1)*(to-from));
+};
+$("samples").onchange=()=>{pause();plot();};
+$("zoom").onclick=()=>range(true);
+$("full").onclick=()=>range(false);
+$("start").onclick=()=>seek(602);
+$("peak").onclick=()=>seek(605);
+$("guardJump").onclick=()=>seek(report.firstHit*1000);
+setText("bracket",(Math.floor(report.possibleFrom*1e6)/1000).toFixed(3)+" – "+(Math.ceil(report.firstHit*1e6)/1000).toFixed(3)+" ms");
+setText("width",report.bracketMs.toFixed(6)+" ms");
+setText("precision",report.toleranceMs+" ms");
+setText("checks",persian(report.checks));
+for(const point of probes){
+  const button=document.createElement("button");
+  const text=point.overlapMm3>0?point.overlapMm3.toFixed(3)+" mm³":point.gapMm.toFixed(4)+" mm";
+  const time=document.createElement("bdi"),value=document.createElement("bdi");
+  time.textContent=point.ms.toFixed(4)+" ms";
+  value.textContent=text;
+  button.append(time,point.overlapMm3>0?"تداخل":"فاصله",value);
+  button.onclick=()=>seek(point.ms);
+  $("probes").append(button);
+}
+plot();
+</script>
+</body></html>

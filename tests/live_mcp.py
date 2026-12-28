@@ -84,7 +84,7 @@ class LiveMCP(unittest.IsolatedAsyncioTestCase):
                 live = {n for n in names if n.startswith("zerix_live_")}
                 expected = (reads if read_only else reads | writes) if token else set()
                 self.assertEqual(live, expected)
-                self.assertEqual(len(names - live), 24 if read_only else 52)
+                self.assertEqual(len(names - live), 25 if read_only else 54)
                 for tool in tools:
                     if tool.name.startswith("zerix_live_"):
                         self.assertEqual(tool.annotations.readOnlyHint, tool.name in reads)
@@ -254,6 +254,12 @@ class LiveMCP(unittest.IsolatedAsyncioTestCase):
             clip = await self.call(client, "keyframes", **source, output="cycle.zmotion")
             scan = dict(clip="cycle.zmotion", expectedClipSha256=clip["sha256"], samples=41, clearanceMm=4)
             async with self.connect(token, read_only=True) as reader:
+                guard = dict(a=15, b=20, clearanceMm=0, clip=scan["clip"], expectedClipSha256=clip["sha256"])
+                hit = await self.call(reader, "guard", **source, **guard)
+                self.assertEqual(hit["status"], "Violation")
+                self.assertTrue(hit["resolved"])
+                self.assertLessEqual(hit["bracketMs"], 1.)
+                self.assertLess(hit["firstHit"], 1.)
                 before = await self.call(reader, "sweep", **source, **scan)
                 self.assertEqual((before["pairs"], before["interferences"], before["errors"]), (190, 16, 0))
             lower = await self.call(client, "configure", **source, output="lower.zasm",
@@ -267,6 +273,10 @@ class LiveMCP(unittest.IsolatedAsyncioTestCase):
             changed = await self.call(client, "live_propose", revision=rev, input="lower.zasm",
                                       expectedSha256=lower["sha256"], apply=True)
             await self.call(client, "live_snapshot", revision=changed["revision"], output="applied.zasm")
+            closed = await self.call(client, "guard_export", input="applied.zasm", **guard, output="فاصله.json")
+            self.assertEqual(closed["status"], "Clear")
+            self.assertGreater(closed["lowerBoundMm"], 0)
+            self.assertEqual(closed["sha256"], hashlib.sha256((self.folder/"فاصله.json").read_bytes()).hexdigest())
             result = await self.call(client, "sweep", input="applied.zasm", **scan)
             self.assertEqual(result["events"], after["events"])
             undo = await self.call(client, "live_history", revision=changed["revision"], action="undo")

@@ -1,6 +1,7 @@
 #include "SequenceDialog.h"
 #include "TraceDialog.h"
 #include "SweepDialog.h"
+#include "GuardDialog.h"
 #include "Viewport.h"
 #include "branding.h"
 #include "adapters/Exchange.h"
@@ -430,7 +431,7 @@ class Studio final:public QDialog{
         auto help=text("Click a key to edit it. Seek between keys to add one. End times are locked.","muted");
         help->setWordWrap(true);side->addWidget(help);side->addStretch();
         for(auto box:{duration,at,when,value}){
-            box->setKeyboardTracking(false);box->setDecimals(box==value?4:3);
+            box->setKeyboardTracking(false);box->setDecimals(box==at?7:box==value?4:3);
             if(box==when||box==value)box->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Fixed);
             if(box!=value){box->setSuffix(" s");box->setSingleStep(.05);}
         }
@@ -439,7 +440,7 @@ class Studio final:public QDialog{
         auto previous=new QPushButton("Prev"),next=new QPushButton("Next"),fit=new QPushButton(art::icon("fit"),"Fit");
         bar->addWidget(previous);bar->addWidget(play);bar->addWidget(next);
         play->setObjectName("primary");play->setMinimumWidth(76);bar->addSpacing(5);
-        at->setFixedWidth(103);bar->addWidget(at);at->setAccessibleName("Playhead time");
+        at->setFixedWidth(135);bar->addWidget(at);at->setAccessibleName("Playhead time");
         bar->addWidget(loop);loop->setChecked(true);
         count->setAlignment(Qt::AlignRight|Qt::AlignVCenter);count->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
         bar->addWidget(count,1);bar->addSpacing(8);bar->addWidget(text("Duration","muted"));duration->setFixedWidth(106);
@@ -454,6 +455,15 @@ class Studio final:public QDialog{
         lanes->seek=[this](int i,double t){seek(i,t);};
         auto bottom=new QHBoxLayout;root->addLayout(bottom);
         status->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);bottom->addWidget(status,1);
+        auto guard=new QPushButton(art::icon("measure"),"Clearance guard…");bottom->addWidget(guard);
+        guard->setToolTip("Locate the first clearance breach on a pair, including between sampled positions");
+        connect(guard,&QPushButton::clicked,this,[this]{
+            pause();selection();
+            try{
+                const auto t=guardDialog(this,source,state.clip);
+                if(t>=0)seek(state.row,t);
+            }catch(const std::exception& e){note(QString::fromUtf8(e.what()),true);}
+        });
         auto scan=new QPushButton(art::icon("measure"),"Motion scan…");bottom->addWidget(scan);
         scan->setToolTip("Check all component pairs at sampled positions and jump to a conflict");
         connect(scan,&QPushButton::clicked,this,[this]{

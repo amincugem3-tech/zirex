@@ -1356,7 +1356,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "description": "Build an editable sample assembly. Stage includes slider 6 and hinge 8, duct uses a hollow loft, parameters links a shaft and housing, machining uses a constrained plate with editable cuts, sheet creates a four-bend hat section, robot has four SCARA axes (5, 9, 13, 14), fixture adds an adjustable divider for collision review.",
+      "description": "Build an editable sample assembly. Stage includes slider 6 and hinge 8, duct uses a hollow loft, parameters links a shaft and housing, machining uses a constrained plate with editable cuts, sheet creates a four-bend hat section, robot has four SCARA axes (5, 9, 13, 14), fixture adds an adjustable divider for collision review. Dash is a fast slider with a 6 ms collision (parts 2 and 3).",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1373,7 +1373,8 @@
               "machining",
               "sheet",
               "robot",
-              "fixture"
+              "fixture",
+              "dash"
             ],
             "type": "string"
           },
@@ -3213,7 +3214,7 @@
             "type": "string"
           },
           "seconds": {
-            "description": "Clip duration, default 4.",
+            "description": "Seconds. Defaults to the preset duration, or 4 for explicit tracks.",
             "maximum": 120,
             "minimum": 0.1,
             "type": "number"
@@ -3280,6 +3281,149 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
+      "description": "Find the first clearance breach for one pair with adaptive rigid motion bounds. Violation has a measured firstHit in seconds. Inspect possibleFrom and resolved. Unresolved never implies clearance. Clear applies only to this pair and motion.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "a": {
+            "description": "First component ID, one-based.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "b": {
+            "description": "Different second component ID, one-based.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "budget": {
+            "description": "Maximum number of solid measurements. Default 512.",
+            "maximum": 4096,
+            "minimum": 8,
+            "type": "integer"
+          },
+          "clearanceMm": {
+            "description": "Find contact or a gap at or below this threshold in mm. Default 0.",
+            "maximum": 1000,
+            "minimum": 0,
+            "type": "number"
+          },
+          "clip": {
+            "description": "Optional workspace .zmotion file. Omit for the preset cycle (1.2 s for dash, otherwise 4 s).",
+            "type": "string"
+          },
+          "expectedClipSha256": {
+            "description": "Optional SHA-256 of the .zmotion file. Requires clip.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "input": {
+            "description": "Workspace .zasm assembly.",
+            "type": "string"
+          },
+          "toleranceMs": {
+            "description": "Requested first-breach time bracket in milliseconds. Default 1.",
+            "maximum": 100,
+            "minimum": 0.01,
+            "type": "number"
+          }
+        },
+        "required": [
+          "input",
+          "a",
+          "b"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_guard"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Save the first-breach search for one pair. Check status and resolved before using firstHit in seconds. Unresolved requires review.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "a": {
+            "description": "First component ID, one-based.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "b": {
+            "description": "Different second component ID, one-based.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "budget": {
+            "description": "Maximum number of solid measurements. Default 512.",
+            "maximum": 4096,
+            "minimum": 8,
+            "type": "integer"
+          },
+          "clearanceMm": {
+            "description": "Find contact or a gap at or below this threshold in mm. Default 0.",
+            "maximum": 1000,
+            "minimum": 0,
+            "type": "number"
+          },
+          "clip": {
+            "description": "Optional workspace .zmotion file. Omit for the preset cycle (1.2 s for dash, otherwise 4 s).",
+            "type": "string"
+          },
+          "expectedClipSha256": {
+            "description": "Optional SHA-256 of the .zmotion file. Requires clip.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "input": {
+            "description": "Workspace .zasm assembly.",
+            "type": "string"
+          },
+          "output": {
+            "description": "New .json report including time bracket, measured gaps and volumes.",
+            "type": "string"
+          },
+          "toleranceMs": {
+            "description": "Requested first-breach time bracket in milliseconds. Default 1.",
+            "maximum": 100,
+            "minimum": 0.01,
+            "type": "number"
+          }
+        },
+        "required": [
+          "input",
+          "a",
+          "b",
+          "output"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_guard_export"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
       "description": "Measure all pairs across a clip. Counts are pair-sample observations. Each event groups consecutive samples and identifies its worst time. Inspect complete, errors and truncated. Only the first 2000 prioritized events are returned. Intervening collisions can be missed.",
       "inputSchema": {
         "additionalProperties": false,
@@ -3291,7 +3435,7 @@
             "type": "number"
           },
           "clip": {
-            "description": "Optional workspace .zmotion file. Omit for the default 4 second cycle.",
+            "description": "Optional workspace .zmotion file. Omit for the preset cycle (1.2 s for dash, otherwise 4 s).",
             "type": "string"
           },
           "expectedClipSha256": {
@@ -3340,7 +3484,7 @@
             "type": "number"
           },
           "clip": {
-            "description": "Optional workspace .zmotion file. Omit for the default 4 second cycle.",
+            "description": "Optional workspace .zmotion file. Omit for the preset cycle (1.2 s for dash, otherwise 4 s).",
             "type": "string"
           },
           "expectedClipSha256": {
@@ -3388,7 +3532,7 @@
         "additionalProperties": false,
         "properties": {
           "clip": {
-            "description": "Optional workspace .zmotion file. Omit for the default 4 second cycle.",
+            "description": "Optional workspace .zmotion file. Omit for the preset cycle (1.2 s for dash, otherwise 4 s).",
             "type": "string"
           },
           "expectedClipSha256": {
@@ -3431,7 +3575,7 @@
         "additionalProperties": false,
         "properties": {
           "clip": {
-            "description": "Optional workspace .zmotion file. Omit for the default 4 second cycle.",
+            "description": "Optional workspace .zmotion file. Omit for the preset cycle (1.2 s for dash, otherwise 4 s).",
             "type": "string"
           },
           "expectedClipSha256": {
@@ -3479,7 +3623,7 @@
         "additionalProperties": false,
         "properties": {
           "clip": {
-            "description": "Optional workspace .zmotion file. Omit for the default 4 second cycle.",
+            "description": "Optional workspace .zmotion file. Omit for the preset cycle (1.2 s for dash, otherwise 4 s).",
             "type": "string"
           },
           "expectedClipSha256": {
@@ -3535,7 +3679,7 @@
         "additionalProperties": false,
         "properties": {
           "clip": {
-            "description": "Optional workspace .zmotion file. Omit for the default 4 second cycle.",
+            "description": "Optional workspace .zmotion file. Omit for the preset cycle (1.2 s for dash, otherwise 4 s).",
             "type": "string"
           },
           "expectedClipSha256": {
@@ -3585,5 +3729,5 @@
       "name": "zerix_trace_export"
     }
   ],
-  "version": "0.12.0"
+  "version": "0.13.0"
 }

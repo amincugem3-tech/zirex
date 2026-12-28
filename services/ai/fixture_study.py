@@ -52,16 +52,22 @@ def study(client, target=4.0):
     final = client.call("zerix_sweep_export", dict(request, samples=121, clearanceMm=target, output=name + ".json"))
     if not evaluate(final, 121, target)["qualifies"]:
         raise ZerixError("The denser sweep rejected the candidate. Review the motion.")
-    gaps = []
+    gaps, bounds = [], []
     for jaw in JAWS:
         trace = client.call("zerix_trace", dict(request, samples=121, id=jaw, other=DIVIDER))
         gap = trace["minGapMm"]
         if not math.isfinite(gap) or gap <= target or trace["interferences"] or trace["contacts"]:
             raise ZerixError("The jaw trace did not confirm the requested clearance.")
         gaps.append(gap)
+        guard = client.call("zerix_guard", dict(request, a=jaw, b=DIVIDER, clearanceMm=target, budget=1024))
+        if (guard["status"] != "Clear" or not guard["resolved"]
+                or not target < guard["lowerBoundMm"] <= gap + 1e-6):
+            raise ZerixError("The pair search could not establish clearance throughout the motion.")
+        bounds.append(guard["lowerBoundMm"])
     glb = client.call("zerix_sequence_export", dict(request, output=name + ".glb"))
     result["selected"] = dict(heightMm=best["heightMm"], input=best["input"], samples=121,
-                              minJawGapsMm=gaps, report=final["output"], animation=glb["output"])
+                              minJawGapsMm=gaps, jawLowerBoundsMm=bounds,
+                              report=final["output"], animation=glb["output"])
     return result
 
 
