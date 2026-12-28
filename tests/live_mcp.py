@@ -84,7 +84,7 @@ class LiveMCP(unittest.IsolatedAsyncioTestCase):
                 live = {n for n in names if n.startswith("zerix_live_")}
                 expected = (reads if read_only else reads | writes) if token else set()
                 self.assertEqual(live, expected)
-                self.assertEqual(len(names - live), 25 if read_only else 54)
+                self.assertEqual(len(names - live), 26 if read_only else 56)
                 for tool in tools:
                     if tool.name.startswith("zerix_live_"):
                         self.assertEqual(tool.annotations.readOnlyHint, tool.name in reads)
@@ -241,6 +241,45 @@ class LiveMCP(unittest.IsolatedAsyncioTestCase):
             self.assertAlmostEqual(json.loads((self.folder/"applied.zasm").read_bytes())["parts"][7]["travel"], 37.5)
             undone = await self.call(client, "live_history", revision=changed["revision"], action="undo")
             await self.snapshot(client, undone["revision"], "restored.zasm", 28)
+
+    async def test_audit(self):
+        async with self.editor("edit") as token, self.connect(token) as client:
+            start = await self.call(client, "live_state")
+            sample = await self.call(client, "sample", name="shuttle", output="shuttle.zasm")
+            loaded = await self.call(client, "live_propose", revision=start["revision"],
+                                     input=sample["output"], expectedSha256=sample["sha256"], apply=True)
+            rev = loaded["revision"]
+            snap = await self.call(client, "live_snapshot", revision=rev, output="source.zasm")
+            src = dict(input=snap["output"], expectedSha256=snap["sha256"])
+            clip = await self.call(client, "keyframes", **src, output="cycle.zmotion")
+            scan = dict(src, clip=clip["output"], expectedClipSha256=clip["sha256"])
+            async with self.connect(token, read_only=True) as reader:
+                audit = await self.call(reader, "audit", **scan, summaryOnly=True)
+                self.assertTrue(audit["complete"] and audit["resolved"] and audit["rowsOmitted"])
+                self.assertNotIn("rows", audit)
+                self.assertEqual((audit["selected"], audit["violations"]), (9, 2))
+                self.assertEqual((audit["firstA"], audit["firstB"]), (4, 5))
+                self.assertTrue(audit["possibleFrom"] <= .302 <= audit["firstHit"])
+            cross = await self.call(client, "audit_export", **scan, scope="cross",
+                                    groupA=[2, 4], groupB=[3, 5], output="برخورد.json")
+            self.assertEqual((cross["selected"], cross["violations"]), (4, 2))
+            self.assertEqual(cross["firstHit"], audit["firstHit"])
+            saved = (self.folder/cross["output"]).read_bytes()
+            self.assertEqual(cross["sha256"], hashlib.sha256(saved).hexdigest())
+            self.assertEqual(cross["rows"], json.loads(saved)["rows"])
+            pose = await self.call(client, "sequence_export", **scan, time=audit["firstHit"],
+                                   output="first.zasm")
+            self.assertEqual((await self.call(client, "live_state"))["revision"], rev)
+            changed = await self.call(client, "live_propose", revision=rev, input=pose["output"],
+                                      expectedSha256=pose["sha256"], apply=True)
+            now = await self.call(client, "live_snapshot", revision=changed["revision"], output="applied.zasm")
+            pair = dict(a=audit["firstA"], b=audit["firstB"])
+            hit = await self.call(client, "pair", input=now["output"], expectedSha256=now["sha256"], **pair)
+            self.assertIn(hit["state"], ("Contact", "Interference"))
+            undone = await self.call(client, "live_history", revision=changed["revision"], action="undo")
+            old = await self.call(client, "live_snapshot", revision=undone["revision"], output="undo.zasm")
+            clear = await self.call(client, "pair", input=old["output"], expectedSha256=old["sha256"], **pair)
+            self.assertEqual(clear["state"], "Clearance")
 
     async def test_sweep(self):
         async with self.editor("edit") as token, self.connect(token) as client:

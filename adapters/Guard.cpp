@@ -1,4 +1,6 @@
 #include "Guard.h"
+#include "GuardEngine.h"
+#include "Clash.h"
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QSaveFile>
@@ -34,89 +36,128 @@ double radiusBound(const Geometry& g,Vec pivot){
 }
 constexpr double infinity=std::numeric_limits<double>::infinity();
 QJsonValue timeOrNull(double t){return std::isfinite(t)?QJsonValue(t):QJsonValue(QJsonValue::Null);}
-}
 
-QJsonObject motionGuard(const Assembly& model,const Sequence& seq,int a,int b,double clearance,
-                        double toleranceMs,int budget){
-    validateSequence(model,seq);
-    require(a>=1&&b>=1&&a<=int(model.parts.size())&&b<=int(model.parts.size())&&a!=b,
-            "Choose two different existing component IDs.");
-    require(clearance>=0&&clearance<=1000,"Choose a clearance from 0 to 1000 mm.");
-    require(toleranceMs>=.01&&toleranceMs<=100,"Choose a time tolerance from 0.01 to 100 ms.");
-    require(budget>=8&&budget<=4096,"Choose a budget of 8 to 4096 measurements.");
-    const auto base=rebuild(model);
-    const double limit=std::max(1.e-6,clearance+1.e-9);
+std::vector<Driver> relativeDrivers(const Assembly& model,const Sequence& seq,int a,int b){
     std::vector<Driver> drivers;
-    std::set<double> knots{0,seq.seconds};
     for(const auto& track:seq.tracks){
         const bool left=ancestor(model,track.joint,a-1),right=ancestor(model,track.joint,b-1);
         // Common ancestors rigidly transform both solids. They cancel in the distance.
         if(left==right)continue;
         drivers.push_back({&track,left?a-1:b-1});
-        for(const auto& key:track.keys)knots.insert(key.time);
     }
 
+    return drivers;
+}
+
+Probe reference(const Assembly& model,const Build& build,int a,int b,
+                const std::vector<Driver>& drivers,Contact m){
+    const auto& g=*build.world[a-1];
+    const auto& h=*build.world[b-1];
+    auto gap=[](double x,double y,double u,double v){return std::max(x-v,u-y);};
+    Probe probe{m,pairState(m),{},{},{
+        gap(g.low.x,g.high.x,h.low.x,h.high.x),
+        gap(g.low.y,g.high.y,h.low.y,h.high.y),
+        gap(g.low.z,g.high.z,h.low.z,h.high.z)}};
+    for(const auto& driver:drivers){
+        const auto& c=model.parts[driver.track->joint];
+        const auto& rotation=build.poses[c.parent].rotation;
+        const int column=c.axis=="X"?0:c.axis=="Y"?1:2;
+        probe.axes.push_back({rotation[column],rotation[column+3],rotation[column+6]});
+        double radius=0;
+        if(c.mate==4){
+            auto pivot=worldAnchor(model,build,c.parent,c.target,c.hole,c.offset);
+            radius=radiusBound(*build.world[driver.part],pivot);
+            require(std::isfinite(radius),"The joint sweep radius could not be bounded.");
+        }
+        probe.radii.push_back(radius);
+    }
+    return probe;
+}
+
+// Each span lies within one linear piece of every relevant track. From
+// the reference pose, replace joint values in root-to-leaf order. Earlier
+// changes transform the pivot and body rigidly together, so each turn is
+// bounded by its reference radius. Sum the displacements on both chains.
+template<class Excursion>
+double displacementFloor(const Assembly& model,const std::vector<Driver>& drivers,
+                         const Probe& p,Excursion excursion){
+    double movement=0;
+    auto axial=p.separation;
+    for(size_t k=0;k<drivers.size();++k){
+        const auto& t=*drivers[k].track;
+        const double d=excursion(t);
+        if(d==0)continue;
+        const auto& axis=p.axes[k];
+        // If all active turns are about a given world axis, they preserve
+        // projection onto it, including projections of descendant sliders.
+        // Any non-parallel turn disables this extra bound on that axis.
+        if(model.parts[t.joint].mate==5){
+            movement+=d;
+            for(int j=0;j<3;++j)axial[j]-=d*std::abs(axis[j]);
+        }else{
+            movement+=2*p.radii[k]*std::sin(std::min(180.,d)*std::numbers::pi/360.);
+            for(int j=0;j<3;++j)
+                if(axis[(j+1)%3]!=0||axis[(j+2)%3]!=0)axial[j]=-infinity;
+        }
+    }
+    const double axisBound=std::min(p.measure.distance,*std::max_element(axial.begin(),axial.end()));
+    return std::max(p.measure.distance-movement,axisBound)-movement*1.e-12-2.e-6;
+}
+}
+
+detail::GuardEngine::GuardEngine(const Assembly& a,const Sequence& clip)
+    : model(a),seq(clip),initial(rebuild(sequencePose(a,clip,0))) {}
+
+double detail::GuardEngine::boxFloor(int a,int b) const{
+    const auto drivers=relativeDrivers(model,seq,a,b);
+    Contact m;
+    m.distance=solidBoxGap(*initial.world[a-1],*initial.world[b-1]);
+    const auto p=reference(model,initial,a,b,drivers,m);
+    return displacementFloor(model,drivers,p,[](const MotionTrack& t){
+        double delta=0;
+        for(const auto& k:t.keys)delta=std::max(delta,std::abs(k.value-t.keys.front().value));
+        return delta;
+    });
+}
+
+QJsonObject motionGuard(const Assembly& model,const Sequence& seq,int a,int b,double clearance,
+                        double toleranceMs,int budget){
+    require(budget>=8&&budget<=4096,"Choose a budget of 8 to 4096 measurements.");
+    return detail::GuardEngine(model,seq).run(a,b,clearance,toleranceMs,budget);
+}
+
+QJsonObject detail::GuardEngine::run(int a,int b,double clearance,double toleranceMs,int budget,
+                                     const std::function<void()>& beforeProbe) const{
+    require(a>=1&&b>=1&&a<=int(model.parts.size())&&b<=int(model.parts.size())&&a!=b,
+            "Choose two different existing component IDs.");
+    require(clearance>=0&&clearance<=1000,"Choose a clearance from 0 to 1000 mm.");
+    require(toleranceMs>=.01&&toleranceMs<=100,"Choose a time tolerance from 0.01 to 100 ms.");
+    require(budget>0&&budget<=4096,"No measurements available.");
+    const double limit=std::max(1.e-6,clearance+1.e-9);
+    const auto drivers=relativeDrivers(model,seq,a,b);
+    std::set<double> knots{0,seq.seconds};
+    for(const auto& driver:drivers)
+        for(const auto& key:driver.track->keys)knots.insert(key.time);
     std::map<double,Probe> probes;
     double hit=infinity;
     auto sample=[&](double time)->const Probe*{
         if(auto it=probes.find(time);it!=probes.end())return &it->second;
         if(int(probes.size())>=budget)return nullptr;
-        const auto pose=sequencePose(model,seq,time);
-        const auto build=rebuild(pose,&base);
+        if(beforeProbe)beforeProbe();
+        const auto build=time==0 ? initial : rebuild(sequencePose(model,seq,time),&initial);
         const auto m=inspectPair(*build.world[a-1],*build.world[b-1]);
         require(std::isfinite(m.distance)&&m.distance>=0&&std::isfinite(m.volume)&&m.volume>=0,
                 "Invalid solid measurement. No clearance conclusion is available.");
-        const auto& g=*build.world[a-1];
-        const auto& h=*build.world[b-1];
-        auto gap=[](double x,double y,double u,double v){return std::max(x-v,u-y);};
-        Probe probe{m,pairState(m),{},{},{
-            gap(g.low.x,g.high.x,h.low.x,h.high.x),
-            gap(g.low.y,g.high.y,h.low.y,h.high.y),
-            gap(g.low.z,g.high.z,h.low.z,h.high.z)}};
+        auto probe=reference(model,build,a,b,drivers,m);
         if(probe.state=="Clearance")probe.state=m.distance<=limit?"Near":"Clear";
         if(probe.state!="Clear")hit=std::min(hit,time);
-        for(const auto& driver:drivers){
-            const auto& c=pose.parts[driver.track->joint];
-            const auto& rotation=build.poses[c.parent].rotation;
-            const int column=c.axis=="X"?0:c.axis=="Y"?1:2;
-            probe.axes.push_back({rotation[column],rotation[column+3],rotation[column+6]});
-            double radius=0;
-            if(c.mate==4){
-                auto pivot=worldAnchor(pose,build,c.parent,c.target,c.hole,c.offset);
-                radius=radiusBound(*build.world[driver.part],pivot);
-                require(std::isfinite(radius),"The joint sweep radius could not be bounded.");
-            }
-            probe.radii.push_back(radius);
-        }
         return &probes.emplace(time,std::move(probe)).first->second;
     };
-    // Each span lies within one linear piece of every relevant track. From
-    // the reference pose, replace joint values in root-to-leaf order. Earlier
-    // changes transform the pivot and body rigidly together, so each turn is
-    // bounded by its reference radius. Sum the displacements on both chains.
     auto bound=[&](const Probe& p,double time,double start,double end){
-        double movement=0;
-        auto axial=p.separation;
-        for(size_t k=0;k<drivers.size();++k){
-            const auto& t=*drivers[k].track;
+        return displacementFloor(model,drivers,p,[&](const MotionTrack& t){
             const double v=trackValue(t,time);
-            const double d=std::max(std::abs(trackValue(t,start)-v),std::abs(trackValue(t,end)-v));
-            if(d==0)continue;
-            const auto& axis=p.axes[k];
-            // If all active turns are about a given world axis, they preserve
-            // projection onto it, including projections of descendant sliders.
-            // Any non-parallel turn disables this extra bound on that axis.
-            if(model.parts[t.joint].mate==5){
-                movement+=d;
-                for(int j=0;j<3;++j)axial[j]-=d*std::abs(axis[j]);
-            }else{
-                movement+=2*p.radii[k]*std::sin(std::min(180.,d)*std::numbers::pi/360.);
-                for(int j=0;j<3;++j)
-                    if(axis[(j+1)%3]!=0||axis[(j+2)%3]!=0)axial[j]=-infinity;
-            }
-        }
-        const double axisBound=std::min(p.measure.distance,*std::max_element(axial.begin(),axial.end()));
-        return std::max(p.measure.distance-movement,axisBound)-movement*1.e-12-2.e-6;
+            return std::max(std::abs(trackValue(t,start)-v),std::abs(trackValue(t,end)-v));
+        });
     };
 
     std::map<double,double> pending;

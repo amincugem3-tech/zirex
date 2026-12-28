@@ -1,3 +1,4 @@
+#include "Audit.h"
 #include "ThreeMF.h"
 #include "Assembly.h"
 #include "Sequence.h"
@@ -575,7 +576,15 @@ Build rebuild(const Assembly& a,const Build* previous){
                 attachedPose(c,*local,a.parts.at(c.parent),*b.local.at(c.parent),p);
             b.poses.push_back(pose);
             b.keys.push_back(key);b.local.push_back(local);
-            b.world.push_back(std::make_shared<Geometry>(placed(*local,pose)));
+            // Motion studies frequently move a small subassembly. Reuse an
+            // immutable world solid only at the identical pose and local body.
+            auto unchanged=[&]{
+                if(!previous||i>=int(previous->poses.size())||previous->local.at(i)!=local)return false;
+                const auto& old=previous->poses[i];
+                return old.origin.x==pose.origin.x&&old.origin.y==pose.origin.y&&
+                       old.origin.z==pose.origin.z&&old.rotation==pose.rotation;
+            };
+            b.world.push_back(unchanged()?previous->world.at(i):std::make_shared<Geometry>(placed(*local,pose)));
             b.mass+=local->volume*c.density/1000.;
         }catch(const std::exception& e){throw std::runtime_error((QString("#%1 %2 • ").arg(i+1).arg(c.name)+QString::fromUtf8(e.what())).toStdString());}
     }
@@ -655,13 +664,14 @@ QJsonObject assemblyCli(const QStringList& args){
         check(!QFileInfo::exists(path)&&!QFileInfo(path).isSymLink(),"Choose a new output file.");
         return path;
     };
+    if(op=="audit")return auditCli(args);
     if(op=="guard")return guardCli(args);
     if(op=="sweep")return sweepCli(args);
     if(op=="sequence")return sequenceCli(args);
     if(op=="sample"&&args.size()==3){
         static const QMap<QString,Assembly(*)()> demos{
             {"drive",driveDemo},{"flange",flangeDemo},{"bearing",bearingDemo},
-            {"bracket",bracketDemo},{"stage",stageDemo},{"duct",ductDemo},{"parameters",parametersDemo},{"machining",machiningDemo},{"sheet",sheetDemo},{"robot",robotDemo},{"fixture",fixtureDemo},{"dash",dashDemo}};
+            {"bracket",bracketDemo},{"stage",stageDemo},{"duct",ductDemo},{"parameters",parametersDemo},{"machining",machiningDemo},{"sheet",sheetDemo},{"robot",robotDemo},{"fixture",fixtureDemo},{"dash",dashDemo},{"shuttle",shuttleDemo}};
         auto sample=demos.value(args[1]);
         check(sample,"Choose a sample from "+demos.keys().join(", ")+".");
         auto a=sample();
@@ -820,6 +830,6 @@ QJsonObject assemblyCli(const QStringList& args){
         exportFile(dest(args[5]),g);
         return {{"output",args[5]},{"volumeMm3",g.volume},{"solids",g.solids}};
     }
-    throw std::runtime_error("assembly sample drive|flange|bearing|bracket|stage|duct|parameters|machining|sheet|robot|fixture OUT | sequence FILE CLIP | sweep FILE CLIP SAMPLES MM [OUT] | configure FILE NAME VALUE [NAME VALUE ...] OUT.zasm | section FILE X|Y|Z OFFSET_MM ID [OUT] | sections FILE X|Y|Z COUNT ID [OUT] | layout FILE ID OUT.dxf | joint FILE ID VALUE OUT.zasm | study FILE JOINT MOVING FIXED SAMPLES | mass FILE | scan FILE [MM] | profile FILE A MM OUT.dxf | dimension FILE A RULE VALUE OUT.zasm | inspect FILE | pair FILE A B | convert FILE OUT | boolean FILE A B cut|fuse|common OUT");
+    throw std::runtime_error("assembly sample drive|flange|bearing|bracket|stage|duct|parameters|machining|sheet|robot|fixture|dash|shuttle OUT | audit FILE CLIP SCOPE MM MS PAIR_BUDGET BUDGET [OUT.json] | guard FILE CLIP A B MM MS BUDGET [OUT.json] | sequence FILE CLIP | sweep FILE CLIP SAMPLES MM [OUT] | configure FILE NAME VALUE [NAME VALUE ...] OUT.zasm | section FILE X|Y|Z OFFSET_MM ID [OUT] | sections FILE X|Y|Z COUNT ID [OUT] | layout FILE ID OUT.dxf | joint FILE ID VALUE OUT.zasm | study FILE JOINT MOVING FIXED SAMPLES | mass FILE | scan FILE [MM] | profile FILE A MM OUT.dxf | dimension FILE A RULE VALUE OUT.zasm | inspect FILE | pair FILE A B | convert FILE OUT | boolean FILE A B cut|fuse|common OUT");
 }
 }

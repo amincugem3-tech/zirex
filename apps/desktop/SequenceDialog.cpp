@@ -2,6 +2,7 @@
 #include "TraceDialog.h"
 #include "SweepDialog.h"
 #include "GuardDialog.h"
+#include "AuditDialog.h"
 #include "Viewport.h"
 #include "branding.h"
 #include "adapters/Exchange.h"
@@ -455,6 +456,15 @@ class Studio final:public QDialog{
         lanes->seek=[this](int i,double t){seek(i,t);};
         auto bottom=new QHBoxLayout;root->addLayout(bottom);
         status->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);bottom->addWidget(status,1);
+        auto audit=new QPushButton(art::icon("scan"),"Motion audit…");bottom->addWidget(audit);
+        audit->setToolTip("Locate the earliest clearance breach across moving pairs, all parts or two groups");
+        connect(audit,&QPushButton::clicked,this,[this]{
+            pause();selection();
+            try{
+                const auto t=auditDialog(this,source,state.clip);
+                if(t>=0)seek(state.row,t);
+            }catch(const std::exception& e){note(QString::fromUtf8(e.what()),true);}
+        });
         auto guard=new QPushButton(art::icon("measure"),"Clearance guard…");bottom->addWidget(guard);
         guard->setToolTip("Locate the first clearance breach on a pair, including between sampled positions");
         connect(guard,&QPushButton::clicked,this,[this]{

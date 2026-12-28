@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>زریکس | بررسی حرکت مونتاژ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f8;color:#142e43;font:15px/1.8 Tahoma,Arial,sans-serif}
+header{background:#112e43;color:#fff;border-bottom:4px solid #1ba493}
+main,header>div{max-width:1180px;margin:auto;padding:20px}
+header>div,.line,.tabs{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;letter-spacing:3px;font:bold 20px Arial;gap:8px}
+.logo small{color:#8edaca;font:12px monospace;letter-spacing:1px}
+h1,h2,p{margin:0}h1{font-size:clamp(20px,3vw,27px)}h2{font-size:17px}
+.muted,small{font-size:13px;color:#4b6578}
+section,.stats{padding:19px;border:1px solid #d6e0e7;border-radius:14px;background:white;min-width:0}
+.tabs{gap:4px;justify-content:start}button,select{cursor:pointer;font:inherit;color:#224660;border:1px solid #c5d3dd;background:#fff;border-radius:8px;padding:5px 13px}
+button[aria-pressed=true],button.strong{color:white;background:#096b72;border-color:#096b72}
+header button{background:#204963;border-color:#658598;color:white}
+button:hover{box-shadow:0 0 0 2px #47b7ad88}button:focus-visible,select:focus-visible{outline:3px solid #3b91ec}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);margin:17px 0;padding:16px 0;gap:8px}
+.stats div{padding:0 20px;border-left:1px solid #d6e0e7}.stats div:last-child{border:0}
+.stats strong{display:block;font: bold 24px/1.4 Tahoma,Arial}.red{color:#b43e18}.green{color:#04665c}
+.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;align-items:start}
+#matrix{overflow:auto;max-height:430px;margin:12px 0}
+#matrix table{border-spacing:4px;margin:auto;table-layout:fixed;text-align:center;direction:ltr}
+#matrix td{padding:0;height:35px;min-width:35px;background:#f1f4f8;border-radius:7px}
+#matrix th{position:sticky;top:0;background:white;min-width:22px;font-size:12px;color:#52687a}
+#matrix tr th:first-child{left:0;z-index:1}
+#matrix button{border:0;display:block;width:100%;height:100%;padding:0;font:700 18px Arial;border-radius:7px}
+.Clear{background:#c9f0e9;color:#09675e}.Violation{background:#ffd9c6;color:#ae3d16}
+.Unresolved,.Error{background:#ffeeb7;color:#775201}
+#matrix .active{box-shadow:inset 0 0 0 2px #123c56,0 0 0 1px #fff}
+#matrix th.key{color:#0a6e78;background:#e6f4f4}
+#pair{padding:12px;background:#f5f8fa;border-radius:9px;overflow-wrap:anywhere}#pair b{font-size:15px}
+#pair p{font-size:14px}#legend span{display:inline-block;padding:0 6px;border-radius:5px}
+#scene{border-radius:11px;width:100%;display:block;margin:10px auto;background:#102e43}
+input[type=range]{width:100%;accent-color:#008b83;direction:ltr}
+#clock{font:bold 20px monospace;color:#126579;direction:ltr}
+#report{margin-top:16px}.scroll{overflow:auto;max-height:370px;margin-top:8px}#list{border-collapse:collapse;min-width:580px;width:100%;text-align:right;font-size:14px}
+#list th,#list td{padding:9px;border-bottom:1px solid #dbe5ed}#list th{position:sticky;top:0;background:#e9f1f5}
+#list button{border:none;background:none;padding:0;text-align:right;word-break:break-word}
+#list .active{background:#f0f8ff}#list .pill{border-radius:6px;padding:3px 8px;white-space:nowrap}
+#problem{color:#9e3b18;font-weight:bold}footer{margin-top:16px}#notes{margin-top:10px}
+#headline{padding-bottom:10px}#fileName{font-size:13px;overflow-wrap:anywhere}
+#timing{position:relative;margin:15px 3px 7px;background:#dce7ed;border-radius:6px;height:7px;direction:ltr}
+#timing span{position:absolute;height:15px;width:4px;top:-4px;background:#da5424;transform:translateX(-50%);border-radius:4px}
+#ticks{direction:ltr;display:flex;justify-content:space-between;color:#536f81;font-size:12px}
+#pairs{max-width:100%}#warning{background:#fff3d4;color:#744600;padding:12px;border-radius:8px;margin:12px 0}
+[hidden]{display:none!important}
+@media(max-width:820px){.grid{grid-template-columns:1fr}section{padding:14px}main,header>div{padding:12px}.stats{grid-template-columns:1fr 1fr}.stats div:nth-child(2){border:0}.stats strong{font-size:20px}button,select{padding:5px 9px;font-size:14px}}
+@media(max-width:420px){#matrix td{min-width:30px;height:31px}#matrix table{border-spacing:3px}.logo{font-size:16px}.stats div{padding:0 12px}}
+</style>
+<header><div>
+<div class="logo" dir="ltr"><svg width="30" height="27" viewBox="0 0 30 27" aria-hidden="true"><path fill="#42ccbc" d="M3 2H30L11 21H27L23 25H0L19 6H0Z"/></svg>ZERIX <small>0.14</small></div>
+<button id="open">باز کردن گزارش JSON</button><input id="file" type="file" accept=".json,application/json" hidden>
+</div></header>
+<main>
+<div class="line" id="headline"><h1>بررسی حرکت مونتاژ</h1>
+<div class="tabs"><button id="before" aria-pressed="true">حرکت اولیه</button><button id="after" aria-pressed="false">مسیر کوتاه‌شده</button></div></div>
+<p class="muted" id="fileName"></p>
+<p role="alert" id="problem"></p>
+<p id="warning" hidden></p>
+<div class="stats">
+<div><small>جفت‌های انتخابی</small><strong id="amount"></strong></div>
+<div><small>رسیدن به حد فاصله</small><strong id="hits"></strong></div>
+<div><small>زودترین مشاهده</small><strong id="first"></strong></div>
+<div><small>اندازه‌گیری هندسی</small><strong id="checks"></strong></div>
+</div>
+<div class="grid">
+<section>
+<div class="line"><h2 id="view">دو کشویی موازی</h2><span id="clock"></span></div>
+<div id="demo">
+<svg id="scene" viewBox="0 0 590 225" dir="ltr" role="img" aria-label="نمای بالا از حرکت دو کشویی روی مسیرهای موازی">
+<defs>
+<pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M0 18V0H18" stroke="#1b425b" fill="none"/></pattern>
+<pattern id="stripe" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#ffb57d"/><path d="M0 0V6" stroke="#c64b1c" stroke-width="4"/></pattern>
+</defs>
+<rect width="590" height="225" fill="url(#grid)"/>
+<g fill="#183d55" stroke="#52758b"><rect x="55" y="13" width="480" height="199" rx="8"/><rect x="67" y="106" width="456" height="13" rx="3"/></g>
+<g stroke="#80a1b5" stroke-dasharray="6 6"><path d="M70 60H520M70 165H520"/></g>
+<g fill="#fff" font-family="Arial" font-size="16" text-anchor="middle" font-weight="bold"><text x="28" y="66">B</text><text x="28" y="171">A</text></g>
+<path d="M510 80h-70l9-7m-9 7 9 7M80 185h70l-9-7m9 7-9 7" fill="none" stroke="#b1d5e0" stroke-width="2"/>
+<g id="b" fill="#61b2fa"><rect x="-12" y="30" width="24" height="60" rx="3"/><text y="65" text-anchor="middle" fill="#102e43" font-size="15" font-weight="bold">4</text></g>
+<g id="a" fill="#4dd8c0"><rect x="-12" y="135" width="24" height="60" rx="3"/><text y="170" text-anchor="middle" fill="#102e43" font-size="15" font-weight="bold">2</text></g>
+<g fill="url(#stripe)" stroke="#ffcfaf"><rect x="259" y="45" width="12" height="30"/><rect x="319" y="150" width="12" height="30"/></g>
+<g fill="#ffd7b7" font-size="15" font-family="Arial" text-anchor="middle"><text x="265" y="38">5</text><text x="325" y="143">3</text></g>
+<g fill="none" stroke="#ff764c" stroke-width="3"><circle id="pulseB" cx="265" cy="60" r="36"/><circle id="pulseA" cx="325" cy="165" r="36"/></g>
+</svg>
+<div class="line"><span id="gapB"></span><span id="gapA"></span></div>
+<input id="time" type="range" min="0" max="1200" step="0.01" value="305" aria-label="زمان حرکت در میلی‌ثانیه">
+<div class="line"><button id="play" class="strong">پخش آهسته</button><div class="tabs"><button id="jumpB">۳۰۵ میلی‌ثانیه</button><button id="jumpA">۶۰۵ میلی‌ثانیه</button></div></div>
+<p id="notes" class="muted"></p>
+</div>
+<h2 style="margin-top:16px;font-size:15px">زمان اولین مشاهده برای هر جفت</h2>
+<div id="timing"></div><div id="ticks"></div>
+<p class="muted" id="markers"></p>
+</section>
+<section>
+<div class="line"><h2>ماتریس جفت‌ها</h2><small>شمارهٔ قطعات</small></div>
+<div id="matrix"></div>
+<div id="legend" class="muted"><span class="Violation">! رسیدن به حد</span> <span class="Clear">✓ فاصلهٔ کافی</span> <span class="Unresolved">؟ نامشخص</span> · خارج از بررسی</div>
+<p class="muted">برای مشاهدهٔ جزئیات، یک خانهٔ رنگی را انتخاب کنید.</p>
+<div id="pair" aria-live="polite"></div>
+</section>
+</div>
+<section id="report">
+<div class="line"><h2>نتیجهٔ جفت‌ها</h2><div class="tabs"><select aria-label="قطعه" id="pairs"></select>
+<select id="filter" aria-label="وضعیت"><option value="">همهٔ نتایج</option><option value="Violation">رسیدن به حد</option><option value="Clear">فاصلهٔ کافی</option><option value="open">نیازمند بررسی</option></select></div></div>
+<div class="scroll"><table id="list"><thead><tr><th>دو قطعه</th><th>نتیجه</th><th>اولین مشاهده</th><th>کران پایین فاصله</th><th>تعداد اندازه‌گیری</th></tr></thead><tbody id="results"></tbody></table></div>
+<p id="empty" hidden>هیچ جفتی با این انتخاب وجود ندارد.</p>
+</section>
+<footer class="muted">فایل شما در همین مرورگر خوانده می‌شود. برای بررسی مدل خودتان، گزارش کامل Motion audit را باز کنید. محاسبه بر اساس حرکت صلب است و تغییر شکل و ترمز را در نظر نمی‌گیرد.</footer>
+</main>
+<script id="data" type="application/json">[{"bracketMs":0.05859375000000222,"budget":8192,"checks":26,"clear":7,"clearanceMm":0,"complete":true,"culled":7,"errors":0,"excluded":6,"exhausted":false,"firstA":4,"firstB":5,"firstHit":0.30205078125,"groupA":[],"groupB":[],"pairBudget":512,"parts":[{"id":1,"name":"Base"},{"id":2,"name":"Slider A"},{"id":3,"name":"Stop A"},{"id":4,"name":"Slider B"},{"id":5,"name":"Stop B"},{"id":6,"name":"Rail"}],"possibleFrom":0.3019921875,"resolved":true,"rows":[{"a":1,"b":2,"bracketMs":null,"checks":0,"firstHit":null,"gapMm":null,"lowerBoundMm":0.99999799994,"method":"Bounds","overlapMm3":null,"possibleFrom":null,"resolved":true,"state":"","status":"Clear"},{"a":1,"b":4,"bracketMs":null,"checks":0,"firstHit":null,"gapMm":null,"lowerBoundMm":0.99999799994,"method":"Bounds","overlapMm3":null,"possibleFrom":null,"resolved":true,"state":"","status":"Clear"},{"a":2,"b":3,"bracketMs":0.05859375000005773,"checks":13,"firstHit":0.60205078125,"gapMm":0,"lowerBoundMm":0,"method":"Guard","overlapMm3":4.062500000001704,"possibleFrom":0.6019921874999999,"resolved":true,"state":"Interference","status":"Violation"},{"a":2,"b":4,"bracketMs":null,"checks":0,"firstHit":null,"gapMm":null,"lowerBoundMm":11.99999799988,"method":"Bounds","overlapMm3":null,"possibleFrom":null,"resolved":true,"state":"","status":"Clear"},{"a":2,"b":5,"bracketMs":null,"checks":0,"firstHit":null,"gapMm":null,"lowerBoundMm":15.99999799994,"method":"Bounds","overlapMm3":null,"possibleFrom":null,"resolved":true,"state":"","status":"Clear"},{"a":2,"b":6,"bracketMs":null,"checks":0,"firstHit":null,"gapMm":null,"lowerBoundMm":3.99999799994,"method":"Bounds","overlapMm3":null,"possibleFrom":null,"resolved":true,"state":"","status":"Clear"},{"a":3,"b":4,"bracketMs":null,"checks":0,"firstHit":null,"gapMm":null,"lowerBoundMm":15.99999799994,"method":"Bounds","overlapMm3":null,"possibleFrom":null,"resolved":true,"state":"","status":"Clear"},{"a":4,"b":5,"bracketMs":0.05859375000000222,"checks":13,"firstHit":0.30205078125,"gapMm":0,"lowerBoundMm":0,"method":"Guard","overlapMm3":4.062499999999431,"possibleFrom":0.3019921875,"resolved":true,"state":"Interference","status":"Violation"},{"a":4,"b":6,"bracketMs":null,"checks":0,"firstHit":null,"gapMm":null,"lowerBoundMm":3.99999799994,"method":"Bounds","overlapMm3":null,"possibleFrom":null,"resolved":true,"state":"","status":"Clear"}],"schema":"zerix.audit/1","scope":"moving","seconds":1.2,"selected":9,"skipped":0,"status":"Violation","toleranceMs":0.1,"totalPairs":15,"unfinished":0,"unresolved":0,"violations":2,"warning":"Rigid piecewise-linear joint motion. First pair identifies a measured witness only. Check scope, resolved and complete."},{"bracketMs":null,"budget":8192,"checks":0,"clear":9,"clearanceMm":0,"complete":true,"culled":9,"errors":0,"excluded":6,"exhausted":false,"firstA":null,"firstB":null,"firstHit":null,"groupA":[],"groupB":[],"pairBudget":512,"parts":[{"id":1,"name":"Base"},{"id":2,"name":"Slider A"},{"id":3,"name":"Stop A"},{"id":4,"name":"Slider B"},{"id":5,"name":"Stop B"},{"id":6,"name":"Rail"}],"possibleFrom":null,"resolved":true,"rows":[{"a":1,"b":2,"bracketMs":null,"checks":0,"firstHit":null,"gapMm":null,"lowerBoundMm":0.9999979999690078,"method":"Bounds","overlapMm3":null,"possibleFrom":null,"resolved":true,"state":"","status":"Clear"},{"a":1,"b":4,"bracketMs":null,"checks":0,"firstHit":null,"gapMm":null,"lowerBoundMm":0.9999979999690078,"method":"Bounds","overlapMm3":null,"possibleFrom":null,"resolved":true,"state":"","status":"Clear"},{"a":2,"b":3,"bracketMs":null,"checks":0,"firstHit":null,"gapMm":null,"lowerBoundMm":1.0078104999690434,"method":"Bounds","overlapMm3":null,"possibleFrom":null,"resolved":true,"state":"","status":"Clear"},{"a":2,"b":4,"bracketMs":null,"checks":0,"firstHit":null,"gapMm":null,"lowerBoundMm":11.999997999938016,"method":"Bounds","overlapMm3":null,"possibleFrom":null,"resolved":true,"state":"","status":"Clear"},{"a":2,"b":5,"bracketMs":null,"checks":0,"firstHit":null,"gapMm":null,"lowerBoundMm":15.999997999969008,"method":"Bounds","overlapMm3":null,"possibleFrom":null,"resolved":true,"state":"","status":"Clear"},{"a":2,"b":6,"bracketMs":null,"checks":0,"firstHit":null,"gapMm":null,"lowerBoundMm":3.999997999969008,"method":"Bounds","overlapMm3":null,"possibleFrom":null,"resolved":true,"state":"","status":"Clear"},{"a":3,"b":4,"bracketMs":null,"checks":0,"firstHit":null,"gapMm":null,"lowerBoundMm":15.999997999969008,"method":"Bounds","overlapMm3":null,"possibleFrom":null,"resolved":true,"state":"","status":"Clear"},{"a":4,"b":5,"bracketMs":null,"checks":0,"firstHit":null,"gapMm":null,"lowerBoundMm":1.0078104999690185,"method":"Bounds","overlapMm3":null,"possibleFrom":null,"resolved":true,"state":"","status":"Clear"},{"a":4,"b":6,"bracketMs":null,"checks":0,"firstHit":null,"gapMm":null,"lowerBoundMm":3.999997999969008,"method":"Bounds","overlapMm3":null,"possibleFrom":null,"resolved":true,"state":"","status":"Clear"}],"schema":"zerix.audit/1","scope":"moving","seconds":1.2,"selected":9,"skipped":0,"status":"Clear","toleranceMs":0.1,"totalPairs":15,"unfinished":0,"unresolved":0,"violations":0,"warning":"Rigid piecewise-linear joint motion. First pair identifies a measured witness only. Check scope, resolved and complete."}]</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const built=JSON.parse($("data").textContent);
+const states={Violation:"رسیدن به حد",Clear:"فاصلهٔ کافی",Unresolved:"نامشخص",Error:"خطای اندازه‌گیری"};
+const scope={moving:"جفت‌های متحرک",all:"همهٔ جفت‌ها",cross:"دو گروه انتخابی"};
+const number=(n,d=0)=>n.toLocaleString("fa-IR",{maximumFractionDigits:d});
+const ms=n=>n==null?"—":number(n*1000,4)+" م‌ث";
+const mm=n=>number(n,6)+" میلی‌متر";
+const text=(id,t)=>$(id).textContent=t;
+const make=(name,t,cls)=>{let e=document.createElement(name);if(t!=null)e.textContent=t;if(cls)e.className=cls;return e};
+const key=(a,b)=>Math.min(a,b)+":"+Math.max(a,b);
+let report,rows,example,selected,loop=0,frameStart,playFrom;
+const names={Base:"پایه","Slider A":"کشویی A","Slider B":"کشویی B","Stop A":"مانع A","Stop B":"مانع B",Rail:"ریل"};
+const label=i=>number(i)+" · "+(example<0?report.parts[i-1].name:names[report.parts[i-1].name]);
+const title=r=>label(r.a)+" و "+label(r.b);
+function check(d){
+ const ok=value=>{if(!value)throw Error("bad report")};
+ const nonneg=x=>Number.isFinite(x)&&x>=0;
+ const count=x=>Number.isInteger(x)&&x>=0;
+ ok(d&&d.schema==="zerix.audit/1"&&Array.isArray(d.parts)&&Array.isArray(d.rows));
+ const n=d.parts.length;
+ ok(n>0&&n<=96&&d.totalPairs===n*(n-1)/2&&d.rows.length===d.selected&&d.selected<=d.totalPairs);
+ ok(Object.hasOwn(scope,d.scope)&&nonneg(d.seconds)&&d.seconds>=.1&&d.seconds<=120&&nonneg(d.clearanceMm));
+ d.parts.forEach((p,i)=>ok(p.id===i+1&&typeof p.name==="string"&&p.name.length<=512));
+ const seen=new Set(),counts={Violation:0,Clear:0,Unresolved:0,Error:0};
+ let checks=0,first=null,unfinished=0,possible=Infinity;
+ for(const r of d.rows){
+   const id=key(r.a,r.b);
+   ok(count(r.a)&&count(r.b)&&r.a>0&&r.b<=n&&r.a<r.b&&!seen.has(id));
+   seen.add(id);
+   ok(Object.hasOwn(states,r.status)&&typeof r.resolved==="boolean"&&count(r.checks)&&nonneg(r.lowerBoundMm));
+   ok(["Bounds","Guard","Skipped"].includes(r.method));
+   counts[r.status]++;checks+=r.checks;
+   if(!r.resolved)unfinished++;
+   if(["Unresolved","Error"].includes(r.status))ok(!r.resolved);
+   if(r.status==="Clear")ok(r.resolved&&r.possibleFrom===null&&r.lowerBoundMm>d.clearanceMm);
+   else{ok(nonneg(r.possibleFrom)&&r.possibleFrom<=d.seconds);possible=Math.min(possible,r.possibleFrom)}
+   if(r.status==="Violation"){
+     ok(nonneg(r.firstHit)&&r.firstHit<=d.seconds&&r.possibleFrom<=r.firstHit&&nonneg(r.bracketMs));
+     ok(r.resolved===(r.bracketMs<=d.toleranceMs));
+     ok(nonneg(r.gapMm)&&nonneg(r.overlapMm3)&&Math.abs(r.bracketMs-(r.firstHit-r.possibleFrom)*1000)<1e-6);
+     if(!first||r.firstHit<first.firstHit)first=r;
+   }else ok(r.firstHit===null&&r.bracketMs===null);
+ }
+ ok(d.violations===counts.Violation&&d.clear===counts.Clear&&d.unresolved===counts.Unresolved&&d.errors===counts.Error);
+ ok(d.checks===checks&&d.complete===(d.selected>0&&unfinished===0)&&typeof d.resolved==="boolean");
+ ok(d.status===(first?"Violation":d.complete?"Clear":"Unresolved"));
+ ok(d.firstHit===(first?first.firstHit:null)&&d.possibleFrom===(possible===Infinity?null:possible));
+ ok(nonneg(d.toleranceMs)&&d.toleranceMs>=.01&&d.toleranceMs<=100);
+ if(first){
+   ok(first.a===d.firstA&&first.b===d.firstB&&nonneg(d.bracketMs));
+   ok(Math.abs(d.bracketMs-(first.firstHit-possible)*1000)<1e-6&&d.resolved===(d.bracketMs<=d.toleranceMs));
+ }else ok(d.firstA===null&&d.firstB===null&&d.bracketMs===null&&d.resolved===d.complete);
+ return d;
+}
+function stop(){
+ cancelAnimationFrame(loop);loop=0;text("play","پخش آهسته");
+}
+function seek(t){
+ $("time").value=t;
+ text("clock",t.toFixed(2)+" ms");
+ for(const [lane,start,sign] of [["A",570,1],["B",270,-1]]){
+  const progress=Math.max(0,Math.min(example===1?30.9921875:60,t-start));
+  const x=(progress-30)*sign;
+  $(lane.toLowerCase()).setAttribute("transform","translate("+(295+6*x)+",0)");
+  const gap=Math.abs(x-5*sign)-3;
+  $("pulse"+lane).setAttribute("visibility",gap<=0?"visible":"hidden");
+  $("gap"+lane).className=gap<=0?"red":"green";
+  text("gap"+lane,"مسیر "+lane+" · "+(gap<0?"تداخل":gap===0?"تماس":mm(gap)));
+ }
+}
+function tick(clock){
+ const t=playFrom+(clock-frameStart)*.15;
+ seek(Math.min(1200,t));
+ if(t>=1200)stop();else loop=requestAnimationFrame(tick);
+}
+$("play").onclick=()=>{
+ if(loop)return stop();
+ frameStart=performance.now();playFrom=+$("time").value;
+ if(playFrom>=680||playFrom===0)playFrom=240;
+ text("play","مکث");loop=requestAnimationFrame(tick);
+};
+$("time").oninput=()=>{stop();seek(+$("time").value)};
+function choose(r,jump=true){
+ selected=r;
+ document.querySelectorAll("[data-pair]").forEach(el=>el.classList.toggle("active",el.dataset.pair===key(r.a,r.b)));
+ let note=make("b",title(r)),line=make("p",states[r.status]+" · "+number(r.checks)+" اندازه‌گیری");
+ $("pair").replaceChildren(note,line);
+ const describe=t=>$("pair").append(make("p",t));
+ if(r.firstHit!=null){
+   describe("آغاز احتمالی از "+ms(r.possibleFrom)+" تا "+ms(r.firstHit));
+   describe("فاصله "+mm(r.gapMm)+" · حجم مشترک "+number(r.overlapMm3,4)+" میلی‌متر مکعب");
+   if(jump&&example>=0){stop();seek(r.firstHit*1000)}
+ }else if(r.status==="Clear")describe("کران پایین فاصله در مسیر "+mm(r.lowerBoundMm));
+ if(!r.resolved)describe("نتیجهٔ این جفت هنوز به دقت درخواستی نرسیده است.");
+ if(r.method==="Bounds"&&r.status==="Clear")describe("محاسبهٔ کران حرکت و فاصله کافی بود.");
+ if(r.method==="Skipped")describe("سقف اندازه‌گیری‌ها پر شد و این جفت بررسی نشد.");
+ if(typeof r.error==="string")describe(r.error.slice(0,300));
+}
+function matrix(){
+ const table=make("table"),grid=new Map(rows.map(r=>[key(r.a,r.b),r]));
+ const top=table.insertRow();top.append(make("th",""));
+ for(let p of report.parts)top.append(make("th",number(p.id),"key"));
+ for(const p of report.parts){
+  const tr=table.insertRow();tr.append(make("th",number(p.id),"key"));
+  for(const q of report.parts){
+   const td=tr.insertCell(),id=key(p.id,q.id),r=grid.get(id);
+   if(!r){td.textContent=p.id===q.id?"—":"·";continue}
+   const b=make("button",r.status==="Clear"?"✓":r.status==="Violation"?"!":"؟",r.status);
+   b.title=title(r)+"، "+states[r.status];b.setAttribute("aria-label",b.title);
+   b.dataset.pair=id;
+   if(p.id>q.id)b.tabIndex=-1;
+   b.onclick=()=>choose(r);
+   td.append(b);
+  }
+ }
+ $("matrix").replaceChildren(table);
+}
+function list(){
+ const status=$("filter").value,id=+$("pairs").value;
+ const frag=document.createDocumentFragment();
+ for(const r of rows){
+   if(id&&r.a!==id&&r.b!==id)continue;
+   if(status==="open"?r.resolved:status&&r.status!==status)continue;
+   const tr=make("tr");tr.dataset.pair=key(r.a,r.b);
+   if(r===selected)tr.className="active";
+   const b=make("button",title(r));b.onclick=()=>choose(r);
+   tr.insertCell().append(b);
+   tr.insertCell().append(make("span",states[r.status],r.status+" pill"));
+   for(const v of [ms(r.firstHit),r.status==="Clear"?mm(r.lowerBoundMm):"—",number(r.checks)])tr.insertCell().textContent=v;
+   frag.append(tr);
+ }
+ $("empty").hidden=frag.childNodes.length>0;
+ $("results").replaceChildren(frag);
+}
+function show(data,index,source){
+ check(data);stop();report=data;example=index;
+ rows=[...data.rows].sort((a,b)=>(a.firstHit??Infinity)-(b.firstHit??Infinity)||a.resolved-b.resolved||a.a-b.a||a.b-b.b);
+ selected=null;
+ text("problem","");
+ text("fileName",source+" · "+scope[data.scope]+" · حد فاصله "+mm(data.clearanceMm)+" · مدت "+number(data.seconds,4)+" ثانیه");
+ $("warning").hidden=data.complete;
+ text("warning",!data.selected?"هیچ جفتی انتخاب نشده است.":!data.resolved?
+    "بررسی کامل نیست. زمان مشاهده‌شده ممکن است اولین رخداد واقعی نباشد.":"زمان اولین رخداد مشخص است، اما بررسی برخی جفت‌ها هنوز کامل نیست.");
+ text("amount",number(data.selected)+" از "+number(data.totalPairs));
+ text("hits",number(data.violations));$("hits").className=data.violations?"red":data.complete?"green":"";
+ text("first",ms(data.firstHit));text("checks",number(data.checks));
+ for(const [i,name] of ["before","after"].entries())$(name).setAttribute("aria-pressed",String(i===index));
+ $("demo").hidden=$("clock").hidden=index<0;
+ text("view",index<0?"گزارش واردشده":"دو کشویی موازی");
+ if(index>=0){
+    text("notes",index===0?"در ۳۰۵ و ۶۰۵ میلی‌ثانیه هر کشویی از مانع خودش عبور می‌کند. مسیر کوتاه‌شده را در همین لحظه ببینید.":
+       "در این مدل هر کشویی پیش از مانع متوقف می‌شود. در حرکت جدید هر ۹ جفت فاصلهٔ کافی دارند.");
+    seek(+$("time").value);
+ }
+ $("timing").replaceChildren();$("ticks").replaceChildren();
+ for(const r of rows)if(r.firstHit!=null){
+   const marker=make("span");marker.style.left=100*r.firstHit/data.seconds+"%";marker.title=title(r)+" · "+ms(r.firstHit);
+   $("timing").append(marker);
+ }
+ for(let i=0;i<5;i++)$("ticks").append(make("span",ms(data.seconds*i/4)));
+ text("markers",data.violations?"برای دیدن لحظهٔ ثبت‌شده، جفت را از جدول یا ماتریس انتخاب کنید.":data.complete?
+    "هیچ جفتی به حد انتخابی نرسید.":"هنوز رخدادی ثبت نشده است.");
+ $("pairs").replaceChildren(new Option("همهٔ قطعات","0"));
+ for(const p of report.parts)$("pairs").append(new Option(label(p.id),String(p.id)));
+ $("filter").value="";
+ matrix();list();text("pair","بدون نتیجه");
+ if(rows.length){
+   const lane=+$("time").value>=500?2:4;
+   choose(index<0?rows[0]:rows.find(r=>r.a===lane&&r.b===lane+1),false);
+ }
+}
+$("pairs").onchange=$("filter").onchange=list;
+$("before").onclick=()=>show(built[0],0,"دو کشویی · حرکت اولیه");
+$("after").onclick=()=>show(built[1],1,"دو کشویی · مسیر کوتاه‌شده");
+for(const [id,t,part] of [["jumpB",305,4],["jumpA",605,2]]){
+ $(id).onclick=()=>{stop();seek(t);choose(rows.find(r=>r.a===part&&r.b===part+1),false)};
+}
+$("open").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  if(file.size>8388608)throw Error();
+  show(JSON.parse(await file.text()),-1,file.name);
+ }catch{text("problem","فایل پذیرفته نشد. یک گزارش کامل zerix.audit/1 تا ۸ مگابایت انتخاب کنید. نتیجهٔ قبلی حفظ شد.")}
+ e.target.value="";
+};
+$("before").click();
+</script>
+</html>

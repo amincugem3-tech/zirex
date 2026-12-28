@@ -1,0 +1,11 @@
+{
+  "steps": [
+    {"name":"zerix_sample","arguments":{"name":"shuttle","output":"shuttle.zasm"}},
+    {"name":"zerix_keyframes","arguments":{"input":"shuttle.zasm","output":"shuttle.zmotion"}},
+    {"name":"zerix_audit_export","arguments":{"input":"shuttle.zasm","clip":"shuttle.zmotion","output":"moving.json"}},
+    {"name":"zerix_audit_export","arguments":{"input":"shuttle.zasm","clip":"shuttle.zmotion","scope":"cross","groupA":[2,4],"groupB":[3,5],"output":"cross.json"}},
+    {"name":"zerix_audit_export","arguments":{"input":"shuttle.zasm","clip":"shuttle.zmotion","scope":"all","output":"fixed.json"}},
+    {"name":"zerix_sequence_export","arguments":{"input":"shuttle.zasm","clip":"shuttle.zmotion","time":0.305,"output":"critical.zasm"}},
+    {"name":"zerix_sequence_export","arguments":{"input":"shuttle.zasm","clip":"shuttle.zmotion","output":"shuttle.glb"}}
+  ]
+}

@@ -1,3 +1,4 @@
+#include "Audit.h"
 #include "Assembly.h"
 #include "Sequence.h"
 #include "Sweep.h"
@@ -130,6 +131,24 @@ Assembly dashDemo(){
     stop.parent=0;stop.offset={5,0,4};stop.density=7.85;
     a.parts={guide,slide,stop};
     return a;
+}
+Assembly shuttleDemo(){
+    auto a=dashDemo();
+    a.title="Twin shuttle";
+    a.parts[0].name="Base";a.parts[0].shape.width=56;
+    a.parts[1].name="Slider A";a.parts[1].offset.y=-14;
+    a.parts[2].name="Stop A";a.parts[2].offset.y=-14;
+    auto slide=a.parts[1],stop=a.parts[2];
+    slide.name="Slider B";slide.offset.y=14;slide.travel=60;slide.rgb=0x2674c4;
+    stop.name="Stop B";stop.offset={-5,14,4};
+    auto rail=plate("Rail",76,4,8,1,0x899eb4);
+    rail.parent=0;rail.offset.z=4;rail.shape.count=0;
+    a.parts.insert(a.parts.end(),{slide,stop,rail});
+    return a;
+}
+Sequence shuttleMotion(){
+    return {1.2,{{1,{{0,0},{.57,0},{.63,60},{1.2,60}}},
+                 {3,{{0,60},{.27,60},{.33,0},{1.2,0}}}}};
 }
 Assembly fixtureDemo(){
     auto a=robotDemo();

@@ -1,3 +1,4 @@
+#include "Audit.h"
 #include "Sequence.h"
 #include "Exchange.h"
 #include "SceneGlb.h"
@@ -65,6 +66,14 @@ void validateSequence(const Assembly& a,const Sequence& seq){
 
 Sequence defaultSequence(const Assembly& a){
     Sequence seq;
+    if(a.parts.size()==6&&a.title=="Twin shuttle"&&a.parts[1].name=="Slider A"&&a.parts[3].name=="Slider B"){
+        auto fits=[](const Component& p){return p.mate==5&&p.axis=="X"&&p.lower<=0&&p.upper>=60;};
+        if(fits(a.parts[1])&&fits(a.parts[3])){
+            seq=shuttleMotion();
+            validateSequence(a,seq);
+            return seq;
+        }
+    }
     if(a.parts.size()==3&&a.title=="Dash fixture"&&a.parts[1].name=="Slider"&&a.parts[2].name=="Stop"
         &&a.parts[1].mate==5&&a.parts[1].axis=="X"&&a.parts[1].lower<=0&&a.parts[1].upper>=60){
         seq.seconds=1.2;

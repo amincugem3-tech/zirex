@@ -2,6 +2,7 @@
 #include "adapters/Sequence.h"
 #include "adapters/Sweep.h"
 #include "adapters/Guard.h"
+#include "adapters/Audit.h"
 #include "adapters/Exchange.h"
 #include "adapters/SceneGlb.h"
 #include <QFileInfo>
@@ -79,6 +80,33 @@ Json sequence(Context& c,const Json& args){
     if(!hash.isEmpty())result["clipSha256"]=hash;
     return result;
 }
+Json audit(Context& c,const Json& args){
+    const auto model=source(c,args);
+    QString hash;
+    const auto seq=readClip(model,c,args,hash);
+    AuditOptions options;
+    options.scope=args["scope"].toString(options.scope);
+    for(const auto& id:args["groupA"].toArray())options.groupA.push_back(id.toInt());
+    for(const auto& id:args["groupB"].toArray())options.groupB.push_back(id.toInt());
+    options.clearanceMm=args["clearanceMm"].toDouble(options.clearanceMm);
+    options.toleranceMs=args["toleranceMs"].toDouble(options.toleranceMs);
+    options.pairBudget=args["pairBudget"].toInt(options.pairBudget);
+    options.budget=args["budget"].toInt(options.budget);
+    auto result=motionAudit(model,seq,options);
+    if(!hash.isEmpty())result["clipSha256"]=hash;
+    if(args.contains("output")){
+        result["inputSha256"]=sha256(c.input(args["input"].toString()));
+        saveAudit(result,c.output(args["output"].toString()));
+        result["mimeType"]="application/json";
+    }
+    // A 96-part assembly has up to 4560 rows. Keep the saved audit complete
+    // even when a caller requests a smaller reply for a model context.
+    if(args["summaryOnly"].toBool()){
+        result.remove("rows");
+        result["rowsOmitted"]=true;
+    }
+    return result;
+}
 Json guard(Context& c,const Json& args){
     const auto model=source(c,args);
     QString hash;
@@ -136,7 +164,7 @@ void addSequences(Registry& r){
                  {"input","output"}),Effect::Publish,keyframes);
     auto hash=str("Optional SHA-256 of the .zmotion file. Requires clip.");
     hash["pattern"]="^[0-9a-fA-F]{64}$";
-    Json common{{"input",input},{"clip",str("Optional workspace .zmotion file. Omit for the preset cycle (1.2 s for dash, otherwise 4 s).")},
+    Json common{{"input",input},{"clip",str("Optional workspace .zmotion file. Omit for the preset cycle (1.2 s for dash and shuttle, otherwise 4 s).")},
                 {"expectedClipSha256",hash}};
     auto pair=common;
     pair["a"]=bounded(integer("First component ID, one-based."),1,96);
@@ -152,6 +180,27 @@ void addSequences(Registry& r){
     r.add("zerix_guard_export","Save the first-breach search for one pair. Check status and resolved before "
           "using firstHit in seconds. Unresolved requires review.",
           object(pair,{"input","a","b","output"}),Effect::Publish,guard);
+    auto review=common;
+    review["scope"]=str("Default moving checks pairs with relative motion tracks. All includes fixed contacts. "
+                        "Cross requires both groups and checks all pairs between them.",{"moving","all","cross"});
+    auto group=array(bounded(integer("Distinct one-based component ID."),1,96),1,95);
+    group["description"]="Only for cross. Group A and group B must be nonempty and disjoint.";
+    review["groupA"]=group;
+    review["groupB"]=group;
+    review["clearanceMm"]=pair["clearanceMm"];
+    review["toleranceMs"]=bounded(num("Requested first-breach time bracket in milliseconds. Default 0.1."),.01,100);
+    review["pairBudget"]=bounded(integer("Maximum measurements per pair. Default 512."),8,4096);
+    review["budget"]=bounded(integer("Maximum measurements across all pairs. Default 8192."),8,100000);
+    review["summaryOnly"]=boolean("Omit per-pair rows from the reply to reduce context size. Default false. "
+                                  "Any saved report still contains all selected rows.");
+    r.add("zerix_audit","Adaptively check clearance across multiple pairs. firstA and firstB identify the earliest "
+          "measured breach at firstHit in seconds. Check resolved for the time bracket and complete for coverage. "
+          "Unresolved never implies clearance. Use zerix_guard to inspect a pair.",
+          object(review,{"input"}),Effect::Read,audit);
+    review["output"]=str("New .json report with all selected pairs and source hashes.");
+    r.add("zerix_audit_export","Save a multi-pair motion audit. Review selected, complete and errors before drawing "
+          "conclusions. Only use firstHit in seconds when status is Violation. Check resolved and possibleFrom.",
+          object(review,{"input","output"}),Effect::Publish,audit);
     auto scan=common;
     scan["samples"]=bounded(integer("Equally spaced poses including both endpoints. Default 17."),2,121);
     scan["clearanceMm"]=bounded(num("Report near gaps up to this many mm. Default 0.2."),0,1000);

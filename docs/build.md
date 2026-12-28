@@ -1,6 +1,6 @@
 # Building and testing Zerix
 
-Zerix 0.13.0 uses C++20, Qt Widgets and Open CASCADE. Both the desktop editor and CLI rebuild exact geometry from dimensions. The viewport draws a tessellation in software. Two-point picking uses triangles, while assembly interference checks use the underlying solids. Single-part projects (`.zirex`) store parameters and edit history in SQLite. Assembly projects (`.zasm`) store the current components, parent relationships, offsets and embedded STEP geometry in JSON. Assembly undo history lasts for the session.
+Zerix 0.14.0 uses C++20, Qt Widgets and Open CASCADE. Both the desktop editor and CLI rebuild exact geometry from dimensions. The viewport draws a tessellation in software. Two-point picking uses triangles, while assembly interference checks use the underlying solids. Single-part projects (`.zirex`) store parameters and edit history in SQLite. Assembly projects (`.zasm`) store the current components, parent relationships, offsets and embedded STEP geometry in JSON. Assembly undo history lasts for the session.
 
 ## Linux build
 
@@ -62,6 +62,8 @@ QT_QPA_PLATFORM=offscreen ./out/Zerix --self-test /usr/bin/freecadcmd
 python3 tests/blender/test_studio.py -v
 python3 tests/scene.py ./out/zerix-cli
 ```
+
+Run `ctest --test-dir out -R audit --output-on-failure` to check multi-pair motion analysis, agent workflows and the [interactive report](../labs/audit/index.html). Compare the first hit in moving-only mode with the initial contact included by the all-pairs scope. [Reference cases](audit.md) include cross-group selection and a limited measurement budget.
 
 Run `ctest --test-dir out -R guard --output-on-failure` to exercise first-breach search, the agent workflow and the fast slider. With Playwright and Chromium, use `python3 -B tests/guard_lab.py ./out/zerix-cli --browser /usr/bin/chromium`. To refresh the offline example, run `python3 -B labs/guard/build.py ./out/zerix-cli` and review its embedded data.
 

@@ -1,0 +1,230 @@
+{
+    "parts": [
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 0,
+            "name": "Base",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": -1,
+            "rgb": "385776",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 2,
+                "height": 4,
+                "hub": 35,
+                "kind": "Plate",
+                "length": 80,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 56
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "axis": "X",
+            "density": 2.7,
+            "hole": 0,
+            "lower": 0,
+            "mate": 5,
+            "name": "Slider A",
+            "offset": [
+                -30,
+                -14,
+                5
+            ],
+            "parent": 0,
+            "rgb": "00a693",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 10,
+                "hub": 35,
+                "kind": "Plate",
+                "length": 4,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 16
+            },
+            "source": "Origin",
+            "sourceHole": 0,
+            "target": "Origin",
+            "travel": 0,
+            "upper": 60
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 0,
+            "name": "Stop A",
+            "offset": [
+                5,
+                -14,
+                4
+            ],
+            "parent": 0,
+            "rgb": "eb7235",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 14,
+                "hub": 35,
+                "kind": "Plate",
+                "length": 2,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 8
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "axis": "X",
+            "density": 2.7,
+            "hole": 0,
+            "lower": 0,
+            "mate": 5,
+            "name": "Slider B",
+            "offset": [
+                -30,
+                14,
+                5
+            ],
+            "parent": 0,
+            "rgb": "2674c4",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 10,
+                "hub": 35,
+                "kind": "Plate",
+                "length": 4,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 16
+            },
+            "source": "Origin",
+            "sourceHole": 0,
+            "target": "Origin",
+            "travel": 60,
+            "upper": 60
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 7.85,
+            "hole": 0,
+            "mate": 0,
+            "name": "Stop B",
+            "offset": [
+                -5,
+                14,
+                4
+            ],
+            "parent": 0,
+            "rgb": "eb7235",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 14,
+                "hub": 35,
+                "kind": "Plate",
+                "length": 2,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 8
+            }
+        },
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 0,
+            "name": "Rail",
+            "offset": [
+                0,
+                0,
+                4
+            ],
+            "parent": 0,
+            "rgb": "899eb4",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "diameter": 8,
+                "fillet": 1,
+                "height": 8,
+                "hub": 35,
+                "kind": "Plate",
+                "length": 76,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 4
+            }
+        }
+    ],
+    "schema": "zirex.assembly/1",
+    "title": "Twin shuttle"
+}

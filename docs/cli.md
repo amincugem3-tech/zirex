@@ -4,12 +4,15 @@
 
 For general AI integration, use [zerix-agent](ai.md). Its JSON tool descriptions and Python adapters are shared with the MCP server. The commands below target zerix-cli.
 
-## Assembly commands in 0.13.0
+## Assembly commands in 0.14.0
 
 Assembly projects use `.zasm`. A Sheet requires `zirex.assembly/4` (Zerix 0.10+). Machined parts, linked constraints and components with over 20 bindings require `zirex.assembly/3` (Zerix 0.8+). Other assemblies with parameters or links retain `zirex.assembly/2` (0.7+). Plain assemblies retain `zirex.assembly/1`. Run these PowerShell commands in the application folder. Use a new filename for each output. The [assembly walkthrough](assembly.md) describes the examples and the desktop controls.
 
 ```powershell
 $zx = (Resolve-Path .\zerix-cli.exe).Path
+& $zx assembly sample shuttle shuttle.zasm
+& $zx assembly audit shuttle.zasm default moving 0 0.1 512 8192 moving.json
+& $zx assembly audit .\examples\shuttle.zasm .\examples\shuttle.zmotion "2,4:3,5" 0 0.1 512 8192 groups.json
 & $zx assembly guard .\examples\dash.zasm .\examples\dash.zmotion 2 3 0 0.1 512 dash-result.json
 & $zx assembly sample dash dash.zasm
 & $zx assembly guard dash.zasm default 2 3 0 0.1 512 dash-guard.json
@@ -42,7 +45,7 @@ $zx = (Resolve-Path .\zerix-cli.exe).Path
 
 | Command | Result |
 | --- | --- |
-| `assembly sample NAME OUTPUT` | Generate a built-in `drive`, `flange`, `bearing`, `bracket`, `stage`, `duct`, `parameters`, `machining`, `sheet`, `robot`, `fixture` or `dash` model as an assembly or export file |
+| `assembly sample NAME OUTPUT` | Generate a built-in `drive`, `flange`, `bearing`, `bracket`, `stage`, `duct`, `parameters`, `machining`, `sheet`, `robot`, `fixture`, `dash` or `shuttle` model as an assembly or export file |
 | `assembly configure INPUT NAME VALUE [NAME VALUE ...] OUTPUT.zasm` | Change independent [named dimensions](parameters.md) once each, evaluate all formulas and save a new assembly. Try `assembly configure examples/parameters.zasm shaft_d 28 clearance 0.2 wide.zasm` |
 | `assembly inspect INPUT` | Dimensions, solids, faces, sum of component volumes, estimated mass and individual part records |
 | `assembly pair INPUT A B` | Minimum gap in mm, overlap in mm³ and state at the design positions |
@@ -57,6 +60,7 @@ $zx = (Resolve-Path .\zerix-cli.exe).Path
 | `assembly sequence INPUT CLIP TIME OUTPUT.zasm` | Freeze all joints at TIME in seconds as an editable assembly. |
 | `assembly sequence INPUT CLIP trace ID SAMPLES [OTHER] [OUTPUT.csv]` | Trace the component origin at 2–121 instants and optionally measure pair clearance. Intervening collisions can be missed. |
 | `assembly sweep INPUT CLIP SAMPLES CLEARANCE_MM [REPORT]` | [Check every pair in motion](sweep.md) at 2–121 evenly spaced instants, including both endpoints. Use `default` or a `.zmotion` file and a near threshold of 0–1000 mm. Optionally save a new `.csv` event list or `.json` report. |
+| `assembly audit INPUT CLIP SCOPE CLEARANCE_MM TOLERANCE_MS PAIR_BUDGET BUDGET [REPORT.json]` | [Find the earliest breach](audit.md) for `moving` pairs, `all` pairs or two disjoint groups of part IDs such as `"2,4:3,5"`. Use `default` or a matching `.zmotion` file. Set a 0–1000 mm threshold, target bracket width of 0.01–100 ms, 8–4096 measurements per pair and 8–100000 total. Choose a new JSON file for export. |
 | `assembly guard INPUT CLIP A B CLEARANCE_MM TOLERANCE_MS BUDGET [REPORT.json]` | [Locate the first clearance breach](guard.md) for two distinct one-based part IDs. Use `default` or a matching `.zmotion` file. Set a 0–1000 mm threshold, a target bracket width of 0.01–100 ms and a budget of 8–4096 solid measurements. The optional JSON output must be a new file. |
 | `assembly motion INPUT JOINT SECONDS once/loop OUTPUT.glb` | Export one [animated joint](motion.md) and its descendants. Use `once` or `loop` and 0.1–120 s for the entire clip, including a return trip for `loop`. The rest of the scene stays fixed. |
 | `assembly unfold INPUT ID [OUTPUT]` | Develop one [Sheet](sheet-metal.md) in local coordinates. Optional full-scale DXF in mm, A4 SVG or CSV schedule. Marking lines belong on separate layers. |
@@ -67,6 +71,10 @@ $zx = (Resolve-Path .\zerix-cli.exe).Path
 | `assembly convert INPUT OUTPUT` | Save an assembly copy or export STEP, STL, 3MF, SVG, CSV or GLB |
 
 The shorter `inspect` and `convert` commands recognize `.zasm` files. Use the one-based component IDs reported by `inspect` for A and B. The JSON file's internal parent and hole indices start at zero. A parent of −1 means world. The CSV lists one row per component with one-based IDs and world parent 0. For mass and volume totals, intersecting regions count once per component. The pair check reports a static configuration. Use `assembly sweep` to check all pairs at regular times, or `assembly guard` to search between motion keys for one pair.
+
+The `zerix.audit/1` report contains one row per selected pair. In `moving` mode, only pairs with a nonconstant joint track affecting exactly one of the two bodies are included. `all` includes fixed contacts, which can produce a first hit at time zero. `"2,4:3,5"` tests each part in the first group against each part in the second, including stationary pairs. On the twin shuttle this selects four pairs. Parts 4 and 5 meet at about 0.302 s, before 2 and 3 at 0.602 s.
+
+`firstA` and `firstB` identify the earliest observed breach. `possibleFrom` and `firstHit` are in seconds, `bracketMs` in milliseconds. Use `resolved` for the earliest result and `complete` to check whether every selected pair was resolved. A measured hit can coexist with unresolved rows. Only infer all selected pairs are clear when `selected > 0`, `status == "Clear"` and `complete == true`. A row marked `Skipped` was left unmeasured. Try a narrower scope or a larger budget. Open an exported report locally with [the viewer](../labs/audit/index.html).
 
 The `zerix.guard/1` report uses `status` to distinguish `Clear`, `Violation` and `Unresolved`. `Clear` supplies a conservative gap lower bound in `lowerBoundMm` for the entire clip under the rigid motion model and geometry tolerances. `Violation` records a measured breach at `firstHit` in seconds. Its onset is bracketed by `possibleFrom` and `firstHit`. If `resolved` is false, `bracketMs` exceeds the requested time tolerance. Later violations may be unexamined. `Unresolved` means the search could neither exclude nor observe a breach. If `exhausted` is true, retry with a higher budget. A successful command can return any of the three outcomes.
 

@@ -405,7 +405,8 @@ class Guard final: public QDialog {
         for(auto button:findChildren<QPushButton*>())button->setAutoDefault(false);
     }
 public:
-    Guard(QWidget* parent,const Assembly& model_,const Sequence& clip_,int ia,int ib,double clearance=0)
+    Guard(QWidget* parent,const Assembly& model_,const Sequence& clip_,int ia,int ib,double clearance=0,
+          double toleranceMs=1,int pairBudget=512)
         :QDialog(parent),model(model_),clip(clip_),base(rebuild(model)){
         setWindowTitle("Clearance guard   /   Zerix");
         resize(QSize(1150,720).boundedTo(screen()->availableGeometry().size()-QSize(30,60)));
@@ -418,7 +419,7 @@ public:
             const bool dash=n==3&&ia==1&&model.parts[2].name=="Stop";
             ib=fixture&&ia!=19?19:dash?2:(ia==0?1:0);
         }
-        limit->setValue(clearance);
+        limit->setValue(clearance);tolerance->setValue(toleranceMs);budget->setValue(pairBudget);
         a->setCurrentIndex(ia);b->setCurrentIndex(ib);clear();
         worker.setStandardInputFile(QProcess::nullDevice());
         connect(&worker,&QProcess::started,this,[this]{if(cancelled)worker.kill();});
@@ -471,8 +472,9 @@ public:
 };
 }
 
-double guardDialog(QWidget* parent,const Assembly& a,const Sequence& seq,int first,int second,double clearance){
-    Guard d(parent,a,seq,first,second,clearance);d.exec();return d.selectedTime();
+double guardDialog(QWidget* parent,const Assembly& a,const Sequence& seq,int first,int second,double clearance,
+                   double toleranceMs,int pairBudget){
+    Guard d(parent,a,seq,first,second,clearance,toleranceMs,pairBudget);d.exec();return d.selectedTime();
 }
 void testGuardDialog(const QString& picture){
     const auto a=fixtureDemo();

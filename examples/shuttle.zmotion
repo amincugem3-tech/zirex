@@ -1,0 +1,54 @@
+{
+    "schema": "zerix.motion/1",
+    "seconds": 1.2,
+    "tracks": [
+        {
+            "axis": "X",
+            "joint": 2,
+            "keys": [
+                {
+                    "time": 0,
+                    "value": 0
+                },
+                {
+                    "time": 0.57,
+                    "value": 0
+                },
+                {
+                    "time": 0.63,
+                    "value": 60
+                },
+                {
+                    "time": 1.2,
+                    "value": 60
+                }
+            ],
+            "name": "Slider A",
+            "type": "Slider"
+        },
+        {
+            "axis": "X",
+            "joint": 4,
+            "keys": [
+                {
+                    "time": 0,
+                    "value": 60
+                },
+                {
+                    "time": 0.27,
+                    "value": 60
+                },
+                {
+                    "time": 0.33,
+                    "value": 0
+                },
+                {
+                    "time": 1.2,
+                    "value": 0
+                }
+            ],
+            "name": "Slider B",
+            "type": "Slider"
+        }
+    ]
+}
