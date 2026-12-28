@@ -55,7 +55,8 @@ class AgentContract(unittest.TestCase):
         commands = set(re.findall(r'\bop\s*==\s*"([a-z]+)"', source))
         self.assertTrue(commands)
         # The CLI uses optional output files, MCP splits analysis from publication.
-        mapping = {"unfold": {"zerix_unfold", "zerix_unfold_export"},
+        mapping = {"sequence": {"zerix_sequence", "zerix_sequence_export", "zerix_keyframes", "zerix_trace", "zerix_trace_export"},
+                   "unfold": {"zerix_unfold", "zerix_unfold_export"},
                    "section": {"zerix_section", "zerix_section_export"},
                    "sections": {"zerix_section_study", "zerix_section_study_export"}}
         self.assertTrue(mapping.keys() <= commands)
@@ -63,7 +64,7 @@ class AgentContract(unittest.TestCase):
             required = mapping.get(command, {"zerix_" + command})
             self.assertEqual(required - names, set(), command)
         allowed = {t["name"] for t in readonly}
-        for read in ("zerix_unfold", "zerix_section", "zerix_section_study"):
+        for read in ("zerix_sequence", "zerix_trace", "zerix_unfold", "zerix_section", "zerix_section_study"):
             self.assertIn(read, allowed)
             self.assertNotIn(read + "_export", allowed)
 

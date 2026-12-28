@@ -1,4 +1,5 @@
 #include "Assembly.h"
+#include "Sequence.h"
 
 namespace zx {
 namespace {
@@ -69,6 +70,49 @@ Assembly ductDemo(){
             bolt.shape.height=9;bolt.angles.z=i*360./count;bolt.rgb=0xb3cad5;
             attach(bolt,flange,"HoleTop","Shoulder");bolt.hole=i;a.parts.push_back(bolt);
         }
+    }
+    return a;
+}
+
+Assembly robotDemo(){
+    Assembly a;a.title="SCARA robot";
+    auto& p=a.parts;
+    constexpr unsigned ink=0x203950,metal=0xaac0d0,alloy=0xe1e9ed,orange=0xf2872f,teal=0x198b8e;
+    auto cylinder=[&](QString name,int parent,double diameter,double height,unsigned color,double bore=0.){
+        auto part=preset(Kind::Cylinder);part.name=name;part.rgb=color;
+        part.shape.length=diameter;part.shape.height=height;part.shape.bore=bore;
+        attach(part,parent);
+        return part;
+    };
+    auto base=plate("Foot plate",86,84,12,10,ink);
+    base.shape.count=2;base.shape.diameter=7;base.shape.pitch=72;p.push_back(base);
+    p.push_back(cylinder("Pedestal",0,55,60,alloy));
+    p.push_back(cylinder("Drive collar",1,58,7,orange));
+    p.push_back(cylinder("Shoulder drive",2,45,15,ink));
+    auto link=plate("Shoulder link",140,40,16,19,alloy);
+    link.shape.count=2;link.shape.pitch=100;link.shape.diameter=18;
+    attach(link,3,"Top","Hole");link.mate=4;link.axis="Z";link.lower=-90;link.upper=90;link.travel=-45;
+    p.push_back(link);
+    auto cap=cylinder("Shoulder cover",4,32,5,teal);cap.target="HoleTop";p.push_back(cap);
+    auto seat=cylinder("Elbow collar",4,38,5,orange);seat.target="HoleTop";seat.hole=1;p.push_back(seat);
+    p.push_back(cylinder("Elbow drive",6,32,14,ink));
+    auto forearm=plate("Elbow link",119,34,14,16,alloy);
+    forearm.shape.count=2;forearm.shape.pitch=85;forearm.shape.diameter=16;
+    attach(forearm,7,"Top","Hole");forearm.mate=4;forearm.axis="Z";forearm.lower=-130;forearm.upper=130;forearm.travel=60;
+    p.push_back(forearm);
+    auto cover=cylinder("Elbow cover",8,28,5,teal);cover.target="HoleTop";p.push_back(cover);
+    auto sleeve=cylinder("Spindle guide",8,29,17,ink,16);sleeve.target="HoleTop";sleeve.hole=1;p.push_back(sleeve);
+    auto bushing=cylinder("Lower bushing",8,28,9,orange,16);
+    attach(bushing,8,"Hole","Top");bushing.hole=1;p.push_back(bushing);
+    auto spindle=cylinder("Sliding spindle",8,14,120,metal);
+    spindle.target="Hole";spindle.hole=1;spindle.offset.z=-45;spindle.mate=5;
+    spindle.axis="Z";spindle.lower=-35;spindle.upper=0;spindle.travel=-35;p.push_back(spindle);
+    auto wrist=plate("Rotary wrist",40,18,10,4,ink);
+    attach(wrist,12,"Bottom","Top");wrist.mate=4;wrist.axis="Z";wrist.lower=-180;wrist.upper=180;
+    wrist.travel=-15;p.push_back(wrist);
+    for(int dir:{-1,1}){
+        auto jaw=plate(dir<0?"Left jaw":"Right jaw",7,16,20,2,orange);
+        attach(jaw,13,"Bottom","Top");jaw.offset.x=16*dir;p.push_back(jaw);
     }
     return a;
 }

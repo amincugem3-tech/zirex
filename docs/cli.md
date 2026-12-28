@@ -4,9 +4,9 @@
 
 For general AI integration, use [zerix-agent](ai.md). Its JSON tool descriptions and Python adapters are shared with the MCP server. The commands below target zerix-cli.
 
-## Assembly commands in 0.10.0
+## Assembly commands in 0.11.0
 
-Assembly projects use `.zasm`. A Sheet requires `zirex.assembly/4` (Zerix 0.10+). Machined parts, linked constraints and components with over 20 bindings require `zirex.assembly/3` (Zerix 0.8+). Other assemblies with parameters or links retain `zirex.assembly/2` (0.7+). Plain assemblies retain `zirex.assembly/1`. Run these PowerShell commands in the application folder. Use a new filename for each output. The [assembly walkthrough](assembly.md) describes the nine examples and the desktop controls.
+Assembly projects use `.zasm`. A Sheet requires `zirex.assembly/4` (Zerix 0.10+). Machined parts, linked constraints and components with over 20 bindings require `zirex.assembly/3` (Zerix 0.8+). Other assemblies with parameters or links retain `zirex.assembly/2` (0.7+). Plain assemblies retain `zirex.assembly/1`. Run these PowerShell commands in the application folder. Use a new filename for each output. The [assembly walkthrough](assembly.md) describes the ten examples and the desktop controls.
 
 ```powershell
 $zx = (Resolve-Path .\zerix-cli.exe).Path
@@ -34,7 +34,7 @@ $zx = (Resolve-Path .\zerix-cli.exe).Path
 
 | Command | Result |
 | --- | --- |
-| `assembly sample NAME OUTPUT` | Generate a built-in `drive`, `flange`, `bearing`, `bracket`, `stage`, `duct`, `parameters`, `machining` or `sheet` model as an assembly or export file |
+| `assembly sample NAME OUTPUT` | Generate a built-in `drive`, `flange`, `bearing`, `bracket`, `stage`, `duct`, `parameters`, `machining`, `sheet` or `robot` model as an assembly or export file |
 | `assembly configure INPUT NAME VALUE [NAME VALUE ...] OUTPUT.zasm` | Change independent [named dimensions](parameters.md) once each, evaluate all formulas and save a new assembly. Try `assembly configure examples/parameters.zasm shaft_d 28 clearance 0.2 wide.zasm` |
 | `assembly inspect INPUT` | Dimensions, solids, faces, sum of component volumes, estimated mass and individual part records |
 | `assembly pair INPUT A B` | Minimum gap in mm, overlap in mm³ and state at the design positions |
@@ -45,6 +45,9 @@ $zx = (Resolve-Path .\zerix-cli.exe).Path
 | `assembly dimension INPUT ID RULE VALUE OUTPUT.zasm` | [Drive a dimension](sketch.md) in a Sketch or Lathe profile. Both part ID and rule number start at one. Use the rule order in the latest inspect result |
 | `assembly section INPUT AXIS OFFSET_MM ID [OUTPUT]` | [Intersect placed solids](sections.md) with a world X, Y or Z plane at the signed coordinate. Use ID 0 for all components. Optional .dxf, .svg, .csv or .json with contours |
 | `assembly sections INPUT AXIS SAMPLES ID [OUTPUT]` | Sample 2–61 equally spaced bin midpoints over the chosen extent. Optional .csv or .json. The signed volume error compares the midpoint sum with the B-rep volume. Thin features may be missed |
+| `assembly sequence INPUT CLIP [OUTPUT]` | Read [joint tracks](sequence.md), save a new `.zmotion` or export animated `.glb`. CLIP is `default` or a `.zmotion` file. |
+| `assembly sequence INPUT CLIP TIME OUTPUT.zasm` | Freeze all joints at TIME in seconds as an editable assembly. |
+| `assembly sequence INPUT CLIP trace ID SAMPLES [OTHER] [OUTPUT.csv]` | Trace the component origin at 2–121 instants and optionally measure pair clearance. Intervening collisions can be missed. |
 | `assembly motion INPUT JOINT SECONDS once/loop OUTPUT.glb` | Export one [animated joint](motion.md) and its descendants. Use `once` or `loop` and 0.1–120 s for the entire clip, including a return trip for `loop`. The rest of the scene stays fixed. |
 | `assembly unfold INPUT ID [OUTPUT]` | Develop one [Sheet](sheet-metal.md) in local coordinates. Optional full-scale DXF in mm, A4 SVG or CSV schedule. Marking lines belong on separate layers. |
 | `assembly calibrate INPUT ID BLANK_MM` | Calculate one effective K-factor and schedule for a measured test blank, leaving the input unchanged. Apply the result using `zerix_edit` on a copy. |

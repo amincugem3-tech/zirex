@@ -84,7 +84,7 @@ class LiveMCP(unittest.IsolatedAsyncioTestCase):
                 live = {n for n in names if n.startswith("zerix_live_")}
                 expected = (reads if read_only else reads | writes) if token else set()
                 self.assertEqual(live, expected)
-                self.assertEqual(len(names - live), 21 if read_only else 45)
+                self.assertEqual(len(names - live), 23 if read_only else 50)
                 for tool in tools:
                     if tool.name.startswith("zerix_live_"):
                         self.assertEqual(tool.annotations.readOnlyHint, tool.name in reads)
@@ -211,6 +211,36 @@ class LiveMCP(unittest.IsolatedAsyncioTestCase):
             await self.call(client, "motion", **source, joint=1, output="bad.glb", error=True)
             self.assertFalse((self.folder/"bad.glb").exists())
             self.assertEqual((await self.call(client, "live_state"))["revision"], start["revision"])
+
+    async def test_sequence(self):
+        async with self.editor("edit") as token, self.connect(token) as client:
+            start = await self.call(client, "live_state")
+            rev = start["revision"]
+            digest = await self.snapshot(client, rev, "میز.zasm", 28)
+            model = dict(input="میز.zasm", expectedSha256=digest)
+            clip = await self.call(client, "keyframes", **model, output="حرکت.zmotion")
+            src = dict(model, clip="حرکت.zmotion", expectedClipSha256=clip["sha256"])
+            async with self.connect(token, read_only=True) as reader:
+                pose = await self.call(reader, "sequence", **src, time=1.5)
+                parts = pose["pose"]["parts"]
+                self.assertAlmostEqual(parts[5]["travel"], 82)
+                self.assertAlmostEqual(parts[7]["travel"], 37.5)
+                path = await self.call(reader, "trace", **src, id=6, samples=9, other=5)
+                self.assertAlmostEqual(path["sampledLengthMm"], 144)
+                self.assertAlmostEqual(path["minGapMm"], 18)
+            for name in ("motion.glb", "pose.zasm"):
+                data = await self.call(client, "sequence_export", **src, output=name,
+                                       **({"time":1.5} if name.endswith(".zasm") else {}))
+                self.assertEqual(data["sha256"], hashlib.sha256((self.folder/name).read_bytes()).hexdigest())
+            report = await self.call(client, "trace_export", **src, id=6, samples=9, other=5, output="path.csv")
+            self.assertEqual(report["rows"], path["rows"])
+            self.assertEqual((await self.call(client, "live_state"))["revision"], rev)
+            changed = await self.call(client, "live_propose", revision=rev, input="pose.zasm",
+                                      expectedSha256=data["sha256"], apply=True)
+            await self.snapshot(client, changed["revision"], "applied.zasm", 82)
+            self.assertAlmostEqual(json.loads((self.folder/"applied.zasm").read_bytes())["parts"][7]["travel"], 37.5)
+            undone = await self.call(client, "live_history", revision=changed["revision"], action="undo")
+            await self.snapshot(client, undone["revision"], "restored.zasm", 28)
 
     async def test_sheet_metal(self):
         async with self.editor("edit") as token, self.connect(token) as client:

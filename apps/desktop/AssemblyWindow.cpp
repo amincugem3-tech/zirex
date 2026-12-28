@@ -6,6 +6,9 @@
 #include "CutsDialog.h"
 #include "SheetDialog.h"
 #include "MotionDialog.h"
+#include "SequenceDialog.h"
+#include "TraceDialog.h"
+#include "adapters/Sequence.h"
 #include "VariantsDialog.h"
 #include "adapters/Parameters.h"
 #include "Viewport.h"
@@ -136,6 +139,7 @@ class Studio final : public QMainWindow {
         tool(f,"Sheet metal rail","sketch","",[this]{replace(sheetDemo());tabs->setCurrentIndex(0);});
         tool(f,"Machined plate","hole","",[this]{replace(machiningDemo());tabs->setCurrentIndex(0);});
         tool(f,"Shaft and housing","cyl","",[this]{replace(parametersDemo());tabs->setCurrentIndex(0);});
+        tool(f,"SCARA robot","axes","",[this]{replace(robotDemo(),{},4);tabs->setCurrentIndex(1);});
         tool(f,"Linear stage","axes","",[this]{replace(stageDemo(),{},5);tabs->setCurrentIndex(1);});
         tool(f,"Transition duct","loft","",[this]{replace(ductDemo(),{},1);});
         tool(f,"Twin gear drive","gear","",[this]{replace(driveDemo(),{},2);});
@@ -188,10 +192,13 @@ class Studio final : public QMainWindow {
         tool(tools,"Travel study…","graph","Ctrl+Shift+T",[this]{study();},true);
         tool(tools,"Compare variants…","graph","Ctrl+Shift+V",[this]{compareVariants();});
         tool(tools,"Section properties…","cross","Ctrl+Shift+K",[this]{sectionReport();});
-        tool(tools,"Mass properties…","dim","Ctrl+Shift+M",[this]{massReport();});
+        tool(tools,"Mass properties…","dim","Ctrl+Shift+G",[this]{massReport();});
         toolbar->addSeparator();
         tool(ex,"STEP","out","Ctrl+E",[this]{exportAs("step");},true);
         tool(ex,"GLB","cube","",[this]{exportAs("glb");});
+        tool(ex,"Motion studio…","graph","Ctrl+Shift+J",[this]{
+            if(ready()){stopMotion();sequenceDialog(this,data,model);}
+        });
         tool(ex,"Motion clip…","graph","Ctrl+Shift+M",[this]{
             if(!ready())return;
             const auto path=motionDialog(this,data,model,jointForSelection());
@@ -215,11 +222,12 @@ class Studio final : public QMainWindow {
             if(!QFileInfo::exists(guide)||!QDesktopServices::openUrl(QUrl::fromLocalFile(guide)))
                 throw std::runtime_error("Open START.html in your extracted Zerix folder.");
         });
-        tool(help,"Assembly basics","measure","F1",[this]{QMessageBox::information(this,"Zerix 0.10   /   زریکس",
+        tool(help,"Assembly basics","measure","F1",[this]{QMessageBox::information(this,"Zerix 0.11   /   زریکس",
             "Insert a part or a custom XY sketch. Pick a component to edit it.\n"
             "Use Move to set a position or follow an earlier component.\n"
             "Preview before applying. Ctrl+S saves the assembly as .zasm.\n\n"
             "Sketch edits constraints. For Lathe, X is radius and Y is axial height.\n"
+            "Ctrl+Shift+J opens Motion studio. Ctrl+Shift+G shows mass properties.\n"
             "Ctrl+Shift+M previews and exports a GLB animation.\n"
             "Ctrl+Shift+B edits sheet bends and exports flat patterns.\n"
             "Ctrl+Shift+K measures a solid section and exports a drawing.\n"
@@ -1059,7 +1067,7 @@ public:
         split->setStretchFactor(0,0);split->setStretchFactor(1,1);split->setStretchFactor(2,0);
         split->setSizes({235,906,297});l->addWidget(split,1);
         status->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
-        auto footer=row();footer->setSpacing(0);footer->addWidget(status,1);footer->addWidget(text("ASSEMBLY    /    mm    /    0.10","status"));
+        auto footer=row();footer->setSpacing(0);footer->addWidget(status,1);footer->addWidget(text("ASSEMBLY    /    mm    /    0.11","status"));
         l->addLayout(footer);
         connect(&motion,&QTimer::timeout,this,[this]{try{advance();}catch(const std::exception& e){stopMotion();note(e.what(),true);}});
         bindLive();
@@ -1126,6 +1134,8 @@ public:
         history(false);ensure(id==checkpoint);
         testAIWorkspace();
         testPatternDialog();
+        testSequenceDialog();
+        testTraceDialog();
         testMotionDialog();
         testSheetDialog();
         replace(sheetDemo());

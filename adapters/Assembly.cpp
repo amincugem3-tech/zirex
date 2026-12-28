@@ -1,5 +1,6 @@
 #include "ThreeMF.h"
 #include "Assembly.h"
+#include "Sequence.h"
 #include "Parameters.h"
 #include "Clash.h"
 #include "SectionStudy.h"
@@ -652,10 +653,11 @@ QJsonObject assemblyCli(const QStringList& args){
         check(!QFileInfo::exists(path)&&!QFileInfo(path).isSymLink(),"Choose a new output file.");
         return path;
     };
+    if(op=="sequence")return sequenceCli(args);
     if(op=="sample"&&args.size()==3){
         static const QMap<QString,Assembly(*)()> demos{
             {"drive",driveDemo},{"flange",flangeDemo},{"bearing",bearingDemo},
-            {"bracket",bracketDemo},{"stage",stageDemo},{"duct",ductDemo},{"parameters",parametersDemo},{"machining",machiningDemo},{"sheet",sheetDemo}};
+            {"bracket",bracketDemo},{"stage",stageDemo},{"duct",ductDemo},{"parameters",parametersDemo},{"machining",machiningDemo},{"sheet",sheetDemo},{"robot",robotDemo}};
         auto sample=demos.value(args[1]);
         check(sample,"Choose a sample from "+demos.keys().join(", ")+".");
         auto a=sample();
@@ -814,6 +816,6 @@ QJsonObject assemblyCli(const QStringList& args){
         exportFile(dest(args[5]),g);
         return {{"output",args[5]},{"volumeMm3",g.volume},{"solids",g.solids}};
     }
-    throw std::runtime_error("assembly sample drive|flange|bearing|bracket|stage|duct|parameters|machining OUT | configure FILE NAME VALUE [NAME VALUE ...] OUT.zasm | section FILE X|Y|Z OFFSET_MM ID [OUT] | sections FILE X|Y|Z COUNT ID [OUT] | layout FILE ID OUT.dxf | joint FILE ID VALUE OUT.zasm | study FILE JOINT MOVING FIXED SAMPLES | mass FILE | scan FILE [MM] | profile FILE A MM OUT.dxf | dimension FILE A RULE VALUE OUT.zasm | inspect FILE | pair FILE A B | convert FILE OUT | boolean FILE A B cut|fuse|common OUT");
+    throw std::runtime_error("assembly sample drive|flange|bearing|bracket|stage|duct|parameters|machining|sheet|robot OUT | sequence FILE CLIP | configure FILE NAME VALUE [NAME VALUE ...] OUT.zasm | section FILE X|Y|Z OFFSET_MM ID [OUT] | sections FILE X|Y|Z COUNT ID [OUT] | layout FILE ID OUT.dxf | joint FILE ID VALUE OUT.zasm | study FILE JOINT MOVING FIXED SAMPLES | mass FILE | scan FILE [MM] | profile FILE A MM OUT.dxf | dimension FILE A RULE VALUE OUT.zasm | inspect FILE | pair FILE A B | convert FILE OUT | boolean FILE A B cut|fuse|common OUT");
 }
 }

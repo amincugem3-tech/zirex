@@ -1,0 +1,138 @@
+{
+    "schema": "zerix.motion/1",
+    "seconds": 4,
+    "tracks": [
+        {
+            "axis": "Z",
+            "joint": 5,
+            "keys": [
+                {
+                    "time": 0,
+                    "value": -45
+                },
+                {
+                    "time": 0.5,
+                    "value": -45
+                },
+                {
+                    "time": 1.8,
+                    "value": 45
+                },
+                {
+                    "time": 2.2,
+                    "value": 45
+                },
+                {
+                    "time": 3.5,
+                    "value": -45
+                },
+                {
+                    "time": 4,
+                    "value": -45
+                }
+            ],
+            "name": "Shoulder link",
+            "type": "Hinge"
+        },
+        {
+            "axis": "Z",
+            "joint": 9,
+            "keys": [
+                {
+                    "time": 0,
+                    "value": 60
+                },
+                {
+                    "time": 0.5,
+                    "value": 60
+                },
+                {
+                    "time": 1.8,
+                    "value": -60
+                },
+                {
+                    "time": 2.2,
+                    "value": -60
+                },
+                {
+                    "time": 3.5,
+                    "value": 60
+                },
+                {
+                    "time": 4,
+                    "value": 60
+                }
+            ],
+            "name": "Elbow link",
+            "type": "Hinge"
+        },
+        {
+            "axis": "Z",
+            "joint": 13,
+            "keys": [
+                {
+                    "time": 0,
+                    "value": -35
+                },
+                {
+                    "time": 0.5,
+                    "value": 0
+                },
+                {
+                    "time": 1.8,
+                    "value": 0
+                },
+                {
+                    "time": 2,
+                    "value": -35
+                },
+                {
+                    "time": 2.2,
+                    "value": 0
+                },
+                {
+                    "time": 3.5,
+                    "value": 0
+                },
+                {
+                    "time": 4,
+                    "value": -35
+                }
+            ],
+            "name": "Sliding spindle",
+            "type": "Slider"
+        },
+        {
+            "axis": "Z",
+            "joint": 14,
+            "keys": [
+                {
+                    "time": 0,
+                    "value": -15
+                },
+                {
+                    "time": 0.5,
+                    "value": -15
+                },
+                {
+                    "time": 1.8,
+                    "value": 15
+                },
+                {
+                    "time": 2.2,
+                    "value": 15
+                },
+                {
+                    "time": 3.5,
+                    "value": -15
+                },
+                {
+                    "time": 4,
+                    "value": -15
+                }
+            ],
+            "name": "Rotary wrist",
+            "type": "Hinge"
+        }
+    ]
+}

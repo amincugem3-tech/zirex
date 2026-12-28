@@ -1356,7 +1356,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "description": "Build an editable sample assembly. Stage includes slider 6 and hinge 8, duct uses a hollow loft, parameters links a shaft and housing, machining uses a constrained plate with editable cuts, sheet creates a four-bend hat section.",
+      "description": "Build an editable sample assembly. Stage includes slider 6 and hinge 8, duct uses a hollow loft, parameters links a shaft and housing, machining uses a constrained plate with editable cuts, sheet creates a four-bend hat section, robot has four SCARA axes (5, 9, 13, 14).",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1371,7 +1371,8 @@
               "duct",
               "parameters",
               "machining",
-              "sheet"
+              "sheet",
+              "robot"
             ],
             "type": "string"
           },
@@ -3189,6 +3190,299 @@
     {
       "annotations": {
         "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Create a motion file with linear joint tracks. Begin at 0 and end at seconds. Omit tracks to time-scale the default cycle for up to 16 joints.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "input": {
+            "description": "Workspace .zasm assembly.",
+            "type": "string"
+          },
+          "output": {
+            "description": "New .zmotion motion file.",
+            "type": "string"
+          },
+          "seconds": {
+            "description": "Clip duration, default 4.",
+            "maximum": 120,
+            "minimum": 0.1,
+            "type": "number"
+          },
+          "tracks": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "joint": {
+                  "description": "Distinct hinge or slider ID.",
+                  "maximum": 96,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "keys": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "time": {
+                        "description": "Seconds, keys at least 0.001 s apart.",
+                        "maximum": 120,
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "value": {
+                        "description": "Absolute joint position in degrees or mm within its limits.",
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "time",
+                      "value"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 64,
+                  "minItems": 2,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "joint",
+                "keys"
+              ],
+              "type": "object"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_keyframes"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read the matched motion tracks and optionally inspect the full assembly at time.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "clip": {
+            "description": "Optional workspace .zmotion file. Omit for the default 4 second cycle.",
+            "type": "string"
+          },
+          "expectedClipSha256": {
+            "description": "Optional SHA-256 of the .zmotion file. Requires clip.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "input": {
+            "description": "Workspace .zasm assembly.",
+            "type": "string"
+          },
+          "time": {
+            "description": "Optional time in seconds within the clip. Returns an editable assembly pose.",
+            "maximum": 120,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_sequence"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Animate nested hinges and sliders in one GLB, or supply time to save a single editable pose.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "clip": {
+            "description": "Optional workspace .zmotion file. Omit for the default 4 second cycle.",
+            "type": "string"
+          },
+          "expectedClipSha256": {
+            "description": "Optional SHA-256 of the .zmotion file. Requires clip.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "input": {
+            "description": "Workspace .zasm assembly.",
+            "type": "string"
+          },
+          "output": {
+            "description": "New .glb animation without time or new .zasm assembly at time.",
+            "type": "string"
+          },
+          "time": {
+            "description": "Optional time in seconds within the clip. Returns an editable assembly pose.",
+            "maximum": 120,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_sequence_export"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Trace the component origin in mm and optionally measure pair clearance at each sample. Sampling can miss motion and collisions.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "clip": {
+            "description": "Optional workspace .zmotion file. Omit for the default 4 second cycle.",
+            "type": "string"
+          },
+          "expectedClipSha256": {
+            "description": "Optional SHA-256 of the .zmotion file. Requires clip.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "id": {
+            "description": "Component whose local origin to trace in world coordinates.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "input": {
+            "description": "Workspace .zasm assembly.",
+            "type": "string"
+          },
+          "other": {
+            "description": "Optional different component for pair gap and intersection volume.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "samples": {
+            "description": "Uniform time samples including endpoints. Default 41.",
+            "maximum": 121,
+            "minimum": 2,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input",
+          "id"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_trace"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Save the sampled path and optional pair measurements as CSV. Sampling can miss collisions.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "clip": {
+            "description": "Optional workspace .zmotion file. Omit for the default 4 second cycle.",
+            "type": "string"
+          },
+          "expectedClipSha256": {
+            "description": "Optional SHA-256 of the .zmotion file. Requires clip.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "id": {
+            "description": "Component whose local origin to trace in world coordinates.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "input": {
+            "description": "Workspace .zasm assembly.",
+            "type": "string"
+          },
+          "other": {
+            "description": "Optional different component for pair gap and intersection volume.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "output": {
+            "description": "New .csv trajectory file.",
+            "type": "string"
+          },
+          "samples": {
+            "description": "Uniform time samples including endpoints. Default 41.",
+            "maximum": 121,
+            "minimum": 2,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input",
+          "id",
+          "output"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_trace_export"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false,
         "readOnlyHint": true
@@ -3394,5 +3688,5 @@
       "name": "zerix_live_history"
     }
   ],
-  "version": "0.10.0"
+  "version": "0.11.0"
 }

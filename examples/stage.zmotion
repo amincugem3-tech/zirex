@@ -1,0 +1,62 @@
+{
+    "schema": "zerix.motion/1",
+    "seconds": 4,
+    "tracks": [
+        {
+            "axis": "X",
+            "joint": 6,
+            "keys": [
+                {
+                    "time": 0,
+                    "value": 10
+                },
+                {
+                    "time": 1,
+                    "value": 82
+                },
+                {
+                    "time": 2,
+                    "value": 82
+                },
+                {
+                    "time": 3,
+                    "value": 10
+                },
+                {
+                    "time": 4,
+                    "value": 10
+                }
+            ],
+            "name": "Carriage",
+            "type": "Slider"
+        },
+        {
+            "axis": "Z",
+            "joint": 8,
+            "keys": [
+                {
+                    "time": 0,
+                    "value": -30
+                },
+                {
+                    "time": 1,
+                    "value": -30
+                },
+                {
+                    "time": 2,
+                    "value": 105
+                },
+                {
+                    "time": 3,
+                    "value": 105
+                },
+                {
+                    "time": 4,
+                    "value": -30
+                }
+            ],
+            "name": "Pivot arm",
+            "type": "Hinge"
+        }
+    ]
+}

@@ -1,5 +1,6 @@
 #include "SceneGlb.h"
 #include "Assembly.h"
+#include "Sequence.h"
 #include "MeshOptimization.h"
 #include "tiny_gltf_v3.h"
 #include <QSaveFile>
@@ -117,63 +118,130 @@ void addMesh(const Geometry& g, Bytes& data, PartData& info, int index, tg3_node
     attributes[2].count = indices.size();
 }
 
-struct MotionClip {
-    Point pivot;
+// glTF interpolates rotations on the shortest arc. Split multi-turn segments
+// into acute arcs and keep both keys for a hold of nonzero duration.
+int subdivisions(const MotionTrack& track,size_t key,double degrees) {
+    return std::max(1,int(std::ceil(std::abs(track.keys[key].value-track.keys[key-1].value)/degrees)));
+}
+
+double chooseStep(const Assembly& a,const std::vector<MotionTrack>& tracks,bool fine) {
+    // Smaller steps also reduce the error of importers that normalize a
+    // component-wise interpolation instead of using quaternion SLERP.
+    for (double step:{6.,10.,15.,30.,45.,90.}) {
+        if (!fine && step<90.) continue;
+        size_t segments=0;
+        for (const auto& track:tracks) {
+            const bool hinge=a.parts.at(track.joint).mate==4;
+            for (size_t i=1;i<track.keys.size();++i)
+                segments+=hinge ? subdivisions(track,i,step) : 1;
+        }
+        if (segments<=4096) return step;
+    }
+    throw std::runtime_error("Reduce joint travel to at most 4096 motion segments.");
+}
+
+struct JointChannel {
+    Point pivot{},base{}; // saved world pivot and parent-relative translation
+    int parent=-1;
     std::vector<int32_t> children;
     std::vector<float> times,values;
-    bool hinge;
-    // TinyGLTF stores non-owning pointers. These must outlive serialization.
+    bool hinge=false;
+    QByteArray name;
     double start=0,stop=0;
+
+    void bake(const Component& c,const MotionTrack& track,const Point& axis,double step) {
+        auto sample=[&](double time,double value){
+            const float t=float(time);
+            if (!std::isfinite(t) || (!times.empty() && t<=times.back()))
+                throw std::runtime_error("Separate nearby motion keys so GLB times remain distinct.");
+            times.push_back(t);
+            // The input meshes already contain every joint's saved travel.
+            // Apply just the change relative to that reference configuration.
+            const double delta=value-c.travel;
+            if (hinge) {
+                const double half=delta*std::numbers::pi/360.;
+                for (double d:axis) values.push_back(float(d*std::sin(half)));
+                values.push_back(float(std::cos(half)));
+            } else {
+                for (int j=0;j<3;++j) values.push_back(float(base[j]+axis[j]*delta*.001));
+            }
+        };
+        sample(track.keys.front().time,track.keys.front().value);
+        for (size_t i=1;i<track.keys.size();++i) {
+            const auto& from=track.keys[i-1];
+            const auto& to=track.keys[i];
+            const int count=hinge ? subdivisions(track,i,step) : 1;
+            for (int k=1;k<=count;++k) {
+                const double u=double(k)/count;
+                sample(std::lerp(from.time,to.time,u),std::lerp(from.value,to.value,u));
+            }
+        }
+        start=times.front();
+        stop=times.back();
+    }
+};
+
+struct MotionClip {
+    // TinyGLTF stores non-owning pointers. These arrays must outlive serialization.
+    std::vector<JointChannel> joints;
+    std::vector<tg3_animation_channel> channels;
+    std::vector<tg3_animation_sampler> samplers;
     tg3_animation track{};
-    tg3_animation_channel channel{};
-    tg3_animation_sampler sampler{};
+
+    explicit MotionClip(size_t count):joints(count),channels(count),samplers(count) {}
 
     void attach(std::vector<tg3_node>& nodes,std::vector<int32_t>& roots,
                 std::vector<tg3_accessor>& accessors,std::vector<tg3_buffer_view>& views,
                 Bytes& data) {
-        const int parent=int(nodes.size());
-        for (auto index:children) {
-            roots[index]=-1;
-            for (int j=0;j<3;++j) nodes[index].translation[j]-=pivot[j];
+        const int meshCount=int(nodes.size());
+        for (int i=0;i<int(joints.size());++i) {
+            const auto& joint=joints[i];
+            for (auto index:joint.children) {
+                if (index>=meshCount) continue; // a nested pivot already has a relative base
+                roots[index]=-1;
+                for (int j=0;j<3;++j) nodes[index].translation[j]-=joint.pivot[j];
+            }
+            if (joint.parent<0) roots.push_back(meshCount+i);
+            auto& node=nodes.emplace_back();
+            node.name={joint.name.constData(),uint32_t(joint.name.size())};
+            node.camera=node.skin=node.light=node.emitter=node.mesh=-1;
+            node.rotation[3]=1;
+            std::fill_n(node.scale,3,1.);
+            std::copy(joint.base.begin(),joint.base.end(),node.translation);
+            node.children=joint.children.data();
+            node.children_count=uint32_t(joint.children.size());
+
+            auto append=[&](const std::vector<float>& samples,int type) {
+                auto& field=accessors.emplace_back();
+                field.buffer_view=int(views.size());
+                field.component_type=TG3_COMPONENT_TYPE_FLOAT;
+                field.count=joint.times.size();
+                field.type=type;
+                auto& view=views.emplace_back();
+                view.byte_offset=data.size();
+                view.byte_length=samples.size()*sizeof(float);
+                push(data,samples.data(),view.byte_length);
+                return int(accessors.size())-1;
+            };
+            auto& sampler=samplers[i];
+            sampler.input=append(joint.times,TG3_TYPE_SCALAR);
+            sampler.output=append(joint.values,joint.hinge ? TG3_TYPE_VEC4 : TG3_TYPE_VEC3);
+            sampler.interpolation={"LINEAR",6};
+            auto& input=accessors[sampler.input];
+            input.min_values=&joint.start;
+            input.max_values=&joint.stop;
+            input.min_values_count=input.max_values_count=1;
+
+            auto& channel=channels[i];
+            channel.sampler=i;
+            channel.target.node=meshCount+i;
+            channel.target.path=joint.hinge ? tg3_str{"rotation",8} : tg3_str{"translation",11};
         }
         std::erase(roots,-1);
-        roots.push_back(parent);
-        auto& node=nodes.emplace_back();
-        node.name=hinge ? tg3_str{"Zerix hinge",11} : tg3_str{"Zerix slider",12};
-        node.camera=node.skin=node.light=node.emitter=node.mesh=-1;
-        node.rotation[3]=1;
-        std::fill_n(node.scale,3,1.);
-        std::copy(pivot.begin(),pivot.end(),node.translation);
-        node.children=children.data();
-        node.children_count=uint32_t(children.size());
-
-        auto append=[&](const std::vector<float>& samples,int type) {
-            auto& field=accessors.emplace_back();
-            field.buffer_view=int(views.size());
-            field.component_type=TG3_COMPONENT_TYPE_FLOAT;
-            field.count=times.size();
-            field.type=type;
-            auto& view=views.emplace_back();
-            view.byte_offset=data.size();
-            view.byte_length=samples.size()*sizeof(float);
-            push(data,samples.data(),view.byte_length);
-            return int(accessors.size())-1;
-        };
-        sampler.input=append(times,TG3_TYPE_SCALAR);
-        sampler.output=append(values,hinge ? TG3_TYPE_VEC4 : TG3_TYPE_VEC3);
-        sampler.interpolation={"LINEAR",6};
-        stop=times.back();
-        auto& input=accessors[sampler.input];
-        input.min_values=&start;
-        input.max_values=&stop;
-        input.min_values_count=input.max_values_count=1;
-
-        channel.target.node=parent;
-        channel.target.path=hinge ? tg3_str{"rotation",8} : tg3_str{"translation",11};
-        track.name=node.name;
-        track.channels=&channel;
-        track.samplers=&sampler;
-        track.channels_count=track.samplers_count=1;
+        track.name=joints.size()==1 ? nodes.back().name : tg3_str{"Zerix sequence",14};
+        track.channels=channels.data();
+        track.samplers=samplers.data();
+        track.channels_count=track.samplers_count=uint32_t(joints.size());
     }
 };
 
@@ -292,6 +360,55 @@ void writeScene(const std::vector<SceneMesh>& parts,const std::filesystem::path&
         file.write(reinterpret_cast<const char*>(bytes),qint64(size))!=qint64(size) || !file.commit())
         throw std::runtime_error("Failed to save GLB assembly.");
 }
+void writeTracks(const Assembly& a,const Build& b,const std::vector<MotionTrack>& tracks,
+                 bool fine,const std::filesystem::path& path) {
+    const int count=int(a.parts.size());
+    if (count<1 || count>1024 || b.world.size()!=a.parts.size() ||
+        b.local.size()!=a.parts.size() || b.poses.size()!=a.parts.size())
+        throw std::runtime_error("Choose a rebuilt assembly for the animation.");
+    const double step=chooseStep(a,tracks,fine);
+    MotionClip clip(tracks.size());
+    std::vector<int> owner(count,-1);
+    for (int k=0;k<int(tracks.size());++k) owner.at(tracks[k].joint)=k;
+
+    std::vector<SceneMesh> parts;
+    for (int i=0;i<count;++i) {
+        const auto& c=a.parts[i];
+        if (c.parent< -1 || c.parent>=i)
+            throw std::runtime_error("Invalid parent order in the motion assembly.");
+        const int parent=c.parent<0 ? -1 : owner[c.parent];
+        if (owner[i]<0) {
+            owner[i]=parent; // fixed links inherit the nearest driven ancestor
+        } else {
+            if ((c.mate!=4 && c.mate!=5) || c.parent<0 || !b.local[c.parent])
+                throw std::runtime_error("Motion export requires a hinge or slider.");
+            const int column=QStringList{"X","Y","Z"}.indexOf(c.axis);
+            if (column<0) throw std::runtime_error("Invalid joint axis.");
+            auto& joint=clip.joints[owner[i]];
+            joint.hinge=c.mate==4;
+            joint.parent=parent;
+            joint.name=joint.hinge ? "Zerix hinge" : "Zerix slider";
+            if (tracks.size()>1) joint.name+=" "+QByteArray::number(i+1);
+            const auto anchor=worldAnchor(a,b,c.parent,c.target,c.hole,c.offset);
+            const auto& r=b.poses[c.parent].rotation;
+            // Each node starts with identity rotation. Thus its axis is the
+            // saved world direction, expressed in Y-up coordinates. Nesting
+            // then moves both pivot and axis with the parent's animated delta.
+            joint.pivot={anchor.x*.001,anchor.z*.001,-anchor.y*.001};
+            const Point axis{r[column],r[6+column],-r[3+column]};
+            joint.base=joint.pivot;
+            if (parent>=0) {
+                auto& ancestor=clip.joints[parent];
+                ancestor.children.push_back(count+owner[i]);
+                for (int j=0;j<3;++j) joint.base[j]-=ancestor.pivot[j];
+            }
+            joint.bake(c,tracks[owner[i]],axis,step);
+        }
+        if (owner[i]>=0) clip.joints[owner[i]].children.push_back(i);
+        parts.push_back({b.world[i].get(),c.name,c.rgb});
+    }
+    writeScene(parts,path,&clip);
+}
 } // namespace
 
 void writeSceneGlb(const std::vector<SceneMesh>& parts,const std::filesystem::path& path) {
@@ -300,62 +417,24 @@ void writeSceneGlb(const std::vector<SceneMesh>& parts,const std::filesystem::pa
 
 void writeMotionGlb(const Assembly& a,const Build& b,int joint,double seconds,bool pingPong,
                     const std::filesystem::path& path) {
-    const auto count=a.parts.size();
-    if (count>1024 || joint<0 || size_t(joint)>=count || b.world.size()!=count ||
-        b.local.size()!=count || b.poses.size()!=count)
+    if (joint<0 || size_t(joint)>=a.parts.size())
         throw std::runtime_error("Select a joint in a rebuilt assembly.");
     const auto& c=a.parts[joint];
-    if ((c.mate!=4 && c.mate!=5) || c.parent<0 || c.parent>=joint || !b.local[c.parent])
-        throw std::runtime_error("Motion export requires a hinge or slider.");
     if (!(seconds>=.1 && seconds<=120))
         throw std::runtime_error("Choose a clip duration of 0.1 to 120 seconds.");
     if (!(c.lower>=-1.e6 && c.lower<c.upper && c.upper<=1.e6 &&
           c.lower<=c.travel && c.travel<=c.upper))
         throw std::runtime_error("Choose a valid joint position and increasing limits.");
-    const int column=QStringList{"X","Y","Z"}.indexOf(c.axis);
-    if (column<0) throw std::runtime_error("Invalid joint axis.");
+    MotionTrack track;
+    track.joint=joint;
+    track.keys={{0,c.lower},{pingPong ? seconds*.5 : seconds,c.upper}};
+    if (pingPong) track.keys.push_back({seconds,c.lower});
+    writeTracks(a,b,{track},false,path);
+}
 
-    MotionClip clip;
-    clip.hinge=c.mate==4;
-    const auto anchor=worldAnchor(a,b,c.parent,c.target,c.hole,c.offset);
-    const auto& r=b.poses[c.parent].rotation;
-    // Convert world points from mm to Y-up metres, directions to Y-up only.
-    clip.pivot={anchor.x*.001,anchor.z*.001,-anchor.y*.001};
-    const Point axis{r[column],r[6+column],-r[3+column]};
-
-    // glTF uses shortest-path quaternion interpolation. Split long turns into
-    // arcs of at most 90 degrees so full revolutions preserve their direction.
-    const double span=c.upper-c.lower;
-    const int steps=clip.hinge ? int(std::ceil(span/90.)) : 1;
-    const int intervals=steps*(pingPong ? 2 : 1);
-    if (steps<1 || intervals>4096)
-        throw std::runtime_error("Reduce joint travel to at most 4096 motion segments.");
-    for (int i=0;i<=intervals;++i) {
-        const int step=i>steps ? intervals-i : i;
-        // The input meshes already include the saved travel and all child
-        // transforms. Apply only the change relative to this reference pose.
-        const double delta=std::lerp(c.lower,c.upper,double(step)/steps)-c.travel;
-        clip.times.push_back(float(seconds*i/intervals));
-        if (clip.hinge) {
-            const double half=delta*std::numbers::pi/360.;
-            for (double d:axis) clip.values.push_back(float(d*std::sin(half)));
-            clip.values.push_back(float(std::cos(half)));
-        } else {
-            for (int j=0;j<3;++j)
-                clip.values.push_back(float(clip.pivot[j]+axis[j]*delta*.001));
-        }
-    }
-
-    std::vector<SceneMesh> parts;
-    std::vector<bool> follows(count);
-    for (int i=0;i<int(count);++i) {
-        const auto& part=a.parts[i];
-        if (part.parent< -1 || part.parent>=i)
-            throw std::runtime_error("Invalid parent order in the motion assembly.");
-        follows[i]=(i==joint) || (part.parent>=0 && follows[part.parent]);
-        if (follows[i]) clip.children.push_back(i);
-        parts.push_back({b.world[i].get(),part.name,part.rgb});
-    }
-    writeScene(parts,path,&clip);
+void writeSequenceGlb(const Assembly& a,const Build& b,const Sequence& sequence,
+                      const std::filesystem::path& path) {
+    validateSequence(a,sequence);
+    writeTracks(a,b,sequence.tracks,true,path);
 }
 } // namespace zx

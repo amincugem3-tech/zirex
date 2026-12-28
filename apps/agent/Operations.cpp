@@ -277,8 +277,8 @@ void addOperations(Registry& r){
     r.add("zerix_convert","Export .zasm, .zirex or STEP as STEP, STL, GLB or 3MF. Assemblies also support CSV bill of materials, A3 SVG and .zasm copies. Parts also support DXF, SVG, SCAD and .zirex copies.",
           object({{"input",input},{"output",output},{"dimensioned",boolean("Create a dimensioned .zirex to SVG sheet.")}},
                  {"input","output"}),true,convert);
-    r.add("zerix_sample","Build an editable sample assembly. Stage includes slider 6 and hinge 8, duct uses a hollow loft, parameters links a shaft and housing, machining uses a constrained plate with editable cuts, sheet creates a four-bend hat section.",
-          object({{"name",str("Sample name.",{"drive","flange","bearing","bracket","stage","duct","parameters","machining","sheet"})},{"output",asmOut}},
+    r.add("zerix_sample","Build an editable sample assembly. Stage includes slider 6 and hinge 8, duct uses a hollow loft, parameters links a shaft and housing, machining uses a constrained plate with editable cuts, sheet creates a four-bend hat section, robot has four SCARA axes (5, 9, 13, 14).",
+          object({{"name",str("Sample name.",{"drive","flange","bearing","bracket","stage","duct","parameters","machining","sheet","robot"})},{"output",asmOut}},
                  {"name","output"}),true,[](Context& c,const Json& a){
         return command({"sample",a["name"].toString(),path(c,a,true,{"zasm"})});
     });

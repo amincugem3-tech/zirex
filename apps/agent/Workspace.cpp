@@ -18,7 +18,7 @@ bool safeName(const QString& name){
     static const QRegularExpression reserved(
         "^(con|prn|aux|nul|conin\\$|conout\\$|com[0-9¹²³]|lpt[0-9¹²³])$",
         QRegularExpression::CaseInsensitiveOption);
-    static const QSet<QString> suffixes{"zasm","zirex","step","stp","stl","3mf","glb","dxf","svg",
+    static const QSet<QString> suffixes{"zasm","zmotion","zirex","step","stp","stl","3mf","glb","dxf","svg",
         "scad","png","blend","csv","json","fcstd"};
     if(name.isEmpty()||name.size()>160||name.startsWith('.')||name.endsWith('.')||
        name.trimmed()!=name||reserved.match(name.section('.',0,0).trimmed()).hasMatch())return false;
