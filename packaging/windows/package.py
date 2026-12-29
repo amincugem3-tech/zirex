@@ -144,6 +144,7 @@ def main():
                        check=True)
         for file in ("Zerix.exe", "zerix-cli.exe", "zerix-agent.exe", "assets/zerix.png",
                      "assets/zerix-intro.mjpg", "assets/zerix-intro.json",
+                     "docs/intro.jpg", "docs/cameras.png", "docs/camera-sheet.png",
                      "services/ai/zerix_ai.py", "services/ai/demo.py", "services/ai/README.md", "services/ai/live_demo.py",
                      "schemas/tools-v1.json", "schemas/tools-live-v1.json",
                      "licenses/meshoptimizer.txt", "licenses/meshoptimizer-NOTICE.txt",

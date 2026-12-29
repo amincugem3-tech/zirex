@@ -1,6 +1,6 @@
 # Building and testing Zerix
 
-Zerix 0.15.0 uses C++20, Qt Widgets and Open CASCADE. Both the desktop editor and CLI rebuild exact geometry from dimensions. The viewport draws a tessellation in software. Two-point picking uses triangles, while assembly interference checks use the underlying solids. Single-part projects (`.zirex`) store parameters and edit history in SQLite. Assembly projects (`.zasm`) store the current components, parent relationships, offsets and embedded STEP geometry in JSON. Assembly undo history lasts for the session.
+Zerix 0.16.0 uses C++20, Qt Widgets and Open CASCADE. Both the desktop editor and CLI rebuild exact geometry from dimensions. The viewport draws a tessellation in software. Two-point picking uses triangles, while assembly interference checks use the underlying solids. Single-part projects (`.zirex`) store parameters and edit history in SQLite. Assembly projects (`.zasm`) store the current components, parent relationships, offsets and embedded STEP geometry in JSON. Assembly undo history lasts for the session.
 
 ## Linux build
 
@@ -20,7 +20,7 @@ Launch the installed copy to use its included assets, examples and external work
 
 ## Startup animation
 
-A normal launch without arguments plays the silent 2.8-second intro. The animation uses the orange Z and cyan triangle from the [Zerix icon](../assets/zerix.svg). The installed player reads `assets/zerix-intro.mjpg` and its frame offsets in `assets/zerix-intro.json`. Keep both files in the `assets/` directory next to the executable. Qt's JPEG image plugin decodes the frames. The Windows package includes `imageformats/qjpeg.dll` and its dependencies. The standalone MP4 is a separate Full HD download at 60 fps. The [motion project](https://github.com/amincugem3-tech/zirex/tree/v0.15.0-alpha.15/motion/intro) includes the source geometry, camera and render scripts. On a normal launch the first assembly builds on a worker while the film plays. The editor takes input during a 185 ms dissolve from the final frame.
+A normal launch without arguments plays the silent five-second intro. The animation uses the orange Z and cyan triangle from the [Zerix icon](../assets/zerix.svg). The installed player reads `assets/zerix-intro.mjpg` and its frame offsets in `assets/zerix-intro.json`. Keep both files in the `assets/` directory next to the executable. Qt's JPEG image plugin decodes the frames. The Windows package includes `imageformats/qjpeg.dll` and its dependencies. The standalone MP4 is a separate Full HD download at 60 fps. The [motion project](https://github.com/amincugem3-tech/zirex/tree/v0.16.0-alpha.16/motion/intro) includes the source geometry, camera and render scripts. A worker builds and combines the gear meshes while the film plays. Qt lays out the hidden editor on the GUI thread. A second worker renders the fitted viewport and its shadow, depth and picking buffers into private memory. A change of screen scale or viewport size invalidates the prepared image. If the user skips before preparation finishes, a compact activity indicator replaces the film until the editor is ready. The editor takes input during a 185 ms dissolve from the final frame.
 
 Run these checks from the repository root after installing the application.
 
@@ -29,7 +29,7 @@ python3 tests/intro.py ./out/assets
 QT_QPA_PLATFORM=offscreen ./out/Zerix --test-intro
 ```
 
-The desktop check decodes all 84 frames, plays the movie, tries keyboard and mouse shortcuts, and checks missing and invalid input. It then builds the gear assembly on the startup worker and opens the real editor after both full playback and an early Escape. To save a still from the player, run `QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --intro intro.png`.
+To export the example review sheet without navigating menus, use `QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --cameras camera-sheet.png`.\n\nThe desktop check decodes all 150 frames, plays the movie, tries keyboard and mouse shortcuts, and checks missing and invalid input. It then builds the gear assembly on the startup worker and opens the real editor after both full playback and an early Escape. To save a still from the player, run `QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --intro intro.png`.
 
 For a manual check, run `./out/Zerix` and press Esc or Space during playback. A click also skips the current play. In either editor, use **Help → Replay intro** to watch it again. The **Help → Show intro at startup** checkbox controls future launches. Windows users with animation effects disabled can still replay it manually.
 

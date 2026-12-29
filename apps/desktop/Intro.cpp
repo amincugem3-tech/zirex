@@ -3,6 +3,7 @@
 #include <QtWidgets>
 #include <algorithm>
 #include <array>
+#include <exception>
 #include <memory>
 #include <stdexcept>
 #ifdef Q_OS_WIN
@@ -12,12 +13,6 @@
 #endif
 
 namespace zx {
-namespace {
-constexpr int frameCount=84,fps=30,durationMs=frameCount*1000/fps;
-constexpr auto preference="startup/showIntro";
-const QSize movieDimensions(1280,720);
-QString introPath(){return QCoreApplication::applicationDirPath()+"/assets/zerix-intro";}
-
 bool reducedMotion(){
 #ifdef Q_OS_WIN
     BOOL enabled=TRUE;
@@ -28,6 +23,13 @@ bool reducedMotion(){
     return false;
 #endif
 }
+
+namespace {
+constexpr int frameCount=150,fps=30,durationMs=frameCount*1000/fps;
+static_assert(durationMs==5000);
+constexpr auto preference="startup/showIntro";
+const QSize movieDimensions(1280,720);
+QString introPath(){return QCoreApplication::applicationDirPath()+"/assets/zerix-intro";}
 
 // Independently decodable frames allow a slow display to drop frames without
 // moving the end time or retaining hundreds of megabytes of decoded pixels.
@@ -68,17 +70,33 @@ public:
 };
 
 class Intro final:public QDialog {
+    enum class Phase {Replay,Assembly,Viewport,Ready};
     Clip clip;
     QImage image;
     QTimer tick;
     QElapsedTimer clock;
     QEventLoop* handoffLoop=nullptr;
+    Phase phase=Phase::Replay;
+    bool skipped=false,waiting=false;
     int position=0;
+    void reject()override{
+        if(!handoffLoop){QDialog::reject();return;}
+        skipped=true;
+        tick.start(0);
+    }
     void advance(){
         const auto elapsed=clock.elapsed();
-        if(elapsed>=durationMs){
-            if(handoffLoop)handoffLoop->exit(Accepted);
-            else accept();
+        if(skipped||elapsed>=durationMs){
+            if(!handoffLoop){accept();return;}
+            if(phase==Phase::Ready){
+                handoffLoop->exit(skipped?Rejected:Accepted);
+                return;
+            }
+            // A slow machine or early skip should never block the UI on
+            // geometry. Stop the film and show just the active task.
+            waiting=true;
+            update();
+            tick.start(33);
             return;
         }
         const int next=int(elapsed*fps/1000);
@@ -91,21 +109,50 @@ class Intro final:public QDialog {
     }
     void paintEvent(QPaintEvent*)override{
         QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing);
         p.setRenderHint(QPainter::SmoothPixmapTransform);
-        p.drawImage(rect(),image);
         const int h=height(),w=width();
-        p.setOpacity(std::clamp((frameCount-1-position)/5.,0.,1.));
-        QLinearGradient shade(0,.91*h,0,h);
-        shade.setColorAt(0,Qt::transparent);shade.setColorAt(1,QColor(3,14,22,148));
-        p.fillRect(rect(),shade);
         QFont cue=font();
         cue.setPixelSize(std::clamp(h/41,10,14));
         cue.setWeight(QFont::Medium);
         p.setFont(cue);
+        auto label=phase==Phase::Assembly?"Building gear assembly":
+                   phase==Phase::Viewport?"Preparing 3D view":"Workspace ready";
+        const QColor accent("#76d8de");
+        if(waiting){
+            p.fillRect(rect(),QColor("#0c1925"));
+            const int d=std::max(16,h/15);
+            const QRectF ring((w-d)*.5,h*.45-d*.5,d,d);
+            p.setPen(QPen(QColor("#21394a"),2));
+            p.drawEllipse(ring);
+            p.setPen(QPen(accent,2,Qt::SolidLine,Qt::RoundCap));
+            p.drawArc(ring,-int(clock.elapsed()%900)*360*16/900,105*16);
+            p.drawText(QRect(0,h/2,w,h/12),Qt::AlignCenter,label);
+            return;
+        }
+        p.drawImage(rect(),image);
+        p.setOpacity(std::clamp((frameCount-1-position)/5.,0.,1.));
+        QLinearGradient shade(0,.91*h,0,h);
+        shade.setColorAt(0,Qt::transparent);shade.setColorAt(1,QColor(3,14,22,148));
+        p.fillRect(rect(),shade);
         p.setPen(QColor(231,245,248,213));
         p.drawText(QRect(0,h-h/11,w-w/42,h/11),Qt::AlignVCenter|Qt::AlignRight,"Esc   /   Skip");
+        if(phase!=Phase::Replay){
+            const int size=cue.pixelSize();
+            const QPointF center(w/42+size*.5,h-h/22.);
+            p.drawText(QRect(w/42+size*2,h-h/11,w/2,h/11),Qt::AlignVCenter|Qt::AlignLeft,label);
+            p.setPen(QPen(accent,1.6,Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin));
+            if(phase==Phase::Ready){
+                const QPointF check[]={center+QPointF(-.4,.02)*size,center+QPointF(-.1,.3)*size,
+                                       center+QPointF(.45,-.32)*size};
+                p.drawPolyline(check,3);
+            }else{
+                p.drawArc(QRectF(center.x()-size*.4,center.y()-size*.4,size*.8,size*.8),
+                          -int(clock.elapsed()%900)*360*16/900,225*16);
+            }
+        }
         p.fillRect(0,h-2,w,2,QColor(173,219,224,40));
-        p.fillRect(0,h-2,w*(position+1)/frameCount,2,QColor("#76d8de"));
+        p.fillRect(0,h-2,w*(position+1)/frameCount,2,accent);
     }
     void keyPressEvent(QKeyEvent* e)override{
         if(e->key()==Qt::Key_Escape||e->key()==Qt::Key_Space||e->key()==Qt::Key_Return)reject();
@@ -148,22 +195,51 @@ public:
         tick.stop();
         return result;
     }
-    // Let the first editor paint before the last movie frame disappears.
-    // Keep creation of the editor outside Qt event callbacks so exceptions
-    // are handled by main(), just like a launch with no movie.
-    bool playUntilHandoff(){
+    // Keep the splash responsive during both jobs. Exceptions must not
+    // escape a Qt callback, so deliver them on the normal main() stack.
+    bool playUntilHandoff(const std::function<bool()>& build,
+                          const std::function<QMainWindow*(const QRect&)>& prepare,
+                          std::unique_ptr<QMainWindow>& editor){
         QEventLoop loop;
         handoffLoop=&loop;
-        connect(this,&QDialog::finished,&loop,&QEventLoop::exit);
+        phase=Phase::Assembly;
+        std::exception_ptr failure;
+        QTimer poll;
+        connect(&poll,&QTimer::timeout,&loop,[&]{
+            try{
+                if(phase==Phase::Assembly){
+                    if(!build())return;
+                    phase=Phase::Viewport;
+                }
+                editor.reset(prepare(screen()->availableGeometry()));
+                if(!editor)return;
+                poll.stop();
+                phase=Phase::Ready;
+                update();
+                if(waiting)tick.start(0);
+            }catch(...){
+                failure=std::current_exception();
+                loop.exit(Rejected);
+            }
+        });
         clock.start();
         show();
         tick.start(0);
+        poll.start(16);
         const bool completed=loop.exec()==Accepted;
+        poll.stop();
         tick.stop();
         handoffLoop=nullptr;
+        if(failure)std::rethrow_exception(failure);
+        if(!editor)throw std::runtime_error("Zerix startup interrupted.");
         return completed;
     }
-    const QImage& still()const{return image;}
+    bool preparing()const{return handoffLoop&&phase!=Phase::Ready;}
+    QImage still(){
+        // If a slow machine needed a load-only view, dissolve that view
+        // instead of flashing the movie back onto the screen.
+        return waiting?grab().toImage():image;
+    }
     int current()const{return position;}
 };
 
@@ -183,7 +259,7 @@ class Dissolve final:public QWidget{
         p.drawImage(film,still);
     }
 public:
-    Dissolve(QWidget* owner,const Intro& player):QWidget(owner),still(player.still()){
+    Dissolve(QWidget* owner,Intro& player):QWidget(owner),still(player.still()){
         setAttribute(Qt::WA_TransparentForMouseEvents);
         setFocusPolicy(Qt::NoFocus);
         setGeometry(owner->rect());
@@ -211,16 +287,12 @@ bool startupIntroEnabled(){
     return QSettings().value(preference,true).toBool()&&!reducedMotion();
 }
 
-QMainWindow* playStartupIntro(const std::function<void()>& prepare,
-                              const std::function<QMainWindow*()>& editor){
+QMainWindow* playStartupIntro(const std::function<bool()>& build,
+                              const std::function<QMainWindow*(const QRect&)>& prepare){
     Intro player;
-    if(!player.load())return editor();
-    prepare();
-    if(!player.playUntilHandoff())return editor();
-    std::unique_ptr<QMainWindow> window(editor());
-    const auto area=player.screen()->availableGeometry();
-    window->resize(window->size().boundedTo(area.size()-QSize(12,48)));
-    window->move(area.center()-window->rect().center());
+    if(!player.load())return nullptr;
+    std::unique_ptr<QMainWindow> window;
+    if(!player.playUntilHandoff(build,prepare,window))return window.release();
     auto layer=new Dissolve(window.get(),player);
     layer->reveal(player);
     player.hide();
@@ -290,26 +362,46 @@ void testIntro(const QString& picture){
     auto offsets=invalid.value("offsets").toArray();
     offsets[1]=0;invalid["offsets"]=offsets;
     require(!Clip().index(invalid,offsets.last().toInt()),"Invalid frame boundaries must be rejected.");
+    bool caught=false;
+    try{
+        std::unique_ptr<QMainWindow> unexpected(playStartupIntro(
+            []()->bool{throw std::runtime_error("startup failure fixture");},
+            [](const QRect&)->QMainWindow*{return nullptr;}));
+    }catch(const std::runtime_error& error){
+        caught=QString::fromUtf8(error.what())=="startup failure fixture";
+    }
+    require(caught,"Failed preparation did not return control to the caller.");
 
     // Exercise the real geometry worker and the startup event loop as well
     // as the replay dialog, without reading or changing the user's settings.
     for(bool skip:{false,true}){
-        QObject context;
-        bool observed=false;
-        QTimer::singleShot(0,&context,[&]{
-            for(auto w:QApplication::topLevelWidgets()){
-                auto intro=dynamic_cast<Intro*>(w);
-                if(!intro||!intro->isVisible())continue;
-                observed=true;
-                if(skip){
-                    QKeyEvent press(QEvent::KeyPress,Qt::Key_Escape,Qt::NoModifier);
-                    QCoreApplication::sendEvent(intro,&press);
+        // Observe actual construction, not a deadline or an assumed CPU speed.
+        struct Watch final : QObject {
+            QPointer<Intro> splash;
+            QPointer<QMainWindow> prepared;
+            bool eventFilter(QObject* object,QEvent* event)override{
+                if(event->type()==QEvent::Show){
+                    if(auto intro=dynamic_cast<Intro*>(object))splash=intro;
                 }
-                break;
+                if(event->type()==QEvent::WindowTitleChange&&splash&&splash->preparing()){
+                    auto editor=dynamic_cast<QMainWindow*>(object);
+                    if(editor&&!editor->isVisible()&&editor->windowTitle().startsWith("Twin gear drive"))
+                        prepared=editor;
+                }
+                return false;
+            }
+        } watch;
+        qApp->installEventFilter(&watch);
+        if(skip)QTimer::singleShot(0,&watch,[&]{
+            if(watch.splash){
+                QKeyEvent press(QEvent::KeyPress,Qt::Key_Escape,Qt::NoModifier);
+                QCoreApplication::sendEvent(watch.splash,&press);
             }
         });
         std::unique_ptr<QMainWindow> window(startupAssemblyWindow());
-        require(observed&&window&&window->isVisible()!=skip,"Unexpected startup handoff.");
+        qApp->removeEventFilter(&watch);
+        require(window&&window.get()==watch.prepared.data(),"Editor was not prepared during the intro.");
+        require(window->isVisible()!=skip,"Unexpected startup handoff.");
         if(skip)window->show();
         QApplication::processEvents();
         require(window->isVisible()&&window->windowTitle().startsWith("Twin gear drive"),

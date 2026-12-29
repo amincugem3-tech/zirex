@@ -16,7 +16,7 @@ for item in frames:
     if int(item["pos"]) != offsets[-1]:
         raise ValueError("Noncontiguous JPEG stream")
     offsets.append(offsets[-1] + int(item["size"]))
-if len(frames) != 84 or offsets[-1] != movie.stat().st_size:
-    raise ValueError("Expected 84 complete frames")
+if len(frames) != 150 or offsets[-1] != movie.stat().st_size:
+    raise ValueError("Expected 150 complete frames")
 data = dict(width=1280,height=720,fps=30,offsets=offsets)
 (folder / "zerix-intro.json").write_text(json.dumps(data,indent=2)+"\n",encoding="ascii")

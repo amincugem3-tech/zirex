@@ -3937,7 +3937,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "Read the shared desktop assembly, named dimensions, selected component, revision and session permissions.",
+      "description": "Read the shared assembly, dimensions, selection, revision and permissions. cameraPose reports angles in degrees, zoom, pan in logical pixels and projection. bookmarks lists occupied camera slots and labels. Wait for ready before capturing or changing the view.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},
@@ -3952,10 +3952,15 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "Capture the shared CAD viewport as a PNG. Returns an MCP image or base64 in local JSON.",
+      "description": "Capture the shared CAD viewport as a PNG or get a labelled sheet of saved camera views. Returns an MCP image or base64 in local JSON.",
       "inputSchema": {
         "additionalProperties": false,
-        "properties": {},
+        "properties": {
+          "bookmarks": {
+            "description": "True renders all occupied camera slots with current visibility and selection, without moving the camera. Requires at least one saved view. Default false.",
+            "type": "boolean"
+          }
+        },
         "type": "object"
       },
       "name": "zerix_live_image"
@@ -3995,15 +4000,48 @@
     },
     {
       "annotations": {
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": false,
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "description": "Change the shared desktop view or selection without editing assembly geometry. Use zerix_live_image to see the result.",
+      "description": "Change the shared view or selection, or manage a camera bookmark without editing assembly geometry. Check slots with zerix_live_state. Use zerix_live_image to see the result.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
+          "bookmark": {
+            "additionalProperties": false,
+            "description": "Send only revision and bookmark. Stores camera pose in memory. Visibility and selection stay unchanged.",
+            "properties": {
+              "action": {
+                "description": "Save to an empty slot, recall immediately, or delete an occupied slot.",
+                "enum": [
+                  "save",
+                  "recall",
+                  "delete"
+                ],
+                "type": "string"
+              },
+              "label": {
+                "description": "Optional unique name when saving. Defaults to View N. No control characters.",
+                "maxLength": 40,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              "slot": {
+                "description": "One-based camera slot for this open assembly.",
+                "maximum": 9,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "action",
+              "slot"
+            ],
+            "type": "object"
+          },
           "camera": {
             "description": "Standard view.",
             "enum": [
@@ -4138,5 +4176,5 @@
       "name": "zerix_live_history"
     }
   ],
-  "version": "0.15.0"
+  "version": "0.16.0"
 }

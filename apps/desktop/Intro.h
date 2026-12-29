@@ -5,14 +5,16 @@
 
 class QMainWindow;
 class QMenu;
+class QRect;
 class QWidget;
 
 namespace zx {
+bool reducedMotion();
 bool startupIntroEnabled();
-// Only called for interactive startup without a document. The optional
-// preparation work must leave the GUI event loop free to present the film.
-QMainWindow* playStartupIntro(const std::function<void()>& prepare,
-                              const std::function<QMainWindow*()>& editor);
+// Poll each stage on the GUI thread, in order, until it returns a result.
+// If the film is unavailable, no jobs are started and nullptr is returned.
+QMainWindow* playStartupIntro(const std::function<bool()>& build,
+                              const std::function<QMainWindow*(const QRect&)>& prepare);
 void addIntroActions(QMenu* help,QWidget* owner);
 void testIntro(const QString& picture={});
 }

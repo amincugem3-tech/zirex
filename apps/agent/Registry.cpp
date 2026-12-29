@@ -95,7 +95,8 @@ QJsonArray Registry::list(bool readOnly)const{
     QJsonArray rows;
     for(auto& tool:tools){
         if(readOnly&&!tool.readOnly())continue;
-        Json annotations{{"readOnlyHint",tool.readOnly()},{"destructiveHint",tool.effect==Effect::Edit},
+        // Live view operations include removing an in-memory camera bookmark.
+        Json annotations{{"readOnlyHint",tool.readOnly()},{"destructiveHint",tool.desktopChange()},
                          {"idempotentHint",tool.readOnly()},{"openWorldHint",false}};
         rows.append(Json{{"name",tool.name},{"description",tool.description},
                          {"inputSchema",tool.schema},{"annotations",annotations}});

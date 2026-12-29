@@ -43,6 +43,15 @@ class AgentContract(unittest.TestCase):
         published = json.loads((ROOT / "schemas/tools-live-v1.json").read_bytes())
         self.assertEqual(live_tools, published["tools"])
         self.assertEqual([t for t in live_tools if not t["name"].startswith("zerix_live_")], actual)
+        view = next(t for t in live_tools if t["name"] == "zerix_live_view")
+        self.assertTrue(view["annotations"]["destructiveHint"])
+        bookmark = view["inputSchema"]["properties"]["bookmark"]
+        self.assertFalse(bookmark["additionalProperties"])
+        self.assertEqual(set(bookmark["required"]), {"slot", "action"})
+        fields = bookmark["properties"]
+        self.assertEqual(set(fields["action"]["enum"]), {"save", "recall", "delete"})
+        self.assertEqual((fields["slot"]["minimum"], fields["slot"]["maximum"]), (1, 9))
+        self.assertEqual(fields["label"]["maxLength"], 40)
         readonly = Zerix(self.folder, agent=AGENT, live="0"*32, read_only=True).tools()
         self.assertEqual(readonly, [t for t in live_tools if t["annotations"]["readOnlyHint"]])
         kinds = (ROOT / "ports/Mechanics.h").read_text(encoding="utf-8")

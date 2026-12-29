@@ -2,6 +2,7 @@
 
 #include "ports/Geometry.h"
 #include <QColor>
+#include <QVariantAnimation>
 #include <QWidget>
 #include <functional>
 #include <memory>
@@ -14,9 +15,28 @@ class Viewport final : public QWidget {
 public:
     explicit Viewport(QWidget* parent = nullptr);
     ~Viewport() override;
+    // Fit a hidden, newly laid out viewport. Only draw() is worker-safe.
+    // Call install() on the GUI thread after joining, before showing it.
+    struct InitialFrame { std::function<void()> draw, install; };
+    InitialFrame prepareInitialFrame();
     void setGeometryData(std::shared_ptr<const Geometry> g, bool fit = true);
     void fitAll();
     void orient(QString name);
+    // Pan is measured in logical pixels at the saved viewport's scale.
+    // Keep a reference span so a resize preserves the focal point.
+    struct CameraPose {
+        double azimuth, elevation, zoom;
+        QPointF pan;
+        double span;
+        bool perspective;
+        QString orientation;
+    };
+    CameraPose cameraPose() const;
+    // Render with the current materials and clipping, without moving the editor.
+    struct Shot { CameraPose pose; QSize size; };
+    std::vector<QImage> renderShots(const std::vector<Shot>& shots) const;
+    void restoreCamera(const CameraPose&, bool animated);
+    bool cameraMoving() const;
     void setGrid(bool);
     void setWireframe(bool);
     void setPartVisible(bool);
@@ -46,6 +66,8 @@ protected:
 private:
     struct State;
     std::unique_ptr<State> d;
+    QVariantAnimation flight;
+    void cancelCameraMove();
     void refresh();
     void pick(QPointF);
     void zoomAt(QPointF, double);

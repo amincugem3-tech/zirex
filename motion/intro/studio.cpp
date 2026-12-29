@@ -54,7 +54,7 @@ struct Scene{
         ifstream f(path,ios::binary);
         int n,k;
         read(f,&n);read(f,&k);
-        if(n<1||n>500||k!=168)throw runtime_error("Unexpected scene dimensions");
+        if(n<1||n>500||k!=300)throw runtime_error("Unexpected scene dimensions");
         meshes.resize(n);
         for(auto& ob:meshes){
             int vc,fc;
@@ -101,6 +101,13 @@ struct Pass{
                 float u=dx*cy-dy*cx,v=dy*bx-dx*by,r=1-u-v;
                 if(min({u,v,r})<-.00001f)continue;
                 float z=r*a.z+u*b.z+v*c.z;
+                // Trace the dimension from both axes to the centre.
+                if(group==5){
+                    V ray=cam.transform({(x+.5f-w*.5f)/focal,(h*.5f-y-.5f)/focal,-1});
+                    V p=cam.col(3)+ray*(1.f/z);
+                    float delay=max(0.f,p.y)*2.1f+max(0.f,1.35f-abs(p.x))*2.4f;
+                    if(t<30+delay||t>55-delay*.53f)continue;
+                }
                 int index=y*width+x;
                 if constexpr(light)shadow[index]=max(shadow[index],z);
                 else if(z>screen[index].depth)screen[index]={z,a.normal*r+b.normal*u+c.normal*v,mat,group};
@@ -113,11 +120,14 @@ struct Pass{
         vector<Point> points;
         for(size_t i=0;i<scene.meshes.size();++i){
             auto& ob=scene.meshes[i];Matrix m=frame.transforms[i];
+            if(ob.group==4 && t>=75)continue;
+            if(ob.group==3 && t<46)continue;
+            if(ob.group==5 && (t<30||t>55))continue;
             if(ob.group==2&&m.col(3).z<-.76f)continue;
             // Keep the tooling bed visible as the camera moves above it.
             if(ob.group==1)m.m[2][3]=0;
             points.resize(ob.verts.size());
-            for(int light=0;light<=(ob.group==2||ob.group==3);++light){
+            for(int light=0;light<=(ob.group==2||ob.group==3||ob.group==4);++light){
                 for(size_t k=0;k<points.size();++k){
                     auto v=ob.verts[k];
                     V n=m.transform(v.n).unit();
@@ -166,7 +176,7 @@ struct Pass{
         }
         return max(.06f,1-sum*.22f);
     }
-    V light(V p,V n,V eye,int mat,int group,float x,float y)const{
+    V light(V p,V n,V eye,int mat,int group,float x,float y,int k)const{
         float front=abs(n.dot(eye));
         float fresnel=power5(1-sat(front));
         V r=n*(2*n.dot(eye))-eye;
@@ -186,7 +196,15 @@ struct Pass{
                +V{.008,.003,.001}*expf(-sq((x-.91f)*2)-sq((y+.93f)*1.4f));
         float wash=bell((x+.48f)*2.5f)*bell((y+.05f)*1.45f);
         bed=bed+V{.005,.009,.016}*wash;
-        if(group==0)return bed*(.67f+.33f*visibility(p));
+        if(group==0){
+            float layout=0;
+            if(t<112){
+                float a=p.x*3.14159f,b=p.y*3.14159f;
+                layout=(bell(sin(a)*55.f)+bell(sin(b)*55.f))*.014f
+                       +bell(sin(a)*9.f)*bell(sin(b)*9.f)*.069f;
+            }
+            return bed*(.67f+.33f*visibility(p))+ice*(layout*(1-ease(t,65,112)));
+        }
         float vis=visibility(p);
         V color{};
         if(mat<=3){
@@ -198,13 +216,30 @@ struct Pass{
             color=color+(env*(coat*.76f+white*.24f))*(.065f+edge*.44f);
             color=color+white*(.018f*key+.041f*top)+coat*(.53f*beam);
             color=color+white*((.091f*beam+.074f*skim)*(.4f+.6f*n.z));
-            if(mat==3)color=color+ice*(2.5f*bell((t-35)*.39f)+.20f);
+            if(mat==3)color=color+ice*(2.5f*bell((t-104)*.39f)+.20f);
             float brush=sin((p.x+.12f*p.y+9*p.z)*160)*.013f;
             float studio=bell((p.x-.31f*p.y+.6f-.82f*sin(t*.097f))*2.5f);
             color=color*(.90f+.12f*p.y+brush+.31f*studio);
             color=color+white*pow(sat(edge+.05f),1.8f)*bell((p.x-.34f*p.y-2*glint)*2.8f)*1.8f;
             color=color+V{.66,.86,1}*(.39f*fresnel);
-        }else if(mat==5){
+        }else if(mat>=11&&mat<=13){
+            // Brushed axial surfaces. The anisotropy follows each spinning hub.
+            V alloy=mat==11?V{1.35f,.348f,.027f}:mat==12?V{.059f,.25f,.379f}:V{.54f,.67f,.81f};
+            float ax=p.x<(1.35f-.3375f-.06f)?p.x+1.35f:p.x-1.35f;
+            float radius=hypotf(ax,p.y);
+            float turned=sin(radius*380.f)*.020f+sin(radius*530.f)*.011f;
+            float lathe=bell((ax+.57f*p.y-.05f)*4.5f/(.35f+radius));
+            float band=bell((p.x-.45f*p.y+.8f-.8f*sin(t*.126f))*1.56f);
+            float slope=.69f*n.z+.37f*n.y-.67f*n.x;
+            float shine=bell((ax-.65f*p.y+sin(t*.19f)*.35f)*4.0f/(.14f+radius));
+            float machined=.62f+.09f*p.y+turned+.27f*lathe+.26f*shine;
+            float contrast=.43f+.57f*vis;
+            color=alloy*((.086f+.84f*max(0.f,slope)+.19f*lathe+.42f*band+.43f*beam)*machined*contrast);
+            color=color+(env*(alloy*.68f+white*.32f))*(.065f+edge*.38f)*contrast;
+            color=color+white*((.19f*lathe+.026f*band+.087f*skim+.045f*key+.085f*shine)*contrast+.04f*fresnel);
+            if(mat==13)color=color*(.78f+.37f*lathe);
+        }else if(mat==14)color=ice*.68f;
+        else if(mat==5){
             float slope=.85f*n.z+.32f*n.y-.35f*n.x;
             float line=bell((p.y+.15f*p.x-.72f)*2.f);
             color=V{.72f,.89f,1}*((.105f+max(0.f,slope)*1.7f)*(.91f+.40f*p.y+.24f*line));
@@ -219,29 +254,94 @@ struct Pass{
             if(mat==4)color=(color*3.1f+V{.024,.050,.093}*(.52f+.48f*vis))*striation;
             if(group==3)color=color+V{.006,.010,.017}*(.7f+.15f*sin(p.z*400));
         }
+        // A single illuminated section plane resolves blueprint lines into
+        // enamel and polished metal. Discontinuities in depth or normals
+        // describe the visible silhouette and pockets at this camera angle.
+        float cut=p.x-.33f*p.y+1.67f-5.22f*ease(t,-3,37);
+        if(t<37&&group==4&&mat!=14&&mat!=10&&mat!=9&&mat!=8&&cut>-.25f){
+            int d=max(1,w/1660);
+            float contour=0;
+            for(int j:{k-d,k+d,k-w*d,k+w*d}){
+                if(j<0||j>=w*h)continue;
+                auto& near=screen[j];
+                if(near.group!=group||abs(near.depth-screen[k].depth)>.049f*sq(screen[k].depth))
+                    contour=1.f;
+                else contour=max(contour,sat((1-abs(n.dot(near.n.unit())))*5.f));
+            }
+            float grid=bell(sin(p.x*12.566f)*14.f)+bell(sin(p.y*12.566f)*14.f);
+            V drawing=bed+ice*(.013f+.035f*grid+.43f*contour+.025f*fresnel)+color*.036f;
+            color=mix(color,drawing,ease(cut,-.02f,.02f));
+            color=color+ice*(.21f*bell(cut*9.f)+1.55f*bell(cut*125.f));
+        }
+        if(group==5)color=color*(.99f+.11f*sin(t*.34f));
+        if(t>54.f&&group==4)color=mix(color,bed,ease(t,55,72));
+        if(group==3&&t<98){
+            float along=p.x+.22f*p.y+4.1f-8.3f*ease(t,60,98);
+            V draft=bed*1.6f+V{.022f,.096f,.137f}*(.6f+.24f*n.z);
+            draft=draft+ice*(.46f*bell((n.z-.76f)*8)+.3f*fresnel);
+            if(mat==9||mat==10)draft=color*.64f;
+            color=mix(color,draft,ease(along,-.06f,.06f))+ice*(.3f*bell(along*6.f)+1.35f*bell(along*98.f));
+        }
         if(group==1){
             float dist=hypotf(p.x+3.71f*raise,p.y);
             float reflect=bell((dist-1.10f)*1.2f);
             if(mat==6)color=bed*.71f+color*.29f;
             color=color*(.14f+vis*.82f)+honey*(.019f*reflect);
             if(mat==9)color=color*(.85f+.37f*sin(t*.22f));
-            color=mix(color,bed*(.67f+.33f*vis),ease(t,26,60));
+            color=mix(color,bed*(.67f+.33f*vis),ease(t,92,126));
         }
         return color;
     }
-    void draw(const Scene& scene,int index){
-        cam=scene.frames[index].cam;t=index*.5f;raise=ease(t,24,57);
-        glint=-7+15*ease(t,29,73);
+    void draw(const Scene& scene,int index,int supersample){
+        cam=scene.frames[index].cam;t=index*.5f;raise=ease(t,89,126);
+        glint=t<60?-5+11*ease(t,0,60):-7+15*ease(t,87,142);
         raster(scene,scene.frames[index]);diffuseShadow();
-        #pragma omp parallel for schedule(dynamic,32)
-        for(int y=0;y<h;++y)for(int x=0;x<w;++x){
-            int k=y*w+x;
-            const auto& s=screen[k];
-            V ray=cam.transform({(x+.5f-w*.5f)/focal,(h*.5f-y-.5f)/focal,-1});
+        auto shade=[&](float x,float y,const Sample& s,int k){
+            V ray=cam.transform({(x-w*.5f)/focal,(h*.5f-y)/focal,-1});
             V p=cam.col(3)+ray*(1.f/max(.01f,s.depth));
-            float u=(x+.5f)*2/w-1,v=1-(y+.5f)*2/h;
-            V c=light(p,s.n.unit(),ray.unit()*-1,s.mat,s.group,u,v);
-            hdr[k]=c*(1-.37f*(u*u+v*v)*.57f);
+            float u=x*2/w-1,v=1-y*2/h;
+            V c=light(p,s.n.unit(),ray.unit()*-1,s.mat,s.group,u,v,k);
+            return c*(1-.37f*(u*u+v*v)*.57f);
+        };
+        // At 2x, keep full subpixel coverage for silhouettes, pockets,
+        // dissimilar normals and the moving laser. On a continuous surface
+        // compute lighting at the pixel centre and share it across samples.
+        int step=supersample==2?2:1;
+        #pragma omp parallel for schedule(dynamic,16)
+        for(int y=0;y<h;y+=step)for(int x=0;x<w;x+=step){
+            int k=y*w+x;
+            const auto& a=screen[k];
+            if(step==2){
+                int group=a.group;
+                const auto& b=screen[k+1];
+                const auto& c=screen[k+w];
+                const auto& d=screen[k+w+1];
+                auto same=[&](const Sample& p){
+                    return p.mat==a.mat && p.group==group &&
+                        abs(a.depth-p.depth)<.018f*sq(a.depth) &&
+                        p.n.dot(a.n)>.9997f*p.depth*a.depth;
+                };
+                if(same(b)&&same(c)&&same(d)){
+                    float z=.25f*(a.depth+b.depth+c.depth+d.depth);
+                    bool full=false;
+                    if((group==4&&t<37)||(group==3&&t<98)){
+                        V ray=cam.transform({(x+1-w*.5f)/focal,(h*.5f-y-1)/focal,-1});
+                        V p=cam.col(3)+ray*(1.f/z);
+                        // Preserve subpixel lines in the construction pass.
+                        if(group==4)full=p.x-.33f*p.y+1.67f-5.22f*ease(t,-3,37)>-.06f;
+                        else full=abs(p.x+.22f*p.y+4.1f-8.3f*ease(t,60,98))<.055f;
+                    }
+                    if(!full){
+                        V v=shade(x+1,y+1,{z,a.n+b.n+c.n+d.n,a.mat,group},k);
+                        hdr[k]=hdr[k+1]=hdr[k+w]=hdr[k+w+1]=v;
+                        continue;
+                    }
+                }
+            }
+            for(int j=0;j<step;++j)for(int i=0;i<step;++i){
+                int id=k+i+w*j;
+                hdr[id]=shade(x+i+.5f,y+j+.5f,screen[id],id);
+            }
         }
     }
     vector<V> glow(int block)const{
@@ -298,12 +398,12 @@ struct Pass{
 int main(int argc,char** argv){
     if(argc!=7){cerr<<"studio scene.bin width height supersample start end > out.rgb\n";return 1;}
     int w=atoi(argv[2]),h=atoi(argv[3]),aa=atoi(argv[4]),first=atoi(argv[5]),last=atoi(argv[6]);
-    if(w<160||h<90||aa<1||aa>4||first<1||first>last||last>168||w>3840||h>2160)return 1;
+    if(w<160||h<90||aa<1||aa>4||first<1||first>last||last>300||w>3840||h>2160)return 1;
     Scene scene(argv[1]);
     Pass pass(w*aa,h*aa);
     for(int f=first;f<=last;++f){
-        pass.draw(scene,f-1);
+        pass.draw(scene,f-1,aa);
         pass.output(aa);
-        cerr<<"Frame "<<f<<" / 168\n";
+        cerr<<"Frame "<<f<<" / 300\n";
     }
 }

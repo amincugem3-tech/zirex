@@ -61,14 +61,66 @@ tools = client.tools("responses")
 
 | ابزار زنده | کاربرد |
 |---|---|
-| `zerix_live_state` | وضعیت، قطعهٔ انتخاب‌شده، دسترسی و شناسهٔ نسخهٔ جاری در `revision` |
-| `zerix_live_image` | تصویر نمای فعلی به‌صورت PNG در فیلد `data` با کدگذاری Base64 |
+| `zerix_live_state` | وضعیت، قطعهٔ انتخاب‌شده، دسترسی، `revision`، دوربین در `cameraPose` و نماهای ثبت‌شده در `bookmarks` |
+| `zerix_live_image` | تصویر نمای فعلی یا برگهٔ نماهای ثبت‌شده با `bookmarks=True`، به‌صورت PNG در فیلد `data` با کدگذاری Base64 |
 | `zerix_live_snapshot` | گرفتن نسخهٔ مستقل مونتاژ با نام تازه در `output` |
-| `zerix_live_view` | انتخاب قطعه و تغییر نما، دوربین یا نحوهٔ نمایش |
+| `zerix_live_view` | انتخاب قطعه، تغییر نمایش و ثبت، فراخوانی یا حذف یک نمای دوربین |
 | `zerix_live_propose` | ارائهٔ فایل `input` برای بازبینی یا اعمال مستقیم با `apply=True` در صورت داشتن مجوز |
 | `zerix_live_history` | بازگرداندن یا تکرار تغییر با `action="undo"` یا `action="redo"` در حالت ویرایش مستقیم |
 
 برای چهار ابزار آخر مقدار `revision` را از وضعیت مبنای همان کار بگیرید. این مقدار با `expectedSha256` تفاوت دارد. اولی به نسخهٔ مونتاژ باز و دومی به محتوای فایل ورودی مربوط است. اگر نسخه قدیمی شد، ابتدا مونتاژ را دوباره بررسی کنید و پیشنهاد را از نو بسازید. دسترسی واقعی را پنجرهٔ زریکس کنترل می‌کند. با `read_only=True` فقط دو ابزار اول از این جدول برای میزبان قابل استفاده‌اند. [راهنمای دسترسی هوش مصنوعی](../../docs/ai.md)
+
+<a id="camera-bookmarks"></a>
+
+### ثبت نمای دوربین و بازگشت به آن
+
+این مثال را از کنار `zerix_ai.py` با همان پوشهٔ اشتراکی و با دسترسی **Review proposals** یا **Direct editing** اجرا کنید. ابتدا نمای فعلی در یک جایگاه خالی ثبت می‌شود. سپس برنامه از بالا تصویر می‌گیرد و به نمای نخست برمی‌گردد. نمای ثبت‌شده تا زمانی که سند را در این پنجره باز نگه دارید در دسترس است.
+
+```python
+from getpass import getpass
+from pathlib import Path
+from zerix_ai import Zerix
+
+folder = Path.home() / "Documents" / "Zerix Demo"
+client = Zerix(folder, live=getpass("Zerix session ID: "),
+               only={"zerix_live_state", "zerix_live_view", "zerix_live_image"})
+state = client.call("zerix_live_state")
+occupied = {item["slot"] for item in state["bookmarks"]}
+slot = next((i for i in range(1, 10) if i not in occupied), None)
+if slot is None:
+    raise RuntimeError("All nine camera slots are in use.")
+
+def view(**fields):
+    return client.call("zerix_live_view", {"revision": state["revision"], **fields})
+
+view(bookmark={"action": "save", "slot": slot})
+view(camera="Top")
+try:
+    top = client.call("zerix_live_image")
+finally:
+    restored = view(bookmark={"action": "recall", "slot": slot})
+print(top["width"], top["height"], restored["cameraPose"])
+```
+
+برای نام‌گذاری، فیلد `label` را درون `bookmark` با `action="save"` بفرستید. با `action="delete"` می‌توانید یک جایگاه ثبت‌شده را خالی کنید. تغییر نما `revision` مونتاژ را عوض نمی‌کند. پیش از حذف جایگاه، فهرست را دوباره بخوانید تا مطمئن شوید هنوز نمای موردنظر در آن است. در حالت خواندنی، اطلاعات دوربین و فهرست نماها از طریق `zerix_live_state` قابل دریافت‌اند.
+
+### برگهٔ مقایسهٔ نماها
+
+از همان کلاینت می‌توانید یک تصویر شامل همهٔ نماهای ثبت‌شده بگیرید. این فراخوانی در حالت خواندنی هم کار می‌کند و موقعیت دوربین در پنجرهٔ کاربر را حفظ می‌کند. تصویر هر جایگاه نام و شمارهٔ همان نما را دارد. تمام نماها قطعهٔ انتخاب‌شده و تنظیمات نمایش فعلی را به کار می‌برند. دست‌کم یک نما لازم است.
+
+```python
+import base64
+
+state = client.call("zerix_live_state")
+if state["ready"] and state["bookmarks"]:
+    sheet = client.call("zerix_live_image", {"bookmarks": True})
+    if sheet["revision"] != state["revision"] or not sheet.get("cameraSheet"):
+        raise RuntimeError("Check the assembly revision and the desktop version.")
+    png = base64.b64decode(sheet["data"], validate=True)
+    print(sheet["width"], sheet["height"], len(png))
+```
+
+در MCP بایت‌های PNG در بخش `image` پاسخ قرار می‌گیرند و `structuredContent.cameraSheet` برای برگه برابر `true` است. ارسال `bookmarks=False` یا حذف این گزینه فقط تصویر جاری را برمی‌گرداند.
 
 ## دریافت ابزارها برای یک مدل
 

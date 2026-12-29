@@ -1,5 +1,6 @@
 #include "AssemblyWindow.h"
 #include "Intro.h"
+#include "CameraSheet.h"
 #include "AIWorkspace.h"
 #include "LiveSession.h"
 #include "PatternDialog.h"
@@ -32,12 +33,15 @@
 #include "adapters/Exchange.h"
 #include <QtWidgets>
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <atomic>
 #include <exception>
 #include <optional>
 #include <thread>
 #include <numbers>
 #include <stdexcept>
+#include <source_location>
 
 namespace zx {
 namespace {
@@ -56,12 +60,18 @@ struct Record {Assembly data;int selection;quint64 id;};
 struct FirstModel {
     Assembly assembly=driveDemo();
     Build geometry=rebuild(assembly);
+    Body display;
+    FirstModel(){
+        std::vector<const Geometry*> parts;
+        for(const auto& part:geometry.world)parts.push_back(part.get());
+        display=std::make_shared<Geometry>(compound(parts));
+    }
 };
 class Studio final : public QMainWindow {
     Assembly data;
     Build model;
     LiveSession live{this,data,model};
-    QAction *wire=nullptr,*dimensions=nullptr;
+    QAction *wire=nullptr,*dimensions=nullptr,*perspective=nullptr;
     QString file;
     int selected=0;
     Component draft;
@@ -87,6 +97,14 @@ class Studio final : public QMainWindow {
     QComboBox* second=nullptr;
     QLabel* checkResult=nullptr;
     QToolBar* toolbar=nullptr;
+    struct Bookmark {
+        QString label;
+        Viewport::CameraPose pose{};
+        QAction *recall=nullptr,*remove=nullptr;
+    };
+    std::array<Bookmark,9> cameras;
+    QMenu *cameraMenu=nullptr,*deleteMenu=nullptr;
+    QAction *saveCamera=nullptr;
 
     void message(const QString& msg){status->setText(msg);status->setToolTip(msg);}
     void note(const QString& msg,bool error=false){
@@ -108,6 +126,87 @@ class Studio final : public QMainWindow {
     }
     template<typename Fn>QPushButton* button(QString label,Fn fn){
         auto b=new QPushButton(label);connect(b,&QPushButton::clicked,this,[this,fn]{safe(fn);});return b;
+    }
+    void updateCameras(){
+        int count=0;
+        for(int i=0;i<int(cameras.size());++i){
+            auto& item=cameras[i];
+            const bool used=!item.label.isEmpty();
+            count+=used;
+            // An ampersand in a user label is literal, not a menu mnemonic.
+            auto label=QString::number(i+1)+"    "+QString(item.label).replace("&","&&");
+            for(auto action:{item.recall,item.remove}){
+                action->setText(label);
+                action->setVisible(used);
+            }
+        }
+        saveCamera->setEnabled(count<int(cameras.size()));
+        deleteMenu->menuAction()->setVisible(count>0);
+    }
+    void remember(int slot,QString label){
+        auto& item=cameras.at(slot-1);
+        if(!item.label.isEmpty())throw std::runtime_error("Delete the saved camera before reusing this slot.");
+        if(view->cameraMoving())throw std::runtime_error("Wait for the camera to stop before saving.");
+        if(!label.isValidUtf16()||label.toUcs4().size()>40||
+           std::any_of(label.cbegin(),label.cend(),[](QChar c){
+               return c.category()==QChar::Other_Control||c==QChar::LineSeparator||c==QChar::ParagraphSeparator;
+           }))throw std::runtime_error("Enter a camera name of up to 40 characters on one line.");
+        label=label.trimmed().normalized(QString::NormalizationForm_C);
+        if(label.isEmpty())throw std::runtime_error("Enter a camera name.");
+        for(const auto& other:cameras)if(!other.label.compare(label,Qt::CaseInsensitive))
+            throw std::runtime_error("Choose a different name for this view.");
+        item.pose=view->cameraPose();item.label=label;
+        updateCameras();
+        message(QString("Camera saved   /   Alt+%1 to recall   /   Kept until you close this assembly").arg(slot));
+    }
+    void recall(int slot,bool animated){
+        const auto& item=cameras.at(slot-1);
+        if(item.label.isEmpty())throw std::runtime_error("No camera is saved in this slot.");
+        QSignalBlocker block(perspective);
+        perspective->setChecked(item.pose.perspective);
+        view->restoreCamera(item.pose,animated);
+        message(QString("Camera %1   /   ").arg(slot)+item.label);
+    }
+    void forget(int slot){
+        auto& item=cameras.at(slot-1);
+        if(item.label.isEmpty())throw std::runtime_error("No camera is saved in this slot.");
+        item.label.clear();item.pose={};updateCameras();
+        message(QString("Removed camera %1").arg(slot));
+    }
+    QImage cameraSheet()const{
+        if(pending||motion.isActive()||view->cameraMoving())
+            throw std::runtime_error("Finish the edit and stop motion before capturing saved cameras.");
+        std::vector<CameraEntry> entries;
+        for(int i=0;i<int(cameras.size());++i)if(!cameras[i].label.isEmpty())
+            entries.push_back({i+1,cameras[i].label,cameras[i].pose});
+        QString scope=isolate->isChecked()?"Isolated   /   "+data.parts[selected].name:
+            QString("Assembly   /   %1 components").arg(data.parts.size());
+        if(explode->value())scope+=QString("    •    Exploded %1 mm").arg(explode->value());
+        if(section->currentIndex())scope+="    •    Section   /   "+section->currentText();
+        if(wire->isChecked())scope+="    •    Wireframe";
+        return makeCameraSheet(*view,data.title,scope,entries);
+    }
+    void cameraCommands(QMenu* menu){
+        cameraMenu=menu->addMenu(art::icon("render"),"Camera bookmarks");
+        saveCamera=tool(cameraMenu,"Save current view…","new","Ctrl+B",[this]{
+            for(int i=0;i<int(cameras.size());++i)if(cameras[i].label.isEmpty()){
+                bool ok=false;
+                auto label=QInputDialog::getText(this,"Save camera",
+                    QString("Name for Alt+%1 (up to 40 characters)\nSaved until you close this assembly.").arg(i+1),
+                    QLineEdit::Normal,QString("View %1").arg(i+1),&ok);
+                if(ok)remember(i+1,label);
+                break;
+            }
+        });
+        cameraMenu->addSeparator();
+        deleteMenu=new QMenu("Delete bookmark",cameraMenu);
+        for(int i=0;i<int(cameras.size());++i){
+            cameras[i].recall=tool(cameraMenu,"","render",QString("Alt+%1").arg(i+1),
+                                   [this,i]{recall(i+1,!reducedMotion());});
+            cameras[i].remove=tool(deleteMenu,"","render","",[this,i]{forget(i+1);});
+        }
+        cameraMenu->addSeparator();cameraMenu->addMenu(deleteMenu);
+        updateCameras();
     }
     void commands(){
         auto f=menuBar()->addMenu("&File"),e=menuBar()->addMenu("&Edit"),add=menuBar()->addMenu("&Insert"),
@@ -196,10 +295,11 @@ class Studio final : public QMainWindow {
         tool(v,"Fit","fit","F",[this]{view->fitAll();},true);
         for(QString name:{"Iso","Front","Right","Top","Back","Bottom","Left"})
             tool(v,name,"cube","",[this,name]{view->orient(name);});
+        cameraCommands(v);
         wire=toggle(v,"Wire","wire",[this](bool b){view->setWireframe(b);});
         toggle(v,"Grid","grid",[this](bool b){view->setGrid(b);},false)->setChecked(true);
         dimensions=toggle(v,"Dimensions","dim",[this](bool b){view->setDimensions(b);},false);
-        toggle(v,"Perspective","cube",[this](bool b){view->setPerspective(b);},false);
+        perspective=toggle(v,"Perspective","cube",[this](bool b){view->setPerspective(b);},false);
         isolate=toggle(v,"Isolate","cyl",[this](bool){showModel(model,data,true);});
         toolbar->addSeparator();
         toggle(tools,"Measure","measure",[this](bool b){view->setMeasure(b);message(b?"Pick two points on the displayed mesh.":"Measurement off");});
@@ -231,6 +331,18 @@ class Studio final : public QMainWindow {
             if(!ready())return;auto p=destination("step","Component");if(!p.isEmpty())writeStep(*model.world[selected],nativePath(p));});
         tool(ex,"Viewport image…","render","",[this]{
             auto p=destination("png","Viewport");if(!p.isEmpty()&&!view->grab().save(p))throw std::runtime_error("Image export failed.");});
+        tool(ex,"Camera sheet…","render","",[this]{
+            if(std::none_of(cameras.begin(),cameras.end(),[](const auto& c){return !c.label.isEmpty();})){
+                note("Save a view with Ctrl+B, then export a camera sheet.");return;
+            }
+            auto path=destination("png","Camera sheet");
+            if(path.isEmpty())return;
+            auto image=cameraSheet();
+            QSaveFile file(path);
+            if(!file.open(QIODevice::WriteOnly)||!image.save(&file,"PNG")||!file.commit())
+                throw std::runtime_error("The camera sheet could not be saved.");
+            message("Camera sheet exported to "+path);
+        });
         tool(ex,"Blender scene…","cube","",[this]{studio("blend");});
         tool(ex,"Render","render","",[this]{studio("png");},true);
         tool(ex,"Choose Blender executable…","open","",[this]{chooseBlender();});
@@ -239,10 +351,11 @@ class Studio final : public QMainWindow {
             if(!QFileInfo::exists(guide)||!QDesktopServices::openUrl(QUrl::fromLocalFile(guide)))
                 throw std::runtime_error("Open START.html in your extracted Zerix folder.");
         });
-        tool(help,"Assembly basics","measure","F1",[this]{QMessageBox::information(this,"Zerix 0.15   /   زریکس",
+        tool(help,"Assembly basics","measure","F1",[this]{QMessageBox::information(this,"Zerix 0.16   /   زریکس",
             "Insert a part or a custom XY sketch. Pick a component to edit it.\n"
             "Use Move to set a position or follow an earlier component.\n"
             "Preview before applying. Ctrl+S saves the assembly as .zasm.\n\n"
+            "Ctrl+B saves a camera for this session. Alt+1 through Alt+9 recall saved views.\n"
             "Sketch edits constraints. For Lathe, X is radius and Y is axial height.\n"
             "Ctrl+Shift+J opens Motion studio. Ctrl+Shift+G shows mass properties.\n"
             "Ctrl+Shift+M previews and exports a GLB animation.\n"
@@ -276,7 +389,13 @@ class Studio final : public QMainWindow {
         line->addWidget(title,1);title->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
         auto orientation=new QComboBox;orientation->addItems({"View…","Iso","Front","Top","Right","Left","Back","Bottom"});
         connect(orientation,&QComboBox::activated,this,[this,orientation](int i){if(i){view->orient(orientation->itemText(i));orientation->setCurrentIndex(0);}});
-        line->addWidget(stats);line->addWidget(orientation);l->addWidget(h);l->addWidget(view,1);
+        auto camerasButton=new QToolButton;
+        camerasButton->setMenu(cameraMenu);camerasButton->setIcon(art::icon("render"));
+        camerasButton->setPopupMode(QToolButton::InstantPopup);
+        camerasButton->setAccessibleName("Camera bookmarks");
+        camerasButton->setToolTip("Camera bookmarks   /   Ctrl+B to save   /   Alt+1 to Alt+9 to recall");
+        line->addWidget(stats);line->addWidget(orientation);line->addWidget(camerasButton);
+        l->addWidget(h);l->addWidget(view,1);
         view->setDimensions(false);
         view->onStatus=[this](QString s){message(s);};
         view->onPick=[this](int face){
@@ -573,7 +692,7 @@ class Studio final : public QMainWindow {
         for(auto b:{resetButton,previewButton,applyButton})b->setEnabled(pending);
         undoAction->setEnabled(!undoStack.empty()&&!pending);redoAction->setEnabled(!redoStack.empty()&&!pending);
     }
-    void showModel(const Build& b,const Assembly& a,bool fit=false){
+    void showModel(const Build& b,const Assembly& a,bool fit=false,Body initial={}){
         auto parts=explode->value()?exploded(b,explode->value()):std::vector<Geometry>{};
         std::vector<const Geometry*> list;
         std::vector<QColor> colors;
@@ -585,7 +704,7 @@ class Studio final : public QMainWindow {
             colors.insert(colors.end(),g.faces,QColor::fromRgb(a.parts[i].rgb));
             ranges[i]={face,face+g.faces-1};face+=g.faces;
         }
-        auto g=std::make_shared<Geometry>(compound(list));
+        auto g=initial?std::move(initial):std::make_shared<Geometry>(compound(list));
         view->setGeometryData(g,fit);view->setFaceColors(colors);
         if(!isolate->isChecked()&&!motion.isActive())view->setHighlight(ranges[selected].first,ranges[selected].second);
         auto countLabel=[](int n,QString singular){
@@ -595,7 +714,7 @@ class Studio final : public QMainWindow {
         mass->setText(fmt(b.mass)+" g");
         info->setText(countLabel(int(a.parts.size()),"component")+"   /   "+countLabel(g->solids,"solid"));
     }
-    void refresh(bool fit=false){
+    void refresh(bool fit=false,Body initial={}){
         loading=true;
         selected=std::clamp(selected,0,int(data.parts.size())-1);
         pending=false;draft=data.parts[selected];
@@ -609,7 +728,7 @@ class Studio final : public QMainWindow {
         list->setCurrentItem(list->topLevelItem(selected));
         panel();buttons();loading=false;
         title->setText(data.title+(id==checkpoint?"":" *"));setWindowTitle(title->text()+"   —   Zerix  /  Assembly  •  زریکس");
-        showModel(model,data,fit);
+        showModel(model,data,fit,std::move(initial));
         note("Edit a dimension, then preview or apply.");
         message("Drag to orbit   /   Right drag to pan   /   Wheel to zoom   /   F to fit");
     }
@@ -931,10 +1050,12 @@ class Studio final : public QMainWindow {
         auto b=rebuild(a,&model);
         installAssembly(std::move(a),std::move(b),path,selection);
     }
-    void installAssembly(Assembly a,Build b,const QString& path,int selection){
+    void installAssembly(Assembly a,Build b,const QString& path,int selection,Body initial={}){
         live.stop();model=std::move(b);data=std::move(a);
         undoStack.clear();redoStack.clear();selected=selection;id=checkpoint=++serial;file=path;
-        resetCameraModes();tabs->setCurrentIndex(0);refresh(true);view->orient("Iso");
+        for(auto& camera:cameras){camera.label.clear();camera.pose={};}
+        updateCameras();
+        resetCameraModes();tabs->setCurrentIndex(0);refresh(true,std::move(initial));view->orient("Iso");
     }
     void stopMotion(){if(spin&&spin->isChecked())spin->setChecked(false);}
     void play(bool on){
@@ -1025,7 +1146,7 @@ class Studio final : public QMainWindow {
         message("Saved "+out);
     }
     void bindLive(){
-        live.ready=[this]{return !busy&&!pending&&!loading&&!motion.isActive();};
+        live.ready=[this]{return !busy&&!pending&&!loading&&!motion.isActive()&&!view->cameraMoving();};
         live.status=[this]{
             const auto& c=data.parts.at(selected);
             QJsonObject part{{"name",c.name},{"kind",kinds()[int(c.shape.kind)]},{"parentId",c.parent+1}};
@@ -1033,23 +1154,46 @@ class Studio final : public QMainWindow {
                 part["joint"]=c.mate==4?"Hinge":"Slider";
                 part["travel"]=c.travel;part["minimum"]=c.lower;part["maximum"]=c.upper;
             }
+            QJsonArray bookmarks;
+            for(int i=0;i<int(cameras.size());++i)if(!cameras[i].label.isEmpty())
+                bookmarks.append(QJsonObject{{"slot",i+1},{"label",cameras[i].label}});
+            const auto pose=view->cameraPose();
+            QJsonObject camera{{"azimuth",pose.azimuth*180/std::numbers::pi},
+                               {"elevation",pose.elevation*180/std::numbers::pi},
+                               {"zoom",pose.zoom},{"panX",pose.pan.x()},{"panY",pose.pan.y()},
+                               {"perspective",pose.perspective}};
             return QJsonObject{{"selectedId",selected+1},{"selected",part},{"unsaved",id!=checkpoint},
+                    {"bookmarks",bookmarks},{"cameraPose",camera},{"cameraMoving",view->cameraMoving()},
                     {"pendingEdit",pending},{"motion",motion.isActive()},{"ready",live.ready()},
                     {"canUndo",!undoStack.empty()},{"canRedo",!redoStack.empty()},
                     {"isolate",isolate->isChecked()},{"wire",wire->isChecked()},
                     {"dimensions",dimensions->isChecked()},{"explode",explode->value()}};
         };
-        live.capture=[this]{
-            auto image=view->grab().toImage();
+        live.capture=[this](bool sheet){
+            auto image=sheet?cameraSheet():view->grab().toImage();
             if(image.width()>1920||image.height()>1440)
                 image=image.scaled(1920,1440,Qt::KeepAspectRatio,Qt::SmoothTransformation);
             QBuffer bytes;
             if(!bytes.open(QIODevice::WriteOnly)||!image.save(&bytes,"PNG")||bytes.size()>8*1024*1024)
                 throw std::runtime_error("Cannot encode this viewport. Try a smaller window.");
             return QJsonObject{{"mimeType","image/png"},{"data",QString::fromLatin1(bytes.data().toBase64())},
-                               {"width",image.width()},{"height",image.height()},{"selectedId",selected+1}};
+                               {"width",image.width()},{"height",image.height()},{"selectedId",selected+1},{"cameraSheet",sheet}};
         };
         live.display=[this](const QJsonObject& a){
+            if(a.contains("bookmark")){
+                const auto op=a["bookmark"].toObject();
+                const auto action=op["action"].toString();
+                const int slot=op["slot"].toInt();
+                if(a.size()!=2||!a.contains("revision")||slot<1||slot>int(cameras.size())||
+                   op.size()!=2+int(op.contains("label"))||
+                   (op.contains("label")&&(action!="save"||!op["label"].isString())))
+                    throw std::runtime_error("Send only revision and a camera bookmark with slot 1 to 9.");
+                if(action=="save")remember(slot,op["label"].toString(QString("View %1").arg(slot)));
+                else if(action=="recall")recall(slot,false); // Captures must see the final frame immediately.
+                else if(action=="delete")forget(slot);
+                else throw std::runtime_error("Choose save, recall or delete for this camera.");
+                return;
+            }
             int index=a["id"].toInt(selected+1)-1;
             int space=a["explode"].toInt(explode->value());
             auto angle=a["camera"].toString();
@@ -1088,23 +1232,86 @@ public:
         split->addWidget(explorer());split->addWidget(scene());split->addWidget(properties());
         split->setStretchFactor(0,0);split->setStretchFactor(1,1);split->setStretchFactor(2,0);
         split->setSizes({235,906,297});l->addWidget(split,1);
-        status->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
-        auto footer=row();footer->setSpacing(0);footer->addWidget(status,1);footer->addWidget(text("ASSEMBLY    /    mm    /    0.15","status"));
+        // The fixed version label sets the footer height. A bookmark in a
+        // different script may use taller fallback glyphs. Do not let its
+        // status message resize the viewport immediately after a recall.
+        status->setTextFormat(Qt::PlainText);
+        status->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Ignored);
+        auto footer=row();footer->setSpacing(0);footer->addWidget(status,1);footer->addWidget(text("ASSEMBLY    /    mm    /    0.16","status"));
         l->addLayout(footer);
         connect(&motion,&QTimer::timeout,this,[this]{try{advance();}catch(const std::exception& e){stopMotion();note(e.what(),true);}});
         bindLive();
-        if(first)installAssembly(std::move(first->assembly),std::move(first->geometry),{},2);
+        if(first)installAssembly(std::move(first->assembly),std::move(first->geometry),{},2,std::move(first->display));
         else if(path.isEmpty())replace(driveDemo(),{},2);
         else replace(loadAssembly(path),path);
-        QTimer::singleShot(0,this,[this]{view->fitAll();});
+        if(!first)QTimer::singleShot(0,this,[this]{view->fitAll();});
+    }
+    Viewport::InitialFrame prepareWorkspace(const QRect& area){
+        resize(size().boundedTo(area.size()-QSize(12,48)));
+        move(area.center()-rect().center());
+        // Resolve nested splitter/layout geometry without mapping the window
+        // or asking its children to paint a full scene on the GUI thread.
+        QImage tile(1,1,QImage::Format_ARGB32_Premultiplied);
+        render(&tile,QPoint(),QRegion(tile.rect()),QWidget::DrawWindowBackground);
+        return view->prepareInitialFrame();
     }
     void closeEvent(QCloseEvent* ev)override{
         try{if(mayLeave()){live.stop();ev->accept();}else ev->ignore();}
         catch(const std::exception& e){note(e.what(),true);ev->ignore();}
     }
+    void exportSampleSheet(const QString& path){
+        remember(1,"Drive assembly");
+        view->orient("Top");remember(2,"Centre distance");
+        auto detail=cameras[0].pose;
+        detail.azimuth=-.24;detail.elevation=.75;detail.zoom*=2.6;
+        detail.perspective=true;detail.orientation="Orbit";
+        view->restoreCamera(detail,false);remember(3,"Tooth engagement");
+        if(!cameraSheet().save(path,"PNG"))throw std::runtime_error("Cannot export the sample camera sheet.");
+    }
     void test(){
-        auto ensure=[](bool b){if(!b)throw std::runtime_error("Assembly UI validation failed.");};
+        auto ensure=[](bool b,std::source_location where=std::source_location::current()){
+            if(!b)throw std::runtime_error("Assembly UI validation failed at line "+std::to_string(where.line()));
+        };
         ensure(data.parts.size()==15&&model.world.size()==15&&selected==2);
+        const auto initialId=id;
+        auto detail=view->cameraPose();
+        detail.azimuth=-2.91;detail.elevation=.42;detail.zoom*=1.6;
+        detail.pan={37.5,-18.25};detail.orientation="Orbit";detail.perspective=true;
+        perspective->setChecked(true);view->restoreCamera(detail,false);
+        remember(1,"  دنده  ");remember(2,"Detail");
+        auto cameraState=live.status()["cameraPose"].toObject();
+        ensure(cameras[0].label=="دنده"&&cameras[0].recall->isVisible());
+        ensure(live.status()["bookmarks"].toArray().size()==2);
+        auto beforeSheet=view->grab().toImage();
+        auto sheet=cameraSheet();
+        ensure(sheet.width()==1800&&sheet.height()<=1440&&sheet.height()>600);
+        ensure(view->grab().toImage()==beforeSheet&&live.status()["cameraPose"].toObject()==cameraState);
+        bool rejected=false;
+        try{remember(3,"detail");}catch(const std::runtime_error&){rejected=true;}
+        ensure(rejected&&cameras[2].label.isEmpty());
+        cameras[1].remove->trigger();
+        ensure(!cameras[1].recall->isVisible()&&cameras[0].recall->isVisible());
+        view->orient("Top");perspective->setChecked(false);
+        live.display({{"revision","test"},{"bookmark",QJsonObject{{"action","recall"},{"slot",1}}}});
+        ensure(live.status()["cameraPose"].toObject()==cameraState&&perspective->isChecked()&&!view->cameraMoving());
+        view->orient("Right");recall(1,true);
+        ensure(view->cameraMoving()&&!live.ready());
+        view->fitAll();ensure(!view->cameraMoving()&&view->cameraPose().pan.isNull());
+        view->orient("Back");perspective->setChecked(false);recall(1,true);
+        QEventLoop wait;
+        QTimer poll;
+        connect(&poll,&QTimer::timeout,&wait,[&]{if(!view->cameraMoving())wait.quit();});
+        poll.start(20);QTimer::singleShot(4000,&wait,&QEventLoop::quit);
+        wait.exec();poll.stop();
+        // A deferred splitter layout can change the viewport while moving.
+        // Match the exact lens and the pan relative to its fitted scale.
+        auto returned=view->cameraPose();
+        ensure(!view->cameraMoving()&&returned.azimuth==detail.azimuth&&
+               returned.elevation==detail.elevation&&returned.perspective==detail.perspective&&
+               returned.zoom==detail.zoom&&returned.orientation==detail.orientation);
+        ensure(QLineF(returned.pan/returned.span,detail.pan/detail.span).length()<1.e-10);
+        ensure(id==initialId&&undoStack.empty()&&selected==2);
+        perspective->setChecked(false);view->orient("Iso");
         spin->setChecked(true);ensure(motion.isActive());advance();stopMotion();
         section->setCurrentIndex(1);explode->setValue(12);
         ensure(!view->grab().isNull());explode->setValue(0);section->setCurrentIndex(0);
@@ -1114,7 +1321,9 @@ public:
         ensure(model.poses[1].origin.z==z);apply();ensure(std::abs(model.poses[1].origin.z-z-4)<1.e-6);
         history(false);ensure(std::abs(model.poses[1].origin.z-z)<1.e-6);
         QTemporaryDir dir;file=dir.filePath("drive.zasm");ensure(save(false));
+        ensure(cameras[0].recall->isVisible());
         replace(loadAssembly(file),file);ensure(model.world.size()==15);
+        ensure(live.status()["bookmarks"].toArray().isEmpty()&&!cameras[0].recall->isVisible());
         replace(flangeDemo(),{},1);select(3);tabs->setCurrentIndex(2);inspect();
         ensure(checkResult->text().startsWith("Clearance"));
         Assembly pair;pair.parts={preset(Kind::Plate),preset(Kind::Plate)};
@@ -1205,27 +1414,53 @@ public:
 };
 }
 QMainWindow* assemblyWindow(const QString& path){return new Studio(path);}
+void sampleCameraSheet(const QString& path){
+    Studio sample({});
+    sample.show();qApp->processEvents();qApp->processEvents();
+    sample.exportSampleSheet(path);
+}
 QMainWindow* startupAssemblyWindow(){
-    // Only the geometry runs off-thread. The GUI receives the completed
-    // assembly once and all widgets remain on the application thread.
     std::optional<FirstModel> model;
+    std::unique_ptr<Studio> window;
+    Viewport::InitialFrame frame;
     std::exception_ptr failure;
-    // Keep the worker last so it is joined before its outputs are destroyed,
-    // including on a skipped intro or an exception during playback.
+    std::atomic<bool> ready=false;
+    // At most one worker. Its destructor joins before any captured data
+    // can go away, even if the event loop exits unexpectedly.
     std::jthread worker;
-    return playStartupIntro([&]{
+    auto start=[&](auto task){
+        ready=false;
         try{
-            worker=std::jthread([&]{
-                try{model.emplace();}
+            worker=std::jthread([&,task]{
+                try{task();}
                 catch(...){failure=std::current_exception();}
+                ready=true;
             });
-        }catch(const std::system_error&){ /* Use the normal synchronous path. */ }
-    },[&]()->QMainWindow*{
-        if(!worker.joinable())return assemblyWindow();
-        worker.join();
+        }catch(const std::system_error&){
+            task(); // No worker available. Do the same work synchronously.
+            ready=true;
+        }
+    };
+    auto complete=[&]{
+        if(!ready)return false;
+        if(worker.joinable())worker.join();
         if(failure)std::rethrow_exception(failure);
-        return new Studio({},&*model);
+        return true;
+    };
+    auto result=playStartupIntro([&]{
+        if(!worker.joinable())start([&]{model.emplace();});
+        return complete();
+    },[&](const QRect& area)->QMainWindow*{
+        if(!window){
+            window=std::make_unique<Studio>(QString{},&*model);
+            frame=window->prepareWorkspace(area);
+            start(frame.draw);
+        }
+        if(!complete())return nullptr;
+        frame.install();
+        return window.release();
     });
+    return result?result:assemblyWindow();
 }
 int liveFixture(const QString& folder,const QString& mode,const QString& picture){
     Studio w({});

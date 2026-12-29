@@ -133,8 +133,14 @@ QJsonObject LiveSession::dispatch(const QJsonObject& request){
     }
     require(!typing(window)&&ready(),"The editor is busy. Finish any pending edit and stop motion first.");
     if(tool=="zerix_live_image"){
-        auto result=capture();result["ok"]=true;result["revision"]=revision;
-        updateStrip("Client captured the CAD viewport");return result;
+        require(args.isEmpty()||(args.size()==1&&args["bookmarks"].isBool()),
+                "The only image option is bookmarks (true or false).");
+        const bool sheet=args["bookmarks"].toBool();
+        if(sheet)require(!status()["bookmarks"].toArray().isEmpty(),
+                         "Save a camera bookmark first with Ctrl+B.");
+        auto result=capture(sheet);result["ok"]=true;result["revision"]=revision;
+        updateStrip(sheet?"Client captured the camera sheet":"Client captured the CAD viewport");
+        return result;
     }
     require(mode!="read","The editor is sharing in read-only mode.");
     require(args["revision"].toString()==revision,"Stale revision. Read the current assembly and re-evaluate the change.");
@@ -210,7 +216,7 @@ void LiveSession::configure(){
         indicator->setText(running?"●   SHARING":"LOCAL MCP    /    OFF");
         folder->setText(QDir::toNativeSeparators(dir));
         auto access=level->currentData().toString();
-        QString text=access=="read"?"View the assembly and capture its viewport. The generated configuration also disables file creation."
+        QString text=access=="read"?"Inspect the assembly and capture its viewport or saved camera views. The generated configuration disables file creation."
                     :access=="review"?"Control the view, create project files and submit changes for your review. You decide what to apply."
                     :"Allow immediate changes to this assembly, including Undo and Redo. A client can replace all components. Save manually.";
         warning->setText(text);warning->setStyleSheet(access=="edit"?"color:#983f10;background:#fff0dc; padding:6px;":"");

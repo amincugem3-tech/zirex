@@ -1,18 +1,26 @@
 # زریکس · Zerix
 
-**نسخهٔ آزمایشی ۰٫۱۵ برای Windows 11 x64** · [دانلود مستقیم بستهٔ ویندوز](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.15.0-win64.15/Zerix-windows-x64.zip) · [صفحهٔ انتشار و هش فایل](https://github.com/amincugem3-tech/zirex/releases/tag/v0.15.0-alpha.15)
+**نسخهٔ آزمایشی ۰٫۱۶ برای Windows 11 x64** · [دانلود مستقیم بستهٔ ویندوز](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.16.0-win64.16/Zerix-windows-x64.zip) · [صفحهٔ انتشار و هش فایل](https://github.com/amincugem3-tech/zirex/releases/tag/v0.16.0-alpha.16)
 
 زریکس یک برنامهٔ مستقل طراحی قطعه و مونتاژ است. می‌توانید از چند مقطع یک مجرای پیچ‌خورده بسازید، اجزای یک مکانیزم را به هم وصل کنید و ببینید کشویی در چه موقعیتی به مانع می‌رسد. طراحی، ذخیره و محاسبات هندسی روی دستگاه خودتان انجام می‌شوند.
 
-## پویانمایی آغاز زریکس
+## از نقشهٔ چرخ‌دنده تا نشان زریکس
 
-بستهٔ ویندوز را کامل استخراج کنید و در پوشهٔ `Zerix` روی `Zerix.exe` دوبار کلیک کنید. نشان سه‌بعدی زریکس در یک ویدیوی بی‌صدای ۲٫۸ ثانیه‌ای نمایش داده می‌شود. برای رفتن مستقیم به محیط طراحی، روی تصویر کلیک کنید یا **Esc** یا **Space** را بزنید.
+بستهٔ ویندوز را کامل استخراج کنید و در پوشهٔ `Zerix` روی `Zerix.exe` دوبار کلیک کنید. در پنج ثانیه، خطوط نقشه به دو چرخ‌دندهٔ فلزی تبدیل می‌شوند، محورها جا می‌افتند و قطعات نشان زریکس روی صفحهٔ مدرج کنار هم می‌نشینند. هم‌زمان زریکس هندسهٔ مونتاژ و اولین تصویر سه‌بعدی را آماده می‌کند. عبارت **Workspace ready** آماده بودن محیط را نشان می‌دهد. برای رفتن مستقیم به محیط طراحی، روی تصویر کلیک کنید یا **Esc** یا **Space** را بزنید.
 
-[![نشان سه‌بعدی زریکس در ویدیوی آغاز برنامه](docs/intro.jpg)](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.15.0-win64.15/Zerix-intro.mp4)
+[![چرخ‌دنده‌ها و خط اندازه‌گذاری در ویدیوی آغاز زریکس](docs/intro.jpg)](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.16.0-win64.16/Zerix-intro.mp4)
 
-[دانلود ویدیو با فرمت MP4](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.15.0-win64.15/Zerix-intro.mp4) · [صحنهٔ قابل‌ویرایش Blender](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.15.0-win64.15/Zerix-intro.blend) · **Shift+F1** راهنمای فارسی آفلاین را در مرورگر باز می‌کند.
+[دانلود ویدیو با فرمت MP4](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.16.0-win64.16/Zerix-intro.mp4) · [صحنهٔ قابل‌ویرایش Blender](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.16.0-win64.16/Zerix-intro.blend) · **Shift+F1** راهنمای فارسی آفلاین را در مرورگر باز می‌کند.
 
 در محیط مونتاژ و طراحی قطعه، **Help → Replay intro** ویدیو را دوباره پخش می‌کند. اگر می‌خواهید برنامه از این پس مستقیم وارد محیط طراحی شود، تیک **Help → Show intro at startup** را بردارید. برای یک بار اجرای بدون ویدیو، در PowerShell از پوشهٔ برنامه دستور `.\Zerix.exe --no-intro` را اجرا کنید. هنگام باز کردن مستقیم فایل پروژه، زریکس از ویدیو می‌گذرد.
+
+## یک قطعه را از چند زاویه ببینید
+
+روی مدل زوم کنید و **Ctrl+B** را بزنید تا دوربین را با یک نام ذخیره کنید. تا ۹ نما را در همین پنجره نگه دارید و با **Alt+1** تا **Alt+9** بین آن‌ها جابه‌جا شوید. **Export → Camera sheet…** تمام نماها را با شماره و نام در یک تصویر PNG قرار می‌دهد. برای نگه داشتن نتیجه، پیش از بستن مونتاژ تصویر را صادر کنید.
+
+[![برگهٔ سه نما از مجموعهٔ چرخ‌دنده](docs/camera-sheet.png)](docs/assembly.md#cameras)
+
+[راهنمای دوربین](docs/assembly.md#cameras) · [دریافت تصویر با MCP](docs/live.md#cameras) · [کد پویانمایی و رندر](motion/intro/README.md)
 
 ## کدام کشویی زودتر به مانع می‌رسد؟
 

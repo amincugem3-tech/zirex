@@ -1,4 +1,5 @@
 #include "Viewport.h"
+#include <stdexcept>
 
 #include <QKeyEvent>
 #include <QLinearGradient>
@@ -31,6 +32,7 @@ double dot(Vec a, Vec b) { return a.x*b.x+a.y*b.y+a.z*b.z; }
 double norm(Vec a) { return std::sqrt(dot(a,a)); }
 Vec unit(Vec a) { double n=norm(a); return n>1e-14 ? a*(1/n) : a; }
 double length(QPointF p) { return std::hypot(p.x(),p.y()); }
+double cameraSpan(QSize s) { return std::max(1.,std::min(s.width()*.72,s.height()*.82)); }
 double cross2(QPointF a, QPointF b) { return a.x()*b.y()-a.y()*b.x(); }
 QString mm(double n) { return QString::number(n,'g',6)+QStringLiteral(" mm"); }
 double niceStep(double n) {
@@ -136,6 +138,9 @@ struct Viewport::State {
     double azimuth=isoA, elevation=isoE, zoom=1;
     QPointF pan;
     QString view="Isometric";
+    CameraPose from{}, to{};
+    std::optional<double> projectionBlend;
+    double fromProjection=0;
     QColor color=QColor("#8daac5");
     bool grid=true, wire=false, visible=true, preview=false, selected=false;
     bool dimensions=true, perspective=false, measuring=false;
@@ -165,9 +170,30 @@ struct Viewport::State {
         cam.center=(g->low+g->high)*.5;
         const double diagonal=std::max(1e-8,norm(g->high-g->low));
         // Use the isometric view as a stable baseline during orbit.
-        cam.scale=zoom*std::max(1.,std::min(size.width()*.72,size.height()*.82))/diagonal;
-        cam.invDistance=perspective ? .38/diagonal : 0.;
+        cam.scale=zoom*cameraSpan(size)/diagonal;
+        cam.invDistance=projectionBlend.value_or(perspective?1.:0.)*.38/diagonal;
         return cam;
+    }
+
+    void cameraStep(QSize size,double t) {
+        const double span=cameraSpan(size);
+        perspective=to.perspective;
+        if(t>=1.){
+            // Write the original angles and zoom directly, avoiding accumulated
+            // numerical error after repeated switches between inspection views.
+            azimuth=to.azimuth;elevation=to.elevation;zoom=to.zoom;
+            pan=to.pan*(span/to.span);view=to.orientation;
+            projectionBlend.reset();
+            return;
+        }
+        projectionBlend=std::lerp(fromProjection,double(to.perspective),t);
+        azimuth=std::remainder(from.azimuth+t*std::remainder(to.azimuth-from.azimuth,2*pi),2*pi);
+        elevation=std::lerp(from.elevation,to.elevation,t);
+        zoom=std::exp(std::lerp(std::log(from.zoom),std::log(to.zoom),t));
+        // Interpolate the focal point in model units so a zoomed-in part
+        // doesn't fly out of frame halfway through a change in magnification.
+        pan=(from.pan*((1-t)/(from.span*from.zoom))+to.pan*(t/(to.span*to.zoom)))*(span*zoom);
+        view="Orbit";
     }
 
     void fit(QSize size) {
@@ -232,7 +258,7 @@ struct Viewport::State {
 
     void groundShadow(const Camera& cam,QSize size) {
         shadow={};
-        if(wire || dragging || section>=0 || cam.eye.z<.12 || cam.eye.z>.98 ||
+        if(wire || dragging || projectionBlend || section>=0 || cam.eye.z<.12 || cam.eye.z>.98 ||
            g->triangles.size()>60000) return;
         // Project onto the XY grid. A reduced-size footprint keeps the two
         // separable blur passes inexpensive and allows holes to transmit light.
@@ -286,7 +312,7 @@ struct Viewport::State {
 
     void rasterize(const Camera& cam,QSize size,double dpr) {
         // Supersample when stationary. Bound memory on high-resolution screens.
-        const double samples=std::min(dragging ? 1. : std::max(2.,dpr),
+        const double samples=std::min((dragging || projectionBlend) ? 1. : std::max(2.,dpr),
             std::sqrt(6400000./std::max(1.,double(size.width())*size.height())));
         QSize target(std::max(1,qRound(size.width()*samples)),std::max(1,qRound(size.height()*samples)));
         if(!dirty && target==layer.size()) return;
@@ -586,6 +612,25 @@ struct Viewport::State {
         }
         p.restore();
     }
+    void paintScene(QPainter& p,QSize extent,double dpr){
+        p.setRenderHint(QPainter::Antialiasing);
+        p.setRenderHint(QPainter::SmoothPixmapTransform);
+        QLinearGradient bg(0,0,0,extent.height());
+        bg.setColorAt(0,QColor("#dce6f0"));
+        bg.setColorAt(.62,QColor("#eaf0f6"));
+        bg.setColorAt(1,QColor("#f5f8fb"));
+        p.fillRect(QRect(QPoint(),extent),bg);
+        const auto cam=camera(extent);
+        drawGrid(p,cam,extent);
+        if(g && visible) {
+            rasterize(cam,extent,dpr);
+            if(!shadow.isNull())p.drawImage(QRect(QPoint(),extent),shadow);
+            if(wire) drawWire(p,cam);
+            p.drawImage(QRect(QPoint(),extent),layer);
+            drawDimensions(p,cam,extent);
+            drawMeasure(p,cam);
+        }
+    }
 };
 
 Viewport::Viewport(QWidget* parent): QWidget(parent),d(std::make_unique<State>()) {
@@ -593,20 +638,75 @@ Viewport::Viewport(QWidget* parent): QWidget(parent),d(std::make_unique<State>()
     setMinimumSize(220,180);
     setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
     setAttribute(Qt::WA_OpaquePaintEvent);
+    flight.setDuration(360);
+    flight.setStartValue(0.);
+    flight.setEndValue(1.);
+    flight.setEasingCurve(QEasingCurve::InOutCubic);
+    connect(&flight,&QVariantAnimation::valueChanged,this,[this](const QVariant& v){
+        d->cameraStep(size(),v.toDouble());
+        refresh();
+    });
 }
 Viewport::~Viewport() = default;
 
+Viewport::CameraPose Viewport::cameraPose() const {
+    return {d->azimuth,d->elevation,d->zoom,d->pan,cameraSpan(size()),d->perspective,d->view};
+}
+bool Viewport::cameraMoving() const {return flight.state()==QAbstractAnimation::Running;}
+void Viewport::cancelCameraMove(){
+    if(!cameraMoving())return;
+    flight.stop();
+    d->projectionBlend.reset();
+    refresh();
+}
+void Viewport::restoreCamera(const CameraPose& pose,bool animated){
+    if(!(pose.span>0&&pose.zoom>0)||!std::isfinite(pose.span)||!std::isfinite(pose.zoom)||
+       !std::isfinite(pose.azimuth)||!std::isfinite(pose.elevation)||
+       !std::isfinite(pose.pan.x())||!std::isfinite(pose.pan.y()))return;
+    // A second recall can arrive halfway between the two projections.
+    d->fromProjection=d->projectionBlend.value_or(d->perspective?1.:0.);
+    cancelCameraMove();
+    d->from=cameraPose();
+    d->to=pose;
+    if(animated){d->cameraStep(size(),0.);flight.start();}
+    else {d->cameraStep(size(),1.);refresh();}
+}
+
 void Viewport::refresh(){d->dirty=true; update();}
+Viewport::InitialFrame Viewport::prepareInitialFrame(){
+    Q_ASSERT(!isVisible() && d->g && d->layer.isNull());
+    fitAll();
+    const auto extent=size();
+    const auto ratio=devicePixelRatioF();
+    // Private software-renderer state, including the fitted camera, materials,
+    // immutable mesh and normals. No widget or QPixmap access in the worker.
+    auto frame=std::make_shared<State>(*d);
+    return {
+        [frame,extent,ratio]{frame->rasterize(frame->camera(extent),extent,ratio);},
+        [this,frame,extent,ratio]{
+            if(size()!=extent||devicePixelRatioF()!=ratio||frame->g!=d->g){
+                fitAll();
+                return;
+            }
+            if(frame->dirty)return; // A null image can be retried on first paint.
+            d->layer=std::move(frame->layer);
+            d->shadow=std::move(frame->shadow);
+            d->depth=std::move(frame->depth);
+            d->ids=std::move(frame->ids);
+            d->dirty=false;
+        }
+    };
+}
 void Viewport::setGeometryData(std::shared_ptr<const Geometry> g,bool fit) {
     d->g=std::move(g);
     d->normals=d->g ? smoothNormals(*d->g) : std::vector<Normals>{};
     d->face=0; d->selected=false;
     d->faceColors.clear();d->firstID=d->lastID=0;
     d->start.reset(); d->end.reset();
-    if(fit) d->fit(size());
+    if(fit){cancelCameraMove();d->fit(size());}
     refresh();
 }
-void Viewport::fitAll(){d->fit(size());refresh();}
+void Viewport::fitAll(){cancelCameraMove();d->fit(size());refresh();}
 void Viewport::orient(QString name) {
     if(name=="Front"){d->azimuth=0;d->elevation=0;}
     else if(name=="Top"){d->azimuth=0;d->elevation=pi/2;}
@@ -644,32 +744,42 @@ void Viewport::setSection(int axis,double fraction,bool reverse) {
 void Viewport::setColor(QColor color){if(color.isValid()) {d->color=color;refresh();}}
 void Viewport::setSelected(bool enabled){d->selected=enabled;if(!enabled)d->face=0;refresh();}
 void Viewport::setDimensions(bool enabled){d->dimensions=enabled;update();}
-void Viewport::setPerspective(bool enabled){d->perspective=enabled;refresh();}
+void Viewport::setPerspective(bool enabled){cancelCameraMove();d->perspective=enabled;refresh();}
 
 void Viewport::paintEvent(QPaintEvent*) {
     QPainter p(this);
-    p.setRenderHint(QPainter::Antialiasing);
-    p.setRenderHint(QPainter::SmoothPixmapTransform);
-    QLinearGradient bg(0,0,0,height());
-    bg.setColorAt(0,QColor("#dce6f0"));
-    bg.setColorAt(.62,QColor("#eaf0f6"));
-    bg.setColorAt(1,QColor("#f5f8fb"));
-    p.fillRect(rect(),bg);
-    const auto cam=d->camera(size());
-    d->drawGrid(p,cam,size());
-    if(d->g && d->visible) {
-        d->rasterize(cam,size(),devicePixelRatioF());
-        if(!d->shadow.isNull())p.drawImage(rect(),d->shadow);
-        if(d->wire) d->drawWire(p,cam);
-        p.drawImage(rect(),d->layer);
-        d->drawDimensions(p,cam,size());
-        d->drawMeasure(p,cam);
+    d->paintScene(p,size(),devicePixelRatioF());
+    d->drawOverlay(p,d->camera(size()),size());
+}
+
+std::vector<QImage> Viewport::renderShots(const std::vector<Shot>& shots) const {
+    // All poses share one private rasterizer. Exclude live selection tools
+    // and screen-space controls, keep the same visible geometry and section.
+    State pass;
+    pass.g=d->g;pass.normals=d->normals;pass.color=d->color;
+    pass.faceColors=d->faceColors;pass.visible=d->visible;pass.wire=d->wire;
+    pass.firstID=d->firstID;pass.lastID=d->lastID;
+    pass.grid=d->grid;pass.dimensions=d->dimensions;
+    pass.section=d->section;pass.reverse=d->reverse;pass.fraction=d->fraction;
+    std::vector<QImage> images;
+    for(const auto& shot:shots){
+        pass.to=shot.pose;
+        pass.cameraStep(shot.size,1.);
+        pass.dirty=true;
+        QImage image(shot.size,QImage::Format_RGB32);
+        if(image.isNull())throw std::runtime_error("Not enough memory for the camera sheet.");
+        QPainter p(&image);
+        pass.paintScene(p,shot.size,1.);
+        p.end();
+        if(pass.dirty)throw std::runtime_error("The camera view could not be rendered.");
+        images.emplace_back(std::move(image));
     }
-    d->drawOverlay(p,cam,size());
+    return images;
 }
 
 void Viewport::zoomAt(QPointF pixel,double factor) {
     if(!d->g || !std::isfinite(factor)) return;
+    cancelCameraMove();
     const auto origin=d->camera(size()).origin;
     const double newZoom=std::clamp(d->zoom*factor,.04,150.);
     d->pan+=(pixel-origin)*(1-newZoom/d->zoom);
@@ -709,6 +819,7 @@ void Viewport::pick(QPointF point) {
 
 void Viewport::mousePressEvent(QMouseEvent* e) {
     if(e->button()!=Qt::LeftButton && e->button()!=Qt::MiddleButton && e->button()!=Qt::RightButton) return;
+    cancelCameraMove();
     d->press=d->last=e->position();
     d->dragging=false;
     d->panning=e->button()==Qt::RightButton || e->modifiers().testFlag(Qt::ShiftModifier);
@@ -746,6 +857,7 @@ void Viewport::keyPressEvent(QKeyEvent* e) {
     case Qt::Key_7: orient(reverse ? "Bottom":"Top");break;
     case Qt::Key_F: case Qt::Key_Period: fitAll();break;
     case Qt::Key_Escape:
+        cancelCameraMove();
         d->start.reset(); d->end.reset(); d->face=0; d->selected=false;
         if(onPick) onPick(0);
         refresh(); break;

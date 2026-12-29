@@ -103,16 +103,20 @@ class LiveMCP(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(data["error"])
         return data
 
-    async def image(self, client):
-        result = await client.call_tool("zerix_live_image", {})
+    async def image(self, client, *, bookmarks=None):
+        args = {} if bookmarks is None else {"bookmarks": bookmarks}
+        result = await client.call_tool("zerix_live_image", args)
         self.assertFalse(result.isError, result.structuredContent)
         self.assertNotIn("data", result.structuredContent)
+        self.assertIs(result.structuredContent.get("cameraSheet", False), bookmarks is True)
         self.assertEqual([item.type for item in result.content], ["text", "image"])
         image = result.content[1]
         self.assertEqual(image.mimeType, "image/png")
         png = base64.b64decode(image.data, validate=True)
         self.assertTrue(png.startswith(b"\x89PNG\r\n\x1a\n"))
-        self.assertGreater(min(struct.unpack(">II", png[16:24])), 32)
+        size = struct.unpack(">II", png[16:24])
+        self.assertGreater(min(size), 32)
+        self.assertEqual(size, (result.structuredContent["width"], result.structuredContent["height"]))
         self.assertEqual(png[-8:-4], b"IEND")
         return png
 
@@ -162,9 +166,13 @@ class LiveMCP(unittest.IsolatedAsyncioTestCase):
             # Dropping the CLI read-only flag cannot upgrade the desktop's permissions.
             async with self.connect(token) as client:
                 await self.call(client, "live_view", revision=rev, id=8, error=True)
+                await self.call(client, "live_view", revision=rev,
+                                bookmark={"action": "save", "slot": 1}, error=True)
                 await self.call(client, "live_snapshot", revision=rev, output="blocked.zasm", error=True)
                 self.assertFalse((self.folder / "blocked.zasm").exists())
-                self.assertEqual((await self.call(client, "live_state"))["selectedId"], 6)
+                unchanged = await self.call(client, "live_state")
+                self.assertEqual(unchanged["selectedId"], 6)
+                self.assertEqual(unchanged["bookmarks"], [])
             async with self.connect(token, folder=self.folder.parent) as client:
                 await self.call(client, "live_state", error=True)
             wrong = ("1" if token[0] == "0" else "0") + token[1:]
@@ -172,6 +180,77 @@ class LiveMCP(unittest.IsolatedAsyncioTestCase):
                 await self.call(client, "live_state", error=True)
         async with self.connect(token) as client:
             await self.call(client, "live_state", error=True)
+
+    async def test_bookmarks(self):
+        async with self.editor("review") as token, self.connect(token) as client:
+            initial = await self.call(client, "live_state")
+            rev = initial["revision"]
+            self.assertEqual(initial["bookmarks"], [])
+            await self.call(client, "live_image", bookmarks=True, error=True)
+            await self.call(client, "live_image", bookmarks="true", error=True)
+            top = await self.call(client, "live_view", revision=rev, camera="Top")
+            self.assertAlmostEqual(top["cameraPose"]["elevation"], 90)
+            self.assertGreater(top["cameraPose"]["zoom"], 0)
+            self.assertIsInstance(top["cameraPose"]["perspective"], bool)
+            reference = hashlib.sha256(await self.image(client)).digest()
+            label = "نمای بالا"
+            save = {"action": "save", "slot": 9, "label": "  " + label + "  "}
+            saved = await self.call(client, "live_view", revision=rev, bookmark=save)
+            self.assertEqual(saved["bookmarks"], [{"slot": 9, "label": label}])
+            async with self.connect(token, read_only=True) as reader:
+                status = await self.call(reader, "live_state")
+                self.assertEqual(status["bookmarks"], saved["bookmarks"])
+                self.assertEqual(status["cameraPose"], top["cameraPose"])
+                single = await self.image(reader, bookmarks=True)
+                self.assertNotEqual(hashlib.sha256(single).digest(), reference)
+
+            other = await self.call(client, "live_view", revision=rev, camera="Front")
+            self.assertNotEqual(other["cameraPose"], top["cameraPose"])
+            front = await self.image(client, bookmarks=False)
+            self.assertNotEqual(hashlib.sha256(front).digest(), reference)
+            both = await self.call(client, "live_view", revision=rev,
+                                   bookmark={"action": "save", "slot": 2, "label": "Front"})
+            async with self.connect(token, read_only=True) as reader:
+                sheet = await self.image(reader, bookmarks=True)
+                self.assertNotEqual(sheet, single)
+                self.assertNotEqual(sheet, front)
+                self.assertEqual(await self.image(reader), front)
+                status = await self.call(reader, "live_state")
+                for key in ("bookmarks", "cameraPose", "revision", "selectedId", "canUndo",
+                            "canRedo", "unsaved", "wire", "isolate", "dimensions", "explode"):
+                    self.assertEqual(status[key], both[key])
+            await self.call(client, "live_view", revision=rev,
+                            bookmark={"action": "delete", "slot": 2})
+            recall = {"action": "recall", "slot": 9}
+            for bad in (save, dict(save, slot=1), dict(save, slot=0), dict(save, slot=10),
+                        dict(save, slot=1.5), dict(save, slot=1, label="A"*41),
+                        dict(save, slot=1, label="a\nb"), dict(save, slot=1, label="  "),
+                        dict(recall, slot=1), dict(recall, action="move"),
+                        dict(recall, label="New"), dict(recall, extra=True)):
+                await self.call(client, "live_view", revision=rev, bookmark=bad, error=True)
+            await self.call(client, "live_view", revision=rev, bookmark=recall, id=8, error=True)
+            await self.call(client, "live_view", revision="stale", bookmark=recall, error=True)
+            unchanged = await self.call(client, "live_state")
+            for key in ("bookmarks", "cameraPose", "revision", "selectedId"):
+                self.assertEqual(unchanged[key], other[key])
+
+            # The next image must already show the recalled pose, with no delay.
+            restored = await self.call(client, "live_view", revision=rev, bookmark=recall)
+            self.assertEqual(restored["cameraPose"], top["cameraPose"])
+            self.assertFalse(restored["cameraMoving"])
+            self.assertTrue(restored["ready"])
+            self.assertEqual(hashlib.sha256(await self.image(client)).digest(), reference)
+            await self.call(client, "live_view", revision=rev, camera="Right", id=8, wire=True)
+            again = await self.call(client, "live_view", revision=rev, bookmark=recall)
+            self.assertEqual(again["selectedId"], 8)
+            self.assertTrue(again["wire"])
+            self.assertEqual(again["cameraPose"], top["cameraPose"])
+            after = await self.call(client, "live_view", revision=rev,
+                                    bookmark={"action": "delete", "slot": 9})
+            self.assertEqual(after["bookmarks"], [])
+            for key in ("revision", "canUndo", "canRedo", "unsaved"):
+                self.assertEqual(after[key], initial[key])
+            await self.call(client, "live_view", revision=rev, bookmark=recall, error=True)
 
     async def test_review_and_viewport(self):
         async with self.editor("review") as token, self.connect(token) as client:

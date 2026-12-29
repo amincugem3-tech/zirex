@@ -29,7 +29,8 @@ public:
     QString start(const QString& folder,const QString& access);
     void stop();
     void changed();
-    std::function<QJsonObject()> status,capture;
+    std::function<QJsonObject()> status;
+    std::function<QJsonObject(bool)> capture;
     std::function<void(const QJsonObject&)> display;
     std::function<void(Assembly)> apply;
     std::function<void(bool)> history;

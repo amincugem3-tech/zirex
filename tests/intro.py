@@ -7,7 +7,7 @@ import subprocess
 import unittest
 
 
-FRAMES = 84
+FRAMES = 150
 FPS = 30
 SIZE = (1280, 720)
 
@@ -52,6 +52,7 @@ class Intro(unittest.TestCase):
         self.assertLessEqual(index.stat().st_size, 16 * 1024)
         info = json.loads(index.read_bytes())
         self.assertEqual(info["fps"], FPS)
+        self.assertEqual(FRAMES, 5*FPS)
         self.assertEqual((info["width"], info["height"]), SIZE)
         offsets = info["offsets"]
         self.assertIsInstance(offsets, list)
@@ -61,6 +62,7 @@ class Intro(unittest.TestCase):
         self.assertEqual(offsets[-1], stream.stat().st_size)
         self.assertLessEqual(offsets[-1], 64 * 1024 * 1024)
         distinct = set()
+        seconds = [set() for _ in range(5)]
         with stream.open("rb") as src:
             for i, (start, end) in enumerate(zip(offsets, offsets[1:])):
                 self.assertTrue(0 < end - start <= 2 * 1024 * 1024, f"Bad span at frame {i}")
@@ -68,8 +70,11 @@ class Intro(unittest.TestCase):
                     frame = src.read(end - start)
                     self.assertEqual(jpeg_size(frame), SIZE)
                     distinct.add(hash(frame))
+                    seconds[i//FPS].add(hash(frame))
         # Allow a held logo at the end but reject an accidentally frozen render.
-        self.assertGreaterEqual(len(distinct), FPS // 2)
+        self.assertGreaterEqual(len(distinct), 4*FPS)
+        for number, unique in enumerate(seconds):
+            self.assertGreaterEqual(len(unique), 8, f"Still image in second {number+1}")
 
         if FFPROBE:
             cmd = [FFPROBE, "-v", "error", "-f", "mjpeg", "-show_frames", "-show_entries",

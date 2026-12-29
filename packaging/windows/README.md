@@ -44,7 +44,7 @@ previous package outputs in `$WIN_HOME/dist`.
    host used CMake 3.31.6. Build times, timestamps, paths and host tools can
    vary, so compare functional results across rebuilds.
 4. `package.py` installs the executables and data into a staging directory
-   and checks all 84 frame boundaries and dimensions in the indexed Motion
+   and checks all 150 frame boundaries and dimensions in the indexed Motion
    JPEG startup clip. It adds the Windows and offscreen Qt platform plugins
    and the JPEG image plugin, then checks PE x64 imports recursively with
    objdump. Unknown DLL providers fail packaging.
@@ -54,7 +54,7 @@ previous package outputs in `$WIN_HOME/dist`.
    package includes the integration scripts only.
 
 The desktop reads `assets/zerix-intro.json` and `assets/zerix-intro.mjpg`
-using `imageformats/qjpeg.dll` and `libjpeg-8.dll`. The 2.8-second silent
+using `imageformats/qjpeg.dll` and `libjpeg-8.dll`. The 5-second silent
 clip runs at 30 fps. Playback needs no separate video player. To verify
 each decoded frame and packet offset independently, run this optional
 check from the source checkout on a host with FFprobe.

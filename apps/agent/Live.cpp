@@ -51,6 +51,14 @@ Handler bridge(const QString& tool,Effect effect){
     return [tool,effect](Context& c,Json args){
         if(c.live.isEmpty()||(c.readOnly&&effect!=Effect::Read))
             throw std::runtime_error("Live operation unavailable in this session.");
+        const bool bookmark=tool=="zerix_live_view"&&args.contains("bookmark");
+        if(bookmark){
+            const auto operation=args["bookmark"].toObject();
+            if(args.size()!=2)
+                throw std::runtime_error("Use only revision and bookmark. Change the view in a separate call.");
+            if(operation.contains("label")&&operation["action"]!="save")
+                throw std::runtime_error("Only saving a camera bookmark accepts a label.");
+        }
         // File paths belong to the agent. The desktop receives only the
         // workspace binding and, for proposals, a copy of the input bytes.
         const auto input=args.take("input").toString();
@@ -71,6 +79,12 @@ Handler bridge(const QString& tool,Effect effect){
         }
         if(!reply["ok"].toBool())
             throw std::runtime_error(reply["error"].toString("The desktop rejected this operation.").left(2048).toStdString());
+        // Earlier desktop builds ignore unknown optional view properties.
+        // Do not report a successful save, recall or removal on those builds.
+        if(bookmark&&(!reply["bookmarks"].isArray()||!reply["cameraPose"].isObject()))
+            throw std::runtime_error("Camera bookmark not confirmed. Use a matching Zerix desktop and agent.");
+        if(tool=="zerix_live_image"&&args.value("bookmarks").toBool()&&!reply["cameraSheet"].toBool())
+            throw std::runtime_error("The desktop did not return a camera sheet. Use a matching Zerix desktop and agent.");
         auto assembly=reply.take("assembly");
         if(!target.isEmpty())stageSnapshot(target,assembly.toString());
         return reply;
@@ -86,19 +100,30 @@ void addLive(Registry& r){
     revision["minLength"]=1;
     revision["maxLength"]=256;
     revision["pattern"]="\\S";
-    add("zerix_live_state","Read the shared desktop assembly, named dimensions, selected component, revision and session permissions.",
+    add("zerix_live_state","Read the shared assembly, dimensions, selection, revision and permissions. cameraPose reports angles in degrees, zoom, pan in logical pixels and projection. bookmarks lists occupied camera slots and labels. Wait for ready before capturing or changing the view.",
         object(),Effect::Read);
-    add("zerix_live_image","Capture the shared CAD viewport as a PNG. Returns an MCP image or base64 in local JSON.",
-        object(),Effect::Read);
+    add("zerix_live_image","Capture the shared CAD viewport as a PNG or get a labelled sheet of saved camera views. Returns an MCP image or base64 in local JSON.",
+        object({{"bookmarks",boolean("True renders all occupied camera slots with current visibility and selection, without moving the camera. Requires at least one saved view. Default false.")}}),
+        Effect::Read);
     add("zerix_live_snapshot","Save the shared assembly at a specific revision to a new .zasm file, up to 24 MiB. Edit that file to prepare a proposal.",
         object({{"revision",revision},{"output",assemblyName("New workspace .zasm filename.")}},
                {"revision","output"}),Effect::Publish);
-    add("zerix_live_view","Change the shared desktop view or selection without editing assembly geometry. Use zerix_live_image to see the result.",
+    Json label=str("Optional unique name when saving. Defaults to View N. No control characters.");
+    label["minLength"]=1;
+    label["maxLength"]=40;
+    label["pattern"]="\\S";
+    Json bookmark=object({
+        {"action",str("Save to an empty slot, recall immediately, or delete an occupied slot.",{"save","recall","delete"})},
+        {"slot",bounded("One-based camera slot for this open assembly.",1,9)},
+        {"label",label}},{"action","slot"});
+    bookmark["description"]="Send only revision and bookmark. Stores camera pose in memory. Visibility and selection stay unchanged.";
+    add("zerix_live_view","Change the shared view or selection, or manage a camera bookmark without editing assembly geometry. Check slots with zerix_live_state. Use zerix_live_image to see the result.",
         object({{"revision",revision},{"id",bounded("Select this one-based component ID.",1,96)},
                 {"camera",str("Standard view.",{"Iso","Front","Right","Top","Back","Bottom","Left"})},
                 {"isolate",boolean("Show only the selected component.")},{"fit",boolean("Fit visible geometry.")},
                 {"dimensions",boolean("Display dimensions.")},{"wire",boolean("Display wireframe.")},
-                {"explode",bounded("Explode spacing in mm. Zero restores the assembly.",0,60)}},
+                {"explode",bounded("Explode spacing in mm. Zero restores the assembly.",0,60)},
+                {"bookmark",bookmark}},
                {"revision"}),Effect::View);
     add("zerix_live_propose","Send a workspace assembly for desktop review. Default is review only. Use apply:true only with direct-edit permission and a user request. Check state after interruptions.",
         object({{"revision",revision},{"input",assemblyName("Workspace .zasm filename, up to 24 MiB.")},
