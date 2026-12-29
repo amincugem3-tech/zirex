@@ -146,7 +146,7 @@ struct Viewport::State {
     bool dimensions=true, perspective=false, measuring=false;
     std::optional<Vec> start,end;
     int face=0, firstID=0, lastID=0;
-    std::vector<QColor> faceColors;
+    std::vector<QColor> faceColors,facetColors;
     int section=-1;
     double fraction=.5;
     bool reverse=false;
@@ -327,10 +327,14 @@ struct Viewport::State {
         // Fall back to the default finish for malformed or unassigned colours.
         const Finish base(preview ? QColor("#42c6d9"):color), picked(orange);
         std::unordered_map<QRgb,Finish> finishes;
-        auto finish=[&](int id)->const Finish& {
-            if(id==face) return picked;
-            if(id<1 || size_t(id)>faceColors.size() || preview) return base;
-            QColor c=faceColors[size_t(id-1)];
+        auto finish=[&](int id,size_t index=SIZE_MAX)->const Finish& {
+            QColor c;
+            if(index<facetColors.size())c=facetColors[index];
+            else {
+                if(id==face) return picked;
+                if(id<1 || size_t(id)>faceColors.size() || preview) return base;
+                c=faceColors[size_t(id-1)];
+            }
             if(!c.isValid()) return base;
             const auto code=c.rgb();
             auto found=finishes.find(code);
@@ -377,7 +381,7 @@ struct Viewport::State {
             const Normals ns=normals.empty()? Normals{t.normal,t.normal,t.normal}:normals[i];
             const double l0=light(ns[0],cam)*300;
             const double lu=light(ns[1],cam)*300-l0, lv=light(ns[2],cam)*300-l0;
-            const auto& colors=finish(t.face).palette;
+            const auto& colors=finish(t.face,i).palette;
             // A back-facing first intersection with a closed solid means
             // that the section plane crossed material along the camera ray.
             const int id=showCap && area>0 ? -t.face : t.face;
@@ -431,7 +435,7 @@ struct Viewport::State {
                     return active!=highlighted(-other) || finish(f).cut!=finish(-other).cut;
                 };
                 if(border(ids[j-1]) || border(ids[j+1]) || border(ids[j-w]) || border(ids[j+w]))
-                    line[x]=f==face ? qRgb(171,77,18):active ? qRgb(244,125,32):outline;
+                    line[x]=f==face ? (facetColors.empty()?qRgb(171,77,18):qRgb(250,255,255)):active ? qRgb(244,125,32):outline;
             }
         }
         if(showCap) for(auto& id:ids)id=std::abs(id);
@@ -701,7 +705,7 @@ void Viewport::setGeometryData(std::shared_ptr<const Geometry> g,bool fit) {
     d->g=std::move(g);
     d->normals=d->g ? smoothNormals(*d->g) : std::vector<Normals>{};
     d->face=0; d->selected=false;
-    d->faceColors.clear();d->firstID=d->lastID=0;
+    d->faceColors.clear();d->facetColors.clear();d->firstID=d->lastID=0;
     d->start.reset(); d->end.reset();
     if(fit){cancelCameraMove();d->fit(size());}
     refresh();
@@ -730,6 +734,12 @@ void Viewport::setMeasure(bool enabled){
 void Viewport::setFaceColors(const std::vector<QColor>& colors) {
     d->faceColors=colors;refresh();
 }
+void Viewport::setFacetColors(std::vector<QColor> colors) {
+    if(!colors.empty()&&(!d->g||colors.size()!=d->g->triangles.size()))
+        throw std::runtime_error("Expected one analysis colour per triangle.");
+    d->facetColors=std::move(colors);
+    refresh();
+}
 void Viewport::setHighlight(int firstFace,int lastFace) {
     if(firstFace<=0 || lastFace<firstFace)firstFace=lastFace=0;
     if(d->face<firstFace || d->face>lastFace)d->face=0;
@@ -757,7 +767,7 @@ std::vector<QImage> Viewport::renderShots(const std::vector<Shot>& shots) const 
     // and screen-space controls, keep the same visible geometry and section.
     State pass;
     pass.g=d->g;pass.normals=d->normals;pass.color=d->color;
-    pass.faceColors=d->faceColors;pass.visible=d->visible;pass.wire=d->wire;
+    pass.faceColors=d->faceColors;pass.facetColors=d->facetColors;pass.visible=d->visible;pass.wire=d->wire;
     pass.firstID=d->firstID;pass.lastID=d->lastID;
     pass.grid=d->grid;pass.dimensions=d->dimensions;
     pass.section=d->section;pass.reverse=d->reverse;pass.fraction=d->fraction;

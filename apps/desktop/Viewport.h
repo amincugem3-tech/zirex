@@ -45,6 +45,8 @@ public:
     void setColor(QColor);
     // Call after setGeometryData. Faces are one-based, colours use face - 1.
     void setFaceColors(const std::vector<QColor>&);
+    // Per-triangle analysis colours preserve the original pickable B-rep face IDs.
+    void setFacetColors(std::vector<QColor>);
     void setHighlight(int firstFace,int lastFace);
     // Keep coordinates <= the plane unless reversed. Pass -1 to restore all.
     void setSection(int axis,double fraction,bool reverse=false);

@@ -1,6 +1,6 @@
 # Building and testing Zerix
 
-Zerix 0.16.0 uses C++20, Qt Widgets and Open CASCADE. Both the desktop editor and CLI rebuild exact geometry from dimensions. The viewport draws a tessellation in software. Two-point picking uses triangles, while assembly interference checks use the underlying solids. Single-part projects (`.zirex`) store parameters and edit history in SQLite. Assembly projects (`.zasm`) store the current components, parent relationships, offsets and embedded STEP geometry in JSON. Assembly undo history lasts for the session.
+Zerix 0.17.0 uses C++20, Qt Widgets and Open CASCADE. Both the desktop editor and CLI rebuild exact geometry from dimensions. The viewport draws a tessellation in software. Two-point picking uses triangles, while assembly interference checks use the underlying solids. Single-part projects (`.zirex`) store parameters and edit history in SQLite. Assembly projects (`.zasm`) store the current components, parent relationships, offsets and embedded STEP geometry in JSON. Assembly undo history lasts for the session.
 
 ## Linux build
 
@@ -17,6 +17,18 @@ cmake --install build --prefix "$PWD/out"
 ```
 
 Launch the installed copy to use its included assets, examples and external workers. The default window opens the gear assembly. Use `./out/Zerix --part` for the single-part editor or pass a project path. No checkout of the reference submodules is required. The Windows cross-build uses [the locked UCRT toolchain](../packaging/windows/README.md) with runtime source packages and notices.
+
+## Check mold draft and the review sheet
+
+Run these commands from the source directory after building and installing the application. The native `draft` tests cover known areas, transformed geometry and self-occlusion. `agent-draft` exercises both file tools, the CLI and the MCP protocol. `draft-ui` runs the desktop check with Qt's offscreen platform. The live suite separately verifies inspection of an open assembly and its PNG response.
+
+```sh
+ctest --test-dir build -R draft --output-on-failure
+QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --draft draft.png
+QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --draft-sheet draft-sheet.png
+```
+
+For an interactive check, open **File → Panel grommet** and press **Ctrl+Alt+D**. Pick a red shoulder inside the groove and change the pull direction. Compare the surface areas in **Export…** with the CLI output from `./out/zerix-cli draft examples/mold.zasm 1 0 0 1 3` after restoring the Z direction and 3° threshold. See the [walkthrough](draft.md) for a parameter change that exposes a shallow wall.
 
 ## Startup animation
 
@@ -43,6 +55,7 @@ With Python 3.9 or later, native CTest also runs the tool contract and parametri
 python3 tests/agent_contract.py ./out/zerix-agent
 python3 tests/design_agent.py ./out/zerix-agent
 python3 tests/agent_sections.py ./out/zerix-agent ./out/zerix-cli
+python3 tests/agent_draft.py ./out/zerix-agent ./out/zerix-cli
 python3 tests/agent_cuts.py ./out/zerix-agent
 python3 tests/agent_parameters.py ./out/zerix-agent
 python3 tests/agent_operations.py ./out/zerix-agent --freecad /usr/bin/freecadcmd

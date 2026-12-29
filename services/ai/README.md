@@ -42,7 +42,7 @@ py -3 -B .\services\ai\live_demo.py "$work"
 py -3 -B .\services\ai\live_demo.py "$work" --read-only
 ```
 
-در برنامهٔ میزبان مقدار `live` را هنگام ساخت کلاینت به آن بدهید. این مثال دو ابزار خواندنی را در دسترس مدل قرار می‌دهد.
+در برنامهٔ میزبان مقدار `live` را هنگام ساخت کلاینت به آن بدهید. این مثال سه ابزار خواندنی را در دسترس مدل قرار می‌دهد.
 
 ```python
 from getpass import getpass
@@ -51,7 +51,7 @@ from zerix_ai import Zerix
 
 folder = Path.home() / "Documents" / "Zerix Demo"
 client = Zerix(folder, live=getpass("Zerix session ID: "), read_only=True,
-               only={"zerix_live_state", "zerix_live_image"})
+               only={"zerix_live_state", "zerix_live_image", "zerix_live_draft"})
 state = client.call("zerix_live_state")
 print(state["title"], state["selectedId"], state["access"])
 tools = client.tools("responses")
@@ -63,12 +63,45 @@ tools = client.tools("responses")
 |---|---|
 | `zerix_live_state` | وضعیت، قطعهٔ انتخاب‌شده، دسترسی، `revision`، دوربین در `cameraPose` و نماهای ثبت‌شده در `bookmarks` |
 | `zerix_live_image` | تصویر نمای فعلی یا برگهٔ نماهای ثبت‌شده با `bookmarks=True`، به‌صورت PNG در فیلد `data` با کدگذاری Base64 |
+| `zerix_live_draft` | بررسی شیب خروج قطعه از قالب در جهت مشخص و دریافت اختیاری برگهٔ PNG با `image=True` |
 | `zerix_live_snapshot` | گرفتن نسخهٔ مستقل مونتاژ با نام تازه در `output` |
 | `zerix_live_view` | انتخاب قطعه، تغییر نمایش و ثبت، فراخوانی یا حذف یک نمای دوربین |
 | `zerix_live_propose` | ارائهٔ فایل `input` برای بازبینی یا اعمال مستقیم با `apply=True` در صورت داشتن مجوز |
 | `zerix_live_history` | بازگرداندن یا تکرار تغییر با `action="undo"` یا `action="redo"` در حالت ویرایش مستقیم |
 
-برای چهار ابزار آخر مقدار `revision` را از وضعیت مبنای همان کار بگیرید. این مقدار با `expectedSha256` تفاوت دارد. اولی به نسخهٔ مونتاژ باز و دومی به محتوای فایل ورودی مربوط است. اگر نسخه قدیمی شد، ابتدا مونتاژ را دوباره بررسی کنید و پیشنهاد را از نو بسازید. دسترسی واقعی را پنجرهٔ زریکس کنترل می‌کند. با `read_only=True` فقط دو ابزار اول از این جدول برای میزبان قابل استفاده‌اند. [راهنمای دسترسی هوش مصنوعی](../../docs/ai.md)
+برای پنج ابزار آخر مقدار `revision` را از وضعیت مبنای همان کار بگیرید. این مقدار با `expectedSha256` تفاوت دارد. اولی به نسخهٔ مونتاژ باز و دومی به محتوای فایل ورودی مربوط است. اگر نسخه قدیمی شد، ابتدا مونتاژ را دوباره بررسی کنید و پیشنهاد را از نو بسازید. دسترسی واقعی را پنجرهٔ زریکس کنترل می‌کند. با `read_only=True` فقط سه ابزار اول از این جدول برای میزبان قابل استفاده‌اند. [راهنمای دسترسی هوش مصنوعی](../../docs/ai.md)
+
+### بررسی شیب قطعهٔ انتخاب‌شده
+
+با کلاینت مثال بالا می‌توانید وضعیت مونتاژ باز را بخوانید و تصویر بررسی شیب را بدون جابه‌جایی دوربین یا ذخیرهٔ فایل بگیرید. برای آزمایش با محافظ کابل، **File → Panel grommet** را پیش از شروع جلسه باز کنید. باز کردن یک سند جدید به جلسهٔ فعلی پایان می‌دهد.
+
+```python
+import base64
+
+state = client.call("zerix_live_state")
+if state["ready"]:
+    report = client.call("zerix_live_draft", {
+        "revision": state["revision"], "id": state["selectedId"],
+        "direction": [0, 0, 1], "minDeg": 3, "image": True,
+    })
+    print(report["shallowMm2"], report["blockedMm2"], report["reviewPercent"])
+    png = base64.b64decode(report["data"], validate=True)
+```
+
+در رابط پایتون تصویر در `data` است. در MCP تصویر به‌صورت یک بخش جداگانه در پاسخ می‌آید. تحلیل زنده تا ۱۰۰ هزار مثلث را برای یک قطعه می‌پذیرد. برای بررسی [فایل نمونه](../../examples/mold.zasm) از پوشهٔ اصلی زریکس این نمونه را اجرا کنید. در این حالت فقط به ابزار فایل دسترسی می‌دهید.
+
+```python
+from services.ai.zerix_ai import Zerix
+
+reader = Zerix("examples", read_only=True, only={"zerix_draft"})
+for direction in ([1, 0, 0], [0, 1, 0], [0, 0, 1]):
+    report = reader.call("zerix_draft", {
+        "input": "mold.zasm", "id": 1, "direction": direction, "minDeg": 3,
+    })
+    print(direction, report["shallowMm2"], report["blockedMm2"])
+```
+
+برای ذخیرهٔ گزارش با `zerix_draft_export` یک پوشهٔ قابل‌نوشتن با کپی مدل انتخاب کنید و نام خروجی تازه‌ای با پسوند `.csv` یا `.json` بدهید. [توضیح روش، محدودیت‌ها و تمرین طراحی](../../docs/draft.md)
 
 <a id="camera-bookmarks"></a>
 

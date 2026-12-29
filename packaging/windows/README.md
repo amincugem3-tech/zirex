@@ -53,6 +53,11 @@ previous package outputs in `$WIN_HOME/dist`.
    need separate runtime tests. Blender and FreeCADCmd are separate installations. The
    package includes the integration scripts only.
 
+Keep `examples/mold.zasm`, `examples/draft-job.json`, `docs/draft.md`,
+`docs/draft.png` and `docs/draft-sheet.png` in the archive alongside
+`START.html`. The [draft walkthrough](../../docs/draft.md) uses the bundled
+OCCT and Qt libraries. It needs no separate viewer.
+
 The desktop reads `assets/zerix-intro.json` and `assets/zerix-intro.mjpg`
 using `imageformats/qjpeg.dll` and `libjpeg-8.dll`. The 5-second silent
 clip runs at 30 fps. Playback needs no separate video player. To verify
@@ -80,6 +85,12 @@ $check = Start-Process .\Zerix.exe -ArgumentList '--self-test' -Wait -PassThru
 if ($check.ExitCode -ne 0) { throw "Desktop check failed" }
 $check = Start-Process .\Zerix.exe -ArgumentList '--test-intro' -Wait -PassThru
 if ($check.ExitCode -ne 0) { throw "Startup movie check failed" }
+$check = Start-Process .\Zerix.exe -ArgumentList '--test-draft' -Wait -PassThru
+if ($check.ExitCode -ne 0) { throw "Draft dialog check failed" }
+$draft = .\zerix-cli.exe draft .\examples\mold.zasm 1 0 0 1 3 | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0 -or !$draft.ok -or $draft.blockedMm2 -le 0 -or $draft.shallowMm2 -le 0) {
+    throw "Grommet draft check failed"
+}
 $check = Start-Process .\Zerix.exe -ArgumentList '--test-assembly' -Wait -PassThru
 Remove-Item Env:QT_QPA_PLATFORM
 if ($check.ExitCode -ne 0) { throw "Assembly check failed" }

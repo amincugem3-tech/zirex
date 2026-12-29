@@ -105,6 +105,15 @@ void addLive(Registry& r){
     add("zerix_live_image","Capture the shared CAD viewport as a PNG or get a labelled sheet of saved camera views. Returns an MCP image or base64 in local JSON.",
         object({{"bookmarks",boolean("True renders all occupied camera slots with current visibility and selection, without moving the camera. Requires at least one saved view. Default false.")}}),
         Effect::Read);
+    Json minimum=num("Shallow threshold in degrees, inclusive.");
+    minimum["minimum"]=0;
+    minimum["maximum"]=45;
+    add("zerix_live_draft","Inspect a placed component in the open assembly for two-sided mold draft. Returns mesh area estimates, including shallow facets and sampled self-occlusion, without moving the editor camera. Optionally receive a PNG inspection sheet.",
+        object({{"revision",revision},{"id",bounded("One-based component ID.",1,96)},
+                {"direction",array(num("Nonzero world pull vector, ordered X, Y, Z."),3,3)},
+                {"face",bounded("Optional face number from this revision. Return surface statistics and a sampleBlocker face for a blocked ray.",1,1000000)},
+                {"minDeg",minimum},{"image",boolean("Include a labelled PNG inspection sheet. Default false.")}},
+               {"revision","id","direction","minDeg"}),Effect::Read);
     add("zerix_live_snapshot","Save the shared assembly at a specific revision to a new .zasm file, up to 24 MiB. Edit that file to prepare a proposal.",
         object({{"revision",revision},{"output",assemblyName("New workspace .zasm filename.")}},
                {"revision","output"}),Effect::Publish);

@@ -1,0 +1,10 @@
+{
+  "steps": [
+    {"name":"zerix_sample","arguments":{"name":"mold","output":"draft-case.zasm"}},
+    {"name":"zerix_draft","arguments":{"input":"draft-case.zasm","id":1,"direction":[1,0,0],"minDeg":2}},
+    {"name":"zerix_draft","arguments":{"input":"draft-case.zasm","id":1,"direction":[0,1,0],"minDeg":2}},
+    {"name":"zerix_draft","arguments":{"input":"draft-case.zasm","id":1,"direction":[0,0,1],"minDeg":2}},
+    {"name":"zerix_draft_export","arguments":{"input":"draft-case.zasm","id":1,"direction":[0,0,1],"minDeg":2,"output":"draft-Z.json"}},
+    {"name":"zerix_draft_export","arguments":{"input":"draft-case.zasm","id":1,"direction":[0,0,1],"minDeg":2,"output":"draft-Z.csv"}}
+  ]
+}

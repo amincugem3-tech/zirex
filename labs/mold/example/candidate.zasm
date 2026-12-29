@@ -1,0 +1,256 @@
+{
+    "parameters": [
+        {
+            "name": "bore_d",
+            "value": 16
+        },
+        {
+            "name": "panel_gap",
+            "value": 5
+        },
+        {
+            "name": "nose_relief",
+            "value": 0.27
+        }
+    ],
+    "parts": [
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "bindings": [
+                {
+                    "expression": "bore_d / 2",
+                    "field": "constraint.1"
+                },
+                {
+                    "expression": "panel_gap",
+                    "field": "constraint.2"
+                },
+                {
+                    "expression": "nose_relief",
+                    "field": "constraint.3"
+                }
+            ],
+            "density": 1.15,
+            "hole": 0,
+            "mate": 0,
+            "name": "Snap-in cable grommet",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": -1,
+            "rgb": "247e8f",
+            "shape": {
+                "bore": 0,
+                "constraints": [
+                    {
+                        "a": 17,
+                        "b": 17,
+                        "rule": "FixX",
+                        "value": 8
+                    },
+                    {
+                        "a": 6,
+                        "b": 7,
+                        "rule": "DeltaY",
+                        "value": 5
+                    },
+                    {
+                        "a": 14,
+                        "b": 13,
+                        "rule": "DeltaX",
+                        "value": 0.27
+                    },
+                    {
+                        "a": 17,
+                        "b": 18,
+                        "rule": "Vertical",
+                        "value": 0
+                    },
+                    {
+                        "a": 17,
+                        "b": 16,
+                        "rule": "DeltaX",
+                        "value": 2
+                    },
+                    {
+                        "a": 16,
+                        "b": 0,
+                        "rule": "Vertical",
+                        "value": 0
+                    },
+                    {
+                        "a": 6,
+                        "b": 6,
+                        "rule": "FixY",
+                        "value": 11
+                    },
+                    {
+                        "a": 13,
+                        "b": 13,
+                        "rule": "FixX",
+                        "value": 14
+                    },
+                    {
+                        "a": 7,
+                        "b": 8,
+                        "rule": "DeltaY",
+                        "value": 0
+                    },
+                    {
+                        "a": 7,
+                        "b": 9,
+                        "rule": "DeltaY",
+                        "value": 1
+                    },
+                    {
+                        "a": 7,
+                        "b": 10,
+                        "rule": "DeltaY",
+                        "value": 3
+                    },
+                    {
+                        "a": 7,
+                        "b": 11,
+                        "rule": "DeltaY",
+                        "value": 4
+                    },
+                    {
+                        "a": 7,
+                        "b": 12,
+                        "rule": "DeltaY",
+                        "value": 5
+                    },
+                    {
+                        "a": 7,
+                        "b": 13,
+                        "rule": "DeltaY",
+                        "value": 6
+                    },
+                    {
+                        "a": 7,
+                        "b": 14,
+                        "rule": "DeltaY",
+                        "value": 11
+                    },
+                    {
+                        "a": 7,
+                        "b": 15,
+                        "rule": "DeltaY",
+                        "value": 12
+                    },
+                    {
+                        "a": 7,
+                        "b": 16,
+                        "rule": "DeltaY",
+                        "value": 12
+                    },
+                    {
+                        "a": 7,
+                        "b": 17,
+                        "rule": "DeltaY",
+                        "value": 8
+                    }
+                ],
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 10,
+                "hub": 35,
+                "kind": "Lathe",
+                "length": 80,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                    [
+                        10,
+                        0
+                    ],
+                    [
+                        16,
+                        0
+                    ],
+                    [
+                        20,
+                        1.5
+                    ],
+                    [
+                        22,
+                        8.5
+                    ],
+                    [
+                        22,
+                        10
+                    ],
+                    [
+                        21,
+                        11
+                    ],
+                    [
+                        15,
+                        11
+                    ],
+                    [
+                        15,
+                        16
+                    ],
+                    [
+                        20,
+                        16
+                    ],
+                    [
+                        21,
+                        17
+                    ],
+                    [
+                        21,
+                        19
+                    ],
+                    [
+                        20,
+                        20
+                    ],
+                    [
+                        15,
+                        21
+                    ],
+                    [
+                        14,
+                        22
+                    ],
+                    [
+                        13.73,
+                        27
+                    ],
+                    [
+                        12,
+                        28
+                    ],
+                    [
+                        10,
+                        28
+                    ],
+                    [
+                        8,
+                        24
+                    ],
+                    [
+                        8,
+                        4
+                    ]
+                ],
+                "rise": 10,
+                "sweep": 360,
+                "webHoles": 0,
+                "width": 50
+            }
+        }
+    ],
+    "schema": "zirex.assembly/3",
+    "title": "Panel grommet"
+}

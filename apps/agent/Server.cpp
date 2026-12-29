@@ -17,6 +17,7 @@ QString instructions(const Config& config){
         "Use zerix_catalog for feature defaults, zerix_definition for component properties, zerix_parameters for linked dimensions and sketch constraints, zerix_features for a cut history, "
         "zerix_unfold for a Sheet blank and bend schedule, "
         "zerix_section for actual section geometry, zerix_section_study for parallel samples, "
+        "zerix_draft for a two-sided mold check with an explicit world pull vector and shallow threshold, "
         "zerix_image for PNGs, zerix_scan and zerix_mass to check saved assemblies. "
         "Use zerix_audit for adaptive multi-pair clearance and zerix_guard to inspect individual pairs. "
         "Check the selected scope, complete, errors and resolved. firstHit is in seconds. "
@@ -32,6 +33,7 @@ QString instructions(const Config& config){
         "zerix_motion for one joint, zerix_keyframes and zerix_sequence_export for multiple axes, zerix_trace for paths, zerix_sweep for all pairs at sample times, and zerix_convert for engineering exports. ");
     if(!config.live.isEmpty()){
         guide+="Check zerix_live_state for the shared assembly and zerix_live_image for the actual viewport. ";
+        guide+="Use zerix_live_draft with a fresh revision to check unsaved geometry without changing the view. ";
         if(!config.readOnly)guide+=QStringLiteral(
             "Pass the exact revision from zerix_live_state to live operations. "
             "Inspect bookmarks before using zerix_live_view to save, recall or delete a camera pose. "

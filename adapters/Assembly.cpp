@@ -4,6 +4,7 @@
 #include "Sequence.h"
 #include "Sweep.h"
 #include "Guard.h"
+#include "DraftDemo.h"
 #include "Parameters.h"
 #include "Clash.h"
 #include "SectionStudy.h"
@@ -671,7 +672,7 @@ QJsonObject assemblyCli(const QStringList& args){
     if(op=="sample"&&args.size()==3){
         static const QMap<QString,Assembly(*)()> demos{
             {"drive",driveDemo},{"flange",flangeDemo},{"bearing",bearingDemo},
-            {"bracket",bracketDemo},{"stage",stageDemo},{"duct",ductDemo},{"parameters",parametersDemo},{"machining",machiningDemo},{"sheet",sheetDemo},{"robot",robotDemo},{"fixture",fixtureDemo},{"dash",dashDemo},{"shuttle",shuttleDemo}};
+            {"bracket",bracketDemo},{"stage",stageDemo},{"duct",ductDemo},{"parameters",parametersDemo},{"machining",machiningDemo},{"sheet",sheetDemo},{"robot",robotDemo},{"fixture",fixtureDemo},{"dash",dashDemo},{"shuttle",shuttleDemo},{"mold",draftDemo}};
         auto sample=demos.value(args[1]);
         check(sample,"Choose a sample from "+demos.keys().join(", ")+".");
         auto a=sample();

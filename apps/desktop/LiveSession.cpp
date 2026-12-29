@@ -1,4 +1,5 @@
 #include "LiveSession.h"
+#include "DraftDialog.h"
 #include "adapters/Parameters.h"
 #include "AIWorkspace.h"
 #include <QtWidgets>
@@ -140,6 +141,34 @@ QJsonObject LiveSession::dispatch(const QJsonObject& request){
                          "Save a camera bookmark first with Ctrl+B.");
         auto result=capture(sheet);result["ok"]=true;result["revision"]=revision;
         updateStrip(sheet?"Client captured the camera sheet":"Client captured the CAD viewport");
+        return result;
+    }
+    if(tool=="zerix_live_draft"){
+        require(args["revision"].toString()==revision,"Stale revision. Read the current assembly and try again.");
+        const int id=args["id"].toInt();
+        require(id>0&&id<=int(model.world.size()),"Choose an existing component ID.");
+        const auto v=args["direction"].toArray();
+        require(v.size()==3&&v[0].isDouble()&&v[1].isDouble()&&v[2].isDouble()&&args["minDeg"].isDouble(),
+                "Provide a pull vector and minimum angle.");
+        require(!args.contains("image")||args["image"].isBool(),"Invalid image option.");
+        const auto& body=model.world.at(id-1);
+        // Keep synchronous IPC bounded. For large jobs use the file worker.
+        require(body->triangles.size()<=100000,"Live draft supports up to 100,000 triangles. Run zerix_draft on a file instead.");
+        auto analysis=analyzeDraft(*body,{v[0].toDouble(),v[1].toDouble(),v[2].toDouble()},args["minDeg"].toDouble());
+        const auto& name=current.parts.at(id-1).name;
+        auto result=draftReport(analysis,id,name,false);
+        if(args.contains("face"))result["surface"]=draftFace(analysis,args["face"].toInt());
+        if(args["image"].toBool()){
+            auto image=draftSheet(body,name,id,analysis);
+            QBuffer bytes;
+            if(!bytes.open(QIODevice::WriteOnly)||!image.save(&bytes,"PNG")||bytes.size()>8*1024*1024)
+                throw std::runtime_error("Cannot encode this draft image. Retry without an image.");
+            result["data"]=QString::fromLatin1(bytes.data().toBase64());
+            result["mimeType"]="image/png";
+            result["width"]=image.width();result["height"]=image.height();
+        }
+        result["ok"]=true;result["revision"]=revision;
+        updateStrip("Client inspected mold draft");
         return result;
     }
     require(mode!="read","The editor is sharing in read-only mode.");

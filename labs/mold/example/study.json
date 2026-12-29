@@ -1,0 +1,111 @@
+{
+  "minDeg": 3,
+  "direction": [
+    0,
+    0,
+    1
+  ],
+  "face": 14,
+  "stepMm": 0.01,
+  "baseline": {
+    "noseReliefMm": 1.0,
+    "faceMinDeg": 11.309932474020211,
+    "meetsAngle": true,
+    "facetNormalCount": 0,
+    "blockedMm2": 1409.2696693795049,
+    "shallowMm2": 1947.3333979110405,
+    "reviewPercent": 44.53078644189228
+  },
+  "candidate": {
+    "noseReliefMm": 0.27,
+    "faceMinDeg": 3.0909700035404963,
+    "meetsAngle": true,
+    "facetNormalCount": 0,
+    "blockedMm2": 1409.2696693795049,
+    "shallowMm2": 1947.3333979110405,
+    "reviewPercent": 44.213447917699256
+  },
+  "previous": {
+    "noseReliefMm": 0.26,
+    "faceMinDeg": 2.97669946811174,
+    "meetsAngle": false,
+    "facetNormalCount": 0,
+    "blockedMm2": 1409.2696693795049,
+    "shallowMm2": 2383.3947933107243,
+    "reviewPercent": 49.95153507745264
+  },
+  "measurements": [
+    {
+      "noseReliefMm": 1.0,
+      "faceMinDeg": 11.309932474020211,
+      "meetsAngle": true,
+      "facetNormalCount": 0,
+      "blockedMm2": 1409.2696693795049,
+      "shallowMm2": 1947.3333979110405,
+      "reviewPercent": 44.53078644189228
+    },
+    {
+      "noseReliefMm": 0.8,
+      "faceMinDeg": 9.090276920822326,
+      "meetsAngle": true,
+      "facetNormalCount": 0,
+      "blockedMm2": 1409.2696693795049,
+      "shallowMm2": 1947.3333979110405,
+      "reviewPercent": 44.45554951134778
+    },
+    {
+      "noseReliefMm": 0.45,
+      "faceMinDeg": 5.142764557884232,
+      "meetsAngle": true,
+      "facetNormalCount": 0,
+      "blockedMm2": 1409.2696693795049,
+      "shallowMm2": 1947.3333979110405,
+      "reviewPercent": 44.30191797454219
+    },
+    {
+      "noseReliefMm": 0.27,
+      "faceMinDeg": 3.0909700035404963,
+      "meetsAngle": true,
+      "facetNormalCount": 0,
+      "blockedMm2": 1409.2696693795049,
+      "shallowMm2": 1947.3333979110405,
+      "reviewPercent": 44.213447917699256
+    },
+    {
+      "noseReliefMm": 0.18,
+      "faceMinDeg": 2.061757690758537,
+      "meetsAngle": false,
+      "facetNormalCount": 0,
+      "blockedMm2": 1409.2696693795049,
+      "shallowMm2": 2384.3456894154274,
+      "reviewPercent": 49.91735341248707
+    },
+    {
+      "noseReliefMm": 0.23,
+      "faceMinDeg": 2.633749233537393,
+      "meetsAngle": false,
+      "facetNormalCount": 0,
+      "blockedMm2": 1409.2696693795049,
+      "shallowMm2": 2383.7385574516097,
+      "reviewPercent": 49.938694478602116
+    },
+    {
+      "noseReliefMm": 0.25,
+      "faceMinDeg": 2.8624052261117465,
+      "meetsAngle": false,
+      "facetNormalCount": 0,
+      "blockedMm2": 1409.2696693795049,
+      "shallowMm2": 2383.5076772613297,
+      "reviewPercent": 49.94725271022959
+    },
+    {
+      "noseReliefMm": 0.26,
+      "faceMinDeg": 2.97669946811174,
+      "meetsAngle": false,
+      "facetNormalCount": 0,
+      "blockedMm2": 1409.2696693795049,
+      "shallowMm2": 2383.3947933107243,
+      "reviewPercent": 49.95153507745264
+    }
+  ]
+}

@@ -144,6 +144,10 @@ def main():
                        check=True)
         for file in ("Zerix.exe", "zerix-cli.exe", "zerix-agent.exe", "assets/zerix.png",
                      "assets/zerix-intro.mjpg", "assets/zerix-intro.json",
+                     "labs/mold/example/index.html", "labs/mold/example/candidate.zasm",
+                     "labs/mold/example/study.json", "labs/mold/example/study.csv",
+                     "docs/draft.md", "docs/draft.png", "docs/draft-sheet.png",
+                     "examples/mold.zasm", "examples/draft-job.json", "labs/mold/draft_study.py", "labs/mold/README.md",
                      "docs/intro.jpg", "docs/cameras.png", "docs/camera-sheet.png",
                      "services/ai/zerix_ai.py", "services/ai/demo.py", "services/ai/README.md", "services/ai/live_demo.py",
                      "schemas/tools-v1.json", "schemas/tools-live-v1.json",

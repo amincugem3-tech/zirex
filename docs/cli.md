@@ -4,7 +4,7 @@
 
 For general AI integration, use [zerix-agent](ai.md). Its JSON tool descriptions and Python adapters are shared with the MCP server. The commands below target zerix-cli.
 
-## Assembly commands in 0.16.0
+## Assembly commands in 0.17.0
 
 Assembly projects use `.zasm`. A Sheet requires `zirex.assembly/4` (Zerix 0.10+). Machined parts, linked constraints and components with over 20 bindings require `zirex.assembly/3` (Zerix 0.8+). Other assemblies with parameters or links retain `zirex.assembly/2` (0.7+). Plain assemblies retain `zirex.assembly/1`. Run these PowerShell commands in the application folder. Use a new filename for each output. The [assembly walkthrough](assembly.md) describes the examples and the desktop controls.
 
@@ -45,7 +45,7 @@ $zx = (Resolve-Path .\zerix-cli.exe).Path
 
 | Command | Result |
 | --- | --- |
-| `assembly sample NAME OUTPUT` | Generate a built-in `drive`, `flange`, `bearing`, `bracket`, `stage`, `duct`, `parameters`, `machining`, `sheet`, `robot`, `fixture`, `dash` or `shuttle` model as an assembly or export file |
+| `assembly sample NAME OUTPUT` | Generate a built-in `drive`, `flange`, `bearing`, `bracket`, `stage`, `duct`, `parameters`, `machining`, `sheet`, `robot`, `fixture`, `dash`, `shuttle` or `mold` model as an assembly or export file |
 | `assembly configure INPUT NAME VALUE [NAME VALUE ...] OUTPUT.zasm` | Change independent [named dimensions](parameters.md) once each, evaluate all formulas and save a new assembly. Try `assembly configure examples/parameters.zasm shaft_d 28 clearance 0.2 wide.zasm` |
 | `assembly inspect INPUT` | Dimensions, solids, faces, sum of component volumes, estimated mass and individual part records |
 | `assembly pair INPUT A B` | Minimum gap in mm, overlap in mm³ and state at the design positions |
@@ -83,6 +83,23 @@ In the fixture example, `interferences` falls from 16 to 0 when you lower the di
 Use one-based joint and component IDs for all commands. Check the process exit code and `ok` before using any data. A failed geometry check has an unknown result. The study returns `rows` with `value`, `state`, `gapMm` and `overlapMm3`. The joint command creates a new file without changing the saved input. Open assemblies with joints or lofts in version 0.4 or newer.
 
 The sketch or lathe record in `parts` includes the solved `points`, `constraints`, `dof` and `redundant`. Each constraint uses zero-based vertex indices `a` and `b`. A fixed coordinate repeats its index. Delta dimensions use B minus A. Edit a new copy of the input and keep the original until the host approves it. Version 0.2 does not preserve this metadata on save.
+
+## Check mold draft
+
+Run `draft INPUT ID DX DY DZ MIN_DEG [OUTPUT]` from the application directory. Select one component by its one-based ID in a saved `.zasm` assembly. Use ID 1 for a native `.zirex` project or a `.step` or `.stp` import. The three vector components define a nonzero direction in world coordinates. Zerix normalizes it and checks both directions. The threshold is inclusive and ranges from 0 to 45 degrees.
+
+```powershell
+$zx = (Resolve-Path .\zerix-cli.exe).Path
+& $zx assembly sample mold case.zasm
+$first = & $zx draft case.zasm 1 0 0 1 3 case.csv | ConvertFrom-Json
+& $zx assembly configure case.zasm nose_relief 0.1 low.zasm
+$second = & $zx draft low.zasm 1 0 0 1 3 low.json | ConvertFrom-Json
+$first, $second | Format-Table shallowMm2, blockedMm2, reviewPercent
+```
+
+The [grommet exercise](draft.md) reduces the taper on the inlet. Expect more shallow area while the retaining groove stays blocked. Standard output includes the summary and per-face rows. Choose a new `.csv` file for face rows or `.json` for the full report. `reviewPercent` counts both shallow and blocked areas. Inspect each separately when comparing designs.
+
+The analysis samples the surface normal at each triangle's parametric centre when the CAD surface is available, with a facet normal fallback. Areas come from the mesh. Each triangle above the threshold gets one ray from its centre to check for another surface on this part in the outward pull direction. Narrow obstructions may be missed. Other components are excluded.
 
 ## Try a complete part
 
@@ -192,6 +209,7 @@ python tests/assembly_cli.py ./build/zerix-cli
 python tests/joints.py ./build/zerix-cli
 python tests/travel.py ./build/zerix-cli
 python tests/mass.py ./build/zerix-cli
+python tests/agent_draft.py ./build/zerix-agent ./build/zerix-cli
 ```
 
 The tests use Python's standard library. They check the command boundary, invalid fields, stale revisions, input preservation, English and Persian proposals, Unicode filenames, STEP round-trip, GLB and STL structure, assembly geometry, component placement, and protection of existing output files.

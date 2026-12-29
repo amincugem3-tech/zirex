@@ -1,6 +1,8 @@
 #include "adapters/Assembly.h"
+#include "adapters/Draft.h"
 #include "adapters/PartJson.h"
 #include "adapters/Exchange.h"
+#include "adapters/SectionStudy.h"
 #include "adapters/sqlite/Project.h"
 #include "ports/Geometry.h"
 #include <QCoreApplication>
@@ -23,7 +25,8 @@ using Json = QJsonObject;
 constexpr auto usage =
     "version | self-test | create OUTPUT [--profile plate|cylinder] [--length N --width N "
     "--thickness N --fillet N --holes N --diameter N --pitch N] | inspect INPUT | "
-    "convert INPUT OUTPUT | preview PROJECT TEXT | propose PROJECT < command.json | assembly sample drive|flange|bracket|bearing|stage|duct|parameters|machining|sheet|robot|fixture|dash|shuttle OUT | assembly audit FILE default|CLIP.zmotion moving|all|1,2:3,4 CLEARANCE_MM TOLERANCE_MS PAIR_BUDGET BUDGET [OUT.json] | assembly guard FILE default|CLIP.zmotion A B CLEARANCE_MM TOLERANCE_MS BUDGET [OUT.json] | assembly sweep FILE default|CLIP.zmotion SAMPLES CLEARANCE_MM [OUT.csv|OUT.json] | assembly sequence FILE default|CLIP.zmotion [OUT.zmotion | OUT.glb | TIME OUT.zasm | trace ID SAMPLES [OTHER] [OUT.csv]] | assembly motion FILE JOINT SECONDS once|loop OUT.glb | assembly calibrate FILE ID BLANK_MM | assembly unfold FILE ID [OUT.dxf|OUT.svg|OUT.csv] | assembly configure FILE NAME VALUE [NAME VALUE ...] OUT.zasm | assembly joint FILE ID VALUE OUT.zasm | assembly study FILE JOINT MOVING FIXED SAMPLES | assembly mass FILE | assembly pair FILE ID ID | assembly scan FILE [MM] | assembly section FILE X|Y|Z OFFSET_MM ID [OUT] | assembly sections FILE X|Y|Z COUNT ID [OUT] | assembly layout FILE ID OUT.dxf | assembly profile FILE ID OFFSET OUT.dxf | assembly dimension FILE ID RULE VALUE OUT.zasm";
+    "draft INPUT ID DX DY DZ MIN_DEG [OUT.csv|OUT.json] | "
+    "convert INPUT OUTPUT | preview PROJECT TEXT | propose PROJECT < command.json | assembly sample drive|flange|bracket|bearing|stage|duct|parameters|machining|sheet|robot|fixture|dash|shuttle|mold OUT | assembly audit FILE default|CLIP.zmotion moving|all|1,2:3,4 CLEARANCE_MM TOLERANCE_MS PAIR_BUDGET BUDGET [OUT.json] | assembly guard FILE default|CLIP.zmotion A B CLEARANCE_MM TOLERANCE_MS BUDGET [OUT.json] | assembly sweep FILE default|CLIP.zmotion SAMPLES CLEARANCE_MM [OUT.csv|OUT.json] | assembly sequence FILE default|CLIP.zmotion [OUT.zmotion | OUT.glb | TIME OUT.zasm | trace ID SAMPLES [OTHER] [OUT.csv]] | assembly motion FILE JOINT SECONDS once|loop OUT.glb | assembly calibrate FILE ID BLANK_MM | assembly unfold FILE ID [OUT.dxf|OUT.svg|OUT.csv] | assembly configure FILE NAME VALUE [NAME VALUE ...] OUT.zasm | assembly joint FILE ID VALUE OUT.zasm | assembly study FILE JOINT MOVING FIXED SAMPLES | assembly mass FILE | assembly pair FILE ID ID | assembly scan FILE [MM] | assembly section FILE X|Y|Z OFFSET_MM ID [OUT] | assembly sections FILE X|Y|Z COUNT ID [OUT] | assembly layout FILE ID OUT.dxf | assembly profile FILE ID OFFSET OUT.dxf | assembly dimension FILE ID RULE VALUE OUT.zasm";
 
 void require(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
@@ -225,13 +228,43 @@ Json selfTest() {
     return {{"workflow", "passed"}, {"preview", metrics}, {"roundtrip", inspect(imported)}};
 }
 
+Json draft(const QStringList& args) {
+    require(args.size() == 7 || args.size() == 8,
+            "Use draft INPUT ID DX DY DZ MIN_DEG [OUT.csv|OUT.json].");
+    bool ok = false;
+    const int id = args[2].toInt(&ok);
+    require(ok && id >= 1 && id <= 96, "Choose a component number between 1 and 96.");
+    auto scalar = [](const QString& text) {
+        bool parsed = false;
+        const auto value = text.toDouble(&parsed);
+        require(parsed && std::isfinite(value), "Use finite numbers for the direction and draft angle.");
+        return value;
+    };
+    const Vec direction{scalar(args[3]), scalar(args[4]), scalar(args[5])};
+    const auto angle = scalar(args[6]);
+    const auto model = sectionSource(args[1]);
+    require(id <= int(model.parts.size()), "Unknown component number.");
+    const auto geometry = rebuild(model);
+    const auto& name = model.parts.at(id-1).name;
+    const auto analysis = analyzeDraft(*geometry.world.at(id-1), direction, angle);
+    auto result = draftReport(analysis, id, name);
+    if (args.size() == 8) {
+        const QFileInfo target(args[7]);
+        require(!target.exists() && !target.isSymLink(), "Output already exists. Choose a new path.");
+        exportDraft(analysis, id, name, args[7]);
+        result["output"] = args[7];
+    }
+    return result;
+}
+
 Json dispatch(const QStringList& args) {
     const auto action = args.value(0);
+    if (action == "draft") return draft(args);
     if (action == "assembly") return assemblyCli(args.mid(1));
     if ((action == "inspect" || action == "convert") && suffix(args.value(1))=="zasm")
         return assemblyCli(args);
     if (action == "version" && args.size() == 1)
-        return {{"product", "Zerix"}, {"version", "0.16.0"}, {"protocol", "zenix.command/1"}};
+        return {{"product", "Zerix"}, {"version", "0.17.0"}, {"protocol", "zenix.command/1"}};
     if ((action == "help" || action == "--help") && args.size() == 1) return {{"usage", usage}};
     if (action == "self-test" && args.size() == 1) return selfTest();
     if (action == "inspect" && args.size() == 2) return inspect(openModel(args[1]));

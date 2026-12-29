@@ -1356,7 +1356,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "description": "Build an editable sample assembly. Stage includes slider 6 and hinge 8, duct uses a hollow loft, parameters links a shaft and housing, machining uses a constrained plate with editable cuts, sheet creates a four-bend hat section, robot has four SCARA axes (5, 9, 13, 14), fixture adds an adjustable divider for collision review. Dash is a fast slider with a 6 ms collision (parts 2 and 3). Shuttle has two fast sliders (2 and 4) and stops (3 and 5).",
+      "description": "Build an editable sample assembly. Stage includes slider 6 and hinge 8, duct uses a hollow loft, parameters links a shaft and housing, machining uses a constrained plate with editable cuts, sheet creates a four-bend hat section, robot has four SCARA axes (5, 9, 13, 14), fixture adds an adjustable divider for collision review. Dash is a fast slider with a 6 ms collision (parts 2 and 3). Shuttle has two fast sliders (2 and 4) and stops (3 and 5). Use component 1 of mold to compare draft directions.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1375,7 +1375,8 @@
               "robot",
               "fixture",
               "dash",
-              "shuttle"
+              "shuttle",
+              "mold"
             ],
             "type": "string"
           },
@@ -2213,6 +2214,119 @@
         "type": "object"
       },
       "name": "zerix_section_study_export"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Screen one component for two-sided mold release. Areas use mesh facets. Non-shallow facets are checked for self-occlusion from their centroids. Other components are ignored. Sampling can miss undercuts.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "direction": {
+            "description": "Nonzero world pull vector [x,y,z]. Both directions are checked.",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          },
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "faces": {
+            "description": "Include per-face statistics, up to 16384 faces. Default false.",
+            "type": "boolean"
+          },
+          "id": {
+            "description": "One component ID. Use 1 for a single part or STEP file.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "input": {
+            "description": "Saved .zasm assembly or one .zirex, .step or .stp component.",
+            "type": "string"
+          },
+          "minDeg": {
+            "description": "Minimum draft in degrees. Facets at or below this absolute angle count as shallow.",
+            "maximum": 45,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "input",
+          "id",
+          "direction",
+          "minDeg"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_draft"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Save a two-sided mold draft report with per-face statistics for one component. Return the summary. Mesh and centroid sampling are approximate.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "direction": {
+            "description": "Nonzero world pull vector [x,y,z]. Both directions are checked.",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          },
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "id": {
+            "description": "One component ID. Use 1 for a single part or STEP file.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "input": {
+            "description": "Saved .zasm assembly or one .zirex, .step or .stp component.",
+            "type": "string"
+          },
+          "minDeg": {
+            "description": "Minimum draft in degrees. Facets at or below this absolute angle count as shallow.",
+            "maximum": 45,
+            "minimum": 0,
+            "type": "number"
+          },
+          "output": {
+            "description": "New .csv or .json file in this workspace.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "input",
+          "id",
+          "direction",
+          "minDeg",
+          "output"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_draft_export"
     },
     {
       "annotations": {
@@ -3931,5 +4045,5 @@
       "name": "zerix_trace_export"
     }
   ],
-  "version": "0.16.0"
+  "version": "0.17.0"
 }
