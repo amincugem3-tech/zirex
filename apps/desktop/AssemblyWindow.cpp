@@ -1,4 +1,5 @@
 #include "AssemblyWindow.h"
+#include "Intro.h"
 #include "AIWorkspace.h"
 #include "LiveSession.h"
 #include "PatternDialog.h"
@@ -32,6 +33,7 @@
 #include <QtWidgets>
 #include <algorithm>
 #include <cmath>
+#include <future>
 #include <numbers>
 #include <stdexcept>
 
@@ -49,6 +51,10 @@ QHBoxLayout* row(QWidget* host=nullptr){
     auto l=new QHBoxLayout(host);l->setContentsMargins(0,0,0,0);l->setSpacing(6);return l;
 }
 struct Record {Assembly data;int selection;quint64 id;};
+struct FirstModel {
+    Assembly assembly=driveDemo();
+    Build geometry=rebuild(assembly);
+};
 class Studio final : public QMainWindow {
     Assembly data;
     Build model;
@@ -231,7 +237,7 @@ class Studio final : public QMainWindow {
             if(!QFileInfo::exists(guide)||!QDesktopServices::openUrl(QUrl::fromLocalFile(guide)))
                 throw std::runtime_error("Open START.html in your extracted Zerix folder.");
         });
-        tool(help,"Assembly basics","measure","F1",[this]{QMessageBox::information(this,"Zerix 0.14   /   زریکس",
+        tool(help,"Assembly basics","measure","F1",[this]{QMessageBox::information(this,"Zerix 0.15   /   زریکس",
             "Insert a part or a custom XY sketch. Pick a component to edit it.\n"
             "Use Move to set a position or follow an earlier component.\n"
             "Preview before applying. Ctrl+S saves the assembly as .zasm.\n\n"
@@ -247,6 +253,7 @@ class Studio final : public QMainWindow {
             "Exports use the full assembly at its saved design positions.\n\n"
             "File > Part editor opens the original .zirex environment.\n"
             "Drag to orbit · Right drag to pan · Wheel to zoom · F to fit");});
+        addIntroActions(help,this);
     }
     QWidget* explorer(){
         auto host=new QWidget;host->setObjectName("panel");auto l=column(host);host->setMinimumWidth(175);
@@ -919,7 +926,11 @@ class Studio final : public QMainWindow {
     }
     void replace(Assembly a,QString path={},int selection=0){
         if(!mayLeave())return;
-        auto b=rebuild(a,&model);live.stop();model=std::move(b);data=std::move(a);
+        auto b=rebuild(a,&model);
+        installAssembly(std::move(a),std::move(b),path,selection);
+    }
+    void installAssembly(Assembly a,Build b,const QString& path,int selection){
+        live.stop();model=std::move(b);data=std::move(a);
         undoStack.clear();redoStack.clear();selected=selection;id=checkpoint=++serial;file=path;
         resetCameraModes();tabs->setCurrentIndex(0);refresh(true);view->orient("Iso");
     }
@@ -1065,7 +1076,7 @@ public:
         replace(stageDemo(),{},5);tabs->setCurrentIndex(1);
         return live.start(folder,mode);
     }
-    explicit Studio(const QString& path){
+    explicit Studio(const QString& path,FirstModel* first=nullptr){
         setWindowIcon(QIcon(QCoreApplication::applicationDirPath()+"/assets/zerix.png"));
         resize(1440,880);setMinimumSize(900,620);
         commands();
@@ -1076,11 +1087,13 @@ public:
         split->setStretchFactor(0,0);split->setStretchFactor(1,1);split->setStretchFactor(2,0);
         split->setSizes({235,906,297});l->addWidget(split,1);
         status->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
-        auto footer=row();footer->setSpacing(0);footer->addWidget(status,1);footer->addWidget(text("ASSEMBLY    /    mm    /    0.14","status"));
+        auto footer=row();footer->setSpacing(0);footer->addWidget(status,1);footer->addWidget(text("ASSEMBLY    /    mm    /    0.15","status"));
         l->addLayout(footer);
         connect(&motion,&QTimer::timeout,this,[this]{try{advance();}catch(const std::exception& e){stopMotion();note(e.what(),true);}});
         bindLive();
-        if(path.isEmpty())replace(driveDemo(),{},2);else replace(loadAssembly(path),path);
+        if(first)installAssembly(std::move(first->assembly),std::move(first->geometry),{},2);
+        else if(path.isEmpty())replace(driveDemo(),{},2);
+        else replace(loadAssembly(path),path);
         QTimer::singleShot(0,this,[this]{view->fitAll();});
     }
     void closeEvent(QCloseEvent* ev)override{
@@ -1190,6 +1203,19 @@ public:
 };
 }
 QMainWindow* assemblyWindow(const QString& path){return new Studio(path);}
+QMainWindow* startupAssemblyWindow(){
+    // Only the geometry runs off-thread. The GUI receives the completed
+    // assembly once and all widgets remain on the application thread.
+    std::future<FirstModel> pending;
+    return playStartupIntro([&]{
+        try{pending=std::async(std::launch::async,[]{return FirstModel{};});}
+        catch(const std::system_error&){ /* Use the normal synchronous path. */ }
+    },[&]()->QMainWindow*{
+        if(!pending.valid())return assemblyWindow();
+        auto model=pending.get();
+        return new Studio({},&model);
+    });
+}
 int liveFixture(const QString& folder,const QString& mode,const QString& picture){
     Studio w({});
     auto session=w.startTest(folder,mode);

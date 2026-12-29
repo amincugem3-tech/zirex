@@ -8,3 +8,5 @@
 *.sh text eol=lf
 *.csv -text -diff
 vendor/clipper2/** -whitespace -text
+*.mjpg binary
+*.jpg binary

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(Zerix VERSION 0.14.0 LANGUAGES C CXX)
+project(Zerix VERSION 0.15.0 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -48,8 +48,19 @@ add_executable(zerix-cli apps/cli/main.cpp)
 target_link_libraries(zerix-cli PRIVATE zirex-io)
 add_executable(Zerix WIN32 apps/desktop/main.cpp apps/desktop/Viewport.cpp apps/desktop/SketchPad.cpp apps/desktop/ScanReport.cpp
     apps/desktop/MotionDialog.cpp apps/desktop/SequenceDialog.cpp apps/desktop/TraceDialog.cpp apps/desktop/SweepDialog.cpp apps/desktop/GuardDialog.cpp apps/desktop/AuditDialog.cpp apps/desktop/SheetDialog.cpp apps/desktop/SectionDialog.cpp apps/desktop/SectionStudyDialog.cpp apps/desktop/MassReport.cpp apps/desktop/LiveSession.cpp apps/desktop/PatternDialog.cpp apps/desktop/ParametersDialog.cpp
-    apps/desktop/VariantsDialog.cpp apps/desktop/CutsDialog.cpp apps/desktop/StudyReport.cpp apps/desktop/AgentView.cpp apps/desktop/AIWorkspace.cpp apps/desktop/AssemblyWindow.cpp)
-add_dependencies(Zerix zerix-cli)
+    apps/desktop/VariantsDialog.cpp apps/desktop/CutsDialog.cpp apps/desktop/StudyReport.cpp apps/desktop/AgentView.cpp apps/desktop/AIWorkspace.cpp apps/desktop/AssemblyWindow.cpp apps/desktop/Intro.cpp)
+# Keep the IDE build tree and portable install on the same pair of movie files.
+# copy_if_different also handles content-only updates without relinking Qt.
+set(ZERIX_ASSETS
+    "${CMAKE_CURRENT_SOURCE_DIR}/assets/zerix.png"
+    "${CMAKE_CURRENT_SOURCE_DIR}/assets/zerix-intro.mjpg"
+    "${CMAKE_CURRENT_SOURCE_DIR}/assets/zerix-intro.json")
+add_custom_target(zerix-assets
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_FILE_DIR:Zerix>/assets"
+    COMMAND "${CMAKE_COMMAND}" -E copy_if_different ${ZERIX_ASSETS} "$<TARGET_FILE_DIR:Zerix>/assets"
+    DEPENDS ${ZERIX_ASSETS}
+    VERBATIM)
+add_dependencies(Zerix zerix-cli zerix-assets)
 target_link_libraries(Zerix PRIVATE zirex-io zerix-live Qt6::Widgets Qt6::Gui)
 if(WIN32)
     enable_language(RC)
@@ -72,7 +83,7 @@ install(FILES vendor/tinygltf/LICENSE DESTINATION licenses RENAME TinyGLTF.txt)
 install(FILES vendor/tinygltf/NOTICE.txt DESTINATION licenses RENAME TinyGLTF-NOTICE.txt)
 install(FILES vendor/clipper2/LICENSE DESTINATION licenses RENAME Clipper2.txt)
 install(FILES vendor/clipper2/NOTICE.txt DESTINATION licenses RENAME Clipper2-NOTICE.txt)
-install(FILES assets/zerix.png DESTINATION assets)
+install(FILES ${ZERIX_ASSETS} DESTINATION assets)
 install(FILES services/blender/studio.py services/blender/assembly.py DESTINATION services/blender)
 install(FILES README.md THIRD_PARTY.md START.html DESTINATION .)
 install(DIRECTORY examples docs schemas DESTINATION .)
@@ -82,6 +93,8 @@ if(BUILD_TESTING)
     if(NOT CMAKE_CROSSCOMPILING)
         find_package(Python3 3.9 QUIET COMPONENTS Interpreter)
         if(Python3_Interpreter_FOUND)
+            add_test(NAME intro-media COMMAND "${Python3_EXECUTABLE}"
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/intro.py" "$<TARGET_FILE_DIR:Zerix>/assets")
             add_test(NAME agent-contract COMMAND "${Python3_EXECUTABLE}"
                 "${CMAKE_CURRENT_SOURCE_DIR}/tests/agent_contract.py" "$<TARGET_FILE:zerix-agent>")
             add_test(NAME motion-glb COMMAND "${Python3_EXECUTABLE}"
@@ -147,5 +160,6 @@ if(BUILD_TESTING)
     add_test(NAME workflow COMMAND zerix-cli self-test)
     add_test(NAME ui COMMAND Zerix --self-test)
     add_test(NAME assembly-ui COMMAND Zerix --test-assembly)
-    set_tests_properties(ui assembly-ui PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+    add_test(NAME intro-player COMMAND Zerix --test-intro)
+    set_tests_properties(ui assembly-ui intro-player PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()

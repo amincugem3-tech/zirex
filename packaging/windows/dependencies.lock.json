@@ -564,6 +564,7 @@
       "Qt6Gui.dll",
       "Qt6Network.dll",
       "Qt6Widgets.dll",
+      "qjpeg.dll",
       "qoffscreen.dll",
       "qwindows.dll"
     ],

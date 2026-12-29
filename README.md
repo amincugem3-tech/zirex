@@ -1,12 +1,22 @@
 # زریکس · Zerix
 
-**نسخهٔ آزمایشی ۰٫۱۴ برای Windows 11 x64** · [دانلود مستقیم بستهٔ ویندوز](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.14.0-win64.14/Zerix-windows-x64.zip) · [صفحهٔ انتشار و هش فایل](https://github.com/amincugem3-tech/zirex/releases/tag/v0.14.0-alpha.14)
+**نسخهٔ آزمایشی ۰٫۱۵ برای Windows 11 x64** · [دانلود مستقیم بستهٔ ویندوز](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.15.0-win64.15/Zerix-windows-x64.zip) · [صفحهٔ انتشار و هش فایل](https://github.com/amincugem3-tech/zirex/releases/tag/v0.15.0-alpha.15)
 
 زریکس یک برنامهٔ مستقل طراحی قطعه و مونتاژ است. می‌توانید از چند مقطع یک مجرای پیچ‌خورده بسازید، اجزای یک مکانیزم را به هم وصل کنید و ببینید کشویی در چه موقعیتی به مانع می‌رسد. طراحی، ذخیره و محاسبات هندسی روی دستگاه خودتان انجام می‌شوند.
 
+## پویانمایی آغاز زریکس
+
+بستهٔ ویندوز را کامل استخراج کنید و در پوشهٔ `Zerix` روی `Zerix.exe` دوبار کلیک کنید. نشان سه‌بعدی زریکس در یک ویدیوی بی‌صدای ۲٫۸ ثانیه‌ای نمایش داده می‌شود. برای رفتن مستقیم به محیط طراحی، روی تصویر کلیک کنید یا **Esc** یا **Space** را بزنید.
+
+[![نشان سه‌بعدی زریکس در ویدیوی آغاز برنامه](docs/intro.jpg)](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.15.0-win64.15/Zerix-intro.mp4)
+
+[دانلود ویدیو با فرمت MP4](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.15.0-win64.15/Zerix-intro.mp4) · [صحنهٔ قابل‌ویرایش Blender](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.15.0-win64.15/Zerix-intro.blend) · **Shift+F1** راهنمای فارسی آفلاین را در مرورگر باز می‌کند.
+
+در محیط مونتاژ و طراحی قطعه، **Help → Replay intro** ویدیو را دوباره پخش می‌کند. اگر می‌خواهید برنامه از این پس مستقیم وارد محیط طراحی شود، تیک **Help → Show intro at startup** را بردارید. برای یک بار اجرای بدون ویدیو، در PowerShell از پوشهٔ برنامه دستور `.\Zerix.exe --no-intro` را اجرا کنید. هنگام باز کردن مستقیم فایل پروژه، زریکس از ویدیو می‌گذرد.
+
 ## کدام کشویی زودتر به مانع می‌رسد؟
 
-در زریکس ۰٫۱۴، **Motion audit** اولین برخورد را میان چندین جفت قطعه جست‌وجو می‌کند. از **File → Twin shuttle** نمونهٔ شش‌قطعه‌ای را باز کنید. **Ctrl+Shift+J** و سپس **Motion audit…** را بزنید. گزینهٔ **Moving pairs** را نگه دارید و **Run audit** را انتخاب کنید.
+**Motion audit** اولین برخورد را میان چندین جفت قطعه جست‌وجو می‌کند. از **File → Twin shuttle** نمونهٔ شش‌قطعه‌ای را باز کنید. **Ctrl+Shift+J** و سپس **Motion audit…** را بزنید. گزینهٔ **Moving pairs** را نگه دارید و **Run audit** را انتخاب کنید.
 
 [![نتیجهٔ جست‌وجوی اولین برخورد در مونتاژ دو کشویی](docs/audit.png)](docs/audit.md)
 

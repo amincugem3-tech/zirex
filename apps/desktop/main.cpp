@@ -1,4 +1,5 @@
 #include "AssemblyWindow.h"
+#include "Intro.h"
 #include "AgentView.h"
 #include "AIWorkspace.h"
 #include "PatternDialog.h"
@@ -158,7 +159,7 @@ class Workbench final: public QMainWindow {
         action(ex,"Choose FreeCADCmd executable…","","open",[this]{chooseFreeCAD();});
         action(ex,"Choose Blender executable…","","open",[this]{chooseBlender();});
         action(help,"Controls & scope","F1","measure",[this]{
-            QMessageBox::information(this,"Zerix 0.14  /  Part design",
+            QMessageBox::information(this,"Zerix 0.15  /  Part design",
                 "Edit dimensions in mm. Preview is temporary until Apply.\n"
                 "Use File > New plate for the 80 × 50 × 10 benchmark.\n"
                 "The local command accepts one thickness in English or Persian.\n\n"
@@ -171,6 +172,7 @@ class Workbench final: public QMainWindow {
                 "FreeCADCmd 1.0+ enables editable FCStd output.\n"
                 "Engineering preview. Verify dimensions independently before fabrication.");
         });
+        addIntroActions(help,this);
         auto bar=addToolBar("Part design");bar->setMovable(false);bar->setFloatable(false);
         bar->setIconSize({23,23});bar->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
         auto logo=label("");logo->setPixmap(windowIcon().pixmap(32,32));bar->addWidget(logo);
@@ -604,20 +606,25 @@ void zx::launchPart(const QString& path){
 }
 int main(int argc,char** argv){
     QApplication app(argc,argv);
-    app.setApplicationName("Zerix");app.setOrganizationName("Zerix");app.setApplicationVersion("0.14.0");
-    auto args=app.arguments().mid(1);const bool check=args.value(0)=="--test-live"||args.value(0)=="--self-test"||args.value(0)=="--test-assembly";
+    app.setApplicationName("Zerix");app.setOrganizationName("Zerix");app.setApplicationVersion("0.15.0");
+    auto args=app.arguments().mid(1);
+    const bool bypass=args.value(0)=="--no-intro";
+    if(bypass)args.removeFirst();
+    const bool check=args.value(0)=="--test-intro"||args.value(0)=="--test-live"||args.value(0)=="--self-test"||args.value(0)=="--test-assembly";
     const bool agent=args.value(0)=="--agent-view";
     const bool shot=args.value(0)=="--screenshot"&&args.size()>=2;
     try{
         configureResources();art::theme();
         if(agent){agentView(args);return 0;}
         if(check){
+            if(args.first()=="--test-intro"){testIntro();return 0;}
             if(args.first()=="--test-live")return args.size()==3?liveFixture(args[1],args[2]):2;
             if(args.first()=="--test-assembly"){testAssemblyWindow();return 0;}
             Workbench window;window.show();app.processEvents();window.test(args.size()==2?args.last():QString{});return 0;
         }
         QString picture;if(shot){args.removeFirst();picture=args.takeLast();}
         auto path=args.value(0);
+        if(shot&&path=="--intro"){testIntro(picture);return 0;}
         if(shot&&path=="--variants"){testVariantsDialog(picture);return 0;}
         if(shot&&path=="--audit"){testAuditDialog(picture);return 0;}
         if(shot&&path=="--guard"){testGuardDialog(picture);return 0;}
@@ -649,12 +656,13 @@ int main(int argc,char** argv){
         }
         if(shot&&path=="--sketch"){screenshotSketchPad(picture);return 0;}
         std::unique_ptr<QMainWindow> window;
-        if(path.isEmpty()||path.endsWith(".zasm",Qt::CaseInsensitive))window.reset(assemblyWindow(path));
+        if(!bypass&&!shot&&args.isEmpty())window.reset(startupAssemblyWindow());
+        else if(path.isEmpty()||path.endsWith(".zasm",Qt::CaseInsensitive))window.reset(assemblyWindow(path));
         else{
             auto part=new Workbench;window.reset(part);
             if(path!="--part")part->openArgument(path);
         }
-        window->show();
+        if(!window->isVisible())window->show();
         if(shot){app.processEvents();app.processEvents();return window->grab().save(picture)?0:1;}
         window->setAttribute(Qt::WA_DeleteOnClose);window.release();return app.exec();
     }catch(const std::exception& e){

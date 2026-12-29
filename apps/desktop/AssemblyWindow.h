@@ -2,6 +2,7 @@
 #include <QString>
 class QMainWindow;
 namespace zx {
+QMainWindow* startupAssemblyWindow();
 QMainWindow* assemblyWindow(const QString& path={});
 void launchPart(const QString& path={});
 void testAssemblyWindow();

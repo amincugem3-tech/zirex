@@ -1,6 +1,6 @@
 # Building and testing Zerix
 
-Zerix 0.14.0 uses C++20, Qt Widgets and Open CASCADE. Both the desktop editor and CLI rebuild exact geometry from dimensions. The viewport draws a tessellation in software. Two-point picking uses triangles, while assembly interference checks use the underlying solids. Single-part projects (`.zirex`) store parameters and edit history in SQLite. Assembly projects (`.zasm`) store the current components, parent relationships, offsets and embedded STEP geometry in JSON. Assembly undo history lasts for the session.
+Zerix 0.15.0 uses C++20, Qt Widgets and Open CASCADE. Both the desktop editor and CLI rebuild exact geometry from dimensions. The viewport draws a tessellation in software. Two-point picking uses triangles, while assembly interference checks use the underlying solids. Single-part projects (`.zirex`) store parameters and edit history in SQLite. Assembly projects (`.zasm`) store the current components, parent relationships, offsets and embedded STEP geometry in JSON. Assembly undo history lasts for the session.
 
 ## Linux build
 
@@ -17,6 +17,23 @@ cmake --install build --prefix "$PWD/out"
 ```
 
 Launch the installed copy to use its included assets, examples and external workers. The default window opens the gear assembly. Use `./out/Zerix --part` for the single-part editor or pass a project path. No checkout of the reference submodules is required. The Windows cross-build uses [the locked UCRT toolchain](../packaging/windows/README.md) with runtime source packages and notices.
+
+## Startup animation
+
+A normal launch without arguments plays the silent 2.8-second intro. The animation uses the orange Z and cyan triangle from the [Zerix icon](../assets/zerix.svg). The installed player reads `assets/zerix-intro.mjpg` and its frame offsets in `assets/zerix-intro.json`. Keep both files in the `assets/` directory next to the executable. Qt's JPEG image plugin decodes the frames. The Windows package includes `imageformats/qjpeg.dll` and its dependencies. The standalone MP4 is a separate Full HD download at 60 fps. The [motion project](https://github.com/amincugem3-tech/zirex/tree/v0.15.0-alpha.15/motion/intro) includes the source geometry, camera and render scripts. On a normal launch the first assembly builds on a worker while the film plays. The editor takes input during a 185 ms dissolve from the final frame.
+
+Run these checks from the repository root after installing the application.
+
+```sh
+python3 tests/intro.py ./out/assets
+QT_QPA_PLATFORM=offscreen ./out/Zerix --test-intro
+```
+
+The desktop check decodes all 84 frames, plays the movie, tries keyboard and mouse shortcuts, and checks missing and invalid input. To save a still from the player, run `QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --intro intro.png`.
+
+For a manual check, run `./out/Zerix` and press Esc or Space during playback. A click also skips the current play. In either editor, use **Help → Replay intro** to watch it again. The **Help → Show intro at startup** checkbox controls future launches. Windows users with animation effects disabled can still replay it manually.
+
+Pass `--no-intro` for a single launch without playback. Opening a project path, launching a test or taking a screenshot skips the startup animation. The CLI and agent operate independently of the desktop intro.
 
 ## AI tools and compatibility
 
@@ -63,13 +80,13 @@ python3 tests/blender/test_studio.py -v
 python3 tests/scene.py ./out/zerix-cli
 ```
 
-Run `ctest --test-dir out -R audit --output-on-failure` to check multi-pair motion analysis, agent workflows and the [interactive report](../labs/audit/index.html). Compare the first hit in moving-only mode with the initial contact included by the all-pairs scope. [Reference cases](audit.md) include cross-group selection and a limited measurement budget.
+Run `ctest --test-dir build -R audit --output-on-failure` to check multi-pair motion analysis, agent workflows and the [interactive report](../labs/audit/index.html). Compare the first hit in moving-only mode with the initial contact included by the all-pairs scope. [Reference cases](audit.md) include cross-group selection and a limited measurement budget.
 
-Run `ctest --test-dir out -R guard --output-on-failure` to exercise first-breach search, the agent workflow and the fast slider. With Playwright and Chromium, use `python3 -B tests/guard_lab.py ./out/zerix-cli --browser /usr/bin/chromium`. To refresh the offline example, run `python3 -B labs/guard/build.py ./out/zerix-cli` and review its embedded data.
+Run `ctest --test-dir build -R guard --output-on-failure` to exercise first-breach search, the agent workflow and the fast slider. With Playwright and Chromium, use `python3 -B tests/guard_lab.py ./out/zerix-cli --browser /usr/bin/chromium`. To refresh the offline example, run `python3 -B labs/guard/build.py ./out/zerix-cli` and review its embedded data.
 
-Run `ZERIX_SWEEP_STRESS=1 ctest --test-dir out -R sweep --output-on-failure` to include the event-cap test. The sweep suites cover static cross-checks, report exports, a six-height fixture study and browser-independent validation. With Playwright installed, run `python3 -B tests/sweep_report.py ./out/zerix-agent --browser /usr/bin/chromium` to test browser interaction. Install the editor and CLI in the same folder because Motion scan runs its snapshot in the CLI process.
+Run `ZERIX_SWEEP_STRESS=1 ctest --test-dir build -R sweep --output-on-failure` to include the event-cap test. The sweep suites cover static cross-checks, report exports, a six-height fixture study and browser-independent validation. With Playwright installed, run `python3 -B tests/sweep_report.py ./out/zerix-agent --browser /usr/bin/chromium` to test browser interaction. Install the editor and CLI in the same folder because Motion scan runs its snapshot in the CLI process.
 
-CTest exercises B-rep sections and section studies, ordered cuts, linked sketches, the constraint solver, revolved sections, three-section lofts, geometry, mechanical features, placement, document history, the single-part CLI workflow and both desktop environments. The two desktop cases run with the offscreen Qt plugin. To isolate the assembly and sketch checks, run `QT_QPA_PLATFORM=offscreen ./out/Zerix --test-assembly`. Additional Python tests cover invalid dimensions, stale proposals, STEP round trips, parent and hole references, nested motion, sampled contact, mass and inertia, Boolean operations, independent DXF and 3MF readers, live dimensional changes in OpenSCAD and FreeCAD, and single-part and multi-object Blender output. See [the validation record](validation.md) for tested configurations and limitations.
+CTest exercises B-rep sections and section studies, ordered cuts, linked sketches, the constraint solver, revolved sections, three-section lofts, geometry, mechanical features, placement, document history, the single-part CLI workflow and both desktop environments. The desktop checks run with the offscreen Qt plugin. To isolate the assembly and sketch checks, run `QT_QPA_PLATFORM=offscreen ./out/Zerix --test-assembly`. Additional Python tests cover invalid dimensions, stale proposals, STEP round trips, parent and hole references, nested motion, sampled contact, mass and inertia, Boolean operations, independent DXF and 3MF readers, live dimensional changes in OpenSCAD and FreeCAD, and single-part and multi-object Blender output. See [the validation record](validation.md) for tested configurations and limitations.
 
 ## Host contract
 

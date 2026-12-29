@@ -1,9 +1,9 @@
 Zerix for Windows uses facilities of Open CASCADE Technology (OCCT),
 copyright Open CASCADE SAS and contributors, distributed under LGPL-2.1
-with the Open CASCADE exception. Qt 6 libraries and platform plugins,
-copyright The Qt Company Ltd. and contributors, are dynamically linked
-under LGPL-3.0. SQLite is public domain. The TinyGLTF notices are in
-TinyGLTF.txt and TinyGLTF-NOTICE.txt.
+with the Open CASCADE exception. Qt 6 libraries and plugins (including
+the JPEG image plugin), copyright The Qt Company Ltd. and contributors,
+are dynamically linked under LGPL-3.0. SQLite is public domain. The TinyGLTF
+notices are in TinyGLTF.txt and TinyGLTF-NOTICE.txt.
 
 Clipper2 2.0.1, copyright Angus Johnson 2010-2025, is included under the
 Boost Software License 1.0. See Clipper2.txt and Clipper2-NOTICE.txt.
@@ -13,6 +13,8 @@ The FFmpeg DLLs are built from unmodified release source with a reduced
 configuration. TIFF is built from unmodified upstream libtiff with optional
 external codecs disabled. Both configurations are in windows-build/build.sh.
 Portions of this software are copyright The FreeType Project (www.freetype.org).
+The Qt JPEG plugin uses libjpeg-turbo. See libjpeg-turbo/LICENSE.md and
+libjpeg-turbo/README.ijg for licensing terms.
 This software is based in part on the work of the Independent JPEG Group.
 
 FreeImage source is available under the FreeImage Public License 1.0.

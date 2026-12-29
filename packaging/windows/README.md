@@ -43,13 +43,25 @@ previous package outputs in `$WIN_HOME/dist`.
 3. CMake builds Zerix in Release mode with `toolchain.cmake`. The reference
    host used CMake 3.31.6. Build times, timestamps, paths and host tools can
    vary, so compare functional results across rebuilds.
-4. `package.py` installs the executables and data into a staging directory,
-   adds the Windows and offscreen Qt platform plugins, then checks PE x64
-   imports recursively with objdump. Unknown DLL providers fail packaging.
+4. `package.py` installs the executables and data into a staging directory
+   and checks all 84 frame boundaries and dimensions in the indexed Motion
+   JPEG startup clip. It adds the Windows and offscreen Qt platform plugins
+   and the JPEG image plugin, then checks PE x64 imports recursively with
+   objdump. Unknown DLL providers fail packaging.
    It copies OCCT data, notices and recipes, hashes the contents, and checks
    the final archive CRCs. Optional services and dynamically loaded features
    need separate runtime tests. Blender and FreeCADCmd are separate installations. The
    package includes the integration scripts only.
+
+The desktop reads `assets/zerix-intro.json` and `assets/zerix-intro.mjpg`
+using `imageformats/qjpeg.dll` and `libjpeg-8.dll`. The 2.8-second silent
+clip runs at 30 fps. Playback needs no separate video player. To verify
+each decoded frame and packet offset independently, run this optional
+check from the source checkout on a host with FFprobe.
+
+```sh
+python3 tests/intro.py "$WIN_HOME/dist/Zerix/assets" --ffprobe /usr/bin/ffprobe
+```
 
 ## Testing on Windows
 
@@ -66,6 +78,8 @@ if ($LASTEXITCODE -ne 0) { throw "CLI check failed" }
 $env:QT_QPA_PLATFORM = 'offscreen'
 $check = Start-Process .\Zerix.exe -ArgumentList '--self-test' -Wait -PassThru
 if ($check.ExitCode -ne 0) { throw "Desktop check failed" }
+$check = Start-Process .\Zerix.exe -ArgumentList '--test-intro' -Wait -PassThru
+if ($check.ExitCode -ne 0) { throw "Startup movie check failed" }
 $check = Start-Process .\Zerix.exe -ArgumentList '--test-assembly' -Wait -PassThru
 Remove-Item Env:QT_QPA_PLATFORM
 if ($check.ExitCode -ne 0) { throw "Assembly check failed" }

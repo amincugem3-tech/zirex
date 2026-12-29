@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import zipfile
 
@@ -47,10 +48,13 @@ def copy_libraries(stage):
         for path in folder.glob("*.dll"):
             dlls[path.name.lower()] = path
     pending = list(stage.glob("*.exe"))
-    for name in ("qwindows.dll", "qoffscreen.dll"):
-        dest = stage / "platforms" / name
+    # Qt loads these at runtime. Start the PE dependency walk from the
+    # plugins too so qjpeg's libjpeg DLL and license follow the same rules.
+    for relative in ("platforms/qwindows.dll", "platforms/qoffscreen.dll",
+                     "imageformats/qjpeg.dll"):
+        dest = stage / relative
         dest.parent.mkdir(exist_ok=True)
-        shutil.copy2(SDK / "share/qt6/plugins/platforms" / name, dest)
+        shutil.copy2(SDK / "share/qt6/plugins" / relative, dest)
         pending.append(dest)
     copied = set()
     while pending:
@@ -139,6 +143,7 @@ def main():
         subprocess.run(["cmake", "--install", HOME / "build", "--strip", "--prefix", stage],
                        check=True)
         for file in ("Zerix.exe", "zerix-cli.exe", "zerix-agent.exe", "assets/zerix.png",
+                     "assets/zerix-intro.mjpg", "assets/zerix-intro.json",
                      "services/ai/zerix_ai.py", "services/ai/demo.py", "services/ai/README.md", "services/ai/live_demo.py",
                      "schemas/tools-v1.json", "schemas/tools-live-v1.json",
                      "licenses/meshoptimizer.txt", "licenses/meshoptimizer-NOTICE.txt",
@@ -187,6 +192,8 @@ def main():
                      "licenses/Clipper2.txt", "licenses/Clipper2-NOTICE.txt", "licenses/TinyGLTF-NOTICE.txt"):
             if not (stage / file).is_file():
                 raise RuntimeError(f"Required file missing: {file}")
+        subprocess.run([sys.executable, HERE.parents[1] / "tests/intro.py", stage / "assets"],
+                       check=True)
         copy_libraries(stage)
         copy_notices(stage)
         target = archive(stage)
