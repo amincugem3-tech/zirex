@@ -29,7 +29,7 @@ python3 tests/intro.py ./out/assets
 QT_QPA_PLATFORM=offscreen ./out/Zerix --test-intro
 ```
 
-The desktop check decodes all 84 frames, plays the movie, tries keyboard and mouse shortcuts, and checks missing and invalid input. To save a still from the player, run `QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --intro intro.png`.
+The desktop check decodes all 84 frames, plays the movie, tries keyboard and mouse shortcuts, and checks missing and invalid input. It then builds the gear assembly on the startup worker and opens the real editor after both full playback and an early Escape. To save a still from the player, run `QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --intro intro.png`.
 
 For a manual check, run `./out/Zerix` and press Esc or Space during playback. A click also skips the current play. In either editor, use **Help → Replay intro** to watch it again. The **Help → Show intro at startup** checkbox controls future launches. Windows users with animation effects disabled can still replay it manually.
 

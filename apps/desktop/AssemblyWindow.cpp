@@ -33,7 +33,9 @@
 #include <QtWidgets>
 #include <algorithm>
 #include <cmath>
-#include <future>
+#include <exception>
+#include <optional>
+#include <thread>
 #include <numbers>
 #include <stdexcept>
 
@@ -1206,14 +1208,23 @@ QMainWindow* assemblyWindow(const QString& path){return new Studio(path);}
 QMainWindow* startupAssemblyWindow(){
     // Only the geometry runs off-thread. The GUI receives the completed
     // assembly once and all widgets remain on the application thread.
-    std::future<FirstModel> pending;
+    std::optional<FirstModel> model;
+    std::exception_ptr failure;
+    // Keep the worker last so it is joined before its outputs are destroyed,
+    // including on a skipped intro or an exception during playback.
+    std::jthread worker;
     return playStartupIntro([&]{
-        try{pending=std::async(std::launch::async,[]{return FirstModel{};});}
-        catch(const std::system_error&){ /* Use the normal synchronous path. */ }
+        try{
+            worker=std::jthread([&]{
+                try{model.emplace();}
+                catch(...){failure=std::current_exception();}
+            });
+        }catch(const std::system_error&){ /* Use the normal synchronous path. */ }
     },[&]()->QMainWindow*{
-        if(!pending.valid())return assemblyWindow();
-        auto model=pending.get();
-        return new Studio({},&model);
+        if(!worker.joinable())return assemblyWindow();
+        worker.join();
+        if(failure)std::rethrow_exception(failure);
+        return new Studio({},&*model);
     });
 }
 int liveFixture(const QString& folder,const QString& mode,const QString& picture){

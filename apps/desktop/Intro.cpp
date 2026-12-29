@@ -1,4 +1,5 @@
 #include "Intro.h"
+#include "AssemblyWindow.h"
 #include <QtWidgets>
 #include <algorithm>
 #include <array>
@@ -206,9 +207,12 @@ public:
 };
 }
 
+bool startupIntroEnabled(){
+    return QSettings().value(preference,true).toBool()&&!reducedMotion();
+}
+
 QMainWindow* playStartupIntro(const std::function<void()>& prepare,
                               const std::function<QMainWindow*()>& editor){
-    if(!QSettings().value(preference,true).toBool()||reducedMotion())return editor();
     Intro player;
     if(!player.load())return editor();
     prepare();
@@ -286,5 +290,30 @@ void testIntro(const QString& picture){
     auto offsets=invalid.value("offsets").toArray();
     offsets[1]=0;invalid["offsets"]=offsets;
     require(!Clip().index(invalid,offsets.last().toInt()),"Invalid frame boundaries must be rejected.");
+
+    // Exercise the real geometry worker and the startup event loop as well
+    // as the replay dialog, without reading or changing the user's settings.
+    for(bool skip:{false,true}){
+        QObject context;
+        bool observed=false;
+        QTimer::singleShot(0,&context,[&]{
+            for(auto w:QApplication::topLevelWidgets()){
+                auto intro=dynamic_cast<Intro*>(w);
+                if(!intro||!intro->isVisible())continue;
+                observed=true;
+                if(skip){
+                    QKeyEvent press(QEvent::KeyPress,Qt::Key_Escape,Qt::NoModifier);
+                    QCoreApplication::sendEvent(intro,&press);
+                }
+                break;
+            }
+        });
+        std::unique_ptr<QMainWindow> window(startupAssemblyWindow());
+        require(observed&&window&&window->isVisible()!=skip,"Unexpected startup handoff.");
+        if(skip)window->show();
+        QApplication::processEvents();
+        require(window->isVisible()&&window->windowTitle().startsWith("Twin gear drive"),
+                "Startup did not open the gear assembly.");
+    }
 }
 }

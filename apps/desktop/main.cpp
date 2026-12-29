@@ -656,7 +656,7 @@ int main(int argc,char** argv){
         }
         if(shot&&path=="--sketch"){screenshotSketchPad(picture);return 0;}
         std::unique_ptr<QMainWindow> window;
-        if(!bypass&&!shot&&args.isEmpty())window.reset(startupAssemblyWindow());
+        if(!bypass&&!shot&&args.isEmpty()&&startupIntroEnabled())window.reset(startupAssemblyWindow());
         else if(path.isEmpty()||path.endsWith(".zasm",Qt::CaseInsensitive))window.reset(assemblyWindow(path));
         else{
             auto part=new Workbench;window.reset(part);
