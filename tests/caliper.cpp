@@ -28,6 +28,12 @@ void housing(){
     for(double wall:{2.,3.}){
         auto variant=applyVariant(a,QJsonArray{QJsonObject{{"name","wall"},{"value",wall}}});
         auto b=rebuild(variant);
+        for(int face:{1,5,9,15,19,22,26}){
+            const auto normal=describeFace(*b.world[0],face)["normal"].toArray();
+            near(normal.at(2),(face==1||face==15)?-1.:1.);
+        }
+        auto rotated=placed(*b.world[0],Pose{{5,10,40},{1,0,0,0,0,-1,0,1,0}});
+        near(describeFace(rotated,1)["normal"].toArray().at(1),1.);
         auto r=caliperReport(variant,b,1,12,1,24);
         near(r["distanceMm"],wall);
         near(r["faceA"].toObject()["diameterMm"],48+2*wall);

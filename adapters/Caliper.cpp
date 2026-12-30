@@ -62,7 +62,11 @@ QJsonObject describe(const TopoDS_Face& f,int id,const BRepAdaptor_Surface& s){
                     {"center",xyz(props.CentreOfMass())},{"diameterMm",QJsonValue::Null},
                     {"axis",QJsonValue::Null},{"axisPoint",QJsonValue::Null},{"normal",QJsonValue::Null}};
     if(s.GetType()==GeomAbs_Plane){
-        auto n=s.Plane().Axis().Direction();
+        // A revolved planar cap can use an indirect gp_Ax3. Its nominal Z
+        // axis then points against U x V. Orient the actual parameter frame
+        // before applying topological reversal (also for placed STEP faces).
+        const auto frame=s.Plane().Position();
+        auto n=frame.XDirection().Crossed(frame.YDirection());
         if(f.Orientation()==TopAbs_REVERSED)n.Reverse();
         row["normal"]=xyz(n);
     }else if(s.GetType()==GeomAbs_Cylinder||s.GetType()==GeomAbs_Cone){

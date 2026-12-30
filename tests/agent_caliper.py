@@ -99,6 +99,14 @@ class Caliper(unittest.TestCase):
         path = self.root / "import.step"
         self.invoke([CLI, "convert", self.model, path])
         data = self.call("faces", {"input": path.name, "id": 1})
+        # STEP import can assign a different parametric frame to the same cap.
+        # Compare by height, independent of topological ordering.
+        for source in (self.model.name, path.name):
+            faces = self.call("faces", {"input":source, "id":1})["faces"]
+            caps = {round(f["center"][2]): f["normal"] for f in faces if f["type"]=="Plane"}
+            self.assertEqual(set(caps), {0, 9, 10, 21, 59, 65, 72})
+            for z, n in caps.items():
+                self.assertAlmostEqual(n[2], -1 if z in (0,59) else 1)
         pairs = [next(f["face"] for f in data["faces"] if f["diameterMm"] and
                       math.isclose(f["diameterMm"], d)) for d in (52, 48)]
         gap = self.call("caliper", {**PAIR, "input": path.name, "faceA": pairs[0], "faceB": pairs[1]})
