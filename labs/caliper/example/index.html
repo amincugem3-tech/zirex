@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>زریکس | آزمون تلرانس محفظهٔ حسگر</title>
+<style>
+*{box-sizing:border-box}
+:root{color:#19394c;background:#eef3f6;font:15px/1.95 Tahoma,"DejaVu Sans",sans-serif}
+body{margin:auto;max-width:1180px;padding:0 32px 38px}
+header,.brand,.links,.switch,.row,nav{display:flex;align-items:center;gap:12px}
+header,.row{justify-content:space-between}
+header{height:82px}
+.brand{font:bold 20px/1 Arial;letter-spacing:1.2px;gap:9px}
+.brand small{font-size:11px;color:#52717e}
+nav{font-size:13px;gap:24px}
+a{color:#006d71;text-underline-offset:5px;text-decoration:none}
+a:hover{text-decoration:underline}
+section{margin-bottom:20px;border:1px solid #dfe8ec;border-radius:20px;background:white;overflow:hidden}
+.hero{display:grid;grid-template-columns:46% 54%;box-shadow:0 12px 25px #0e32450b}
+article{padding:27px 32px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(21px,2.1vw,28px);line-height:1.55;margin-bottom:8px}
+h2{font-size:19px}
+p{font-size:14px;color:#486475}
+.tag{color:#007870;font-weight:bold;font-size:12px;display:block;margin-bottom:7px}
+fieldset{border:0;margin:17px 0;padding:0}
+legend,label{font-size:13px;color:#365362}
+legend{margin-bottom:6px;padding:0}
+button,input{font:inherit;color:inherit}
+.switch{gap:7px}
+button{background:white;cursor:pointer;border:1px solid #c1d1d9;border-radius:9px;min-height:43px;flex:1;font-weight:bold}
+button:hover{background:#e2f5f2}
+button[aria-pressed=true]{color:white;background:#126d74;border-color:#126d74}
+:focus-visible{outline:3px solid #ff9636;outline-offset:2px}
+.inputs,.files{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+input{display:block;width:100%;margin-top:5px;background:#f7fafb;border:1px solid #c4d5de;border-radius:8px;padding:5px 12px;min-width:0;font-size:17px;font-weight:bold}
+[aria-invalid=true]{border-color:#bb4330}
+output{display:block;background:#e6f7f2;color:#006252;padding:14px 18px 11px;border-radius:12px;margin:17px 0 9px}
+output[data-ok=false]{background:#fff0e9;color:#a23a1c}
+output .row{font-size:14px;gap:4px;flex-wrap:wrap}
+output b{font-size:16px}
+output small{display:block;min-height:25px;font-size:13px}
+.track{margin:15px 8px;position:relative;background:#afc4ce;height:6px;border-radius:6px}
+#interval,#marker{position:absolute;background:#26b191;left:19%;width:62%;height:100%}
+#marker{background:currentColor;top:50%;transform:translate(-50%,-50%);width:16px;height:16px;border:2px solid white;border-radius:50%}
+.note{font-size:12px;line-height:1.85}
+figure{margin:0;background-color:#112e41;background-image:linear-gradient(#aedaf308 1px,transparent 1px),linear-gradient(90deg,#aedaf308 1px,transparent 1px);background-size:22px 22px;display:flex;flex-direction:column;justify-content:center;padding:20px 20px 18px;color:#f5fcff}
+figcaption{font-size:13px;display:flex;justify-content:space-between;color:#abccd9;gap:10px}
+figcaption b{font:600 12px/2 Arial;letter-spacing:1.2px;color:#7ce6d2}
+#drawing{width:100%;margin:auto;display:block;font:600 15px "DejaVu Sans",sans-serif}
+.diameters{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;font-size:13px}
+.diameters b{margin-right:5px}
+.axis{stroke:#94bcc9;stroke-width:1;stroke-dasharray:10 3 2 3}
+.box{padding:22px 32px}
+.measures{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0;gap:18px}
+.measures div{border-right:4px solid #90abbb;padding-right:15px}
+.measures div:nth-child(2){border-color:#11ad99}
+.measures div:last-child{border-color:#ed8e31}
+.measures span{font-size:13px;color:#4a6a7d}
+.measures b{display:block;font-size:24px;line-height:1.6}
+.measures b:after{content:' mm';font:14px Arial;color:#527381}
+.links{flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.links a{background:#e4f2f3;padding:6px 12px;border-radius:8px;font-size:13px;font-weight:bold}
+.files p{margin:4px 0 12px}
+footer{padding:0 6px;font-size:13px;color:#4a6977}
+@media(max-width:850px){.hero,.files{grid-template-columns:1fr}figure{padding:20px 8%;grid-row:2}#drawing{max-width:540px}body{padding:0 18px 24px}article,.box{padding:22px 24px}header{height:72px}nav{gap:14px}}
+@media(max-width:530px){body{padding:0 10px 24px}article,.box{padding:17px}nav a:first-child,.brand small{display:none}.measures{grid-template-columns:1fr;gap:13px}.measures div{display:flex;align-items:center;justify-content:space-between}.measures b{font-size:19px}.inputs{gap:9px}.diameters{gap:6px 13px}.diameters,figcaption{font-size:11px}figure{padding:15px 8px}.box>.row{display:block}.row a{font-size:13px}.links{justify-content:flex-start}.files{gap:22px}.brand{font-size:17px}output{padding:12px}#drawing{font-size:18px}}
+</style>
+<header>
+<div class="brand" dir="ltr">
+<svg xmlns="http://www.w3.org/2000/svg" width="39" height="39" aria-hidden="true" viewBox="0 0 256 256">
+  <rect x="2" y="2" width="252" height="252" rx="50" fill="#122636"/>
+  <path d="M37 53H215L191 91H62Z" fill="#fcb146"/>
+  <path d="M191 91L100 165H49L140 91Z" fill="#ff822c"/>
+  <path d="M49 165H190L215 203H25Z" fill="#f46416"/>
+  <path d="M211 102V153L176 129Z" fill="#76d8de"/>
+</svg>
+ZERIX <small>0.19</small></div>
+<nav><a href="#compare">روش‌های سنجش</a><a href="#downloads">مدل و گزارش</a></nav>
+</header>
+<main>
+<section class="hero">
+<article>
+<span class="tag">کولیس سه‌بعدی &nbsp; / &nbsp; محفظهٔ حسگر</span>
+<h1>دیواره در محدودهٔ تلرانس است؟</h1>
+<p>یکی از چهار مدل را انتخاب کنید. کولیس فاصلهٔ دو سطح استوانه‌ای را می‌سنجد. مقدار اسمی و تلرانس را تغییر دهید تا نتیجه را ببینید.</p>
+<fieldset>
+<legend>ضخامت مدل به میلی‌متر</legend>
+<div class="switch" dir="ltr">
+<button type="button" aria-pressed="false">۲</button>
+<button type="button" aria-pressed="true">۳</button>
+<button type="button" aria-pressed="false">۳٫۵</button>
+<button type="button" aria-pressed="false">۴</button>
+</div>
+</fieldset>
+<div class="inputs">
+<label>اندازهٔ اسمی (mm)<input type="text" inputmode="decimal" dir="ltr" id="nominal" value="۳" maxlength="14"></label>
+<label>تلرانس ± (mm)<input type="text" inputmode="decimal" dir="ltr" id="tol" value="۰٫۰۵" maxlength="14"></label>
+</div>
+<output id="result" aria-live="polite">
+<div class="row"><b id="verdict"></b><span id="delta"></span></div>
+<div class="track" aria-hidden="true"><i id="interval"></i><i id="marker"></i></div>
+<small id="range"></small>
+</output>
+<p class="note">نقطه انحراف از اندازهٔ اسمی را نشان می‌دهد. نوار سبز بازهٔ مجاز است. تغییر تلرانس فقط ارزیابی صفحه را عوض می‌کند.</p>
+</article>
+<figure>
+<figcaption><span>مقطع محوری از پروفیل مدل</span><b dir="ltr">A — A &nbsp; / &nbsp; mm</b></figcaption>
+<svg id="drawing" viewBox="0 0 560 388" role="img" aria-label="مقطع محفظهٔ حسگر با دیوارهٔ بیرونی فیروزه‌ای و سوراخ نارنجی" dir="ltr">
+<defs>
+<pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(42)">
+<rect width="7" height="7" fill="#95bacd"/><path d="M0 0V7" stroke="#456b84" stroke-width="2"/>
+</pattern>
+<marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto-start-reverse"><path d="M0 0L6 3L0 6Z" fill="#98bccb"/></marker>
+</defs>
+<path id="profile" stroke="#c2dae6" stroke-width="1.6" fill="url(#hatch)"/>
+<path class="axis" d="M260 15V370"/>
+<path d="M164 39V19M356 39V19M92 324V368M428 324V368" stroke="#8eb0bf"/>
+<path d="M164 26H356M92 358H428" stroke="#98bccb" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<g fill="#122f42"><rect x="215" y="13" width="90" height="26"/><rect x="215" y="345" width="90" height="26"/></g>
+<g fill="#dfedf4" text-anchor="middle" direction="ltr"><text x="260" y="32">Ø 48</text><text x="260" y="364">Ø 84</text></g>
+<g fill="none" stroke-width="5" stroke-linecap="round">
+<path id="outside" stroke="#34e5c1"/>
+<path id="inside" stroke="#ffa75c"/>
+</g>
+<path id="lineA" stroke="#34e5c1" stroke-width="1.5" fill="none"/>
+<path d="M164 187H99L66 221H31" stroke="#ffa75c" stroke-width="1.5" fill="none"/>
+<circle cx="164" cy="187" r="4" fill="#ffa75c"/><circle id="dotA" cy="149" r="4" fill="#34e5c1"/>
+<g text-anchor="middle" direction="ltr"><text fill="#ffa75c" x="49" y="242">B / 24</text><text fill="#34e5c1" x="489" y="96">A / 12</text></g>
+<path id="span" fill="none" stroke="#f4fbfc" stroke-width="1.8"/>
+<circle id="point" cy="179" r="4" fill="#f4fbfc"/>
+<rect x="206" y="158" width="108" height="42" rx="8" fill="#f2fafb"/>
+<text id="gap" x="260" y="185" text-anchor="middle" fill="#123548" direction="ltr"></text>
+</svg>
+<div class="diameters"><span style="color:#44e7c7">قطر بیرونی شیار <b id="diamA" dir="ltr"></b></span><span style="color:#ffb170">قطر سوراخ <b id="diamB" dir="ltr"></b></span></div>
+</figure>
+</section>
+<section class="box" id="compare">
+<div class="row"><h2>اندازه‌گیری با سه روش</h2><a href="comparison.json" download>داده‌های هر چهار طرح (JSON)</a></div>
+<div class="measures">
+<div><span>کمینهٔ نمونه‌ها روی مش</span><b id="mesh" dir="ltr"></b></div>
+<div><span>کمینهٔ نمونه‌ها روی سطح CAD</span><b id="surface" dir="ltr"></b></div>
+<div><span>فاصلهٔ وجه‌های ۱۲ و ۲۴</span><b id="distance" dir="ltr"></b></div>
+</div>
+<p id="diff"></p>
+<p>کولیس فقط دو وجه انتخابی را می‌سنجد. هر دو روش نمونه‌برداری ممکن است جزئیات ریز را از قلم بیندازند. درصد پوشش بر پایهٔ مساحت مثلث‌هاست.</p>
+</section>
+<section id="downloads" class="box files">
+<div><h2>مدل ۳ میلی‌متری</h2><p>برای تکرار آزمون، فایل زریکس را باز کنید و <bdi>Ctrl+Alt+M</bdi> را بزنید. روی قطعهٔ ۱ وجه‌های ۱۲ و ۲۴ را انتخاب کنید.</p>
+<div class="links" dir="ltr"><a href="housing-3.zasm" download>ZASM</a><a href="housing-3.step" download>STEP</a><a href="housing-3.glb" download>GLB</a></div></div>
+<div><h2>گزارش مرجع کولیس</h2><p>فایل‌ها برای اندازهٔ اسمی ۳ و تلرانس ±۰٫۰۵ میلی‌متر ثبت شده‌اند. تغییرات آزمایشی این صفحه در فایل‌ها ذخیره نمی‌شوند.</p>
+<div class="links" dir="ltr"><a href="caliper.csv" download>CSV</a><a href="caliper.json" download>JSON</a></div></div>
+</section>
+</main>
+<footer>این تمرین ابعاد هندسی مدل را مقایسه می‌کند. کنترل ابعاد قطعهٔ ساخته‌شده به اندازه‌گیری مستقل نیاز دارد.</footer>
+<script>
+const data=[{"sizeMm":2,"profileMm":[[0,0],[40,0],[42,2],[42,8],[40,10],[34,10],[32,12],[32,19],[30,21],[29,21],[29,26],[26,29],[26,49],[29,52],[29,59],[31,59],[32,60],[32,64],[31,65],[29,65],[29,71],[28,72],[25,72],[24,71],[24,11],[22,9],[0,9]],"caliper":{"angleDeg":0,"axisDistanceMm":0,"deltaMm":[-1.9999975325982504,-0.003141592095800165,-4.405364961712621e-13],"deviationMm":-1.0000000000000036,"distanceMm":1.9999999999999964,"faceA":{"areaMm2":3267.2563597333847,"axis":[0,0,1],"axisPoint":[0,0,29],"center":[-3.552713678800501e-15,8.796382425876242e-16,39],"diameterMm":52,"face":12,"normal":null,"type":"Cylinder"},"faceB":{"areaMm2":9047.786842338604,"axis":[0,0,-1],"axisPoint":[0,0,71],"center":[-3.552713678800501e-15,1.8503717077085936e-16,41],"diameterMm":48,"face":24,"normal":null,"type":"Cylinder"},"from":[25.99996792379169,0.040840688083376694,30.005000000000223],"idA":1,"idB":1,"nameA":"Flanged sensor housing","nameB":"Flanged sensor housing","nominalMm":3,"ok":true,"to":[23.99997039119344,0.03769909598757653,30.004999999999782],"toleranceMm":0.05,"withinTolerance":false},"surface":{"minMm":1.9999999999999967,"coveragePercent":100,"thinPercent":22.73853447867375,"measured":4464},"mesh":{"minMm":1.9987567280032617,"coveragePercent":79.32966191569703,"thinPercent":22.73853447867375,"measured":3298}},{"sizeMm":3,"profileMm":[[0,0],[40,0],[42,2],[42,8],[40,10],[34,10],[32,12],[32,19],[30,21],[29,21],[29,26],[27,28],[27,50],[29,52],[29,59],[31,59],[32,60],[32,64],[31,65],[29,65],[29,71],[28,72],[25,72],[24,71],[24,11],[22,9],[0,9]],"caliper":{"angleDeg":0,"axisDistanceMm":0,"deltaMm":[-2.365134663760447,-1.845572545926803,-4.234834705130197e-12],"deviationMm":-2.6645352591003757e-15,"distanceMm":2.9999999999999973,"faceA":{"areaMm2":3732.212072464674,"axis":[0,0,1],"axisPoint":[0,0,28],"center":[-3.552713678800501e-15,-7.134210917498692e-16,39],"diameterMm":54,"face":12,"normal":null,"type":"Cylinder"},"faceB":{"areaMm2":9047.786842338604,"axis":[0,0,-1],"axisPoint":[0,0,71],"center":[-3.552713678800501e-15,1.8503717077085936e-16,41],"diameterMm":48,"face":24,"normal":null,"type":"Cylinder"},"from":[21.28621184450422,16.610153079092566,48.86398684210738],"idA":1,"idB":1,"nameA":"Flanged sensor housing","nameB":"Flanged sensor housing","nominalMm":3,"ok":true,"to":[18.921077180743772,14.764580533165763,48.863986842103145],"toleranceMm":0.05,"withinTolerance":true},"surface":{"minMm":2.9999999999999956,"coveragePercent":100,"thinPercent":0,"measured":4248},"mesh":{"minMm":2.9981350920048935,"coveragePercent":94.25282537155124,"thinPercent":24.099576327182433,"measured":3520}},{"sizeMm":3.5,"profileMm":[[0,0],[40,0],[42,2],[42,8],[40,10],[34,10],[32,12],[32,19],[30,21],[29,21],[29,26],[27.5,27.5],[27.5,50.5],[29,52],[29,59],[31,59],[32,60],[32,64],[31,65],[29,65],[29,71],[28,72],[25,72],[24,71],[24,11],[22,9],[0,9]],"caliper":{"angleDeg":0,"axisDistanceMm":0,"deltaMm":[3.452312186022347,0.5757955976226237,1.3127277043167851e-11],"deviationMm":0.49999999999999867,"distanceMm":3.4999999999999987,"faceA":{"areaMm2":3974.114706791088,"axis":[0,0,1],"axisPoint":[0,0,27.5],"center":[-3.552713678800501e-15,-6.923754499025978e-16,39],"diameterMm":55,"face":12,"normal":null,"type":"Cylinder"},"faceB":{"areaMm2":9047.786842338604,"axis":[0,0,-1],"axisPoint":[0,0,71],"center":[-3.552713678800501e-15,1.8503717077085936e-16,41],"diameterMm":48,"face":24,"normal":null,"type":"Cylinder"},"from":[-27.125309965087926,-4.52410867441329,29.93924342104607],"idA":1,"idB":1,"nameA":"Flanged sensor housing","nameB":"Flanged sensor housing","nominalMm":3,"ok":true,"to":[-23.67299777906558,-3.948313076790666,29.939243421059196],"toleranceMm":0.05,"withinTolerance":false},"surface":{"minMm":3.4999999999999956,"coveragePercent":100,"thinPercent":0,"measured":4248},"mesh":{"minMm":3.4978242740057106,"coveragePercent":94.60464981098427,"thinPercent":0,"measured":3520}},{"sizeMm":4,"profileMm":[[0,0],[40,0],[42,2],[42,8],[40,10],[34,10],[32,12],[32,19],[30,21],[29,21],[29,26],[28,27],[28,51],[29,52],[29,59],[31,59],[32,60],[32,64],[31,65],[29,65],[29,71],[28,72],[25,72],[24,71],[24,11],[22,9],[0,9]],"caliper":{"angleDeg":0,"axisDistanceMm":0,"deltaMm":[-4,0,0],"deviationMm":1,"distanceMm":4,"faceA":{"areaMm2":4222.300526424682,"axis":[0,0,1],"axisPoint":[0,0,27],"center":[0,-3.172065784643304e-17,39],"diameterMm":56,"face":12,"normal":null,"type":"Cylinder"},"faceB":{"areaMm2":9047.786842338604,"axis":[0,0,-1],"axisPoint":[0,0,71],"center":[-3.552713678800501e-15,1.8503717077085936e-16,41],"diameterMm":48,"face":24,"normal":null,"type":"Cylinder"},"from":[28,0,27],"idA":1,"idB":1,"nameA":"Flanged sensor housing","nameB":"Flanged sensor housing","nominalMm":3,"ok":true,"to":[24,0,27],"toleranceMm":0.05,"withinTolerance":false},"surface":{"minMm":3.9999999999999956,"coveragePercent":86.79534712115397,"thinPercent":0,"measured":4164},"mesh":{"minMm":3.9975134560065264,"coveragePercent":93.71451825055502,"thinPercent":0,"measured":3512}}];
+const el=id=>document.getElementById(id);
+const fmt=(n,d=3)=>Math.abs(n).toFixed(d).replace(/\d/g,c=>"۰۱۲۳۴۵۶۷۸۹"[c]).replace(".","٫");
+const buttons=[...document.querySelectorAll("button")];
+let selected=1;
+function numeric(id){
+  const field=el(id);
+  const raw=field.value.trim().replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c))
+    .replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[٫,]/g,".");
+  const ok=/^(?:\d+(?:\.\d{0,6})?|\.\d{1,6})$/.test(raw)&&Number(raw)<=1e8;
+  field.setAttribute("aria-invalid",String(!ok));
+  return ok?Number(raw):NaN;
+}
+function evaluate(){
+  const nominal=numeric("nominal"),tol=numeric("tol"),gap=data[selected].caliper.distanceMm;
+  const valid=Number.isFinite(nominal+tol);
+  const delta=gap-nominal,eps=64*Number.EPSILON*Math.max(1,gap,nominal,tol);
+  const good=valid&&Math.abs(delta)<=tol+eps;
+  el("result").dataset.ok=String(good);
+  document.querySelector(".track").hidden=!valid;
+  el("verdict").textContent=valid?(good?"داخل محدوده":"خارج محدوده"):"ورودی نامعتبر";
+  el("delta").textContent="";el("range").textContent="عدد بین ۰ تا ۱۰۰ میلیون، حداکثر با شش رقم اعشار وارد کنید.";
+  if(!valid)return;
+  const value=n=>(n< -eps?"−":n>eps?"+":"")+fmt(n,Math.abs(n-Math.round(n*1000)/1000)>eps?6:3);
+  el("delta").textContent="انحراف  \u2066"+value(delta)+" mm\u2069";
+  const bound=n=>(n< -eps?"−":"")+fmt(n,Math.abs(n-Math.round(n*1000)/1000)>eps?6:3);
+  el("range").textContent="بازهٔ مجاز از \u2066"+bound(nominal-tol)+"\u2069 تا \u2066"+bound(nominal+tol)+"\u2069 میلی‌متر";
+  const scale=Math.max(1.6*tol,1.08*Math.abs(delta),1e-8), half=50*tol/scale;
+  el("interval").style.width=Math.max(.5,2*half)+"%";
+  el("interval").style.left=50-Math.max(.25,half)+"%";
+  el("marker").style.left=50+50*delta/scale+"%";
+}
+function choose(index){
+  selected=index;
+  buttons.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===index)));
+  const {profileMm:pts,caliper:c,mesh,surface}=data[index];
+  const xy=([x,y])=>[260+4*x,324-4*y].join(",");
+  const mirror=pts.map(([x,y])=>[-x,y]);
+  el("profile").setAttribute("d","M"+pts.concat([...mirror].reverse()).map(xy).join("L")+"Z");
+  for(const [id,i] of [["outside",11],["inside",23]]){
+    el(id).setAttribute("d",[pts,mirror].map(set=>"M"+xy(set[i])+"L"+xy(set[i+1])).join(""));
+  }
+  const x=260+c.faceA.diameterMm*2;
+  el("lineA").setAttribute("d","M"+x+" 149H414L454 109H517");
+  el("dotA").setAttribute("cx",x);
+  el("span").setAttribute("d","M312 179H"+x);
+  el("point").setAttribute("cx",x);
+  el("gap").textContent=fmt(c.distanceMm)+" mm";
+  for(const s of ["A","B"])el("diam"+s).textContent=fmt(c["face"+s].diameterMm,0)+" mm";
+  el("mesh").textContent=fmt(mesh.minMm,4);
+  el("surface").textContent=fmt(surface.minMm,4);
+  el("distance").textContent=fmt(c.distanceMm,4);
+  el("diff").textContent="در این مدل کمینهٔ مش به‌دلیل تقریب سطح منحنی، "+fmt((surface.minMm-mesh.minMm)*1000,2)+
+    " میکرومتر کمتر از نمونه‌برداری روی سطح اصلی است. پوشش مش "+fmt(mesh.coveragePercent,2)+"٪ و پوشش سطح CAD "+
+    fmt(surface.coveragePercent,2)+"٪ است.";
+  evaluate();
+}
+buttons.forEach((button,i)=>button.addEventListener("click",()=>choose(i)));
+for(const id of ["nominal","tol"])el(id).addEventListener("input",evaluate);
+choose(1);
+</script>
+</html>

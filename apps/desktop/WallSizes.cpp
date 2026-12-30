@@ -57,6 +57,7 @@ public:
     Assembly source;
     int id=1;
     double lower=0,upper=0,current=0;
+    bool surface=false;
     QString parameter,error;
     std::vector<double> trials;
     QJsonObject baseline;
@@ -70,13 +71,13 @@ private:
                 candidate=wallCandidate(source,parameter,*selected);
                 return;
             }
-            rows=wallVariants(source,id,lower,upper,parameter,trials)["rows"].toArray();
+            rows=wallVariants(source,id,lower,upper,parameter,trials,surface)["rows"].toArray();
             for(auto raw:rows){
                 const auto row=raw.toObject();
                 if(row["ok"].toBool()&&row["value"].toDouble()==current){baseline=row;return;}
             }
             // Deltas refer to the open model, even if the trial list omits it.
-            baseline=wallVariants(source,id,lower,upper,parameter,{current})["rows"].toArray().at(0).toObject();
+            baseline=wallVariants(source,id,lower,upper,parameter,{current},surface)["rows"].toArray().at(0).toObject();
         }catch(const std::exception& e){error=QString::fromUtf8(e.what());}
         catch(...){error="The modeling kernel could not rebuild this design.";}
     }
@@ -214,15 +215,15 @@ class SizeDialog final:public QDialog{
     }
     void reject()override{if(!running)QDialog::reject();}
 public:
-    SizeDialog(QWidget* parent,const Assembly& a,int id,double lower,double upper):QDialog(parent){
+    SizeDialog(QWidget* parent,const Assembly& a,int id,double lower,double upper,bool surface):QDialog(parent){
         if(id<=0||id>int(a.parts.size()))throw std::runtime_error("Choose an existing component.");
-        worker.source=a;worker.id=id;worker.lower=lower;worker.upper=upper;
+        worker.surface=surface;worker.source=a;worker.id=id;worker.lower=lower;worker.upper=upper;
         setWindowTitle("Compare sizes   /   Zerix");resize(1030,566);
         auto root=new QVBoxLayout(this);root->setContentsMargins(0,0,0,0);root->setSpacing(0);
         auto header=new QFrame;header->setObjectName("sizeHeader");
         header->setStyleSheet("#sizeHeader{background:#122c3e;}");
         auto top=new QHBoxLayout(header);top->setContentsMargins(20,14,20,14);
-        auto tag=line("WALL THICKNESS    /    ");
+        auto tag=line(surface?"CAD SURFACES    /    ":"DISPLAY MESH    /    ");
         tag->setStyleSheet("font-weight:600; color:#7ce1db; font-size:12px;");
         auto heading=line("Compare sizes");heading->setStyleSheet("font-weight:600; color:white; font-size:19px;");
         top->addWidget(tag);top->addWidget(heading);
@@ -314,7 +315,9 @@ public:
         show();run->click();settle();
         ensure(table->rowCount()==4&&!apply->isEnabled());
         table->selectRow(0);ensure(!apply->isEnabled());
-        table->selectRow(2);ensure(apply->isEnabled()&&selection()["value"]==3.5);
+        table->selectRow(worker.surface?1:2);
+        ensure(apply->isEnabled()&&selection()["value"]==(worker.surface?3.:3.5));
+        if(worker.surface)ensure(selection()["mode"]=="surface"&&selection()["thinPercent"].toDouble(-1)==0);
         if(!picture.isEmpty()){ensure(grab().save(picture));return;}
         values->setText("2 0 3.5");
         ensure(!apply->isEnabled()&&table->rowCount()==0);
@@ -326,12 +329,12 @@ public:
     }
 };
 }
-std::optional<Assembly> compareWallSizes(QWidget* parent,const Assembly& a,int id,double lower,double upper){
-    SizeDialog dialog(parent,a,id,lower,upper);
+std::optional<Assembly> compareWallSizes(QWidget* parent,const Assembly& a,int id,double lower,double upper,bool surface){
+    SizeDialog dialog(parent,a,id,lower,upper,surface);
     return dialog.execute();
 }
-void testWallSizes(const QString& picture){
-    SizeDialog dialog(nullptr,housingDemo(),1,3,7);
+void testWallSizes(const QString& picture,bool surface){
+    SizeDialog dialog(nullptr,housingDemo(),1,3,7,surface);
     dialog.check(picture);
 }
 }

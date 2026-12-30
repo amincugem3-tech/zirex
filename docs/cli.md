@@ -4,7 +4,7 @@
 
 For general AI integration, use [zerix-agent](ai.md). Its JSON tool descriptions and Python adapters are shared with the MCP server. The commands below target zerix-cli.
 
-## Assembly commands in 0.18.0
+## Assembly commands in 0.19.0
 
 Assembly projects use `.zasm`. A Sheet requires `zirex.assembly/4` (Zerix 0.10+). Machined parts, linked constraints and components with over 20 bindings require `zirex.assembly/3` (Zerix 0.8+). Other assemblies with parameters or links retain `zirex.assembly/2` (0.7+). Plain assemblies retain `zirex.assembly/1`. Run these PowerShell commands in the application folder. Use a new filename for each output. The [assembly walkthrough](assembly.md) describes the examples and the desktop controls.
 
@@ -84,9 +84,25 @@ Use one-based joint and component IDs for all commands. Check the process exit c
 
 The sketch or lathe record in `parts` includes the solved `points`, `constraints`, `dof` and `redundant`. Each constraint uses zero-based vertex indices `a` and `b`. A fixed coordinate repeats its index. Delta dimensions use B minus A. Edit a new copy of the input and keep the original until the host approves it. Version 0.2 does not preserve this metadata on save.
 
+## Measure two CAD faces
+
+Use `faces INPUT ID [FIRST COUNT]` to list a component's trimmed faces in world coordinates. IDs start at 1. A page defaults to 32 entries and accepts 1–64. Use the returned `next` as `FIRST` until it is null. Read the list again after editing the part or reimporting a STEP file. Face numbers refer to the current geometry.
+
+Run `caliper INPUT ID_A FACE_A ID_B FACE_B [NOMINAL_MM TOLERANCE_MM] [OUT.csv|OUT.json]`. Supply both dimensions to check a symmetric tolerance. Each accepts 0 to 100,000,000 mm. The two faces may belong to separate components. Use ID 1 for a single part. For the [sensor housing](caliper.md), the recessed cylindrical wall and bore have diameters of 52 and 48 mm.
+
+```powershell
+$zx = (Resolve-Path .\zerix-cli.exe).Path
+$page = & $zx faces .\examples\housing.zasm 1 1 32 | ConvertFrom-Json
+$page.faces | Where-Object type -eq 'Cylinder' | Select-Object face, diameterMm, areaMm2
+$gap = & $zx caliper .\examples\housing.zasm 1 12 1 24 2 0.05 gap.csv | ConvertFrom-Json
+$gap | Select-Object distanceMm, axisDistanceMm, deviationMm, withinTolerance
+```
+
+The expected result is a 2 mm face gap, zero axis separation and zero deviation. `distanceMm` measures the unsigned minimum over the two trimmed faces. The endpoints `from` and `to` are one such pair in world mm. Contact may give zero. Use the assembly interference tools to check for overlapping volume. `angleDeg` is the smaller angle between plane normals or cylinder axes. `axisDistanceMm` uses infinite axis lines. Inapplicable metrics are null in JSON.
+
 ## Measure wall thickness
 
-Run `wall INPUT ID LOWER_MM UPPER_MM [OUTPUT]` with `0 < LOWER_MM < UPPER_MM <= 100000`. Select one component in a saved assembly, or ID 1 for a `.zirex`, `.step` or `.stp` file. Bounds are inclusive. This [sensor housing exercise](wall.md) changes the radial wall while holding the bore diameter constant.
+Run `wall INPUT ID LOWER_MM UPPER_MM [--surface] [OUTPUT]` with `0 < LOWER_MM < UPPER_MM <= 100000`. Select one component in a saved assembly, or ID 1 for a `.zirex`, `.step` or `.stp` file. Bounds are inclusive. This [sensor housing exercise](wall.md) changes the radial wall while holding the bore diameter constant.
 
 ```powershell
 $zx = (Resolve-Path .\zerix-cli.exe).Path
@@ -98,7 +114,17 @@ $first.thinnest
 $first, $next | Select-Object minMm, thinPercent, coveragePercent, unresolvedMm2
 ```
 
-Each ray starts at a triangle centre and runs into the same component. Only the first exit within 45° of its outward normal qualifies. An oblique first hit or a missing exit leaves the sample unresolved. Areas use the mesh. `meanMm` weights accepted distances by area. `thinPercent` and `coveragePercent` use the full surface area as their denominator. A long ray along a flange may span its diameter. Check the endpoints before interpreting the result as a local wall dimension.
+To compare results close to a limit, use a 3 mm trial with the same lower bound.
+
+```powershell
+& $zx assembly configure body.zasm wall 3 boundary.zasm
+& $zx wall boundary.zasm 1 3 7 | ConvertFrom-Json | Select-Object mode, minMm, thinPercent
+& $zx wall boundary.zasm 1 3 7 --surface boundary.json | ConvertFrom-Json | Select-Object mode, minMm, thinPercent
+```
+
+The default mesh mode starts each ray at a triangle centre. The `--surface` option starts it at the corresponding UV centroid on the original CAD surface and intersects the trimmed faces of the same component. It accepts up to 25,000 triangles and a triangle count times face count of at most 2,000,000. For this trial the minimum changes from approximately 2.998 to 3.000 mm, and the CAD samples at the lower bound count as in range.
+
+Both methods sample the part. Only the first exit within 45° of its outward normal qualifies. An oblique first hit or a missing exit leaves the sample unresolved. Areas use the mesh. `meanMm` weights accepted distances by area. `thinPercent` and `coveragePercent` use the full surface area as their denominator. A long ray along a flange may span its diameter. Check the endpoints before interpreting the result as a local wall dimension.
 
 Standard output includes the face rows and summary. An optional new `.json` file records the report. A new `.csv` file contains one row per face. When no sample qualifies, the affected distance fields are null in JSON and empty in CSV. `thinnest` records the source face, opposite face, distance and both endpoints in world mm. For multiple values of one named parameter see [wall variants](ai.md#wall).
 
@@ -227,6 +253,7 @@ python tests/assembly_cli.py ./build/zerix-cli
 python tests/joints.py ./build/zerix-cli
 python tests/travel.py ./build/zerix-cli
 python tests/mass.py ./build/zerix-cli
+python tests/agent_caliper.py ./build/zerix-agent ./build/zerix-cli
 python tests/agent_wall.py ./build/zerix-agent ./build/zerix-cli
 python tests/agent_draft.py ./build/zerix-agent ./build/zerix-cli
 ```

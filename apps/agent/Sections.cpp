@@ -1,6 +1,7 @@
 #include "Agent.h"
 #include "adapters/Draft.h"
 #include "adapters/Wall.h"
+#include "adapters/Inspection.h"
 #include "adapters/WallVariants.h"
 #include "adapters/SectionStudy.h"
 #include <QFileInfo>
@@ -8,6 +9,19 @@
 
 namespace zx::ai {
 namespace {
+Json inspectFaces(Context& c,const Json& args){
+    const auto a=sectionSource(c.input(args["input"].toString()));
+    const auto b=rebuild(a);
+    if(args.contains("id"))return facePage(a,b,args["id"].toInt(),args["first"].toInt(1),args["count"].toInt(32));
+    auto result=inspectPair(a,b,args);
+    if(args.contains("output")){
+        const auto path=c.output(args["output"].toString());
+        exportCaliper(result,path);
+        result["mimeType"]=QFileInfo(path).suffix().toLower()=="csv"?"text/csv":"application/json";
+    }
+    return result;
+}
+
 Json compareWalls(Context& c,const Json& args){
     const auto input=args["input"].toString();
     if(!input.endsWith(".zasm",Qt::CaseInsensitive))
@@ -16,7 +30,7 @@ Json compareWalls(Context& c,const Json& args){
     for(auto v:args["values"].toArray())values.push_back(v.toDouble());
     return wallVariants(loadAssembly(c.input(input)),args["id"].toInt(),
                         args["lowerMm"].toDouble(),args["upperMm"].toDouble(),
-                        args["parameter"].toString(),values);
+                        args["parameter"].toString(),values,args["mode"]=="surface");
 }
 
 Json wall(Context& c,const Json& args){
@@ -32,7 +46,7 @@ Json wall(Context& c,const Json& args){
     const bool faces=args["faces"].toBool(false);
     if(faces&&g.faces>8192)
         throw std::runtime_error("Too many faces for inline detail. Omit faces or use zerix_wall_export.");
-    const auto analysis=analyzeWall(g,lower,upper);
+    const auto analysis=(args["mode"]=="surface"?analyzeSurfaceWall:analyzeWall)(g,lower,upper);
     auto result=wallReport(analysis,id,name,faces);
     if(args.contains("output")){
         const auto path=c.output(args["output"].toString());
@@ -126,6 +140,26 @@ void addSections(Registry& r){
 
     auto component=integer("One component ID. Use 1 for a single part or STEP file.");
     component["minimum"]=1;component["maximum"]=96;
+    Json face=integer("One-based CAD face number from zerix_faces for this component and revision.");
+    face["minimum"]=1;face["maximum"]=1000000;
+    auto count=integer("Number of faces to return. Default 32.");
+    count["minimum"]=1;count["maximum"]=64;
+    r.add("zerix_faces","List CAD surface types, areas, centroids, diameters and directions in world coordinates. "
+          "Pass next as first for another page. After geometry changes request a fresh list.",
+          object({{"input",input},{"id",component},{"first",face},{"count",count}},{"input","id"}),Effect::Read,inspectFaces);
+    auto nominal=num("Optional nominal distance in mm. Also supply toleranceMm.");
+    auto tolerance=num("Symmetric +/- allowance in mm around nominalMm. Supply both or omit both.");
+    for(auto bound:{&nominal,&tolerance}){(*bound)["minimum"]=0;(*bound)["maximum"]=100000000;}
+    Json pair{{"input",input},{"idA",component},{"faceA",face},{"idB",component},{"faceB",face},
+              {"nominalMm",nominal},{"toleranceMm",tolerance}};
+    r.add("zerix_caliper","Shortest distance between two trimmed CAD faces in one model, in world mm. "
+          "Returns endpoints, axis or normal angle when applicable and optional symmetric tolerance test. "
+          "This is an unsigned distance, not a penetration depth.",
+          object(pair,{"input","idA","faceA","idB","faceB"}),Effect::Read,inspectFaces);
+    pair["output"]=str("New workspace .json or .csv file.");
+    r.add("zerix_caliper_export","Save the face-to-face caliper report as JSON or CSV, optionally checking tolerance.",
+          object(pair,{"input","idA","faceA","idB","faceB","output"}),Effect::Publish,inspectFaces);
+
     auto lower=num("Positive lower bound in mm. Smaller measurements count as thin.");
     auto upper=num("Upper bound in mm, greater than lowerMm. Larger measurements count as thick.");
     for(auto bound:{&lower,&upper}){
@@ -133,6 +167,8 @@ void addSections(Registry& r){
         (*bound)["maximum"]=100000;
     }
     Json limits{{"input",input},{"id",component},{"lowerMm",lower},{"upperMm",upper}};
+    limits["mode"]=str("Default mesh. Use surface to trace samples on trimmed CAD faces near a threshold. "
+                       "Both methods estimate area and can miss thin features.",{"mesh","surface"});
     auto walls=limits;
     walls["faces"]=boolean("Include per-face rows, up to 8192 faces. Default false.");
     r.add("zerix_wall","Sample the inward thickness of one component in world mm. Only the first hit "

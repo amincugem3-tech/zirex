@@ -4,6 +4,7 @@
 #include <QJsonDocument>
 #include <QSaveFile>
 #include <stdexcept>
+#include <algorithm>
 
 namespace zx {
 namespace {
@@ -12,12 +13,13 @@ QJsonArray point(Vec p){return {p.x,p.y,p.z};}
 QJsonObject summary(const WallAnalysis& analysis,const WallStats& s,int face){
     const auto covered=s.areas[0]+s.areas[1]+s.areas[2];
     auto share=[&](double area)->QJsonValue{
-        return s.area>0?QJsonValue(100*(area/s.area)):QJsonValue::Null;
+        if(s.area<=0)return QJsonValue::Null;
+        return std::clamp(100*(area/s.area),0.,100.);
     };
     QJsonObject row{{"triangles",s.count},{"measured",s.measured},{"areaMm2",s.area},
         {"thinMm2",s.areas[0]},{"inRangeMm2",s.areas[1]},{"thickMm2",s.areas[2]},
         {"unresolvedMm2",s.areas[3]},{"thinPercent",share(s.areas[0])},
-        {"coveragePercent",share(covered)},{"minMm",QJsonValue::Null},
+        {"coveragePercent",share(s.measured==s.count?s.area:covered)},{"minMm",QJsonValue::Null},
         {"maxMm",QJsonValue::Null},{"meanMm",QJsonValue::Null},{"thinnest",QJsonValue::Null}};
     if(face)row["face"]=face;
     if(s.measured>0&&covered>0){
@@ -52,7 +54,13 @@ QJsonObject wallReport(const WallAnalysis& analysis,int id,const QString& name,b
     report["upperMm"]=analysis.upper;
     report["faceCount"]=int(analysis.faces.size());
     report["facetNormalCount"]=analysis.facetNormalCount;
-    report["method"]="One inward ray per triangle centre. Only the first hit on this component is considered. "
+    report["mode"]=analysis.surface?"surface":"mesh";
+    report["method"]=analysis.surface?
+        "One inward normal per valid UV triangle centre on the trimmed CAD surface. "
+        "Only the first exit within 45 degrees of the outward normal is measured. "
+        "Uncertain intersections remain unresolved. Surface shares use mesh areas. "
+        "Extrema and mean are sampled, not global. Coordinates are world mm.":
+        "One inward ray per triangle centre. Only the first hit on this component is considered. "
                      "Hits within 45 degrees of the exit normal count as measured. Mesh area estimates. "
                      "Percentages use total surface area. Mean and extrema use measured samples only. "
                      "Sampling can miss thin features. Coordinates are world mm.";
@@ -85,7 +93,7 @@ void exportWall(const WallAnalysis& analysis,int id,const QString& name,const QS
     }else{
         // No names or user-supplied text in spreadsheet cells. Unknowns stay blank.
         write("id,lowerMm,upperMm,face,triangles,measured,areaMm2,thinMm2,inRangeMm2,thickMm2,unresolvedMm2,"
-              "thinPercent,coveragePercent,minMm,maxMm,meanMm,opposite,fromX,fromY,fromZ,toX,toY,toZ\r\n");
+              "thinPercent,coveragePercent,minMm,maxMm,meanMm,opposite,fromX,fromY,fromZ,toX,toY,toZ,mode\r\n");
         const auto prefix=QByteArray::number(id)+','+number(analysis.lower)+','+number(analysis.upper);
         for(int i=1;i<=int(analysis.faces.size());++i){
             const auto stats=wallFace(analysis,i);
@@ -103,7 +111,7 @@ void exportWall(const WallAnalysis& analysis,int id,const QString& name,const QS
                 const auto p=sample[end].toArray();
                 for(int axis=0;axis<3;++axis)cell(p.at(axis));
             }
-            write(row+"\r\n");
+            write(row+(analysis.surface?",surface\r\n":",mesh\r\n"));
         }
     }
     if(!file.commit())throw std::runtime_error("Could not save the wall report.");

@@ -1,6 +1,7 @@
 #include "adapters/Assembly.h"
 #include "adapters/Draft.h"
 #include "adapters/Wall.h"
+#include "adapters/Inspection.h"
 #include "adapters/PartJson.h"
 #include "adapters/Exchange.h"
 #include "adapters/SectionStudy.h"
@@ -26,7 +27,8 @@ using Json = QJsonObject;
 constexpr auto usage =
     "version | self-test | create OUTPUT [--profile plate|cylinder] [--length N --width N "
     "--thickness N --fillet N --holes N --diameter N --pitch N] | inspect INPUT | "
-    "wall INPUT ID LOWER_MM UPPER_MM [OUT.csv|OUT.json] | "
+    "faces INPUT ID [FIRST COUNT] | caliper INPUT ID_A FACE_A ID_B FACE_B [NOMINAL_MM TOLERANCE_MM] [OUT.csv|OUT.json] | "
+    "wall INPUT ID LOWER_MM UPPER_MM [--surface] [OUT.csv|OUT.json] | "
     "draft INPUT ID DX DY DZ MIN_DEG [OUT.csv|OUT.json] | "
     "convert INPUT OUTPUT | preview PROJECT TEXT | propose PROJECT < command.json | assembly sample drive|flange|bracket|bearing|stage|duct|parameters|machining|sheet|robot|fixture|dash|shuttle|mold|housing OUT | assembly audit FILE default|CLIP.zmotion moving|all|1,2:3,4 CLEARANCE_MM TOLERANCE_MS PAIR_BUDGET BUDGET [OUT.json] | assembly guard FILE default|CLIP.zmotion A B CLEARANCE_MM TOLERANCE_MS BUDGET [OUT.json] | assembly sweep FILE default|CLIP.zmotion SAMPLES CLEARANCE_MM [OUT.csv|OUT.json] | assembly sequence FILE default|CLIP.zmotion [OUT.zmotion | OUT.glb | TIME OUT.zasm | trace ID SAMPLES [OTHER] [OUT.csv]] | assembly motion FILE JOINT SECONDS once|loop OUT.glb | assembly calibrate FILE ID BLANK_MM | assembly unfold FILE ID [OUT.dxf|OUT.svg|OUT.csv] | assembly configure FILE NAME VALUE [NAME VALUE ...] OUT.zasm | assembly joint FILE ID VALUE OUT.zasm | assembly study FILE JOINT MOVING FIXED SAMPLES | assembly mass FILE | assembly pair FILE ID ID | assembly scan FILE [MM] | assembly section FILE X|Y|Z OFFSET_MM ID [OUT] | assembly sections FILE X|Y|Z COUNT ID [OUT] | assembly layout FILE ID OUT.dxf | assembly profile FILE ID OFFSET OUT.dxf | assembly dimension FILE ID RULE VALUE OUT.zasm";
 
@@ -230,9 +232,42 @@ Json selfTest() {
     return {{"workflow", "passed"}, {"preview", metrics}, {"roundtrip", inspect(imported)}};
 }
 
-Json wall(const QStringList& args) {
+Json caliper(const QStringList& args) {
+    const bool listing=args.first()=="faces";
+    require(listing?(args.size()==3||args.size()==5):(args.size()>=6&&args.size()<=9),
+            "Use faces INPUT ID [FIRST COUNT] or caliper INPUT ID_A FACE_A ID_B FACE_B [NOMINAL_MM TOLERANCE_MM] [OUT.csv|OUT.json].");
+    auto index=[&](int i){
+        bool ok=false;
+        int n=args[i].toInt(&ok);
+        require(ok&&n>0,"Use positive integers for component IDs, face IDs and counts.");
+        return n;
+    };
+    const auto a=sectionSource(args[1]);
+    const auto b=rebuild(a);
+    if(listing)return facePage(a,b,index(2),args.size()==5?index(3):1,args.size()==5?index(4):32);
+    Json request{{"idA",index(2)},{"faceA",index(3)},{"idB",index(4)},{"faceB",index(5)}};
+    if(args.size()>=8){
+        bool ok=false;
+        request["nominalMm"]=args[6].toDouble(&ok);
+        require(ok,"Specify a nominal distance in mm.");
+        request["toleranceMm"]=args[7].toDouble(&ok);
+        require(ok,"Specify a symmetric tolerance in mm.");
+    }
+    auto result=inspectPair(a,b,request);
+    if(args.size()%2){
+        const QFileInfo target(args.last());
+        require(!target.exists()&&!target.isSymLink(),"Output already exists. Choose a new path.");
+        exportCaliper(result,args.last());
+        result["output"]=args.last();
+    }
+    return result;
+}
+
+Json wall(QStringList args) {
+    const bool surface=args.value(5)=="--surface";
+    if(surface)args.removeAt(5);
     require(args.size() == 5 || args.size() == 6,
-            "Use wall INPUT ID LOWER_MM UPPER_MM [OUT.csv|OUT.json].");
+            "Use wall INPUT ID LOWER_MM UPPER_MM [--surface] [OUT.csv|OUT.json].");
     bool ok = false;
     const int id = args[2].toInt(&ok);
     require(ok && id >= 1 && id <= 96, "Choose a component number between 1 and 96.");
@@ -245,7 +280,7 @@ Json wall(const QStringList& args) {
     require(id <= int(model.parts.size()), "Unknown component number.");
     const auto geometry = rebuild(model);
     const auto& name = model.parts.at(id-1).name;
-    const auto analysis = analyzeWall(*geometry.world.at(id-1), lower, upper);
+    const auto analysis = (surface?analyzeSurfaceWall:analyzeWall)(*geometry.world.at(id-1), lower, upper);
     auto result = wallReport(analysis, id, name);
     if (args.size() == 6) {
         const QFileInfo target(args[5]);
@@ -287,13 +322,14 @@ Json draft(const QStringList& args) {
 
 Json dispatch(const QStringList& args) {
     const auto action = args.value(0);
+    if (action == "faces" || action == "caliper") return caliper(args);
     if (action == "wall") return wall(args);
     if (action == "draft") return draft(args);
     if (action == "assembly") return assemblyCli(args.mid(1));
     if ((action == "inspect" || action == "convert") && suffix(args.value(1))=="zasm")
         return assemblyCli(args);
     if (action == "version" && args.size() == 1)
-        return {{"product", "Zerix"}, {"version", "0.18.0"}, {"protocol", "zenix.command/1"}};
+        return {{"product", "Zerix"}, {"version", "0.19.0"}, {"protocol", "zenix.command/1"}};
     if ((action == "help" || action == "--help") && args.size() == 1) return {{"usage", usage}};
     if (action == "self-test" && args.size() == 1) return selfTest();
     if (action == "inspect" && args.size() == 2) return inspect(openModel(args[1]));

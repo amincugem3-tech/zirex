@@ -1,6 +1,14 @@
-# گزارش آزمون زریکس ۰٫۱۸ · هجدهمین نسخهٔ آزمایشی
+# گزارش آزمون زریکس ۰٫۱۹ · نوزدهمین نسخهٔ آزمایشی
 
-[کد این نسخه](https://github.com/amincugem3-tech/zirex/tree/v0.18.0-alpha.18) · [دریافت بستهٔ ویندوز](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.18.0-win64.18/Zerix-windows-x64.zip) · [هش SHA256](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.18.0-win64.18/Zerix-windows-x64.zip.sha256) · [روش تکرار آزمون‌ها](build.md)
+[کد این نسخه](https://github.com/amincugem3-tech/zirex/tree/v0.19.0-alpha.19) · [دریافت بستهٔ ویندوز](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.19.0-win64.19/Zerix-windows-x64.zip) · [هش SHA256](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.19.0-win64.19/Zerix-windows-x64.zip.sha256) · [روش تکرار آزمون‌ها](build.md)
+
+## فاصلهٔ وجه‌ها و ضخامت روی سطح CAD در ۰٫۱۹
+
+[آزمون کولیس](../tests/caliper.cpp) فاصلهٔ دو وجه محدود، زاویه، تلرانس و مختصات دو سر خط اندازه‌گیری را بررسی می‌کند. در صفحه‌های موازی با فاصلهٔ عمودی ۸ و جدایی جانبی ۶ میلی‌متر، کوتاه‌ترین خط بین دو وجه ۱۰ میلی‌متر است. برای دو استوانهٔ موازی به قطر ۲۰ میلی‌متر، فاصلهٔ محورها ۲۵ و کمترین فاصلهٔ سطوح ۵ میلی‌متر است.
+
+در [نمونهٔ محفظهٔ حسگر](caliper.md)، با اندازهٔ اسمی ۳ میلی‌متر، فاصلهٔ وجه‌های ۱۲ و ۲۴ در کولیس ۳ میلی‌متر است. کمترین نمونه در حالت **Display mesh** حدود ۲٫۹۹۸ و در **CAD surfaces** برابر با ۳٫۰۰۰ میلی‌متر است. در حالت دوم و بازهٔ ۳ تا ۷ میلی‌متر سهم سطح نازک صفر می‌شود. این عدد دربارهٔ نواحی بدون اندازهٔ معتبر یا جزئیات کوچک‌تر از فاصلهٔ نمونه‌ها حکمی نمی‌دهد.
+
+[آزمون سطح](../tests/surface_wall.cpp) · [آزمون ابزارهای کولیس](../tests/agent_caliper.py) · [نمونهٔ عامل](../examples/caliper-job.json)
 
 ## ضخامت دیواره در ۰٫۱۸
 
@@ -243,7 +251,7 @@
 
 ## آزمون‌های لینوکس
 
-در ساخت بومی ۰٫۱۸ با پایتون، فهرست CTest شامل ۴۹ آزمون است. برای اجرای آزمون‌های هندسه، عامل و پنجرهٔ بررسی ضخامت از `ctest --test-dir build -R wall --output-on-failure` استفاده کنید. ۱۵ آزمون اتصال زندهٔ MCP جداگانه با کلاینت پایتون اجرا می‌شوند. [دستورهای آزمون](build.md)
+در ساخت بومی ۰٫۱۹ با پایتون، فهرست CTest شامل ۵۳ آزمون است. برای اجرای آزمون‌های هندسه، عامل و پنجره‌های ضخامت و کولیس از `ctest --test-dir build -R "wall|caliper" --output-on-failure` استفاده کنید. ۱۶ آزمون اتصال زندهٔ MCP جداگانه با کلاینت پایتون اجرا می‌شوند. [دستورهای آزمون](build.md)
 
 در نسخهٔ ۰٫۱۴ روی لینوکس هر ۳۸ آزمون CTest و ۱۲ آزمون اتصال زندهٔ MCP موفق بودند. سه مجموعهٔ جدید شامل [بررسی حرکت مونتاژ](../tests/audit.py)، [گزارش آفلاین](../tests/audit_lab.py) و [اجرای عامل](../tests/agent_audit.py) هستند.
 
@@ -302,7 +310,7 @@
 
 ## بررسی دانلود
 
-در PowerShell از همان پوشه‌ای که فایل ZIP را ذخیره کرده‌اید اجرا کنید و مقدار را با [هش انتشار](https://github.com/amincugem3-tech/zirex/releases/tag/v0.18.0-alpha.18) مقایسه کنید.
+در PowerShell از همان پوشه‌ای که فایل ZIP را ذخیره کرده‌اید اجرا کنید و مقدار را با [هش انتشار](https://github.com/amincugem3-tech/zirex/releases/tag/v0.19.0-alpha.19) مقایسه کنید.
 
 ```powershell
 Get-FileHash .\Zerix-windows-x64.zip -Algorithm SHA256

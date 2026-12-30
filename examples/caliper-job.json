@@ -1,0 +1,13 @@
+{
+  "steps": [
+    {"name":"zerix_sample","arguments":{"name":"housing","output":"initial.zasm"}},
+    {"name":"zerix_configure","arguments":{"input":"initial.zasm","parameters":[{"name":"wall","value":3}],"output":"housing-3.zasm"}},
+    {"name":"zerix_faces","arguments":{"input":"housing-3.zasm","id":1,"first":12,"count":13}},
+    {"name":"zerix_caliper","arguments":{"input":"initial.zasm","idA":1,"faceA":12,"idB":1,"faceB":24,"nominalMm":3,"toleranceMm":0.05}},
+    {"name":"zerix_caliper_export","arguments":{"input":"housing-3.zasm","idA":1,"faceA":12,"idB":1,"faceB":24,"nominalMm":3,"toleranceMm":0.05,"output":"caliper.json"}},
+    {"name":"zerix_caliper_export","arguments":{"input":"housing-3.zasm","idA":1,"faceA":12,"idB":1,"faceB":24,"nominalMm":3,"toleranceMm":0.05,"output":"caliper.csv"}},
+    {"name":"zerix_wall","arguments":{"input":"housing-3.zasm","id":1,"lowerMm":3,"upperMm":7,"mode":"mesh"}},
+    {"name":"zerix_wall_export","arguments":{"input":"housing-3.zasm","id":1,"lowerMm":3,"upperMm":7,"mode":"surface","output":"surface.json"}},
+    {"name":"zerix_wall_variants","arguments":{"input":"initial.zasm","id":1,"lowerMm":3,"upperMm":7,"mode":"surface","parameter":"wall","values":[2,3,3.5,4]}}
+  ]
+}

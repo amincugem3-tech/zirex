@@ -42,7 +42,7 @@ py -3 -B .\services\ai\live_demo.py "$work"
 py -3 -B .\services\ai\live_demo.py "$work" --read-only
 ```
 
-در برنامهٔ میزبان مقدار `live` را هنگام ساخت کلاینت به آن بدهید. این مثال چهار ابزار خواندنی را در دسترس مدل قرار می‌دهد.
+در برنامهٔ میزبان مقدار `live` را هنگام ساخت کلاینت به آن بدهید. این مثال شش ابزار خواندنی را در دسترس مدل قرار می‌دهد.
 
 ```python
 from getpass import getpass
@@ -51,7 +51,8 @@ from zerix_ai import Zerix
 
 folder = Path.home() / "Documents" / "Zerix Demo"
 client = Zerix(folder, live=getpass("Zerix session ID: "), read_only=True,
-               only={"zerix_live_state", "zerix_live_image", "zerix_live_draft", "zerix_live_wall"})
+               only={"zerix_live_state", "zerix_live_image", "zerix_live_draft", "zerix_live_wall",
+                     "zerix_live_faces", "zerix_live_caliper"})
 state = client.call("zerix_live_state")
 print(state["title"], state["selectedId"], state["access"])
 tools = client.tools("responses")
@@ -63,6 +64,8 @@ tools = client.tools("responses")
 |---|---|
 | `zerix_live_state` | وضعیت، قطعهٔ انتخاب‌شده، دسترسی، `revision`، دوربین در `cameraPose` و نماهای ثبت‌شده در `bookmarks` |
 | `zerix_live_image` | تصویر نمای فعلی یا برگهٔ نماهای ثبت‌شده با `bookmarks=True`، به‌صورت PNG در فیلد `data` با کدگذاری Base64 |
+| `zerix_live_faces` | فهرست وجه‌ها با اندازهٔ صفحهٔ `count` و شروع از شمارهٔ `first` |
+| `zerix_live_caliper` | فاصلهٔ دو وجه، کنترل تلرانس و برگهٔ اختیاری PNG |
 | `zerix_live_wall` | بررسی ضخامت قطعه، دریافت آمار یک وجه با `face` و برگهٔ PNG با `image=True` |
 | `zerix_live_draft` | بررسی شیب خروج قطعه از قالب در جهت مشخص و دریافت اختیاری برگهٔ PNG با `image=True` |
 | `zerix_live_snapshot` | گرفتن نسخهٔ مستقل مونتاژ با نام تازه در `output` |
@@ -70,7 +73,48 @@ tools = client.tools("responses")
 | `zerix_live_propose` | ارائهٔ فایل `input` برای بازبینی یا اعمال مستقیم با `apply=True` در صورت داشتن مجوز |
 | `zerix_live_history` | بازگرداندن یا تکرار تغییر با `action="undo"` یا `action="redo"` در حالت ویرایش مستقیم |
 
-برای شش ابزار آخر مقدار `revision` را از وضعیت مبنای همان کار بگیرید. این مقدار با `expectedSha256` تفاوت دارد. اولی به نسخهٔ مونتاژ باز و دومی به محتوای فایل ورودی مربوط است. اگر نسخه قدیمی شد، ابتدا مونتاژ را دوباره بررسی کنید و پیشنهاد را از نو بسازید. دسترسی واقعی را پنجرهٔ زریکس کنترل می‌کند. با `read_only=True` فقط چهار ابزار اول از این جدول برای میزبان قابل استفاده‌اند. [راهنمای دسترسی هوش مصنوعی](../../docs/ai.md)
+برای هشت ابزار آخر مقدار `revision` را از وضعیت مبنای همان کار بگیرید. این مقدار با `expectedSha256` تفاوت دارد. اولی به نسخهٔ مونتاژ باز و دومی به محتوای فایل ورودی مربوط است. اگر نسخه قدیمی شد، ابتدا مونتاژ را دوباره بررسی کنید و پیشنهاد را از نو بسازید. دسترسی واقعی را پنجرهٔ زریکس کنترل می‌کند. با `read_only=True` فقط شش ابزار اول از این جدول برای میزبان قابل استفاده‌اند. [راهنمای دسترسی هوش مصنوعی](../../docs/ai.md)
+
+### پیدا کردن وجه‌ها و اندازه‌گیری فاصله
+
+از پوشهٔ اصلی زریکس این مثال را با [محفظهٔ حسگر](../../examples/housing.zasm) اجرا کنید. ابتدا بررسی می‌کنیم که شماره‌های ۱۲ و ۲۴ به دو استوانهٔ مورد نظر اشاره می‌کنند. با ارسال `expectedSha256`، اگر فایل بعد از خواندن وجه‌ها تغییر کرده باشد، عامل درخواست را رد می‌کند.
+
+```python
+from services.ai.zerix_ai import Zerix
+
+reader = Zerix("examples", read_only=True, only={"zerix_faces", "zerix_caliper"})
+source = {"input": "housing.zasm"}
+page = reader.call("zerix_faces", {**source, "id": 1})
+faces = {f["face"]: f for f in page["faces"]}
+pair = {"idA": 1, "faceA": 12, "idB": 1, "faceB": 24,
+        "nominalMm": 2, "toleranceMm": 0.05}
+if all(faces.get(n, {}).get("type") == "Cylinder" and
+       abs(faces[n]["diameterMm"] - diameter) < 1e-6
+       for n, diameter in ((12, 52), (24, 48))):
+    gap = reader.call("zerix_caliper", {
+        **source, **pair, "expectedSha256": page["inputSha256"],
+    })
+    print(gap["distanceMm"], gap["withinTolerance"])
+```
+
+برای قطعه‌های بزرگ، مقدار عددی `next` را در `first` صفحهٔ بعد بگذارید تا `next` به `None` برسد. ابزار `zerix_caliper_export` همین ورودی اندازه‌گیری و یک مسیر تازه در `output` می‌گیرد و به دسترسی نوشتن نیاز دارد. [نمونهٔ اجرای دسته‌ای](../../examples/caliper-job.json)
+
+برای سنجش روی مدل باز، **File → Sensor housing** را پیش از شروع جلسه انتخاب کنید. از کلاینت زندهٔ بالا و متغیر `pair` مثال قبلی استفاده کنید. اگر هندسه تغییر کرده است، ابتدا وجه‌ها را دوباره بررسی کنید.
+
+```python
+state = client.call("zerix_live_state")
+if state["ready"]:
+    revision = state["revision"]
+    page = client.call("zerix_live_faces", {"revision": revision, "id": 1})
+    cylinders = {f["face"]: f["diameterMm"] for f in page["faces"]
+                 if f["type"] == "Cylinder"}
+    if all(abs(cylinders.get(n, 0) - diameter) < 1e-6
+           for n, diameter in ((12, 52), (24, 48))):
+        gap = client.call("zerix_live_caliper", {
+            "revision": revision, **pair, "image": True,
+        })
+        print(gap["distanceMm"], gap["withinTolerance"])
+```
 
 ### سنجش ضخامت و مقایسهٔ اندازه‌ها
 
@@ -83,7 +127,7 @@ state = client.call("zerix_live_state")
 if state["ready"]:
     check = client.call("zerix_live_wall", {
         "revision": state["revision"], "id": 1, "lowerMm": 3,
-        "upperMm": 7, "face": 12, "image": True,
+        "upperMm": 7, "mode": "surface", "face": 12, "image": True,
     })
     print(check["surface"]["thinnest"], check["coveragePercent"])
     png = base64.b64decode(check["data"], validate=True)
@@ -95,7 +139,7 @@ if state["ready"]:
 from services.ai.zerix_ai import Zerix
 
 reader = Zerix("examples", read_only=True, only={"zerix_wall", "zerix_wall_variants"})
-request = {"input": "housing.zasm", "id": 1, "lowerMm": 3, "upperMm": 7}
+request = {"input": "housing.zasm", "id": 1, "lowerMm": 3, "upperMm": 7, "mode": "surface"}
 initial = reader.call("zerix_wall", request)
 variants = reader.call("zerix_wall_variants", {
     **request, "expectedSha256": initial["inputSha256"],
@@ -108,7 +152,7 @@ for row in variants["rows"]:
         print(row["value"], row["error"])
 ```
 
-`thinPercent` سهم سطح نازک و `coveragePercent` درصد سطح دارای اندازه‌گیری معتبر است. اگر هر دو طرح سطح نازک صفر دارند، پوشش و جرم را هم مقایسه کنید. برای خروجی CSV یا JSON از `zerix_wall_export` در پوشه‌ای قابل‌نوشتن استفاده کنید. [راهنمای ضخامت و محدودیت‌های روش](../../docs/wall.md)
+چهار ابزار ضخامت، شامل `zerix_wall_export`، گزینهٔ `mode` را می‌پذیرند. مقدار پیش‌فرض `mesh` است. در این مثال‌ها از `surface` برای اندازه‌گیری روی وجه‌های CAD استفاده می‌کنیم. `thinPercent` سهم سطح نازک و `coveragePercent` درصد سطح دارای اندازه‌گیری معتبر است. اگر هر دو طرح سطح نازک صفر دارند، پوشش و جرم را هم مقایسه کنید. برای خروجی CSV یا JSON از `zerix_wall_export` در پوشه‌ای قابل‌نوشتن استفاده کنید. [راهنمای ضخامت و محدودیت‌های روش](../../docs/wall.md)
 
 ### بررسی شیب قطعهٔ انتخاب‌شده
 

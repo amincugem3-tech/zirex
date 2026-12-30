@@ -1,0 +1,266 @@
+{
+    "parameters": [
+        {
+            "name": "wall",
+            "value": 3
+        },
+        {
+            "name": "bore_d",
+            "value": 48
+        },
+        {
+            "name": "floor_mm",
+            "value": 9
+        }
+    ],
+    "parts": [
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "bindings": [
+                {
+                    "expression": "wall",
+                    "field": "constraint.1"
+                },
+                {
+                    "expression": "bore_d / 2",
+                    "field": "constraint.2"
+                },
+                {
+                    "expression": "floor_mm",
+                    "field": "constraint.3"
+                },
+                {
+                    "expression": "29 - bore_d / 2 - wall",
+                    "field": "constraint.4"
+                },
+                {
+                    "expression": "29 - bore_d / 2 - wall",
+                    "field": "constraint.5"
+                }
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 0,
+            "name": "Flanged sensor housing",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": -1,
+            "rgb": "35778a",
+            "shape": {
+                "bore": 0,
+                "constraints": [
+                    {
+                        "a": 23,
+                        "b": 11,
+                        "rule": "DeltaX",
+                        "value": 3
+                    },
+                    {
+                        "a": 23,
+                        "b": 23,
+                        "rule": "FixX",
+                        "value": 24
+                    },
+                    {
+                        "a": 25,
+                        "b": 25,
+                        "rule": "FixY",
+                        "value": 9
+                    },
+                    {
+                        "a": 10,
+                        "b": 11,
+                        "rule": "DeltaY",
+                        "value": 2
+                    },
+                    {
+                        "a": 12,
+                        "b": 13,
+                        "rule": "DeltaY",
+                        "value": 2
+                    },
+                    {
+                        "a": 11,
+                        "b": 12,
+                        "rule": "Vertical",
+                        "value": 0
+                    },
+                    {
+                        "a": 23,
+                        "b": 24,
+                        "rule": "Vertical",
+                        "value": 0
+                    },
+                    {
+                        "a": 23,
+                        "b": 22,
+                        "rule": "DeltaX",
+                        "value": 1
+                    },
+                    {
+                        "a": 25,
+                        "b": 24,
+                        "rule": "DeltaX",
+                        "value": 2
+                    },
+                    {
+                        "a": 25,
+                        "b": 24,
+                        "rule": "DeltaY",
+                        "value": 2
+                    },
+                    {
+                        "a": 25,
+                        "b": 26,
+                        "rule": "Horizontal",
+                        "value": 0
+                    },
+                    {
+                        "a": 10,
+                        "b": 10,
+                        "rule": "FixY",
+                        "value": 26
+                    },
+                    {
+                        "a": 13,
+                        "b": 13,
+                        "rule": "FixY",
+                        "value": 52
+                    }
+                ],
+                "count": 0,
+                "diameter": 8,
+                "fillet": 0,
+                "height": 10,
+                "hub": 35,
+                "kind": "Lathe",
+                "length": 80,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                    [
+                        0,
+                        0
+                    ],
+                    [
+                        40,
+                        0
+                    ],
+                    [
+                        42,
+                        2
+                    ],
+                    [
+                        42,
+                        8
+                    ],
+                    [
+                        40,
+                        10
+                    ],
+                    [
+                        34,
+                        10
+                    ],
+                    [
+                        32,
+                        12
+                    ],
+                    [
+                        32,
+                        19
+                    ],
+                    [
+                        30,
+                        21
+                    ],
+                    [
+                        29,
+                        21
+                    ],
+                    [
+                        29,
+                        26
+                    ],
+                    [
+                        27,
+                        28
+                    ],
+                    [
+                        27,
+                        50
+                    ],
+                    [
+                        29,
+                        52
+                    ],
+                    [
+                        29,
+                        59
+                    ],
+                    [
+                        31,
+                        59
+                    ],
+                    [
+                        32,
+                        60
+                    ],
+                    [
+                        32,
+                        64
+                    ],
+                    [
+                        31,
+                        65
+                    ],
+                    [
+                        29,
+                        65
+                    ],
+                    [
+                        29,
+                        71
+                    ],
+                    [
+                        28,
+                        72
+                    ],
+                    [
+                        25,
+                        72
+                    ],
+                    [
+                        24,
+                        71
+                    ],
+                    [
+                        24,
+                        11
+                    ],
+                    [
+                        22,
+                        9
+                    ],
+                    [
+                        0,
+                        9
+                    ]
+                ],
+                "rise": 10,
+                "sweep": 360,
+                "webHoles": 0,
+                "width": 50
+            }
+        }
+    ],
+    "schema": "zirex.assembly/3",
+    "title": "Sensor housing"
+}

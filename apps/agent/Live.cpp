@@ -85,6 +85,8 @@ Handler bridge(const QString& tool,Effect effect){
             throw std::runtime_error("Camera bookmark not confirmed. Use a matching Zerix desktop and agent.");
         if(tool=="zerix_live_image"&&args.value("bookmarks").toBool()&&!reply["cameraSheet"].toBool())
             throw std::runtime_error("The desktop did not return a camera sheet. Use a matching Zerix desktop and agent.");
+        if(tool=="zerix_live_wall"&&args["mode"]=="surface"&&reply["mode"]!="surface")
+            throw std::runtime_error("CAD surface mode was not confirmed. Update the Zerix desktop.");
         auto assembly=reply.take("assembly");
         if(!target.isEmpty())stageSnapshot(target,assembly.toString());
         return reply;
@@ -114,6 +116,20 @@ void addLive(Registry& r){
                 {"face",bounded("Optional face number from this revision. Return surface statistics and a sampleBlocker face for a blocked ray.",1,1000000)},
                 {"minDeg",minimum},{"image",boolean("Include a labelled PNG inspection sheet. Default false.")}},
                {"revision","id","direction","minDeg"}),Effect::Read);
+    const auto face=bounded("One-based CAD face ID in this revision.",1,1000000);
+    const auto component=bounded("One-based component ID.",1,96);
+    add("zerix_live_faces","List trimmed CAD faces for one component. Returns world coordinates, area, "
+        "type and applicable diameters and directions. Pass next as first for another page.",
+        object({{"revision",revision},{"id",component},{"first",face},{"count",bounded("Page size, default 32.",1,64)}},
+               {"revision","id"}),Effect::Read);
+    auto nominal=num("Nominal mm, only with toleranceMm.");
+    auto tolerance=num("Symmetric +/- allowance in mm, only with nominalMm.");
+    for(auto bound:{&nominal,&tolerance}){(*bound)["minimum"]=0;(*bound)["maximum"]=100000000;}
+    add("zerix_live_caliper","Measure the unsigned shortest gap between two trimmed CAD faces of the open model. "
+        "Use zerix_live_faces to discover IDs. Optionally compare to a tolerance and include a PNG sheet.",
+        object({{"revision",revision},{"idA",component},{"idB",component},{"faceA",face},{"faceB",face},
+                {"nominalMm",nominal},{"toleranceMm",tolerance},{"image",boolean("Return a PNG inspection sheet.")}},
+               {"revision","idA","faceA","idB","faceB"}),Effect::Read);
     Json limit=num("Thickness in mm. Require 0 < lowerMm < upperMm <= 100000.");
     limit["minimum"]=0;
     limit["maximum"]=100000;
@@ -121,6 +137,7 @@ void addLive(Registry& r){
         object({{"revision",revision},{"id",bounded("One-based component ID.",1,96)},
                 {"face",bounded("Optional face number from this revision.",1,1000000)},
                 {"lowerMm",limit},{"upperMm",limit},
+                {"mode",str("Default mesh. Surface uses the trimmed CAD geometry at sample points.",{"mesh","surface"})},
                 {"image",boolean("Include a PNG wall thickness sheet. Default false.")}},
                {"revision","id","lowerMm","upperMm"}),Effect::Read);
     add("zerix_live_snapshot","Save the shared assembly at a specific revision to a new .zasm file, up to 24 MiB. Edit that file to prepare a proposal.",

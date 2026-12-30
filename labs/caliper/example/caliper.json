@@ -1,0 +1,72 @@
+{
+    "angleDeg": 0,
+    "axisDistanceMm": 0,
+    "deltaMm": [
+        -2.365134663760447,
+        -1.845572545926803,
+        -4.234834705130197e-12
+    ],
+    "deviationMm": -2.6645352591003757e-15,
+    "distanceMm": 2.9999999999999973,
+    "faceA": {
+        "areaMm2": 3732.212072464674,
+        "axis": [
+            0,
+            0,
+            1
+        ],
+        "axisPoint": [
+            0,
+            0,
+            28
+        ],
+        "center": [
+            -3.552713678800501e-15,
+            -7.134210917498692e-16,
+            39
+        ],
+        "diameterMm": 54,
+        "face": 12,
+        "normal": null,
+        "type": "Cylinder"
+    },
+    "faceB": {
+        "areaMm2": 9047.786842338604,
+        "axis": [
+            0,
+            0,
+            -1
+        ],
+        "axisPoint": [
+            0,
+            0,
+            71
+        ],
+        "center": [
+            -3.552713678800501e-15,
+            1.8503717077085936e-16,
+            41
+        ],
+        "diameterMm": 48,
+        "face": 24,
+        "normal": null,
+        "type": "Cylinder"
+    },
+    "from": [
+        21.28621184450422,
+        16.610153079092566,
+        48.86398684210738
+    ],
+    "idA": 1,
+    "idB": 1,
+    "nameA": "Flanged sensor housing",
+    "nameB": "Flanged sensor housing",
+    "nominalMm": 3,
+    "to": [
+        18.921077180743772,
+        14.764580533165763,
+        48.863986842103145
+    ],
+    "toleranceMm": 0.05,
+    "withinTolerance": true
+}

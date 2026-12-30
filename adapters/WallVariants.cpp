@@ -29,7 +29,7 @@ Assembly wallCandidate(const Assembly& source,const QString& parameter,double va
 }
 
 QJsonObject wallVariants(const Assembly& source,int id,double lower,double upper,
-                         const QString& parameter,const std::vector<double>& values){
+                         const QString& parameter,const std::vector<double>& values,bool surface){
     if(id<1||id>int(source.parts.size()))
         throw std::runtime_error("Choose an existing component ID.");
     if(!(lower>0&&lower<upper&&upper<=100000))
@@ -53,7 +53,7 @@ QJsonObject wallVariants(const Assembly& source,int id,double lower,double upper
             if(body.triangles.size()>remaining)
                 throw std::runtime_error("Comparison exceeds two million samples. Run fewer values.");
             remaining-=body.triangles.size();
-            const auto study=analyzeWall(body,lower,upper);
+            const auto study=surface?analyzeSurfaceWall(body,lower,upper):analyzeWall(body,lower,upper);
             row=wallReport(study,id,candidate.parts.at(id-1).name,false);
             row["assemblyMassG"]=cache.mass;
             row["ok"]=true;
@@ -64,7 +64,7 @@ QJsonObject wallVariants(const Assembly& source,int id,double lower,double upper
         row["value"]=value;
         rows.append(row);
     }
-    return {{"parameter",parameter},{"id",id},{"lowerMm",lower},{"upperMm",upper},
+    return {{"mode",surface?"surface":"mesh"},{"parameter",parameter},{"id",id},{"lowerMm",lower},{"upperMm",upper},
             {"complete",failed==0},{"succeeded",int(values.size())-failed},
             {"failed",failed},{"rows",rows}};
 }

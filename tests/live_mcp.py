@@ -79,12 +79,13 @@ class LiveMCP(unittest.IsolatedAsyncioTestCase):
                 tools = (await client.list_tools()).tools
                 names = {t.name for t in tools}
                 self.assertEqual(len(tools), len(names))
-                reads = {"zerix_live_state", "zerix_live_image", "zerix_live_draft", "zerix_live_wall"}
+                reads = {"zerix_live_state", "zerix_live_image", "zerix_live_draft", "zerix_live_wall",
+                         "zerix_live_faces", "zerix_live_caliper"}
                 writes = {"zerix_live_" + s for s in ("snapshot", "view", "propose", "history")}
                 live = {n for n in names if n.startswith("zerix_live_")}
                 expected = (reads if read_only else reads | writes) if token else set()
                 self.assertEqual(live, expected)
-                self.assertEqual(len(names - live), 29 if read_only else 61)
+                self.assertEqual(len(names - live), 31 if read_only else 64)
                 for tool in tools:
                     if tool.name.startswith("zerix_live_"):
                         self.assertEqual(tool.annotations.readOnlyHint, tool.name in reads)
@@ -181,6 +182,40 @@ class LiveMCP(unittest.IsolatedAsyncioTestCase):
         async with self.connect(token) as client:
             await self.call(client, "live_state", error=True)
 
+    async def test_caliper(self):
+        async with self.editor("read") as token, self.connect(token, read_only=True) as client:
+            start = await self.call(client, "live_state")
+            revision = start["revision"]
+            before = await self.image(client)
+            page = await self.call(client, "live_faces", revision=revision, id=1, count=2)
+            self.assertEqual(page["next"], 3)
+            self.assertEqual([x["face"] for x in page["faces"]], [1, 2])
+            self.assertGreater(page["faces"][0]["areaMm2"], 0)
+            last = await self.call(client, "live_faces", revision=revision, id=1, first=page["faceCount"])
+            self.assertIsNone(last["next"])
+            pair = dict(revision=revision, idA=1, faceA=1, idB=2, faceB=1)
+            gap = await self.call(client, "live_caliper", **pair)
+            self.assertGreaterEqual(gap["distanceMm"], 0)
+            self.assertNotIn("withinTolerance", gap)
+            self.assertEqual(gap["faceA"], page["faces"][0])
+            self.assertEqual(gap["revision"], revision)
+            result = await client.call_tool("zerix_live_caliper", dict(
+                **pair, nominalMm=gap["distanceMm"], toleranceMm=.01, image=True))
+            self.assertFalse(result.isError, result.structuredContent)
+            self.assertTrue(result.structuredContent["withinTolerance"])
+            self.assertEqual([i.type for i in result.content], ["text", "image"])
+            png = base64.b64decode(result.content[1].data, validate=True)
+            self.assertEqual(struct.unpack(">II", png[16:24]), (1800, 1120))
+            for bad in (dict(revision="old"), dict(idB=1), dict(faceA=page["faceCount"]+1),
+                        dict(nominalMm=3), dict(toleranceMm=.2), dict(image="yes")):
+                await self.call(client, "live_caliper", error=True, **{**pair, **bad})
+            await self.call(client, "live_faces", error=True, revision="old", id=1)
+            await self.call(client, "live_faces", error=True, revision=revision, id=1, count=65)
+            end = await self.call(client, "live_state")
+            for key in ("revision", "cameraPose", "bookmarks", "selectedId"):
+                self.assertEqual(start[key], end[key])
+            self.assertEqual(before, await self.image(client))
+
     async def test_wall(self):
         async with self.editor("read") as token, self.connect(token, read_only=True) as client:
             start = await self.call(client, "live_state")
@@ -188,6 +223,10 @@ class LiveMCP(unittest.IsolatedAsyncioTestCase):
             before = await self.image(client)
             a = await self.call(client, "live_wall", **req)
             self.assertEqual(a["revision"], start["revision"])
+            self.assertEqual(a["mode"], "mesh")
+            surface = await self.call(client, "live_wall", mode="surface", **req)
+            self.assertEqual(surface["mode"], "surface")
+            self.assertGreater(surface["measured"], 0)
             self.assertNotIn("faces", a)
             self.assertGreater(a["measured"], 0)
             self.assertAlmostEqual(a["areaMm2"], sum(a[k+"Mm2"] for k in ("thin","inRange","thick","unresolved")))

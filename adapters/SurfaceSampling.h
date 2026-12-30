@@ -198,11 +198,15 @@ inline bool samePoint(const gp_Pnt& p, Vec q) {
     return finite(r) && std::max({diff.x,diff.y,diff.z})<=tolerance;
 }
 
+// CAD mode additionally needs the evaluated world point and UV coordinates
+// for checking the face trim before casting a ray.
+struct SurfaceOrigin { Vec point; double u=0,v=0; };
+
 // Follow meshForDisplay's face traversal, winding and pole omission exactly.
 // Normals start as zero. Only a verified UV triangle may replace that sentinel.
 // This also protects imported meshes with stale or missing triangulations.
 inline void sampleFace(const TopoDS_Face& face,const Geometry& g,std::size_t first,std::size_t end,
-                std::vector<Vec>& normals) {
+                std::vector<Vec>& normals,std::vector<SurfaceOrigin>* origins) {
     TopLoc_Location loc;
     const auto mesh=BRep_Tool::Triangulation(face,loc);
     if(mesh.IsNull() || !mesh->HasUVNodes())return;
@@ -233,11 +237,13 @@ inline void sampleFace(const TopoDS_Face& face,const Geometry& g,std::size_t fir
             const double alignment=n.Dot(chord)/(length*chord.Magnitude());
             if(!std::isfinite(alignment)||std::abs(alignment)<.5)continue;
             normal=divide({n.X(),n.Y(),n.Z()},std::copysign(length,alignment));
+            if(origins)(*origins)[sample-1]={{point.X(),point.Y(),point.Z()},uv.X(),uv.Y()};
         }catch(const Standard_Failure&){ /* singular or non-differentiable UV */ }
     }
 }
 
-inline std::vector<Vec> surfaceNormals(const Geometry& g) {
+inline std::vector<Vec> surfaceNormals(const Geometry& g,std::vector<SurfaceOrigin>* origins=nullptr) {
+    if(origins)origins->assign(g.triangles.size(),SurfaceOrigin{});
     std::vector<Vec> normals(g.triangles.size());
     if(!g.valid||!g.solid||g.solid->shape.IsNull())return normals;
     std::size_t end=0;
@@ -249,7 +255,7 @@ inline std::vector<Vec> surfaceNormals(const Geometry& g) {
             while(end<g.triangles.size() && g.triangles[end].face==id)++end;
             if(first==end)continue;
             try {
-                sampleFace(TopoDS::Face(it.Current()),g,first,end,normals);
+                sampleFace(TopoDS::Face(it.Current()),g,first,end,normals,origins);
             }catch(const Standard_Failure&){ /* use facets on the remainder of this face */ }
         }
     }catch(const Standard_Failure&){ /* remaining faces keep the mesh fallback */ }

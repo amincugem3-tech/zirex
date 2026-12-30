@@ -1,5 +1,6 @@
 #include "WallDialog.h"
 #include "WallSizes.h"
+#include "adapters/WallVariants.h"
 #include "Viewport.h"
 #include "adapters/HousingDemo.h"
 #include <QtWidgets>
@@ -104,7 +105,7 @@ QImage wallSheet(Body body,const QString& name,int id,const WallAnalysis& a){
     p.drawImage(QRect(26,21,76,76),QImage(QCoreApplication::applicationDirPath()+"/assets/zerix.png"));
     label(114,12,154,90,"ZERIX",34,Qt::white,true);
     p.fillRect(264,24,2,70,QColor("#365768"));
-    label(302,17,940,32,QString("INSPECTION    /    WALL THICKNESS    /    PART %1").arg(id,2,10,QChar('0')),17,aqua,true);
+    label(302,17,940,32,QString(a.surface?"CAD SURFACES    /    WALL THICKNESS    /    PART %1":"DISPLAY MESH    /    WALL THICKNESS    /    PART %1").arg(id,2,10,QChar('0')),17,aqua,true);
     label(300,45,970,58,name,36,Qt::white,true);
     label(1270,17,496,32,"THICKNESS BAND",17,aqua,true,true);
     label(1270,47,496,54,number(a.lower,3)+" – "+number(a.upper,3)+" mm",28,Qt::white,true,true);
@@ -155,10 +156,17 @@ public:
 class Worker final:public QThread{
 public:
     Body part;
-    std::optional<WallAnalysis> report;
+    std::optional<WallAnalysis> report,reference;
+    bool surface=false;
     QString error;
     void run()override{
-        try{report=analyzeWall(*part,3,7);}
+        try{
+            if(surface){
+                report=analyzeSurfaceWall(*part,3,7);
+                // The reference is optional. Its absence must never replace a CAD result.
+                try{reference=analyzeWall(*part,3,7);}catch(const std::runtime_error&){reference.reset();}
+            }else report=analyzeWall(*part,3,7);
+        }
         catch(const std::exception& e){error=QString::fromUtf8(e.what());}
         catch(...){error="Cannot inspect wall thickness on this part.";}
     }
@@ -166,7 +174,7 @@ public:
 class Panel final:public QDialog{
     const Assembly& assembly;
     const Build& build;
-    QComboBox *part=new QComboBox,*cut=new QComboBox,*filter=new QComboBox;
+    QComboBox *part=new QComboBox,*cut=new QComboBox,*filter=new QComboBox,*method=new QComboBox;
     QDoubleSpinBox *lower=new QDoubleSpinBox,*upper=new QDoubleSpinBox;
     QSlider* slice=new QSlider(Qt::Horizontal);
     QSpinBox* faceId=new QSpinBox;
@@ -177,6 +185,7 @@ class Panel final:public QDialog{
     QLabel *headline=text("","heading"),*details=text("","muted"),*info=text("","muted"),
            *prompt=text("","note"),*faceTitle=text("","heading"),*faceNotes=text("","muted"),
            *mean=text("","stat"),*maxLabel=text("","stat");
+    QLabel* comparison=text("","note");
     Worker worker;
     bool running=false,valid=false,editable=false;
     std::optional<WallAnalysis> report;
@@ -213,7 +222,7 @@ class Panel final:public QDialog{
         inspect(body()->triangles[report->total.thinnest].face);
     }
     void disable(QString message){
-        valid=false;
+        valid=false;comparison->hide();
         for(auto b:{save,compare,thinnest})b->setEnabled(false);
         faceId->setEnabled(false);filter->setEnabled(false);
         view->setFacetColors({});view->setSelected(false);
@@ -237,14 +246,24 @@ class Panel final:public QDialog{
             key->stats=s;key->update();
             info->setText(QString("%1 faces    •    %2 / %3 rays accepted    •    %4 facet normals")
                 .arg(report->faces.size()).arg(s.measured).arg(s.count).arg(report->facetNormalCount));
-            prompt->setText("Each ray stops at the first surface. Grey areas have no reliable opposite wall.");
+            if(report->surface&&worker.reference){
+                auto& mesh=*worker.reference;
+                if(mesh.lower!=lo||mesh.upper!=hi)reclassifyWall(mesh,*body(),lo,hi);
+                comparison->setText("DISPLAY MESH    /    SAME LIMITS\nMinimum    "+minimum(mesh.total)+
+                    "      Thin    "+percent(mesh.total.areas[0],mesh.total.area));
+                comparison->show();
+            }
+            prompt->setText(report->surface?"CAD endpoints on trimmed faces. Edge hits and ambiguous rays remain unresolved.":
+                "Each ray stops at the first surface. Grey areas have no reliable opposite wall.");
             recolor();
             if(initial)findMinimum();
             else inspect(faceId->value());
         }catch(const std::exception& e){disable(QString::fromUtf8(e.what()));}
     }
     void load(){
-        disable("Tracing inward normals…");
+        method->setEnabled(false);worker.surface=method->currentIndex()==1;
+        worker.reference.reset();
+        disable(worker.surface?"Intersecting CAD surfaces…":"Tracing inward normals…");
         report.reset();worker.report.reset();worker.error.clear();
         worker.part=body();part->setEnabled(false);
         setup(*view,body());cut->setCurrentIndex(0);filter->setCurrentIndex(0);
@@ -252,7 +271,7 @@ class Panel final:public QDialog{
         running=true;worker.start();
     }
     void finish(){
-        worker.wait();running=false;part->setEnabled(true);
+        worker.wait();running=false;part->setEnabled(true);method->setEnabled(true);
         if(!worker.error.isEmpty()){disable(worker.error);return;}
         report=std::move(worker.report);classify(true);
     }
@@ -308,7 +327,10 @@ class Panel final:public QDialog{
             filter->setItemData(i+1,tips[i],Qt::ToolTipRole);
         }
         connect(filter,&QComboBox::currentIndexChanged,this,[this]{recolor();});
-        controls->addWidget(filter);controls->addStretch();
+        controls->addWidget(filter);
+        comparison->setWordWrap(true);
+        comparison->setStyleSheet("background:#e2f5ef;color:#135b54;padding:10px;font-weight:600;");
+        comparison->hide();controls->addWidget(comparison);controls->addStretch();
         prompt->setWordWrap(true);prompt->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
         controls->addWidget(prompt);
         auto note=text("Lengths are sampled through this part. Confirm local thickness before manufacturing.","muted");
@@ -317,7 +339,7 @@ class Panel final:public QDialog{
     void compareSizes(){
         if(!valid||!editable)return;
         try{
-            proposal=compareWallSizes(this,assembly,part->currentIndex()+1,report->lower,report->upper);
+            proposal=compareWallSizes(this,assembly,part->currentIndex()+1,report->lower,report->upper,report->surface);
             if(proposal)accept();
         }catch(const std::exception& e){QMessageBox::warning(this,"Compare sizes",QString::fromUtf8(e.what()));}
     }
@@ -339,7 +361,10 @@ public:
         part->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
         part->setMinimumContentsLength(16);part->setFixedWidth(310);
         part->setCurrentIndex(std::clamp(selected,0,int(a.parts.size())-1));
-        top->addWidget(part);layout->addWidget(header);
+        method->addItems({"Display mesh","CAD surfaces"});method->setMinimumWidth(166);
+        method->setAccessibleName("Wall measurement method");
+        method->setToolTip("CAD surfaces uses the trimmed solid at sample points and keeps area estimates from the mesh.");
+        top->addWidget(method);top->addWidget(part);layout->addWidget(header);
         auto row=new QHBoxLayout;row->setSpacing(0);layout->addLayout(row,1);
         auto panel=new QVBoxLayout;panel->setSpacing(0);row->addLayout(panel,1);
         auto tools=new QHBoxLayout;tools->setContentsMargins(10,8,10,8);tools->setSpacing(6);
@@ -376,17 +401,32 @@ public:
         connect(compare,&QPushButton::clicked,this,[this]{compareSizes();});
         connect(save,&QPushButton::clicked,this,[this]{publish();});
         connect(close,&QPushButton::clicked,this,&QDialog::reject);
+        connect(method,&QComboBox::currentIndexChanged,this,[this]{load();});
         connect(part,&QComboBox::currentIndexChanged,this,[this]{load();});
         connect(&worker,&QThread::finished,this,[this]{finish();});
         load();
     }
     ~Panel()override{worker.wait();}
-    void check(const QString& picture,bool sheet){
+    void check(const QString& picture,bool sheet,bool surface){
         auto ensure=[](bool pass){if(!pass)throw std::runtime_error("Wall thickness dialog regression.");};
         show();QElapsedTimer clock;clock.start();
         while(running&&clock.elapsed()<30000){qApp->processEvents();QThread::msleep(3);}
         qApp->processEvents();
         ensure(!running&&valid&&save->isEnabled()&&compare->isEnabled());
+        if(surface){
+            ensure(!report->surface&&report->total.minMm<3&&report->total.areas[0]>0);
+            method->setCurrentIndex(1);clock.restart();
+            while(running&&clock.elapsed()<30000){qApp->processEvents();QThread::msleep(3);}
+            qApp->processEvents();
+            ensure(!running&&valid&&report->surface&&comparison->isVisible());
+            ensure(std::abs(report->total.minMm-3)<1e-6&&report->total.areas[0]==0);
+            faceId->setValue(12);
+            ensure(faceTitle->text().contains("Face 24"));
+            if(!picture.isEmpty()){saveImage(grab().toImage(),picture);return;}
+            lower->setValue(3.01);ensure(valid&&report->total.areas[0]>0);
+            lower->setValue(3);ensure(valid&&report->total.areas[0]==0);
+            reject();return;
+        }
         const auto initial=report->total;
         for(auto area:initial.areas)ensure(area>0);
         ensure(initial.minMm>1.98&&initial.minMm<2.01&&faceId->value()==12);
@@ -418,9 +458,11 @@ std::optional<Assembly> showWallDialog(QWidget* parent,const Assembly& a,const B
     if(dialog.exec()!=QDialog::Accepted)return {};
     return std::move(dialog.proposal);
 }
-void testWallDialog(const QString& picture,bool sheet){
-    auto a=housingDemo();auto b=rebuild(a);
+void testWallDialog(const QString& picture,bool sheet,bool surface){
+    auto a=housingDemo();
+    if(surface)a=wallCandidate(a,"wall",3);
+    auto b=rebuild(a);
     Panel dialog(nullptr,a,b,0);
-    dialog.check(picture,sheet);
+    dialog.check(picture,sheet,surface);
 }
 }

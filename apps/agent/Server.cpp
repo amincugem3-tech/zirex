@@ -17,6 +17,7 @@ QString instructions(const Config& config){
         "Use zerix_catalog for feature defaults, zerix_definition for component properties, zerix_parameters for linked dimensions and sketch constraints, zerix_features for a cut history, "
         "zerix_unfold for a Sheet blank and bend schedule, "
         "zerix_section for actual section geometry, zerix_section_study for parallel samples, "
+        "Use zerix_faces to identify surfaces and zerix_caliper for unsigned CAD distances and tolerances. "
         "zerix_wall for sampled wall thickness and unresolved areas, "
         "zerix_draft for a two-sided mold check with an explicit world pull vector and shallow threshold, "
         "zerix_image for PNGs, zerix_scan and zerix_mass to check saved assemblies. "
@@ -34,6 +35,7 @@ QString instructions(const Config& config){
         "zerix_motion for one joint, zerix_keyframes and zerix_sequence_export for multiple axes, zerix_trace for paths, zerix_sweep for all pairs at sample times, and zerix_convert for engineering exports. ");
     if(!config.live.isEmpty()){
         guide+="Check zerix_live_state for the shared assembly and zerix_live_image for the actual viewport. ";
+        guide+="Use zerix_live_faces and zerix_live_caliper with a fresh revision to check CAD dimensions. ";
         guide+="Use zerix_live_wall to inspect wall thickness on an open component. Treat unresolved areas as unknown. ";
         guide+="Use zerix_live_draft with a fresh revision to check unsaved geometry without changing the view. ";
         if(!config.readOnly)guide+=QStringLiteral(

@@ -53,6 +53,12 @@ previous package outputs in `$WIN_HOME/dist`.
    need separate runtime tests. Blender and FreeCADCmd are separate installations. The
    package includes the integration scripts only.
 
+The [face caliper](../../docs/caliper.md) uses `examples/housing.zasm`. Verify
+that `docs/caliper.md` and `examples/caliper-job.json` are installed. Open the
+housing in the assembly editor, press **Ctrl+Alt+M** and check faces 12 and 24.
+The unmodified part should measure 2 mm. Press **Ctrl+Alt+W**, select
+**CAD surfaces** and compare the 3 mm trial with **Display mesh**.
+
 The [wall thickness exercise](../../docs/wall.md) uses `examples/housing.zasm`
 and `examples/wall-job.json`. Check that the archive includes `docs/wall.md`,
 `docs/wall.png`, `docs/wall-sizes.png` and `docs/wall-sheet.png`. Open the [interactive housing study](../../labs/housing/README.md)
@@ -92,6 +98,17 @@ $check = Start-Process .\Zerix.exe -ArgumentList '--self-test' -Wait -PassThru
 if ($check.ExitCode -ne 0) { throw "Desktop check failed" }
 $check = Start-Process .\Zerix.exe -ArgumentList '--test-intro' -Wait -PassThru
 if ($check.ExitCode -ne 0) { throw "Startup movie check failed" }
+$check = Start-Process .\Zerix.exe -ArgumentList '--test-caliper' -Wait -PassThru
+if ($check.ExitCode -ne 0) { throw "Caliper dialog check failed" }
+$gap = .\zerix-cli.exe caliper .\examples\housing.zasm 1 12 1 24 2 0.05 | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0 -or !$gap.ok -or !$gap.withinTolerance) {
+    throw "Housing caliper check failed"
+}
+$cad = .\zerix-cli.exe wall .\examples\housing.zasm 1 3 7 --surface | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0 -or !$cad.ok -or $cad.mode -ne 'surface' -or [math]::Abs($cad.minMm - 2) -gt 0.00001) {
+    throw "CAD surface check failed"
+}
+
 $check = Start-Process .\Zerix.exe -ArgumentList '--test-wall' -Wait -PassThru
 if ($check.ExitCode -ne 0) { throw "Wall thickness dialog check failed" }
 $wall = .\zerix-cli.exe wall .\examples\housing.zasm 1 3 7 | ConvertFrom-Json

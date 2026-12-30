@@ -1,6 +1,8 @@
 #include "LiveSession.h"
 #include "DraftDialog.h"
 #include "WallDialog.h"
+#include "CaliperDialog.h"
+#include "adapters/Inspection.h"
 #include "adapters/Parameters.h"
 #include "AIWorkspace.h"
 #include <QtWidgets>
@@ -10,6 +12,14 @@ namespace zx {
 namespace {
 constexpr int maxAssembly=24*1024*1024;
 void require(bool ok,const char* why){if(!ok)throw std::runtime_error(why);}
+void attachInspection(QJsonObject& result,const QImage& image){
+    QBuffer bytes;
+    if(!bytes.open(QIODevice::WriteOnly)||!image.save(&bytes,"PNG")||bytes.size()>8*1024*1024)
+        throw std::runtime_error("Cannot encode this inspection sheet. Retry without an image.");
+    result["data"]=QString::fromLatin1(bytes.data().toBase64());
+    result["mimeType"]="image/png";
+    result["width"]=image.width();result["height"]=image.height();
+}
 QString nextRevision(){return QUuid::createUuid().toString(QUuid::Id128);}
 bool typing(QWidget* window){
     // Keyboard tracking is disabled on numeric fields. A partially typed
@@ -144,6 +154,25 @@ QJsonObject LiveSession::dispatch(const QJsonObject& request){
         updateStrip(sheet?"Client captured the camera sheet":"Client captured the CAD viewport");
         return result;
     }
+    if(tool=="zerix_live_faces"||tool=="zerix_live_caliper"){
+        require(args["revision"].toString()==revision,"Stale revision. List faces on the current assembly and try again.");
+        QJsonObject result;
+        if(tool=="zerix_live_faces"){
+            result=facePage(current,model,args["id"].toInt(),args.value("first").toInt(1),args.value("count").toInt(32));
+        }else{
+            require(!args.contains("image")||args["image"].isBool(),"Invalid image option.");
+            result=inspectPair(current,model,args);
+            if(args["image"].toBool()){
+                std::size_t n=0;
+                for(const auto& part:model.world)n+=part->triangles.size();
+                require(n<=300000,"The assembly is too large for a live caliper sheet. Retry without an image.");
+                attachInspection(result,caliperSheet(model,result));
+            }
+        }
+        result["ok"]=true;result["revision"]=revision;
+        updateStrip(tool=="zerix_live_faces"?"Client inspected CAD faces":"Client measured a CAD face pair");
+        return result;
+    }
     if(tool=="zerix_live_draft"||tool=="zerix_live_wall"){
         const bool thickness=tool=="zerix_live_wall";
         require(args["revision"].toString()==revision,"Stale revision. Read the current assembly and try again.");
@@ -162,7 +191,9 @@ QJsonObject LiveSession::dispatch(const QJsonObject& request){
         QImage image;
         QJsonObject result;
         if(thickness){
-            auto analysis=analyzeWall(*body,args["lowerMm"].toDouble(),args["upperMm"].toDouble());
+            require(!args.contains("mode")||args["mode"]=="mesh"||args["mode"]=="surface","Choose mesh or surface.");
+            auto measure=args["mode"]=="surface"?analyzeSurfaceWall:analyzeWall;
+            auto analysis=measure(*body,args["lowerMm"].toDouble(),args["upperMm"].toDouble());
             result=wallReport(analysis,id,name,false);
             if(args.contains("face"))result["surface"]=wallFace(analysis,args["face"].toInt());
             if(captureSheet)image=wallSheet(body,name,id,analysis);
@@ -172,14 +203,7 @@ QJsonObject LiveSession::dispatch(const QJsonObject& request){
             if(args.contains("face"))result["surface"]=draftFace(analysis,args["face"].toInt());
             if(captureSheet)image=draftSheet(body,name,id,analysis);
         }
-        if(captureSheet){
-            QBuffer bytes;
-            if(!bytes.open(QIODevice::WriteOnly)||!image.save(&bytes,"PNG")||bytes.size()>8*1024*1024)
-                throw std::runtime_error("Cannot encode this inspection sheet. Retry without an image.");
-            result["data"]=QString::fromLatin1(bytes.data().toBase64());
-            result["mimeType"]="image/png";
-            result["width"]=image.width();result["height"]=image.height();
-        }
+        if(captureSheet)attachInspection(result,image);
         result["ok"]=true;result["revision"]=revision;
         updateStrip(thickness?"Client inspected wall thickness":"Client inspected mold draft");
         return result;

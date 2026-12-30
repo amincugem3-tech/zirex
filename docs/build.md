@@ -1,6 +1,6 @@
 # Building and testing Zerix
 
-Zerix 0.18.0 uses C++20, Qt Widgets and Open CASCADE. Both the desktop editor and CLI rebuild exact geometry from dimensions. The viewport draws a tessellation in software. Two-point picking uses triangles, while assembly interference checks use the underlying solids. Single-part projects (`.zirex`) store parameters and edit history in SQLite. Assembly projects (`.zasm`) store the current components, parent relationships, offsets and embedded STEP geometry in JSON. Assembly undo history lasts for the session.
+Zerix 0.19.0 uses C++20, Qt Widgets and Open CASCADE. Both the desktop editor and CLI rebuild exact geometry from dimensions. The viewport draws a tessellation in software. Two-point picking uses triangles, while assembly interference checks use the underlying solids. Single-part projects (`.zirex`) store parameters and edit history in SQLite. Assembly projects (`.zasm`) store the current components, parent relationships, offsets and embedded STEP geometry in JSON. Assembly undo history lasts for the session.
 
 ## Linux build
 
@@ -18,18 +18,32 @@ cmake --install build --prefix "$PWD/out"
 
 Launch the installed copy to use its included assets, examples and external workers. The default window opens the gear assembly. Use `./out/Zerix --part` for the single-part editor or pass a project path. No checkout of the reference submodules is required. The Windows cross-build uses [the locked UCRT toolchain](../packaging/windows/README.md) with runtime source packages and notices.
 
+## Check the CAD caliper
+
+Open **File → Sensor housing**, press **Ctrl+Alt+M** and select faces 12 and 24 on component 1. The [caliper](caliper.md) should return a 2 mm gap and coincident axes. Compare the desktop result with the CLI. The `caliper` test also checks trimmed planes, placements, tolerances and report exports. `agent-caliper` exercises the file tools and `caliper-ui` checks the desktop workflow.
+
+```sh
+ctest --test-dir build -R caliper --output-on-failure
+./out/zerix-cli faces examples/housing.zasm 1
+./out/zerix-cli caliper examples/housing.zasm 1 12 1 24 2 0.05
+QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --caliper caliper.png
+QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --caliper-sheet caliper-sheet.png
+```
+
 ## Check wall thickness and parameter comparison
 
 The `wall` test uses a plate with known dimensions, a hollow tube, shared edges and unresolved rays. `wall_variants` checks valid and invalid sizes in the same comparison. `agent-wall` exercises the CLI and file tools. `wall-ui` runs the thickness and size comparison dialogs. The live MCP suite checks the open model and optional image separately.
 
 ```sh
 ctest --test-dir build -R wall --output-on-failure
+QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --surface-wall surface-wall.png
+QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --surface-sizes surface-sizes.png
 QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --wall wall.png
 QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --wall-sizes wall-sizes.png
 QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --wall-sheet wall-sheet.png
 ```
 
-For an interactive check, open **File → Sensor housing** and press **Ctrl+Alt+W**. Keep the 3–7 mm interval and pick the recessed outer wall. Compare the minimum with `./out/zerix-cli wall examples/housing.zasm 1 3 7`. In **Compare sizes…**, change `wall` from 2 to 3.5 mm and verify that **Ctrl+Z** restores the original assembly. See [the measured results](wall.md).
+For an interactive check, open **File → Sensor housing** and press **Ctrl+Alt+W**. Keep the 3–7 mm interval and pick the recessed outer wall. Compare the minimum with `./out/zerix-cli wall examples/housing.zasm 1 3 7`. In **Compare sizes…**, change `wall` from 2 to 3.5 mm and verify that **Ctrl+Z** restores the original assembly. Repeat the comparison with **CAD surfaces** and a 3 mm trial. The trial inherits the sampling method. At the lower bound, check for a 3.000 mm sample in range. The native `surface_wall` test exercises this branch of the geometry kernel. See [the measured results](wall.md).
 
 ## Check mold draft and the review sheet
 
@@ -68,6 +82,7 @@ With Python 3.9 or later, native CTest also runs the tool contract and parametri
 python3 tests/agent_contract.py ./out/zerix-agent
 python3 tests/design_agent.py ./out/zerix-agent
 python3 tests/agent_sections.py ./out/zerix-agent ./out/zerix-cli
+python3 tests/agent_caliper.py ./out/zerix-agent ./out/zerix-cli
 python3 tests/agent_wall.py ./out/zerix-agent ./out/zerix-cli
 python3 tests/agent_draft.py ./out/zerix-agent ./out/zerix-cli
 python3 tests/agent_cuts.py ./out/zerix-agent
