@@ -1,0 +1,9 @@
+{
+  "steps": [
+    {"name":"zerix_sample","arguments":{"name":"housing","output":"wall-case.zasm"}},
+    {"name":"zerix_wall","arguments":{"input":"wall-case.zasm","id":1,"lowerMm":3,"upperMm":7}},
+    {"name":"zerix_wall_export","arguments":{"input":"wall-case.zasm","id":1,"lowerMm":3,"upperMm":7,"output":"wall-report.json"}},
+    {"name":"zerix_wall_export","arguments":{"input":"wall-case.zasm","id":1,"lowerMm":3,"upperMm":7,"output":"wall-report.csv"}},
+    {"name":"zerix_wall_variants","arguments":{"input":"wall-case.zasm","id":1,"lowerMm":3,"upperMm":7,"parameter":"wall","values":[2,3,3.5,4]}}
+  ]
+}

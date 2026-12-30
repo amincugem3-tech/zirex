@@ -114,6 +114,15 @@ void addLive(Registry& r){
                 {"face",bounded("Optional face number from this revision. Return surface statistics and a sampleBlocker face for a blocked ray.",1,1000000)},
                 {"minDeg",minimum},{"image",boolean("Include a labelled PNG inspection sheet. Default false.")}},
                {"revision","id","direction","minDeg"}),Effect::Read);
+    Json limit=num("Thickness in mm. Require 0 < lowerMm < upperMm <= 100000.");
+    limit["minimum"]=0;
+    limit["maximum"]=100000;
+    add("zerix_live_wall","Check a placed component in the open assembly. Sample interior chords to the first exit within 45 degrees of an opposing normal. Reports estimated surface areas and unresolved samples. Optional PNG and face detail. Does not move the camera.",
+        object({{"revision",revision},{"id",bounded("One-based component ID.",1,96)},
+                {"face",bounded("Optional face number from this revision.",1,1000000)},
+                {"lowerMm",limit},{"upperMm",limit},
+                {"image",boolean("Include a PNG wall thickness sheet. Default false.")}},
+               {"revision","id","lowerMm","upperMm"}),Effect::Read);
     add("zerix_live_snapshot","Save the shared assembly at a specific revision to a new .zasm file, up to 24 MiB. Edit that file to prepare a proposal.",
         object({{"revision",revision},{"output",assemblyName("New workspace .zasm filename.")}},
                {"revision","output"}),Effect::Publish);

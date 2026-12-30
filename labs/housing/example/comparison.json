@@ -1,0 +1,169 @@
+{
+  "complete": true,
+  "failed": 0,
+  "id": 1,
+  "inputSha256": "c9a4974bd3531c83dd56996fae6a4b54e1a82b267822cd7b7d4eb02c851f0494",
+  "lowerMm": 3,
+  "ok": true,
+  "parameter": "wall",
+  "rows": [
+    {
+      "areaMm2": 34256.09332452668,
+      "assemblyMassG": 275.27325981137557,
+      "coveragePercent": 79.32966191569703,
+      "faceCount": 26,
+      "facetNormalCount": 0,
+      "id": 1,
+      "inRangeMm2": 4697.722993091161,
+      "lowerMm": 3,
+      "maxMm": 83.95646865334669,
+      "meanMm": 12.32577560383792,
+      "measured": 3298,
+      "method": "One inward ray per triangle centre. Only the first hit on this component is considered. Hits within 45 degrees of the exit normal count as measured. Mesh area estimates. Percentages use total surface area. Mean and extrema use measured samples only. Sampling can miss thin features. Coordinates are world mm.",
+      "minMm": 1.9987567280032617,
+      "name": "Flanged sensor housing",
+      "ok": true,
+      "thickMm2": 14688.186435137355,
+      "thinMm2": 7789.333591644156,
+      "thinPercent": 22.73853447867375,
+      "thinnest": {
+        "distanceMm": 1.9987567280032617,
+        "face": 12,
+        "from": [
+          22.171843043002223,
+          13.54877383655139,
+          42.333333333333336
+        ],
+        "opposite": 24,
+        "to": [
+          20.466322152396117,
+          12.506551715578869,
+          42.333333333333336
+        ]
+      },
+      "triangles": 4464,
+      "unresolvedMm2": 7080.850304653826,
+      "upperMm": 7,
+      "value": 2
+    },
+    {
+      "areaMm2": 34250.315469560184,
+      "assemblyMassG": 284.7168873280664,
+      "coveragePercent": 94.25282537155124,
+      "faceCount": 26,
+      "facetNormalCount": 0,
+      "id": 1,
+      "inRangeMm2": 9339.522674705178,
+      "lowerMm": 3,
+      "maxMm": 83.95646865334669,
+      "meanMm": 11.590001798789125,
+      "measured": 3520,
+      "method": "One inward ray per triangle centre. Only the first hit on this component is considered. Hits within 45 degrees of the exit normal count as measured. Mesh area estimates. Percentages use total surface area. Mean and extrema use measured samples only. Sampling can miss thin features. Coordinates are world mm.",
+      "minMm": 2.9981350920048935,
+      "name": "Flanged sensor housing",
+      "ok": true,
+      "thickMm2": 14688.186435137355,
+      "thinMm2": 8254.180918887429,
+      "thinPercent": 24.099576327182433,
+      "thinnest": {
+        "distanceMm": 2.9981350920048935,
+        "face": 12,
+        "from": [
+          17.34437107339548,
+          20.670433530892968,
+          35.333333333333336
+        ],
+        "opposite": 24,
+        "to": [
+          15.41720698408832,
+          18.373728803942612,
+          35.333333333333336
+        ]
+      },
+      "triangles": 4248,
+      "unresolvedMm2": 1968.4254408299328,
+      "upperMm": 7,
+      "value": 3
+    },
+    {
+      "areaMm2": 34250.16566654343,
+      "assemblyMassG": 289.91795104571713,
+      "coveragePercent": 94.60464981098427,
+      "faceCount": 26,
+      "facetNormalCount": 0,
+      "id": 1,
+      "inRangeMm2": 17714.062853378022,
+      "lowerMm": 3,
+      "maxMm": 83.95646865334669,
+      "meanMm": 12.808741461367692,
+      "measured": 3520,
+      "method": "One inward ray per triangle centre. Only the first hit on this component is considered. Hits within 45 degrees of the exit normal count as measured. Mesh area estimates. Percentages use total surface area. Mean and extrema use measured samples only. Sampling can miss thin features. Coordinates are world mm.",
+      "minMm": 3.4978242740057106,
+      "name": "Flanged sensor housing",
+      "ok": true,
+      "thickMm2": 14688.186435137355,
+      "thinMm2": 0,
+      "thinPercent": 0,
+      "thinnest": {
+        "distanceMm": 3.4978242740057106,
+        "face": 12,
+        "from": [
+          27.26959995495484,
+          3.4174674044387534,
+          35.166666666666664
+        ],
+        "opposite": 24,
+        "to": [
+          23.798921572488588,
+          2.982534976002983,
+          35.166666666666664
+        ]
+      },
+      "triangles": 4248,
+      "unresolvedMm2": 1847.916378028161,
+      "upperMm": 7,
+      "value": 3.5
+    },
+    {
+      "areaMm2": 34251.85728971426,
+      "assemblyMassG": 295.44982446979054,
+      "coveragePercent": 93.71451825055502,
+      "faceCount": 26,
+      "facetNormalCount": 0,
+      "id": 1,
+      "inRangeMm2": 17410.77661578597,
+      "lowerMm": 3,
+      "maxMm": 83.95646865334669,
+      "meanMm": 13.465596454116895,
+      "measured": 3512,
+      "method": "One inward ray per triangle centre. Only the first hit on this component is considered. Hits within 45 degrees of the exit normal count as measured. Mesh area estimates. Percentages use total surface area. Mean and extrema use measured samples only. Sampling can miss thin features. Coordinates are world mm.",
+      "minMm": 3.9975134560065264,
+      "name": "Flanged sensor housing",
+      "ok": true,
+      "thickMm2": 14688.186435137355,
+      "thinMm2": 0,
+      "thinPercent": 0,
+      "thinnest": {
+        "distanceMm": 3.9975134560065264,
+        "face": 24,
+        "from": [
+          -2.388019626792195,
+          23.86590736469991,
+          31
+        ],
+        "opposite": 12,
+        "to": [
+          -2.7860434333445667,
+          27.84355627836371,
+          31
+        ]
+      },
+      "triangles": 4248,
+      "unresolvedMm2": 2152.8942387908187,
+      "upperMm": 7,
+      "value": 4
+    }
+  ],
+  "succeeded": 4,
+  "upperMm": 7
+}

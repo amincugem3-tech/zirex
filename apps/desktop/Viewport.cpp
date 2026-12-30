@@ -145,6 +145,7 @@ struct Viewport::State {
     bool grid=true, wire=false, visible=true, preview=false, selected=false;
     bool dimensions=true, perspective=false, measuring=false;
     std::optional<Vec> start,end;
+    std::optional<std::pair<Vec,Vec>> witness;
     int face=0, firstID=0, lastID=0;
     std::vector<QColor> faceColors,facetColors;
     int section=-1;
@@ -541,6 +542,30 @@ struct Viewport::State {
         p.restore();
     }
 
+    void drawWitness(QPainter& p,const Camera& cam,QSize extent) const {
+        if(!witness)return;
+        auto [from,to]=*witness;
+        const auto a=cam.project(from).p,b=cam.project(to).p;
+        if(!QRectF(QPointF(),extent).intersects(QRectF(a,b).normalized().adjusted(-6,-6,6,6)))return;
+        const QColor ink("#102c45"),paper("#ffffff");
+        p.save();
+        p.setPen(QPen(paper,5,Qt::SolidLine,Qt::RoundCap));
+        p.drawLine(a,b);
+        p.setPen(QPen(ink,2,Qt::DashLine,Qt::RoundCap));
+        p.drawLine(a,b);
+        p.setPen(QPen(ink,2));p.setBrush(paper);p.drawEllipse(b,4.,4.);
+        p.setBrush(QColor("#ffcc50"));p.drawEllipse(a,5.,5.);
+        const QPointF mid=(a+b)*.5;
+        const auto side=mid.x()<extent.width()*.5?1.:-1.;
+        const auto dx=std::min(129.,extent.width()*.27);
+        const auto target=QPointF(std::clamp(mid.x()+side*dx,65.,extent.width()-65.),
+                                  std::clamp(mid.y()-46.,28.,extent.height()-28.));
+        p.setPen(QPen(ink,1.3));p.drawLine(mid,target);
+        p.setFont(smallFont(p,13,true));
+        label(p,target,QString::number(norm(from-to),'f',3)+" mm",Qt::white,ink);
+        p.restore();
+    }
+
     void drawMeasure(QPainter& p,const Camera& cam) const {
         if(!measuring || !start) return;
         p.save();
@@ -633,6 +658,7 @@ struct Viewport::State {
             p.drawImage(QRect(QPoint(),extent),layer);
             drawDimensions(p,cam,extent);
             drawMeasure(p,cam);
+            drawWitness(p,cam,extent);
         }
     }
 };
@@ -705,6 +731,7 @@ void Viewport::setGeometryData(std::shared_ptr<const Geometry> g,bool fit) {
     d->g=std::move(g);
     d->normals=d->g ? smoothNormals(*d->g) : std::vector<Normals>{};
     d->face=0; d->selected=false;
+    d->witness.reset();
     d->faceColors.clear();d->facetColors.clear();d->firstID=d->lastID=0;
     d->start.reset(); d->end.reset();
     if(fit){cancelCameraMove();d->fit(size());}
@@ -751,6 +778,8 @@ void Viewport::setSection(int axis,double fraction,bool reverse) {
     d->reverse=reverse; d->face=0;
     d->start.reset();d->end.reset();refresh();
 }
+void Viewport::setWitness(Vec from,Vec to){d->witness=std::pair{from,to};update();}
+void Viewport::clearWitness(){d->witness.reset();update();}
 void Viewport::setColor(QColor color){if(color.isValid()) {d->color=color;refresh();}}
 void Viewport::setSelected(bool enabled){d->selected=enabled;if(!enabled)d->face=0;refresh();}
 void Viewport::setDimensions(bool enabled){d->dimensions=enabled;update();}
@@ -769,7 +798,7 @@ std::vector<QImage> Viewport::renderShots(const std::vector<Shot>& shots) const 
     pass.g=d->g;pass.normals=d->normals;pass.color=d->color;
     pass.faceColors=d->faceColors;pass.facetColors=d->facetColors;pass.visible=d->visible;pass.wire=d->wire;
     pass.firstID=d->firstID;pass.lastID=d->lastID;
-    pass.grid=d->grid;pass.dimensions=d->dimensions;
+    pass.grid=d->grid;pass.dimensions=d->dimensions;pass.witness=d->witness;
     pass.section=d->section;pass.reverse=d->reverse;pass.fraction=d->fraction;
     std::vector<QImage> images;
     for(const auto& shot:shots){

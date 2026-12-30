@@ -4,7 +4,7 @@
 
 For general AI integration, use [zerix-agent](ai.md). Its JSON tool descriptions and Python adapters are shared with the MCP server. The commands below target zerix-cli.
 
-## Assembly commands in 0.17.0
+## Assembly commands in 0.18.0
 
 Assembly projects use `.zasm`. A Sheet requires `zirex.assembly/4` (Zerix 0.10+). Machined parts, linked constraints and components with over 20 bindings require `zirex.assembly/3` (Zerix 0.8+). Other assemblies with parameters or links retain `zirex.assembly/2` (0.7+). Plain assemblies retain `zirex.assembly/1`. Run these PowerShell commands in the application folder. Use a new filename for each output. The [assembly walkthrough](assembly.md) describes the examples and the desktop controls.
 
@@ -45,7 +45,7 @@ $zx = (Resolve-Path .\zerix-cli.exe).Path
 
 | Command | Result |
 | --- | --- |
-| `assembly sample NAME OUTPUT` | Generate a built-in `drive`, `flange`, `bearing`, `bracket`, `stage`, `duct`, `parameters`, `machining`, `sheet`, `robot`, `fixture`, `dash`, `shuttle` or `mold` model as an assembly or export file |
+| `assembly sample NAME OUTPUT` | Generate a built-in `drive`, `flange`, `bearing`, `bracket`, `stage`, `duct`, `parameters`, `machining`, `sheet`, `robot`, `fixture`, `dash`, `shuttle`, `mold` or `housing` model as an assembly or export file |
 | `assembly configure INPUT NAME VALUE [NAME VALUE ...] OUTPUT.zasm` | Change independent [named dimensions](parameters.md) once each, evaluate all formulas and save a new assembly. Try `assembly configure examples/parameters.zasm shaft_d 28 clearance 0.2 wide.zasm` |
 | `assembly inspect INPUT` | Dimensions, solids, faces, sum of component volumes, estimated mass and individual part records |
 | `assembly pair INPUT A B` | Minimum gap in mm, overlap in mm³ and state at the design positions |
@@ -83,6 +83,24 @@ In the fixture example, `interferences` falls from 16 to 0 when you lower the di
 Use one-based joint and component IDs for all commands. Check the process exit code and `ok` before using any data. A failed geometry check has an unknown result. The study returns `rows` with `value`, `state`, `gapMm` and `overlapMm3`. The joint command creates a new file without changing the saved input. Open assemblies with joints or lofts in version 0.4 or newer.
 
 The sketch or lathe record in `parts` includes the solved `points`, `constraints`, `dof` and `redundant`. Each constraint uses zero-based vertex indices `a` and `b`. A fixed coordinate repeats its index. Delta dimensions use B minus A. Edit a new copy of the input and keep the original until the host approves it. Version 0.2 does not preserve this metadata on save.
+
+## Measure wall thickness
+
+Run `wall INPUT ID LOWER_MM UPPER_MM [OUTPUT]` with `0 < LOWER_MM < UPPER_MM <= 100000`. Select one component in a saved assembly, or ID 1 for a `.zirex`, `.step` or `.stp` file. Bounds are inclusive. This [sensor housing exercise](wall.md) changes the radial wall while holding the bore diameter constant.
+
+```powershell
+$zx = (Resolve-Path .\zerix-cli.exe).Path
+& $zx assembly sample housing body.zasm
+$first = & $zx wall body.zasm 1 3 7 first.csv | ConvertFrom-Json
+& $zx assembly configure body.zasm wall 3.5 revised.zasm
+$next = & $zx wall revised.zasm 1 3 7 revised.json | ConvertFrom-Json
+$first.thinnest
+$first, $next | Select-Object minMm, thinPercent, coveragePercent, unresolvedMm2
+```
+
+Each ray starts at a triangle centre and runs into the same component. Only the first exit within 45° of its outward normal qualifies. An oblique first hit or a missing exit leaves the sample unresolved. Areas use the mesh. `meanMm` weights accepted distances by area. `thinPercent` and `coveragePercent` use the full surface area as their denominator. A long ray along a flange may span its diameter. Check the endpoints before interpreting the result as a local wall dimension.
+
+Standard output includes the face rows and summary. An optional new `.json` file records the report. A new `.csv` file contains one row per face. When no sample qualifies, the affected distance fields are null in JSON and empty in CSV. `thinnest` records the source face, opposite face, distance and both endpoints in world mm. For multiple values of one named parameter see [wall variants](ai.md#wall).
 
 ## Check mold draft
 
@@ -209,6 +227,7 @@ python tests/assembly_cli.py ./build/zerix-cli
 python tests/joints.py ./build/zerix-cli
 python tests/travel.py ./build/zerix-cli
 python tests/mass.py ./build/zerix-cli
+python tests/agent_wall.py ./build/zerix-agent ./build/zerix-cli
 python tests/agent_draft.py ./build/zerix-agent ./build/zerix-cli
 ```
 

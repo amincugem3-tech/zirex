@@ -42,7 +42,7 @@ py -3 -B .\services\ai\live_demo.py "$work"
 py -3 -B .\services\ai\live_demo.py "$work" --read-only
 ```
 
-در برنامهٔ میزبان مقدار `live` را هنگام ساخت کلاینت به آن بدهید. این مثال سه ابزار خواندنی را در دسترس مدل قرار می‌دهد.
+در برنامهٔ میزبان مقدار `live` را هنگام ساخت کلاینت به آن بدهید. این مثال چهار ابزار خواندنی را در دسترس مدل قرار می‌دهد.
 
 ```python
 from getpass import getpass
@@ -51,7 +51,7 @@ from zerix_ai import Zerix
 
 folder = Path.home() / "Documents" / "Zerix Demo"
 client = Zerix(folder, live=getpass("Zerix session ID: "), read_only=True,
-               only={"zerix_live_state", "zerix_live_image", "zerix_live_draft"})
+               only={"zerix_live_state", "zerix_live_image", "zerix_live_draft", "zerix_live_wall"})
 state = client.call("zerix_live_state")
 print(state["title"], state["selectedId"], state["access"])
 tools = client.tools("responses")
@@ -63,13 +63,52 @@ tools = client.tools("responses")
 |---|---|
 | `zerix_live_state` | وضعیت، قطعهٔ انتخاب‌شده، دسترسی، `revision`، دوربین در `cameraPose` و نماهای ثبت‌شده در `bookmarks` |
 | `zerix_live_image` | تصویر نمای فعلی یا برگهٔ نماهای ثبت‌شده با `bookmarks=True`، به‌صورت PNG در فیلد `data` با کدگذاری Base64 |
+| `zerix_live_wall` | بررسی ضخامت قطعه، دریافت آمار یک وجه با `face` و برگهٔ PNG با `image=True` |
 | `zerix_live_draft` | بررسی شیب خروج قطعه از قالب در جهت مشخص و دریافت اختیاری برگهٔ PNG با `image=True` |
 | `zerix_live_snapshot` | گرفتن نسخهٔ مستقل مونتاژ با نام تازه در `output` |
 | `zerix_live_view` | انتخاب قطعه، تغییر نمایش و ثبت، فراخوانی یا حذف یک نمای دوربین |
 | `zerix_live_propose` | ارائهٔ فایل `input` برای بازبینی یا اعمال مستقیم با `apply=True` در صورت داشتن مجوز |
 | `zerix_live_history` | بازگرداندن یا تکرار تغییر با `action="undo"` یا `action="redo"` در حالت ویرایش مستقیم |
 
-برای پنج ابزار آخر مقدار `revision` را از وضعیت مبنای همان کار بگیرید. این مقدار با `expectedSha256` تفاوت دارد. اولی به نسخهٔ مونتاژ باز و دومی به محتوای فایل ورودی مربوط است. اگر نسخه قدیمی شد، ابتدا مونتاژ را دوباره بررسی کنید و پیشنهاد را از نو بسازید. دسترسی واقعی را پنجرهٔ زریکس کنترل می‌کند. با `read_only=True` فقط سه ابزار اول از این جدول برای میزبان قابل استفاده‌اند. [راهنمای دسترسی هوش مصنوعی](../../docs/ai.md)
+برای شش ابزار آخر مقدار `revision` را از وضعیت مبنای همان کار بگیرید. این مقدار با `expectedSha256` تفاوت دارد. اولی به نسخهٔ مونتاژ باز و دومی به محتوای فایل ورودی مربوط است. اگر نسخه قدیمی شد، ابتدا مونتاژ را دوباره بررسی کنید و پیشنهاد را از نو بسازید. دسترسی واقعی را پنجرهٔ زریکس کنترل می‌کند. با `read_only=True` فقط چهار ابزار اول از این جدول برای میزبان قابل استفاده‌اند. [راهنمای دسترسی هوش مصنوعی](../../docs/ai.md)
+
+### سنجش ضخامت و مقایسهٔ اندازه‌ها
+
+برای بررسی محفظهٔ حسگر، **File → Sensor housing** را پیش از شروع جلسه باز کنید. با کلاینت فقط‌خواندنی بالا، اطلاعات وجه ۱۲ و برگهٔ ضخامت را روی نسخهٔ فعلی بگیرید.
+
+```python
+import base64
+
+state = client.call("zerix_live_state")
+if state["ready"]:
+    check = client.call("zerix_live_wall", {
+        "revision": state["revision"], "id": 1, "lowerMm": 3,
+        "upperMm": 7, "face": 12, "image": True,
+    })
+    print(check["surface"]["thinnest"], check["coveragePercent"])
+    png = base64.b64decode(check["data"], validate=True)
+```
+
+برای مقایسهٔ چهار اندازه در [فایل نمونه](../../examples/housing.zasm)، این مثال مستقل را از پوشهٔ اصلی برنامه اجرا کنید. عامل فایل را تغییر نمی‌دهد.
+
+```python
+from services.ai.zerix_ai import Zerix
+
+reader = Zerix("examples", read_only=True, only={"zerix_wall", "zerix_wall_variants"})
+request = {"input": "housing.zasm", "id": 1, "lowerMm": 3, "upperMm": 7}
+initial = reader.call("zerix_wall", request)
+variants = reader.call("zerix_wall_variants", {
+    **request, "expectedSha256": initial["inputSha256"],
+    "parameter": "wall", "values": [2, 3, 3.5, 4],
+})
+for row in variants["rows"]:
+    if row["ok"]:
+        print(row["value"], row["assemblyMassG"], row["thinPercent"], row["coveragePercent"])
+    else:
+        print(row["value"], row["error"])
+```
+
+`thinPercent` سهم سطح نازک و `coveragePercent` درصد سطح دارای اندازه‌گیری معتبر است. اگر هر دو طرح سطح نازک صفر دارند، پوشش و جرم را هم مقایسه کنید. برای خروجی CSV یا JSON از `zerix_wall_export` در پوشه‌ای قابل‌نوشتن استفاده کنید. [راهنمای ضخامت و محدودیت‌های روش](../../docs/wall.md)
 
 ### بررسی شیب قطعهٔ انتخاب‌شده
 

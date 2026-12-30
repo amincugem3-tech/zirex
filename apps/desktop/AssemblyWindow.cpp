@@ -2,6 +2,8 @@
 #include "Intro.h"
 #include "CameraSheet.h"
 #include "DraftDialog.h"
+#include "WallDialog.h"
+#include "adapters/HousingDemo.h"
 #include "adapters/DraftDemo.h"
 #include "AIWorkspace.h"
 #include "LiveSession.h"
@@ -260,6 +262,7 @@ class Studio final : public QMainWindow {
         tool(f,"SCARA robot","axes","",[this]{replace(robotDemo(),{},4);tabs->setCurrentIndex(1);});
         tool(f,"Linear stage","axes","",[this]{replace(stageDemo(),{},5);tabs->setCurrentIndex(1);});
         tool(f,"Transition duct","loft","",[this]{replace(ductDemo(),{},1);});
+        tool(f,"Sensor housing","cyl","",[this]{replace(housingDemo(),{},0);});
         tool(f,"Panel grommet","lathe","",[this]{replace(draftDemo(),{},0);});
         tool(f,"Twin gear drive","gear","",[this]{replace(driveDemo(),{},2);});
         tool(f,"Flange coupling","hole","",[this]{replace(flangeDemo(),{},1);});
@@ -312,6 +315,11 @@ class Studio final : public QMainWindow {
         tool(tools,"Travel study…","graph","Ctrl+Shift+T",[this]{study();},true);
         tool(tools,"Compare variants…","graph","Ctrl+Shift+V",[this]{compareVariants();});
         tool(tools,"Section properties…","cross","Ctrl+Shift+K",[this]{sectionReport();});
+        tool(tools,"Wall thickness…","measure","Ctrl+Alt+W",[this]{
+            if(!ready())return;
+            auto next=showWallDialog(this,data,model,selected);
+            if(next)change(std::move(*next),selected,true);
+        });
         tool(tools,"Draft analysis…","color","Ctrl+Alt+D",[this]{
             if(ready())showDraftDialog(this,data,model,selected);
         });
@@ -357,7 +365,7 @@ class Studio final : public QMainWindow {
             if(!QFileInfo::exists(guide)||!QDesktopServices::openUrl(QUrl::fromLocalFile(guide)))
                 throw std::runtime_error("Open START.html in your extracted Zerix folder.");
         });
-        tool(help,"Assembly basics","measure","F1",[this]{QMessageBox::information(this,"Zerix 0.17   /   زریکس",
+        tool(help,"Assembly basics","measure","F1",[this]{QMessageBox::information(this,"Zerix 0.18   /   زریکس",
             "Insert a part or a custom XY sketch. Pick a component to edit it.\n"
             "Use Move to set a position or follow an earlier component.\n"
             "Preview before applying. Ctrl+S saves the assembly as .zasm.\n\n"
@@ -366,6 +374,7 @@ class Studio final : public QMainWindow {
             "Ctrl+Shift+J opens Motion studio. Ctrl+Shift+G shows mass properties.\n"
             "Ctrl+Shift+M previews and exports a GLB animation.\n"
             "Ctrl+Shift+B edits sheet bends and exports flat patterns.\n"
+            "Ctrl+Alt+W checks wall thickness on the selected component.\n"
             "Ctrl+Alt+D checks mold draft and blocked surfaces on the selected component.\n"
             "Ctrl+Shift+K measures a solid section and exports a drawing.\n"
             "Ctrl+Shift+H edits a sequence of holes, pockets and slots.\n"
@@ -1244,7 +1253,7 @@ public:
         // status message resize the viewport immediately after a recall.
         status->setTextFormat(Qt::PlainText);
         status->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Ignored);
-        auto footer=row();footer->setSpacing(0);footer->addWidget(status,1);footer->addWidget(text("ASSEMBLY    /    mm    /    0.17","status"));
+        auto footer=row();footer->setSpacing(0);footer->addWidget(status,1);footer->addWidget(text("ASSEMBLY    /    mm    /    0.18","status"));
         l->addLayout(footer);
         connect(&motion,&QTimer::timeout,this,[this]{try{advance();}catch(const std::exception& e){stopMotion();note(e.what(),true);}});
         bindLive();

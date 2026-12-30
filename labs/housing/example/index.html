@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>زریکس | مقایسهٔ ضخامت محفظهٔ حسگر</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7fa;color:#153044;font:16px/1.95 Tahoma,"Segoe UI",sans-serif}
+main,header,footer{width:min(1120px,93%);margin:auto}
+header,nav,.logo,.line,.radio,article div{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,.line{justify-content:space-between}
+header{padding:20px 0}
+.logo{font:bold 19px/1.1 Arial;letter-spacing:2px;gap:9px}
+.logo small{font-size:11px;letter-spacing:1px;color:#577188}
+a{color:#006966;text-decoration-thickness:1px;text-underline-offset:5px}
+a:hover{color:#974418}
+nav{font-size:14px;gap:20px}
+nav a{text-decoration:none}
+.hero{background:#102b3e;color:white;display:grid;grid-template-columns:1fr 1fr;border-radius:20px;align-items:center;overflow:hidden}
+.story{padding:34px 38px 28px 8px}
+h1,h2,h3,p{margin:0 0 .6em}
+h1{font-size:clamp(25px,3vw,34px);line-height:1.55}
+p{color:#3a566a}
+.hero p{color:#d6e5ec}
+.tag{color:#7ee6d7;font-weight:bold;font-size:14px;display:block;margin-bottom:8px}
+.radio{gap:8px;margin:15px 0 0}
+.radio span{font-size:14px;margin-left:4px}
+button{color:white;background:#193b50;border:1px solid #678997;border-radius:9px;font:inherit;line-height:1;cursor:pointer;width:54px;height:42px}
+button:hover{border-color:white}
+button[aria-pressed=true]{background:#86f0d7;color:#102b3e;font-weight:bold;border-color:transparent}
+:focus-visible{outline:3px solid #ff9120;outline-offset:3px}
+.metrics{display:flex;gap:30px;border-top:1px solid #396175;margin-top:24px;padding-top:14px}
+.metrics span{font-size:13px;color:#c5dbe6}
+.metrics b{display:block;color:white;font-size:22px;line-height:1.5;direction:ltr;text-align:right}
+figure{margin:0}
+.drawing{padding:12px 24px;text-align:center;background:radial-gradient(ellipse at center,#1b455c,transparent 71%)}
+.drawing svg{display:block;width:100%;margin:auto;max-height:350px}
+.drawing figcaption{font-size:13px;color:#cadee7}
+section{margin-top:32px}
+h2{font-size:22px}
+.line{margin-bottom:10px}
+.line h2{margin-bottom:0}
+.line a{font-size:14px}
+table{width:100%;text-align:center;table-layout:fixed;border-spacing:0;border:1px solid #d5e0e8;background:white;border-radius:13px;overflow:hidden}
+th,td{font-variant-numeric:tabular-nums;padding:11px 6px;border-bottom:1px solid #deeaee}
+thead{font-size:14px;background:#e6edf2}
+tr:last-child td,tr:last-child th{border-bottom:0}
+tr.selected{background:#d6f5ee;color:#015a4e;font-weight:bold;box-shadow:inset -4px 0 #088876}
+td{direction:ltr}
+.note{margin-top:16px;border-inline-start:3px solid #f98b37;padding-inline-start:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+article{background:white;border:1px solid #d5e0e8;border-radius:13px;padding:20px}
+h3{font-size:17px}
+article div{gap:6px}
+article a{flex:auto;text-align:center;border-radius:7px;padding:11px 5px;text-decoration:none;background:#eef5f7;font:bold 13px/1.4 Arial}
+article a:first-child{color:white;background:#0a746d}
+article a:hover{background:#17384b;color:white}
+.gallery{display:grid;gap:16px;grid-template-columns:repeat(3,1fr)}
+.gallery img{width:100%;display:block;border-radius:8px;border:1px solid #d5e0e8;margin-bottom:5px}
+.gallery a{font-size:14px}
+footer{padding:22px 0 36px;margin-top:34px;border-top:1px solid #c9d9e3;font-size:14px}
+bdi{font-family:Arial,sans-serif}
+@media(max-width:850px){.hero,.grid{grid-template-columns:1fr}.story{padding:26px 26px 0}.drawing svg{max-height:280px}.metrics{justify-content:space-between}}
+@media(max-width:570px){body{font-size:15px}.story{padding:22px 15px 0}.drawing{padding:6px 12px 14px}.radio span{width:100%}.metrics{gap:5px}.metrics span{font-size:11px}.metrics b{font-size:18px}td,th,thead{font-size:12px;line-height:1.65;padding:10px 2px}.gallery{grid-template-columns:1fr}article{padding:13px}.line{gap:4px}h2{font-size:19px}}
+</style>
+<header><div class="logo" dir="ltr"><svg aria-hidden="true" width="42" height="42" viewBox="0 0 256 256">
+  <rect x="2" y="2" width="252" height="252" rx="50" fill="#122636"/>
+  <path d="M37 53H215L191 91H62Z" fill="#fcb146"/>
+  <path d="M191 91L100 165H49L140 91Z" fill="#ff822c"/>
+  <path d="M49 165H190L215 203H25Z" fill="#f46416"/>
+  <path d="M211 102V153L176 129Z" fill="#76d8de"/>
+</svg>
+ ZERIX <small>0.18</small></div>
+<nav><a href="#results">نتایج</a><a href="#files">مدل‌ها و گزارش‌ها</a><a href="#guide">تمرین در زریکس</a></nav></header>
+<main>
+<div class="hero">
+<div class="story">
+<span class="tag">مطالعهٔ طراحی &nbsp; / &nbsp; محفظهٔ حسگر</span>
+<h1>دیواره چقدر ضخیم‌تر شود؟</h1>
+<p>شیار میانی بدنه را نازک کرده است. یک ضخامت را انتخاب کنید تا تغییر مقطع و جرم را ببینید. قطر داخلی ۴۸ و ضخامت کف ۹ میلی‌متر ثابت می‌مانند.</p>
+<div class="radio" role="group" aria-label="انتخاب ضخامت به میلی‌متر"><span>ضخامت اسمی (میلی‌متر)</span><button type="button" aria-pressed="false">۲</button><button type="button" aria-pressed="false">۳</button><button type="button" aria-pressed="true">۳٫۵</button><button type="button" aria-pressed="false">۴</button></div>
+<div class="metrics" aria-live="polite">
+<span>جرم (گرم)<b id="mass">۲۸۹٫۹۲</b></span><span>سطح نازک<b id="thin">۰٫۰۰٪</b></span><span>سطح نامشخص<b id="miss">۵٫۴۰٪</b></span>
+</div>
+</div>
+<figure class="drawing">
+<svg viewBox="0 0 420 366" role="img" aria-label="مقطع محوری قطعه از روی ابعاد مدل">
+<defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" stroke="#548ba0" fill="none" stroke-opacity=".27"/></pattern>
+<pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(42)"><rect width="7" height="7" fill="#32637a"/><path d="M0 0V7" stroke="#ade9f5" stroke-width="2"/></pattern></defs>
+<rect x="14" y="12" width="392" height="315" fill="url(#grid)"/>
+<path id="profile" d="M210,316 370,316 378,308 378,284 370,276 346,276 338,268 338,240 330,232 326,232 326,212 320,206 320,114 326,108 326,80 334,80 338,76 338,60 334,56 326,56 326,32 322,28 310,28 306,32 306,272 298,280 210,280 210,280 122,280 114,272 114,32 110,28 98,28 94,32 94,56 86,56 82,60 82,76 86,80 94,80 94,108 100,114 100,206 94,212 94,232 90,232 82,240 82,268 74,276 50,276 42,284 42,308 50,316 210,316Z" fill="url(#hatch)" stroke="#d7f6fe" stroke-width="1.5"/>
+<g fill="#40e1bd" id="band"><polygon id="ring" points="306,212 326,212 320,206 320,114 326,108 306,108"/><use href="#ring" transform="translate(420 0) scale(-1 1)"/></g>
+<path d="M210 6V330" stroke="#97cfdd" stroke-dasharray="14 5 2 5"/>
+<g stroke="#c5e0ea" stroke-width="1" fill="none">
+<path d="M123 69H297M122 69L128 66V72ZM298 69L292 66V72Z M42 320V351M378 320V351M44 344H376M44 344L50 341V347ZM376 344L370 341V347Z"/>
+</g>
+<g direction="ltr" text-anchor="middle" fill="#d5edf4" font-family="Arial" font-size="15">
+<rect x="171" y="56" width="78" height="26" rx="6" fill="#14364a"/><text x="210" y="74">Ø48 mm</text>
+<rect x="171" y="331" width="78" height="26" rx="6" fill="#102b3e"/><text x="210" y="349">Ø84 mm</text>
+</g>
+<path id="leader" d="M320.0 166H402" stroke="#ffba78" stroke-dasharray="3 2"/>
+<circle id="point" cx="320.0" cy="166" r="3" fill="#ffba78"/>
+<text id="sign" x="373" y="155" fill="#ffcf94" text-anchor="middle" font-size="13">۳٫۵ میلی‌متر</text>
+</svg>
+<figcaption>مقطع محوری محفظه · نوار رنگی محل تغییر اندازه است.</figcaption>
+</figure>
+</div>
+<section id="results">
+<div class="line"><h2>مقایسهٔ چهار اندازه</h2><a href="comparison.json" download>دریافت جدول کامل (JSON)</a></div>
+<p>بازهٔ آزمایشی ۳ تا ۷ میلی‌متر است. هر دو درصد نسبت به کل مساحت سطح قطعه محاسبه شده‌اند.</p>
+<table aria-label="مقایسهٔ جرم و ضخامت"><thead><tr><th>اسمی<br>میلی‌متر</th><th>کمترین نمونه<br>میلی‌متر</th><th>سطح نازک</th><th>سطح نامشخص</th><th>جرم<br>گرم</th></tr></thead><tbody><tr class=""><th scope="row">۲</th><td>۱٫۹۹۸۸</td><td>۲۲٫۷۴٪</td><td>۲۰٫۶۷٪</td><td>۲۷۵٫۲۷</td></tr><tr class=""><th scope="row">۳</th><td>۲٫۹۹۸۱</td><td>۲۴٫۱۰٪</td><td>۵٫۷۵٪</td><td>۲۸۴٫۷۲</td></tr><tr class="selected"><th scope="row">۳٫۵</th><td>۳٫۴۹۷۸</td><td>۰٫۰۰٪</td><td>۵٫۴۰٪</td><td>۲۸۹٫۹۲</td></tr><tr class=""><th scope="row">۴</th><td>۳٫۹۹۷۵</td><td>۰٫۰۰٪</td><td>۶٫۲۹٪</td><td>۲۹۵٫۴۵</td></tr></tbody></table>
+<p class="note"><strong>گزینهٔ ۳٫۵ میلی‌متری</strong> سبک‌ترین گزینهٔ این جدول است که در آن نمونه‌ای زیر حد پایین پیدا نشد. نسبت به مدل اولیه حدود ۱۴٫۶۴ گرم سنگین‌تر است. هنوز ۵٫۴۰٪ سطح نیاز به بررسی دارد.</p>
+<p>در طرح ۳ میلی‌متری، تقریب سطح استوانه با مثلث‌ها باعث شده کمترین نمونه ۲٫۹۹۸۱ میلی‌متر باشد. نزدیک مرز، همین اختلاف کوچک می‌تواند سهم بزرگی از سطح را وارد گروه نازک کند.</p>
+</section>
+<section id="files"><h2>مدل‌ها و گزارش‌ها</h2>
+<p>برای ویرایش در زریکس، فایل <bdi>ZASM</bdi> را باز کنید. برای تبادل هندسه از <bdi>STEP</bdi> و برای نمایش در بلندر از <bdi>GLB</bdi> استفاده کنید. جدول وجه‌ها در <bdi>CSV</bdi> و اندازه‌ها و نقاط دو سر مسیرها در <bdi>JSON</bdi> آمده‌اند.</p>
+<div class="grid"><article><h3>دیوارهٔ ۲ میلی‌متری</h3><div dir="ltr"><a href="housing.zasm" download>ZASM</a><a href="housing.step" download>STEP</a><a href="housing.glb" download>GLB</a><a href="housing.csv" download>CSV</a><a href="housing.json" download>JSON</a></div></article><article><h3>دیوارهٔ ۳٫۵ میلی‌متری</h3><div dir="ltr"><a href="housing-35.zasm" download>ZASM</a><a href="housing-35.step" download>STEP</a><a href="housing-35.glb" download>GLB</a><a href="housing-35.csv" download>CSV</a><a href="housing-35.json" download>JSON</a></div></article></div>
+<p>هر فایل <bdi>STEP</bdi> پس از بازخوانی یک جسم معتبر داشت. اختلاف حجم با مدل اصلی کمتر از یک میلیونیم میلی‌متر مکعب بود. هر دو فایل <bdi>GLB</bdi> در بلندر ۴٫۳٫۲ با ابعاد ۸۴ × ۸۴ × ۷۲ میلی‌متر باز شدند.</p>
+</section>
+<section id="guide"><h2>تمرین در زریکس</h2>
+<p>فایل <bdi>housing.zasm</bdi> را در پنجرهٔ مونتاژ باز کنید و <bdi>Ctrl+Alt+W</bdi> بزنید. روی وجه ۱۲ کلیک کنید تا مسیر تا وجه ۲۴ را ببینید. در <bdi>Compare sizes…</bdi> پارامتر <bdi>wall</bdi> و مقدارهای <bdi dir="ltr">2 3 3.5 4</bdi> را وارد کنید. پس از مقایسه، ردیف ۳٫۵ را انتخاب کنید و <bdi>Apply size</bdi> را بزنید. با <bdi>Ctrl+Z</bdi> اندازهٔ قبلی برمی‌گردد.</p>
+<div class="gallery">
+<a href="wall.png"><img src="wall.png" alt="انتخاب سطح محفظه در نمای سه‌بعدی">۱. نقشهٔ ضخامت</a>
+<a href="wall-sizes.png"><img src="wall-sizes.png" alt="جدول مقایسه در زریکس">۲. مقایسهٔ اندازه‌ها</a>
+<a href="wall-sheet.png"><img src="wall-sheet.png" alt="برگهٔ ضخامت اولیه و نمای برش‌خورده">۳. برگهٔ مدل اولیه</a>
+</div>
+</section>
+</main>
+<footer><strong>محدودیت سنجش</strong> · زریکس از مرکز هر مثلث یک پرتو به داخل قطعه می‌فرستد. فقط نخستین برخورد با زاویهٔ حداکثر ۴۵ درجه نسبت به عمود بیرونی سطح مقصد پذیرفته می‌شود. مسیر بی‌پاسخ یا برخورد مایل در گروه نامشخص قرار می‌گیرد. نمونه‌برداری ممکن است بخش‌های باریک را از دست بدهد. پیش از ساخت، کمینهٔ واقعی، مقاطع حساس و تلرانس‌ها را جداگانه بررسی کنید.</footer>
+<script>
+const data=[{"path": "M210,316 370,316 378,308 378,284 370,276 346,276 338,268 338,240 330,232 326,232 326,212 314,200 314,120 326,108 326,80 334,80 338,76 338,60 334,56 326,56 326,32 322,28 310,28 306,32 306,272 298,280 210,280 210,280 122,280 114,272 114,32 110,28 98,28 94,32 94,56 86,56 82,60 82,76 86,80 94,80 94,108 106,120 106,200 94,212 94,232 90,232 82,240 82,268 74,276 50,276 42,284 42,308 50,316 210,316Z", "ring": "306,212 326,212 314,200 314,120 326,108 306,108", "color": "#ff7e88", "mass": "۲۷۵٫۲۷", "thin": "۲۲٫۷۴٪", "miss": "۲۰٫۶۷٪", "minimum": "۱٫۹۹۸۸", "sign": "۲ میلی‌متر", "x": 314}, {"path": "M210,316 370,316 378,308 378,284 370,276 346,276 338,268 338,240 330,232 326,232 326,212 318,204 318,116 326,108 326,80 334,80 338,76 338,60 334,56 326,56 326,32 322,28 310,28 306,32 306,272 298,280 210,280 210,280 122,280 114,272 114,32 110,28 98,28 94,32 94,56 86,56 82,60 82,76 86,80 94,80 94,108 102,116 102,204 94,212 94,232 90,232 82,240 82,268 74,276 50,276 42,284 42,308 50,316 210,316Z", "ring": "306,212 326,212 318,204 318,116 326,108 306,108", "color": "#ff7e88", "mass": "۲۸۴٫۷۲", "thin": "۲۴٫۱۰٪", "miss": "۵٫۷۵٪", "minimum": "۲٫۹۹۸۱", "sign": "۳ میلی‌متر", "x": 318}, {"path": "M210,316 370,316 378,308 378,284 370,276 346,276 338,268 338,240 330,232 326,232 326,212 320,206 320,114 326,108 326,80 334,80 338,76 338,60 334,56 326,56 326,32 322,28 310,28 306,32 306,272 298,280 210,280 210,280 122,280 114,272 114,32 110,28 98,28 94,32 94,56 86,56 82,60 82,76 86,80 94,80 94,108 100,114 100,206 94,212 94,232 90,232 82,240 82,268 74,276 50,276 42,284 42,308 50,316 210,316Z", "ring": "306,212 326,212 320,206 320,114 326,108 306,108", "color": "#40e1bd", "mass": "۲۸۹٫۹۲", "thin": "۰٫۰۰٪", "miss": "۵٫۴۰٪", "minimum": "۳٫۴۹۷۸", "sign": "۳٫۵ میلی‌متر", "x": 320.0}, {"path": "M210,316 370,316 378,308 378,284 370,276 346,276 338,268 338,240 330,232 326,232 326,212 322,208 322,112 326,108 326,80 334,80 338,76 338,60 334,56 326,56 326,32 322,28 310,28 306,32 306,272 298,280 210,280 210,280 122,280 114,272 114,32 110,28 98,28 94,32 94,56 86,56 82,60 82,76 86,80 94,80 94,108 98,112 98,208 94,212 94,232 90,232 82,240 82,268 74,276 50,276 42,284 42,308 50,316 210,316Z", "ring": "306,212 326,212 322,208 322,112 326,108 306,108", "color": "#40e1bd", "mass": "۲۹۵٫۴۵", "thin": "۰٫۰۰٪", "miss": "۶٫۲۹٪", "minimum": "۳٫۹۹۷۵", "sign": "۴ میلی‌متر", "x": 322}];
+const el=id=>document.getElementById(id);
+const buttons=[...document.querySelectorAll('button')], lines=[...document.querySelectorAll('tbody tr')];
+buttons.forEach((b,i)=>b.addEventListener('click',()=>{
+  const item=data[i];
+  buttons.forEach((btn,j)=>{btn.setAttribute('aria-pressed',String(i===j));lines[j].classList.toggle('selected',i===j)});
+  for(const key of ['sign','thin','miss','mass'])el(key).textContent=item[key];
+  el('profile').setAttribute('d',item.path);
+  el('ring').setAttribute('points',item.ring);
+  el('band').setAttribute('fill',item.color);
+  el('point').setAttribute('cx',item.x);
+  el('leader').setAttribute('d','M'+item.x+' 166H402');
+}));
+</script>
+</html>

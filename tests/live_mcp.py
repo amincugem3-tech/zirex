@@ -79,12 +79,12 @@ class LiveMCP(unittest.IsolatedAsyncioTestCase):
                 tools = (await client.list_tools()).tools
                 names = {t.name for t in tools}
                 self.assertEqual(len(tools), len(names))
-                reads = {"zerix_live_state", "zerix_live_image", "zerix_live_draft"}
+                reads = {"zerix_live_state", "zerix_live_image", "zerix_live_draft", "zerix_live_wall"}
                 writes = {"zerix_live_" + s for s in ("snapshot", "view", "propose", "history")}
                 live = {n for n in names if n.startswith("zerix_live_")}
                 expected = (reads if read_only else reads | writes) if token else set()
                 self.assertEqual(live, expected)
-                self.assertEqual(len(names - live), 27 if read_only else 58)
+                self.assertEqual(len(names - live), 29 if read_only else 61)
                 for tool in tools:
                     if tool.name.startswith("zerix_live_"):
                         self.assertEqual(tool.annotations.readOnlyHint, tool.name in reads)
@@ -180,6 +180,36 @@ class LiveMCP(unittest.IsolatedAsyncioTestCase):
                 await self.call(client, "live_state", error=True)
         async with self.connect(token) as client:
             await self.call(client, "live_state", error=True)
+
+    async def test_wall(self):
+        async with self.editor("read") as token, self.connect(token, read_only=True) as client:
+            start = await self.call(client, "live_state")
+            req = dict(id=1, revision=start["revision"], lowerMm=3, upperMm=7)
+            before = await self.image(client)
+            a = await self.call(client, "live_wall", **req)
+            self.assertEqual(a["revision"], start["revision"])
+            self.assertNotIn("faces", a)
+            self.assertGreater(a["measured"], 0)
+            self.assertAlmostEqual(a["areaMm2"], sum(a[k+"Mm2"] for k in ("thin","inRange","thick","unresolved")))
+            face = a["thinnest"]["face"]
+            result = await client.call_tool("zerix_live_wall", {**req, "image": True, "face": face})
+            self.assertFalse(result.isError, result.structuredContent)
+            details = result.structuredContent
+            self.assertEqual(details["surface"]["face"], face)
+            self.assertEqual(details["surface"]["thinnest"], a["thinnest"])
+            self.assertNotIn("data", details)
+            self.assertEqual([i.type for i in result.content], ["text", "image"])
+            png = base64.b64decode(result.content[1].data, validate=True)
+            self.assertEqual(png[:8], b"\x89PNG\r\n\x1a\n")
+            self.assertEqual(struct.unpack(">II", png[16:24]), (details["width"], details["height"]))
+            for bad in (dict(revision="old"), dict(id=96), dict(face=a["faceCount"]+1),
+                        dict(lowerMm=0), dict(upperMm=3), dict(upperMm=-1)):
+                await self.call(client, "live_wall", error=True, **{**req, **bad})
+            end = await self.call(client, "live_state")
+            for key in ("revision", "cameraPose", "bookmarks", "selectedId"):
+                self.assertEqual(start[key], end[key])
+            self.assertEqual(before, await self.image(client))
+            self.assertFalse(list(self.folder.glob("*.png")))
 
     async def test_draft(self):
         async with self.editor("read") as token, self.connect(token, read_only=True) as client:

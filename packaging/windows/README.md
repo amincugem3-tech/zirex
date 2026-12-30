@@ -53,6 +53,13 @@ previous package outputs in `$WIN_HOME/dist`.
    need separate runtime tests. Blender and FreeCADCmd are separate installations. The
    package includes the integration scripts only.
 
+The [wall thickness exercise](../../docs/wall.md) uses `examples/housing.zasm`
+and `examples/wall-job.json`. Check that the archive includes `docs/wall.md`,
+`docs/wall.png`, `docs/wall-sizes.png` and `docs/wall-sheet.png`. Open the [interactive housing study](../../labs/housing/README.md)
+at `labs/housing/example/index.html` offline. Select each of the four sizes
+and confirm that the cross section, mass and minimum sample change.
+Check both STEP and GLB links, then open the two ZASM files in Zerix.
+
 Keep `examples/mold.zasm`, `examples/draft-job.json`, `docs/draft.md`,
 `docs/draft.png` and `docs/draft-sheet.png` in the archive alongside
 `START.html`. The [draft walkthrough](../../docs/draft.md) uses the bundled
@@ -85,6 +92,12 @@ $check = Start-Process .\Zerix.exe -ArgumentList '--self-test' -Wait -PassThru
 if ($check.ExitCode -ne 0) { throw "Desktop check failed" }
 $check = Start-Process .\Zerix.exe -ArgumentList '--test-intro' -Wait -PassThru
 if ($check.ExitCode -ne 0) { throw "Startup movie check failed" }
+$check = Start-Process .\Zerix.exe -ArgumentList '--test-wall' -Wait -PassThru
+if ($check.ExitCode -ne 0) { throw "Wall thickness dialog check failed" }
+$wall = .\zerix-cli.exe wall .\examples\housing.zasm 1 3 7 | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0 -or !$wall.ok -or $wall.thinMm2 -le 0 -or $wall.unresolvedMm2 -le 0) {
+    throw "Housing wall check failed"
+}
 $check = Start-Process .\Zerix.exe -ArgumentList '--test-draft' -Wait -PassThru
 if ($check.ExitCode -ne 0) { throw "Draft dialog check failed" }
 $draft = .\zerix-cli.exe draft .\examples\mold.zasm 1 0 0 1 3 | ConvertFrom-Json

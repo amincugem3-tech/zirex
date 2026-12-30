@@ -1356,7 +1356,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "description": "Build an editable sample assembly. Stage includes slider 6 and hinge 8, duct uses a hollow loft, parameters links a shaft and housing, machining uses a constrained plate with editable cuts, sheet creates a four-bend hat section, robot has four SCARA axes (5, 9, 13, 14), fixture adds an adjustable divider for collision review. Dash is a fast slider with a 6 ms collision (parts 2 and 3). Shuttle has two fast sliders (2 and 4) and stops (3 and 5). Use component 1 of mold to compare draft directions.",
+      "description": "Build an editable sample assembly. Stage includes slider 6 and hinge 8, duct uses a hollow loft, parameters links a shaft and housing, machining uses a constrained plate with editable cuts, sheet creates a four-bend hat section, robot has four SCARA axes (5, 9, 13, 14), fixture adds an adjustable divider for collision review. Dash is a fast slider with a 6 ms collision (parts 2 and 3). Shuttle has two fast sliders (2 and 4) and stops (3 and 5). Use component 1 of mold to compare draft directions or component 1 of housing to inspect wall thickness.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1376,7 +1376,8 @@
               "fixture",
               "dash",
               "shuttle",
-              "mold"
+              "mold",
+              "housing"
             ],
             "type": "string"
           },
@@ -2214,6 +2215,179 @@
         "type": "object"
       },
       "name": "zerix_section_study_export"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Sample the inward thickness of one component in world mm. Only the first hit within 45 degrees of the exit normal counts. Returns coverage, area by class, measured extrema, area-weighted mean and the thinnest measured segment. Unresolved regions and small features need separate review. Other components are ignored.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "faces": {
+            "description": "Include per-face rows, up to 8192 faces. Default false.",
+            "type": "boolean"
+          },
+          "id": {
+            "description": "One component ID. Use 1 for a single part or STEP file.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "input": {
+            "description": "Saved .zasm assembly or one .zirex, .step or .stp component.",
+            "type": "string"
+          },
+          "lowerMm": {
+            "description": "Positive lower bound in mm. Smaller measurements count as thin.",
+            "exclusiveMinimum": 0,
+            "maximum": 100000,
+            "type": "number"
+          },
+          "upperMm": {
+            "description": "Upper bound in mm, greater than lowerMm. Larger measurements count as thick.",
+            "exclusiveMinimum": 0,
+            "maximum": 100000,
+            "type": "number"
+          }
+        },
+        "required": [
+          "input",
+          "id",
+          "lowerMm",
+          "upperMm"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_wall"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Compare assembly mass and sampled component wall thickness for 1 to 9 values of one independent parameter. Check complete and each row's ok and coveragePercent. Unresolved areas need review. Use zerix_configure separately to save a selected design.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "id": {
+            "description": "One component ID. Use 1 for a single part or STEP file.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "input": {
+            "description": "Source .zasm assembly in the workspace.",
+            "type": "string"
+          },
+          "lowerMm": {
+            "description": "Positive lower bound in mm. Smaller measurements count as thin.",
+            "exclusiveMinimum": 0,
+            "maximum": 100000,
+            "type": "number"
+          },
+          "parameter": {
+            "description": "Case-sensitive name of one editable parameter from zerix_parameters.",
+            "maxLength": 32,
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,31}$",
+            "type": "string"
+          },
+          "upperMm": {
+            "description": "Upper bound in mm, greater than lowerMm. Larger measurements count as thick.",
+            "exclusiveMinimum": 0,
+            "maximum": 100000,
+            "type": "number"
+          },
+          "values": {
+            "items": {
+              "description": "Trial value in mm.",
+              "type": "number"
+            },
+            "maxItems": 9,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "input",
+          "id",
+          "lowerMm",
+          "upperMm",
+          "parameter",
+          "values"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_wall_variants"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Save the full per-face thickness table and return summary statistics. Unknown distances are blank in CSV and null in JSON. Measurements are sampled estimates.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "id": {
+            "description": "One component ID. Use 1 for a single part or STEP file.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "input": {
+            "description": "Saved .zasm assembly or one .zirex, .step or .stp component.",
+            "type": "string"
+          },
+          "lowerMm": {
+            "description": "Positive lower bound in mm. Smaller measurements count as thin.",
+            "exclusiveMinimum": 0,
+            "maximum": 100000,
+            "type": "number"
+          },
+          "output": {
+            "description": "New .csv or .json file in this workspace.",
+            "type": "string"
+          },
+          "upperMm": {
+            "description": "Upper bound in mm, greater than lowerMm. Larger measurements count as thick.",
+            "exclusiveMinimum": 0,
+            "maximum": 100000,
+            "type": "number"
+          }
+        },
+        "required": [
+          "input",
+          "id",
+          "lowerMm",
+          "upperMm",
+          "output"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_wall_export"
     },
     {
       "annotations": {
@@ -4142,6 +4316,63 @@
     {
       "annotations": {
         "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Check a placed component in the open assembly. Sample interior chords to the first exit within 45 degrees of an opposing normal. Reports estimated surface areas and unresolved samples. Optional PNG and face detail. Does not move the camera.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "face": {
+            "description": "Optional face number from this revision.",
+            "maximum": 1000000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "id": {
+            "description": "One-based component ID.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "image": {
+            "description": "Include a PNG wall thickness sheet. Default false.",
+            "type": "boolean"
+          },
+          "lowerMm": {
+            "description": "Thickness in mm. Require 0 < lowerMm < upperMm <= 100000.",
+            "maximum": 100000,
+            "minimum": 0,
+            "type": "number"
+          },
+          "revision": {
+            "description": "Exact revision returned by zerix_live_state. Refresh and re-evaluate after a conflict.",
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "upperMm": {
+            "description": "Thickness in mm. Require 0 < lowerMm < upperMm <= 100000.",
+            "maximum": 100000,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "revision",
+          "id",
+          "lowerMm",
+          "upperMm"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_live_wall"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
         "idempotentHint": false,
         "openWorldHint": false,
         "readOnlyHint": false
@@ -4350,5 +4581,5 @@
       "name": "zerix_live_history"
     }
   ],
-  "version": "0.17.0"
+  "version": "0.18.0"
 }

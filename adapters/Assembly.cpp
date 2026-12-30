@@ -5,6 +5,7 @@
 #include "Sweep.h"
 #include "Guard.h"
 #include "DraftDemo.h"
+#include "HousingDemo.h"
 #include "Parameters.h"
 #include "Clash.h"
 #include "SectionStudy.h"
@@ -672,7 +673,7 @@ QJsonObject assemblyCli(const QStringList& args){
     if(op=="sample"&&args.size()==3){
         static const QMap<QString,Assembly(*)()> demos{
             {"drive",driveDemo},{"flange",flangeDemo},{"bearing",bearingDemo},
-            {"bracket",bracketDemo},{"stage",stageDemo},{"duct",ductDemo},{"parameters",parametersDemo},{"machining",machiningDemo},{"sheet",sheetDemo},{"robot",robotDemo},{"fixture",fixtureDemo},{"dash",dashDemo},{"shuttle",shuttleDemo},{"mold",draftDemo}};
+            {"bracket",bracketDemo},{"stage",stageDemo},{"duct",ductDemo},{"parameters",parametersDemo},{"machining",machiningDemo},{"sheet",sheetDemo},{"robot",robotDemo},{"fixture",fixtureDemo},{"dash",dashDemo},{"shuttle",shuttleDemo},{"mold",draftDemo},{"housing",housingDemo}};
         auto sample=demos.value(args[1]);
         check(sample,"Choose a sample from "+demos.keys().join(", ")+".");
         auto a=sample();
@@ -831,6 +832,6 @@ QJsonObject assemblyCli(const QStringList& args){
         exportFile(dest(args[5]),g);
         return {{"output",args[5]},{"volumeMm3",g.volume},{"solids",g.solids}};
     }
-    throw std::runtime_error("assembly sample drive|flange|bearing|bracket|stage|duct|parameters|machining|sheet|robot|fixture|dash|shuttle OUT | audit FILE CLIP SCOPE MM MS PAIR_BUDGET BUDGET [OUT.json] | guard FILE CLIP A B MM MS BUDGET [OUT.json] | sequence FILE CLIP | sweep FILE CLIP SAMPLES MM [OUT] | configure FILE NAME VALUE [NAME VALUE ...] OUT.zasm | section FILE X|Y|Z OFFSET_MM ID [OUT] | sections FILE X|Y|Z COUNT ID [OUT] | layout FILE ID OUT.dxf | joint FILE ID VALUE OUT.zasm | study FILE JOINT MOVING FIXED SAMPLES | mass FILE | scan FILE [MM] | profile FILE A MM OUT.dxf | dimension FILE A RULE VALUE OUT.zasm | inspect FILE | pair FILE A B | convert FILE OUT | boolean FILE A B cut|fuse|common OUT");
+    throw std::runtime_error("assembly sample drive|flange|bearing|bracket|stage|duct|parameters|machining|sheet|robot|fixture|dash|shuttle|mold|housing OUT | audit FILE CLIP SCOPE MM MS PAIR_BUDGET BUDGET [OUT.json] | guard FILE CLIP A B MM MS BUDGET [OUT.json] | sequence FILE CLIP | sweep FILE CLIP SAMPLES MM [OUT] | configure FILE NAME VALUE [NAME VALUE ...] OUT.zasm | section FILE X|Y|Z OFFSET_MM ID [OUT] | sections FILE X|Y|Z COUNT ID [OUT] | layout FILE ID OUT.dxf | joint FILE ID VALUE OUT.zasm | study FILE JOINT MOVING FIXED SAMPLES | mass FILE | scan FILE [MM] | profile FILE A MM OUT.dxf | dimension FILE A RULE VALUE OUT.zasm | inspect FILE | pair FILE A B | convert FILE OUT | boolean FILE A B cut|fuse|common OUT");
 }
 }

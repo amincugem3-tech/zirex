@@ -43,6 +43,9 @@ public:
     void setPreview(bool);
     void setMeasure(bool);
     void setColor(QColor);
+    // Analysis witness is drawn through the solid and never affects picking.
+    void setWitness(Vec from,Vec to);
+    void clearWitness();
     // Call after setGeometryData. Faces are one-based, colours use face - 1.
     void setFaceColors(const std::vector<QColor>&);
     // Per-triangle analysis colours preserve the original pickable B-rep face IDs.
