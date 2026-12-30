@@ -42,7 +42,7 @@ py -3 -B .\services\ai\live_demo.py "$work"
 py -3 -B .\services\ai\live_demo.py "$work" --read-only
 ```
 
-در برنامهٔ میزبان مقدار `live` را هنگام ساخت کلاینت به آن بدهید. این مثال شش ابزار خواندنی را در دسترس مدل قرار می‌دهد.
+در برنامهٔ میزبان مقدار `live` را هنگام ساخت کلاینت به آن بدهید. این مثال هفت ابزار خواندنی را در دسترس مدل قرار می‌دهد.
 
 ```python
 from getpass import getpass
@@ -52,7 +52,7 @@ from zerix_ai import Zerix
 folder = Path.home() / "Documents" / "Zerix Demo"
 client = Zerix(folder, live=getpass("Zerix session ID: "), read_only=True,
                only={"zerix_live_state", "zerix_live_image", "zerix_live_draft", "zerix_live_wall",
-                     "zerix_live_faces", "zerix_live_caliper"})
+                     "zerix_live_faces", "zerix_live_caliper", "zerix_live_delta"})
 state = client.call("zerix_live_state")
 print(state["title"], state["selectedId"], state["access"])
 tools = client.tools("responses")
@@ -65,6 +65,7 @@ tools = client.tools("responses")
 | `zerix_live_state` | وضعیت، قطعهٔ انتخاب‌شده، دسترسی، `revision`، دوربین در `cameraPose` و نماهای ثبت‌شده در `bookmarks` |
 | `zerix_live_image` | تصویر نمای فعلی یا برگهٔ نماهای ثبت‌شده با `bookmarks=True`، به‌صورت PNG در فیلد `data` با کدگذاری Base64 |
 | `zerix_live_faces` | فهرست وجه‌ها با اندازهٔ صفحهٔ `count` و شروع از شمارهٔ `first` |
+| `zerix_live_delta` | مقایسهٔ دو قطعه در دستگاه مختصات محلی یا مونتاژ و برگهٔ اختیاری PNG |
 | `zerix_live_caliper` | فاصلهٔ دو وجه، کنترل تلرانس و برگهٔ اختیاری PNG |
 | `zerix_live_wall` | بررسی ضخامت قطعه، دریافت آمار یک وجه با `face` و برگهٔ PNG با `image=True` |
 | `zerix_live_draft` | بررسی شیب خروج قطعه از قالب در جهت مشخص و دریافت اختیاری برگهٔ PNG با `image=True` |
@@ -73,7 +74,46 @@ tools = client.tools("responses")
 | `zerix_live_propose` | ارائهٔ فایل `input` برای بازبینی یا اعمال مستقیم با `apply=True` در صورت داشتن مجوز |
 | `zerix_live_history` | بازگرداندن یا تکرار تغییر با `action="undo"` یا `action="redo"` در حالت ویرایش مستقیم |
 
-برای هشت ابزار آخر مقدار `revision` را از وضعیت مبنای همان کار بگیرید. این مقدار با `expectedSha256` تفاوت دارد. اولی به نسخهٔ مونتاژ باز و دومی به محتوای فایل ورودی مربوط است. اگر نسخه قدیمی شد، ابتدا مونتاژ را دوباره بررسی کنید و پیشنهاد را از نو بسازید. دسترسی واقعی را پنجرهٔ زریکس کنترل می‌کند. با `read_only=True` فقط شش ابزار اول از این جدول برای میزبان قابل استفاده‌اند. [راهنمای دسترسی هوش مصنوعی](../../docs/ai.md)
+برای نه ابزار آخر مقدار `revision` را از وضعیت مبنای همان کار بگیرید. این مقدار با `expectedSha256` تفاوت دارد. اولی به نسخهٔ مونتاژ باز و دومی به محتوای فایل ورودی مربوط است. اگر نسخه قدیمی شد، ابتدا مونتاژ را دوباره بررسی کنید و پیشنهاد را از نو بسازید. دسترسی واقعی را پنجرهٔ زریکس کنترل می‌کند. با `read_only=True` فقط هفت ابزار اول از این جدول برای میزبان قابل استفاده‌اند. [راهنمای دسترسی هوش مصنوعی](../../docs/ai.md)
+
+### مقایسهٔ ابعاد و حجم دو نسخه
+
+مثال زیر را از پوشهٔ اصلی بستهٔ نصب‌شده اجرا کنید. دو فایل محفظه در یک پوشهٔ موقت کپی می‌شوند. دسترسی عامل فقط برای خواندن همان پوشه است. در این مثال، تغییر قطر از ۵۲ به ۵۴ میلی‌متر روی یک جفت استوانه تشخیص داده می‌شود.
+
+```python
+from pathlib import Path
+from shutil import copyfile
+from tempfile import TemporaryDirectory
+from services.ai.zerix_ai import Zerix
+
+with TemporaryDirectory() as work:
+    for source in ("examples/housing.zasm", "labs/caliper/example/housing-3.step"):
+        copyfile(source, Path(work) / Path(source).name)
+    reader = Zerix(work, read_only=True, only={"zerix_delta"})
+    pair = {"input": "housing.zasm", "candidate": "housing-3.step",
+            "beforeId": 1, "afterId": 1, "toleranceMm": 0.05}
+    report = reader.call("zerix_delta", pair)
+    print(report["addedMm3"], report["removedMm3"])
+    changes = report["changes"]
+    print(changes["unmatchedBeforeIds"], changes["unmatchedAfterIds"])
+    for row in changes["rows"]:
+        if row["outside"]:
+            print(row["type"], row["beforeMm"], row["afterMm"], row["offsetMm"])
+```
+
+برای نگهداری نتیجه از پوشهٔ دائمی و کلاینت دارای مجوز نوشتن استفاده کنید. در `zerix_delta_export` علاوه بر مقادیر `pair`، نام تازهٔ `output` و برای فایل STEP یکی از مقدارهای `added`، `removed` یا `common` را در `region` بفرستید. با قراردادن `report["inputSha256"]` در `expectedSha256` و `report["candidateSha256"]` در `expectedCandidateSha256`، عامل قبل از خروجی گرفتن تغییر هر دو فایل را بررسی می‌کند. [نمونهٔ اجرای دسته‌ای](../../examples/delta-job.json)
+
+برای [مقایسهٔ زنده](../../docs/live.md#delta)، نمونهٔ **File → Linear stage** را باز و جلسه را شروع کنید. با کلاینت `client` بالا دو ریل یکسان را در جای واقعی و سپس در مختصات محلی بسنجید. نتیجه در حالت اول `separate` و در حالت دوم `equal` است.
+
+```python
+state = client.call("zerix_live_state")
+if state["ready"]:
+    rails = {"revision": state["revision"], "beforeId": 2, "afterId": 3,
+             "toleranceMm": 0.05}
+    for frame in ("world", "local"):
+        report = client.call("zerix_live_delta", {**rails, "frame": frame})
+        print(frame, report["relation"], report["changedMm3"])
+```
 
 ### پیدا کردن وجه‌ها و اندازه‌گیری فاصله
 

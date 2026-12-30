@@ -4,7 +4,7 @@
 
 For general AI integration, use [zerix-agent](ai.md). Its JSON tool descriptions and Python adapters are shared with the MCP server. The commands below target zerix-cli.
 
-## Assembly commands in 0.19.0
+## Assembly commands in 0.20.0
 
 Assembly projects use `.zasm`. A Sheet requires `zirex.assembly/4` (Zerix 0.10+). Machined parts, linked constraints and components with over 20 bindings require `zirex.assembly/3` (Zerix 0.8+). Other assemblies with parameters or links retain `zirex.assembly/2` (0.7+). Plain assemblies retain `zirex.assembly/1`. Run these PowerShell commands in the application folder. Use a new filename for each output. The [assembly walkthrough](assembly.md) describes the examples and the desktop controls.
 
@@ -83,6 +83,30 @@ In the fixture example, `interferences` falls from 16 to 0 when you lower the di
 Use one-based joint and component IDs for all commands. Check the process exit code and `ok` before using any data. A failed geometry check has an unknown result. The study returns `rows` with `value`, `state`, `gapMm` and `overlapMm3`. The joint command creates a new file without changing the saved input. Open assemblies with joints or lofts in version 0.4 or newer.
 
 The sketch or lathe record in `parts` includes the solved `points`, `constraints`, `dof` and `redundant`. Each constraint uses zero-based vertex indices `a` and `b`. A fixed coordinate repeats its index. Delta dimensions use B minus A. Edit a new copy of the input and keep the original until the host approves it. Version 0.2 does not preserve this metadata on save.
+
+## Compare two revisions
+
+Run `delta INPUT BEFORE_ID CANDIDATE AFTER_ID TOLERANCE_MM [--local] [OUTPUT [added|removed|common]]`. Each input may be a `.zasm`, `.zirex` or STEP file. Choose one component per input. Use ID 1 for a single part. Each side must contain one closed solid with at most 2,048 faces. The [revision guide](delta.md) explains the 3D views and the face matching limits.
+
+```powershell
+$a = '.\examples\housing.zasm'
+$b = '.\labs\caliper\example\housing-3.step'
+$d = & $zx delta $a 1 $b 1 0.05 | ConvertFrom-Json
+$d | Select-Object relation, addedMm3, removedMm3, commonMm3, netMm3, changedMm3
+$d.changes.rows | Where-Object { $_.outside }
+& $zx delta $a 1 $b 1 0.05 dimensions.csv
+& $zx delta $a 1 $b 1 0.05 regions.glb
+& $zx delta $a 1 $b 1 0.05 extra.step added
+& $zx delta .\examples\stage.zasm 2 .\examples\stage.zasm 3 0.05 --local rails.json
+```
+
+For the housing, expect 3,497.64 mm³ added and zero removed. The diameter in the recessed section increases by 2 mm. `netMm3` is final volume minus initial volume. `changedMm3` sums added and removed volume, so it can be positive even when net change is zero.
+
+The default frame includes assembly placements. Use `--local` after the tolerance to ignore those placements. The two rails in the last example then coincide. Neither mode performs automatic alignment of STEP coordinates.
+
+Use a tolerance between 0 and 100,000,000 mm. It flags absolute diameter changes, axis offsets or signed plane shifts whose magnitude exceeds the limit, allowing 0.0000001 mm for roundoff. Volumes are independent of this threshold. Review `changes.unmatchedBeforeIds` and `changes.unmatchedAfterIds` separately. A zero `outsideCount` only applies to the matched dimensions.
+
+Use a new path. JSON and CSV store the report. GLB exports a colored scene with all nonempty regions or a single named region. STEP requires one named region. Exporting an empty region fails.
 
 ## Measure two CAD faces
 
@@ -253,6 +277,7 @@ python tests/assembly_cli.py ./build/zerix-cli
 python tests/joints.py ./build/zerix-cli
 python tests/travel.py ./build/zerix-cli
 python tests/mass.py ./build/zerix-cli
+python tests/agent_delta.py ./build/zerix-agent ./build/zerix-cli
 python tests/agent_caliper.py ./build/zerix-agent ./build/zerix-cli
 python tests/agent_wall.py ./build/zerix-agent ./build/zerix-cli
 python tests/agent_draft.py ./build/zerix-agent ./build/zerix-cli

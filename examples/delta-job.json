@@ -1,0 +1,44 @@
+{
+  "steps": [
+    {"name":"zerix_design","arguments":{
+      "title":"Bearing plate  /  A","output":"stockA.zasm",
+      "parts":[{"name":"Bearing plate · Rev A","shape":{"kind":"Plate","length":118,"width":82,"height":16,"fillet":10,"count":0}}]
+    }},
+    {"name":"zerix_machine","arguments":{
+      "input":"stockA.zasm","id":1,"output":"before.zasm",
+      "actions":[
+        {"op":"add","kind":"Hole","key":"bore","x":0,"y":0,"width":36},
+        {"op":"add","kind":"Hole","key":"mount1","x":-43,"y":-26,"width":16},
+        {"op":"add","kind":"Hole","key":"mount2","x":43,"y":-26,"width":16},
+        {"op":"add","kind":"Hole","key":"mount3","x":-43,"y":26,"width":16},
+        {"op":"add","kind":"Hole","key":"mount4","x":43,"y":26,"width":16},
+        {"op":"add","kind":"Slot","key":"guideL","x":-43,"y":0,"width":8,"length":26,"angle":90,"depth":6},
+        {"op":"add","kind":"Slot","key":"guideR","x":43,"y":0,"width":8,"length":26,"angle":90,"depth":6}
+      ]
+    }},
+    {"name":"zerix_edit","arguments":{
+      "input":"before.zasm","title":"Bearing plate  /  B","output":"stockB.zasm",
+      "parts":[{"id":1,"name":"Bearing plate · Rev B"}]
+    }},
+    {"name":"zerix_machine","arguments":{
+      "input":"stockB.zasm","id":1,"output":"after.zasm",
+      "actions":[
+        {"op":"update","key":"bore","width":44},
+        {"op":"update","key":"mount1","width":12},
+        {"op":"update","key":"mount2","width":12},
+        {"op":"update","key":"mount3","width":12},
+        {"op":"update","key":"mount4","x":46,"width":12},
+        {"op":"update","key":"guideL","depth":4},
+        {"op":"update","key":"guideR","depth":4}
+      ]
+    }},
+    {"name":"zerix_convert","arguments":{"input":"before.zasm","output":"before.step"}},
+    {"name":"zerix_convert","arguments":{"input":"after.zasm","output":"after.step"}},
+    {"name":"zerix_delta","arguments":{"input":"before.step","candidate":"after.step","beforeId":1,"afterId":1,"toleranceMm":0.1}},
+    {"name":"zerix_delta_export","arguments":{"input":"before.zasm","candidate":"after.zasm","beforeId":1,"afterId":1,"toleranceMm":0.1,"output":"delta.json"}},
+    {"name":"zerix_delta_export","arguments":{"input":"before.zasm","candidate":"after.zasm","beforeId":1,"afterId":1,"toleranceMm":0.1,"output":"delta.csv"}},
+    {"name":"zerix_delta_export","arguments":{"input":"before.zasm","candidate":"after.zasm","beforeId":1,"afterId":1,"toleranceMm":0.1,"output":"changes.glb"}},
+    {"name":"zerix_delta_export","arguments":{"input":"before.zasm","candidate":"after.zasm","beforeId":1,"afterId":1,"toleranceMm":0.1,"region":"added","output":"added.step"}},
+    {"name":"zerix_delta_export","arguments":{"input":"before.zasm","candidate":"after.zasm","beforeId":1,"afterId":1,"toleranceMm":0.1,"region":"removed","output":"removed.step"}}
+  ]
+}

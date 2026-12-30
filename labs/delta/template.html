@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>زریکس | مقایسهٔ دو نسخهٔ صفحهٔ یاتاقان</title>
+<style>
+*{box-sizing:border-box}
+:root{font:15px/1.8 Tahoma,"DejaVu Sans",sans-serif;background:#eff4f7;color:#122f43;--accent:#006e71}
+body{max-width:1210px;margin:auto;padding:0 28px 30px}
+header,.brand,nav,.row,.switch,.filters,.legend,.stats,.scale{display:flex;align-items:center;gap:12px}
+header,.row,.scale{justify-content:space-between}
+header{height:80px}
+.brand{font:bold 20px/1 Arial;letter-spacing:1.6px}
+.brand small,figcaption{font:bold 11px/1.5 Arial;letter-spacing:1.25px}
+.brand small{color:#688394}
+nav{gap:22px;font-size:13px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:5px}
+button,input{font:inherit;color:inherit}
+button{border:1px solid #c9d9e3;border-radius:8px;cursor:pointer;background:white}
+button:hover{background:#e8f4f4}
+:focus-visible{outline:3px solid #ffa241;outline-offset:3px}
+section{margin-bottom:18px;border-radius:20px;background:white;border:1px solid #dfe9ef;overflow:hidden}
+.hero{display:grid;grid-template-columns:43% 57%;box-shadow:0 16px 28px #18354808}
+article,.box{padding:25px 28px}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(20px,2.1vw,27px);line-height:1.5;margin:2px 0 7px}
+h2{font-size:17px}
+p,small{font-size:13px;color:#516c7d}
+article>small{font-weight:bold;color:var(--accent)}
+.filters{margin:16px 0 12px;font-size:13px;gap:6px;flex-wrap:wrap}
+.filters label{margin-left:auto}
+.filters button{padding:5px 8px;min-width:36px}
+.filters button[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent)}
+#tol{border:1px solid #b4cbd5;padding:4px 7px;border-radius:7px;width:78px;font-size:14px;font-weight:bold}
+#tol[aria-invalid=true]{border-color:#c03c20}
+output{display:block;color:#9c381e;background:#fff0eb;padding:7px 12px;border-radius:9px;font-size:13px;font-weight:bold}
+output.ok{background:#e3f7f0;color:#006654}
+#groups{display:grid;gap:6px;margin:12px 0}
+#groups button{padding:6px 11px;display:grid;align-items:center;grid-template-columns:1fr auto;gap:0 10px;text-align:right;font-size:13px;min-height:53px}
+#groups button[aria-pressed=true]{border-color:#008b8a;background:#e6f7f6;box-shadow:inset -3px 0 #008b8a}
+#groups b{font-size:14px;grid-row:span 2;font-family:Arial;letter-spacing:.3px}
+#groups small{font-size:11px;color:#a33b1f}
+#groups .ok{color:#006654}
+#detail{min-height:48px}
+figure{background-color:#112b3d;background-image:linear-gradient(#aedaf309 1px,transparent 1px),linear-gradient(90deg,#aedaf309 1px,transparent 1px);background-size:22px 22px;display:flex;flex-direction:column;justify-content:center;padding:22px;color:#e3f6ff}
+figcaption{color:#91d9df}
+.switch{gap:5px}
+.switch button{color:#e0f2fd;font:13px/1.8 Tahoma,"DejaVu Sans",sans-serif;background:#18384e;border-color:#41627a;padding:5px 12px}
+.switch button[aria-pressed=true]{background:#dcfaf4;color:#15454a;border-color:#dcfaf4}
+.switch button:hover{border-color:white}
+#drawing{width:100%;margin:auto;display:block;touch-action:pan-y;user-select:none;font:600 3.2px Arial}
+#drawing[data-mode=split]{cursor:ew-resize}
+#drawing:not([data-mode=split]) [data-part]{cursor:pointer}
+.legend,.scale{min-height:36px;font-size:12px;justify-content:center;color:#c5dbe7}
+.legend span:before,.stats i{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--tone);vertical-align:middle;margin-left:6px}
+.add{--tone:#16cbae}.remove{--tone:#ff745f}.same{--tone:#afc7d7}
+[hidden]{display:none}
+.scale input{width:75%;accent-color:#58d4c7}
+.stats{align-items:stretch;margin-top:15px;gap:8px}
+.stats div{flex:1;background:#eff5f8;padding:12px 17px;border-radius:12px;font-size:13px}
+.stats b{display:block;text-align:right;font:600 21px/1.5 Arial;color:#123046;font-variant-numeric:tabular-nums}
+.stats+p{margin-top:11px}
+.files{display:grid;grid-template-columns:1fr 1fr 1.15fr 1.35fr;gap:16px}
+.files h2{font-size:15px;margin-bottom:8px}
+.files a{display:inline-block;margin-left:6px;font-size:13px;background:#edf6f6;border-radius:7px;padding:5px 10px}
+@media(max-width:980px){
+ .hero{grid-template-columns:48% 52%}body{padding:0 15px 20px}article,figure,.box{padding:17px}.stats,.files{display:grid;grid-template-columns:1fr 1fr}
+ figcaption{display:none}.switch{margin:auto}.legend{gap:7px}.stats b{font-size:18px}
+}
+@media(max-width:760px){
+ .hero{display:flex;flex-direction:column}.brand small{display:none}header{height:65px}nav{gap:10px;font-size:12px}
+ figure{order:-1;padding:13px}#drawing{max-height:380px}#detail{min-height:0}.stats div{padding:8px 10px}
+ .files{gap:15px 10px}.files a{margin:3px 1px;padding:4px 6px;font-size:12px}.files h2{font-size:13px}
+}
+@media(max-width:400px){.filters label{width:100%}.legend{font-size:11px}.files{grid-template-columns:1fr}}
+</style>
+<header>
+<div class="brand" dir="ltr"><svg width="37" height="37" viewBox="0 0 256 256" aria-hidden="true">
+<rect x="2" y="2" width="252" height="252" rx="50" fill="#122636"/>
+<path d="M37 53H215L191 91H62Z" fill="#fcb146"/><path d="M191 91L100 165H49L140 91Z" fill="#ff822c"/>
+<path d="M49 165H190L215 203H25Z" fill="#f46416"/><path d="M211 102V153L176 129Z" fill="#76d8de"/>
+</svg>ZERIX <small>CAD LAB</small></div>
+<nav><a href="#volume">تغییر حجم</a><a href="#files">فایل‌های تمرین</a></nav>
+</header>
+<main>
+<section class="hero">
+<article>
+<small>مقایسهٔ دو نسخه &nbsp; / &nbsp; صفحهٔ یاتاقان</small>
+<h1>کدام اندازه‌ها از تلرانس گذشتند؟</h1>
+<p>تلرانس را تغییر دهید و یکی از ردیف‌ها را انتخاب کنید تا محل تغییر را روی قطعه ببینید. نسخهٔ A مبنای مقایسه است.</p>
+<div class="filters">
+<label for="tol">تلرانس ± (mm)</label><input id="tol" type="text" inputmode="decimal" dir="ltr" maxlength="14">
+<button data-t="0.1">۰٫۱</button><button data-t="2">۲</button><button data-t="4">۴</button><button data-t="8">۸</button>
+</div>
+<output id="result" aria-live="polite"></output>
+<div id="groups"></div>
+<p id="detail" aria-live="polite"></p>
+</article>
+<figure>
+<div class="row">
+<figcaption dir="ltr">TOP &nbsp; / &nbsp; XY &nbsp; • &nbsp; mm</figcaption>
+<div class="switch" aria-label="حالت نمایش">
+<button data-mode="overlay">تغییرات</button><button data-mode="split">لغزنده</button>
+<button data-mode="A">A</button><button data-mode="B">B</button>
+</div>
+</div>
+<svg id="drawing" viewBox="-73 -54 146 108" dir="ltr" role="img" aria-label="نمای بالا از صفحهٔ یاتاقان با سوراخ مرکزی، چهار سوراخ نصب و دو شیار">
+<defs>
+<linearGradient id="metal" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#dfecf3"/><stop offset=".44" stop-color="#afc7d7"/><stop offset="1" stop-color="#84a7bd"/></linearGradient>
+<pattern id="depth" patternUnits="userSpaceOnUse" width="2.1" height="2.1" patternTransform="rotate(42)"><rect width="2.1" height="2.1" fill="#16cbae"/><path d="M0 0V2.1" stroke="#027c77" stroke-width=".75"/></pattern>
+<clipPath id="wipe"><rect id="crop" x="-73" y="-54" height="108" width="73"/></clipPath>
+</defs>
+<g id="plates"></g>
+<g fill="#bcdae8" text-anchor="middle" stroke-width=".22">
+<path stroke="#92b6ca" d="M-59 -36V-50 M59 -36V-50M-59 -47H-6M6 -47H59M-60 -46L-58 -48M58 -46L60 -48 M54 -41H68M54 41H68M65 -41V-5M65 5V41M64 -40L66 -42M64 42L66 40"/>
+<text y="-46">118</text><text x="65" y="1">82</text>
+<path stroke="#90ced6" d="M-65 42V32M-66 34L-65 32L-64 34M-65 42H-55M-57 41L-55 42L-57 43"/>
+<text x="-65" y="31">Y</text><text x="-52" y="43">X</text>
+</g>
+<g id="focus" pointer-events="none"></g>
+<g id="divider" fill="#ffe1a4" visibility="hidden"><path d="M0 -43V43" stroke="#ffba53" stroke-width=".7"/><circle r="4.3" fill="#ffc365"/><path stroke="#192e3d" stroke-width=".65" d="M-1 -1.35L-2.2 0L-1 1.35M1 -1.35L2.2 0L1 1.35" fill="none"/></g>
+<text id="caption" fill="#c6e2ed" y="50" text-anchor="middle" letter-spacing=".28"></text>
+</svg>
+<div class="legend" id="legend"><span class="add">افزوده</span><span class="remove">برداشته</span><span class="same">مشترک</span></div>
+<div class="scale" dir="ltr" id="scale" hidden>A<input type="range" min="0" max="100" value="50" id="position" aria-label="مرز نمایش دو نسخه">B</div>
+</figure>
+</section>
+<section class="box" id="volume">
+<div class="row"><h2>تغییر حجم ماده</h2><small>میلی‌متر مکعب</small></div>
+<div class="stats">
+<div class="add"><i></i>افزوده<b dir="ltr" id="added"></b></div>
+<div class="remove"><i></i>برداشته<b dir="ltr" id="removed"></b></div>
+<div class="same"><i></i>مشترک<b dir="ltr" id="common"></b></div>
+<div>تغییر خالص<b dir="ltr" id="net"></b></div>
+</div>
+<p id="summary"></p>
+</section>
+<section class="box files" id="files">
+<div><h2>نسخهٔ A</h2><a href="before.zasm" download>ZASM</a><a href="before.step" download>STEP</a></div>
+<div><h2>نسخهٔ B</h2><a href="after.zasm" download>ZASM</a><a href="after.step" download>STEP</a></div>
+<div><h2>گزارش با تلرانس ۰٫۱</h2><a href="delta.csv" download>CSV</a><a href="delta.json" download>JSON</a></div>
+<div><h2>مدل سه‌بعدی تغییرات</h2><a href="changes.glb" download>GLB</a><a href="added.step" download>افزوده</a><a href="removed.step" download>برداشته</a></div>
+</section>
+<p>نمای بالا بر اساس ابعاد دو طرح رسم شده است. هاشور سبز افزایش ماده در کف شیارها را نشان می‌دهد. حجم‌ها از مقایسهٔ سه‌بعدی دو جسم در زریکس به دست آمده‌اند. تغییر تلرانس فقط ارزیابی صفحه را عوض می‌کند و روی فایل‌ها اثری ندارد.</p>
+</main>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const {before,after,report}=JSON.parse(el("data").textContent);
+const A=before.parts[0].shape,B=after.parts[0].shape;
+const cuts=shape=>Object.fromEntries(shape.cuts.map(c=>[c.key,c]));
+const old=cuts(A),fresh=cuts(B),changes=report.changes;
+const fa=v=>v.toLocaleString("fa-IR",{maximumFractionDigits:2});
+const magnitude=r=>Math.max(Math.abs(r.deltaMm),r.offsetMm);
+const groups=[
+ {title:"سوراخ مرکزی",keys:["bore"],match:r=>r.type==="Cylinder"&&r.beforeMm===old.bore.width,
+  note:"قطرِ بزرگ‌تر، حلقه‌ای از ماده را دور سوراخ مرکزی برداشته است. خط‌چین، محل انتخاب را نشان می‌دهد."},
+ {title:"سه سوراخ نصب ثابت",keys:["mount1","mount2","mount3"],match:r=>r.type==="Cylinder"&&r.beforeMm===old.mount1.width&&r.offsetMm<1e-7,
+  note:"مرکز این سه سوراخ ثابت مانده است. کاهش قطر، دو میلی‌متر ماده در امتداد شعاع هر سوراخ اضافه می‌کند."},
+ {title:"سوراخ نصب بالا سمت راست",keys:["mount4"],match:r=>r.type==="Cylinder"&&r.offsetMm>1e-7,
+  note:"محور سوراخ ۳ میلی‌متر به راست رفته است. تغییر قطر و جابه‌جایی محور جداگانه با همان تلرانس سنجیده می‌شوند."},
+ {title:"عمق دو شیار",keys:["guideL","guideR"],match:r=>r.type==="Plane"&&Math.abs(r.deltaMm)>1e-7,
+  note:"عمق از سطح بالایی سنجیده می‌شود. در گزارش، ارتفاع کف شیار از ۱۰ به ۱۲ میلی‌متر رسیده است."}
+];
+let mode="overlay",active=0;
+function circle(c,fill,extra=""){
+ return '<circle cx="'+c.x+'" cy="'+(-c.y)+'" r="'+c.width/2+'" fill="'+fill+'" '+extra+'/>';
+}
+function slot(c,fill,gap=0){
+ const w=c.width+gap*2,h=c.length+gap*2;
+ return '<rect x="'+(c.x-w/2)+'" y="'+(-c.y-h/2)+'" width="'+w+'" height="'+h+'" rx="'+w/2+'" fill="'+fill+'"/>';
+}
+function plate(shape,overlay){
+ let svg='<rect x="'+(-shape.length/2)+'" y="'+(-shape.width/2)+'" width="'+shape.length+'" height="'+shape.width+'" rx="'+shape.fillet+'" fill="url(#metal)" stroke="#d7eff9" stroke-width=".36"/>';
+ for(const c of shape.cuts){
+  const next=fresh[c.key];
+  svg+='<g data-part="'+groups.findIndex(g=>g.keys.includes(c.key))+'">';
+  if(c.kind==="Slot")svg+=slot(c,overlay?"url(#depth)":(shape===A?"#35526a":"#557892"));
+  else if(!overlay)svg+=circle(c,"#112b3d");
+  else{
+   // In plan, the old opening minus the new opening is added stock.
+   svg+='<clipPath id="old'+c.key+'">'+circle(c,"white")+'</clipPath>';
+   svg+=circle(c,"#16cbae")+circle(next,"#ff745f")+circle(next,"#112b3d",'clip-path="url(#old'+c.key+')"');
+  }
+  svg+="</g>";
+ }
+ return svg;
+}
+function move(){
+ const x=(+el("position").value-50)*1.2;
+ el("crop").setAttribute("width",73+x);
+ el("divider").setAttribute("transform","translate("+x+" 0)");
+}
+function render(){
+ const split=mode==="split",overlay=mode==="overlay",g=groups[active];
+ el("drawing").dataset.mode=mode;
+ el("plates").innerHTML=split?plate(B,false)+'<g clip-path="url(#wipe)">'+plate(A,false)+'</g>':plate(mode==="B"?B:A,overlay);
+ el("legend").hidden=!overlay;
+ el("scale").hidden=!split;
+ el("divider").setAttribute("visibility",split?"visible":"hidden");
+ el("focus").innerHTML=overlay?'<g stroke="#193c51" stroke-width=".5" stroke-dasharray="1.25 .85">'+g.keys.map(k=>{
+  const c=old[k];
+  return c.kind==="Slot"?slot(c,"none",1.3):circle({...c,width:Math.max(c.width,fresh[k].width+2*Math.abs(fresh[k].x-c.x))+3},"none");
+ }).join("")+'</g>':"";
+ el("caption").textContent=split?"A   /   B":overlay?g.caption:"REV "+mode+"    /    "+(mode==="A"?report.beforeMm3:report.afterMm3).toFixed(2)+" mm³";
+ el("detail").textContent=g.note;
+ document.querySelectorAll("[data-mode]").forEach(b=>{if(b.tagName==="BUTTON")b.setAttribute("aria-pressed",b.dataset.mode===mode)});
+ groups.forEach((v,i)=>v.btn.setAttribute("aria-pressed",i===active));
+ move();
+}
+function select(i){active=i;mode="overlay";render()}
+groups.forEach((g,i)=>{
+ const first=g.keys[0],slot=old[first].kind==="Slot",field=slot?"depth":"width";
+ const prefix=slot?"":"Ø";
+ const dim=prefix+old[first][field]+" → "+prefix+fresh[first][field];
+ g.rows=changes.rows.filter(g.match);
+ const shift=g.rows[0].offsetMm;
+ g.caption=dim+" mm"+(shift>1e-7?"    /    ΔX +"+shift.toFixed(0)+" mm":"");
+ g.btn=document.createElement("button");
+ g.btn.innerHTML="<span>"+g.title+'</span><b dir="ltr">'+dim+"</b><small></small>";
+ g.btn.onclick=()=>select(i);
+ el("groups").append(g.btn);
+});
+function classify(){
+ const raw=el("tol").value.trim().replace(/[۰-۹٠-٩]/g,d=>d.charCodeAt(0)%16).replace("٫",".");
+ const t=/^(?:\d+\.?\d*|\.\d+)$/.test(raw)?Number(raw):NaN;
+ const valid=t>=0&&t<=1e8;
+ const outside=r=>magnitude(r)>t+changes.resolutionMm;
+ const flags=changes.rows.filter(outside).length;
+ el("tol").setAttribute("aria-invalid",!valid);
+ el("result").className=valid&&!flags?"ok":"";
+ el("result").textContent=valid?fa(flags)+" وجه از "+fa(changes.matchedCount)+" وجه تطبیق‌یافته بیرون تلرانس است.":"تلرانسی بین صفر و ۱۰۰ میلیون وارد کنید.";
+ document.querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.t===t));
+ for(const g of groups){
+  const flag=g.rows.some(outside),hint=g.btn.querySelector("small");
+  hint.className=valid&&!flag?"ok":"";
+  hint.textContent=!valid?"—":flag?"بیرون تلرانس":"در محدوده";
+ }
+}
+el("drawing").onclick=e=>{const target=e.target.closest("[data-part]");if(target&&mode!=="split")select(+target.dataset.part)};
+el("position").oninput=move;
+function drag(e){
+ const svg=el("drawing");
+ const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+ el("position").value=50+point.x/1.2;move();
+}
+el("drawing").onpointerdown=e=>{if(mode==="split"){e.currentTarget.setPointerCapture(e.pointerId);drag(e)}};
+el("drawing").onpointermove=e=>{if(mode==="split"&&e.currentTarget.hasPointerCapture(e.pointerId))drag(e)};
+document.querySelectorAll("button[data-mode]").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;render()});
+document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{el("tol").value=fa(+b.dataset.t);classify()});
+el("tol").value=fa(report.toleranceMm);
+el("tol").oninput=classify;
+for(const k of ["added","removed","common","net"])el(k).textContent=report[k+"Mm3"].toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+el("summary").textContent="حجم قطعه از "+fa(report.beforeMm3)+" به "+fa(report.afterMm3)+" رسید. مجموع حجم افزوده و برداشته‌شده "+fa(report.changedMm3)+" میلی‌متر مکعب است.";
+render();classify();
+</script>
+</html>

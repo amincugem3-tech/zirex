@@ -1,0 +1,301 @@
+{
+    "addedMm3": 6528.727464863426,
+    "addedSolids": 6,
+    "afterId": 1,
+    "afterMm3": 120321.70140281359,
+    "afterName": "Bearing plate · Rev B",
+    "beforeId": 1,
+    "beforeMm3": 121957.38263094099,
+    "beforeName": "Bearing plate · Rev A",
+    "candidateSha256": "4ca383a36d9c80161dccb0b8819f5eae723c2d35ae6f62575751a8c59ac38064",
+    "changedMm3": 14693.13615785474,
+    "changes": {
+        "ambiguousAfter": 0,
+        "ambiguousBefore": 0,
+        "matchedCount": 25,
+        "outsideCount": 7,
+        "resolutionMm": 1e-07,
+        "rows": [
+            {
+                "afterFace": 17,
+                "afterMm": 44,
+                "beforeFace": 18,
+                "beforeMm": 36,
+                "cylinderSide": "inner",
+                "deltaMm": 8,
+                "offsetMm": 0,
+                "outside": true,
+                "type": "Cylinder"
+            },
+            {
+                "afterFace": 11,
+                "afterMm": 12,
+                "beforeFace": 11,
+                "beforeMm": 16,
+                "cylinderSide": "inner",
+                "deltaMm": -4,
+                "offsetMm": 0,
+                "outside": true,
+                "type": "Cylinder"
+            },
+            {
+                "afterFace": 12,
+                "afterMm": 12,
+                "beforeFace": 12,
+                "beforeMm": 16,
+                "cylinderSide": "inner",
+                "deltaMm": -4,
+                "offsetMm": 0,
+                "outside": true,
+                "type": "Cylinder"
+            },
+            {
+                "afterFace": 18,
+                "afterMm": 12,
+                "beforeFace": 17,
+                "beforeMm": 16,
+                "cylinderSide": "inner",
+                "deltaMm": -4,
+                "offsetMm": 0,
+                "outside": true,
+                "type": "Cylinder"
+            },
+            {
+                "afterFace": 23,
+                "afterMm": 12,
+                "beforeFace": 23,
+                "beforeMm": 16,
+                "cylinderSide": "inner",
+                "deltaMm": -4,
+                "offsetMm": 3,
+                "outside": true,
+                "type": "Cylinder"
+            },
+            {
+                "afterFace": 24,
+                "afterMm": 11.999999999999998,
+                "beforeFace": 24,
+                "beforeMm": 10,
+                "deltaMm": 1.9999999999999982,
+                "offsetMm": 0,
+                "outside": true,
+                "type": "Plane"
+            },
+            {
+                "afterFace": 25,
+                "afterMm": 11.999999999999998,
+                "beforeFace": 25,
+                "beforeMm": 10,
+                "deltaMm": 1.9999999999999982,
+                "offsetMm": 0,
+                "outside": true,
+                "type": "Plane"
+            },
+            {
+                "afterFace": 1,
+                "afterMm": 59,
+                "beforeFace": 1,
+                "beforeMm": 59,
+                "deltaMm": 0,
+                "offsetMm": 0,
+                "outside": false,
+                "type": "Plane"
+            },
+            {
+                "afterFace": 2,
+                "afterMm": 16,
+                "beforeFace": 2,
+                "beforeMm": 16,
+                "deltaMm": 0,
+                "offsetMm": 0,
+                "outside": false,
+                "type": "Plane"
+            },
+            {
+                "afterFace": 3,
+                "afterMm": 20,
+                "beforeFace": 3,
+                "beforeMm": 20,
+                "cylinderSide": "outer",
+                "deltaMm": 0,
+                "offsetMm": 0,
+                "outside": false,
+                "type": "Cylinder"
+            },
+            {
+                "afterFace": 4,
+                "afterMm": 20,
+                "beforeFace": 4,
+                "beforeMm": 20,
+                "cylinderSide": "outer",
+                "deltaMm": 0,
+                "offsetMm": 0,
+                "outside": false,
+                "type": "Cylinder"
+            },
+            {
+                "afterFace": 5,
+                "afterMm": 0,
+                "beforeFace": 5,
+                "beforeMm": 0,
+                "deltaMm": 0,
+                "offsetMm": 0,
+                "outside": false,
+                "type": "Plane"
+            },
+            {
+                "afterFace": 6,
+                "afterMm": 41,
+                "beforeFace": 6,
+                "beforeMm": 41,
+                "deltaMm": 0,
+                "offsetMm": 0,
+                "outside": false,
+                "type": "Plane"
+            },
+            {
+                "afterFace": 7,
+                "afterMm": 41,
+                "beforeFace": 7,
+                "beforeMm": 41,
+                "deltaMm": 0,
+                "offsetMm": 0,
+                "outside": false,
+                "type": "Plane"
+            },
+            {
+                "afterFace": 8,
+                "afterMm": 20,
+                "beforeFace": 8,
+                "beforeMm": 20,
+                "cylinderSide": "outer",
+                "deltaMm": 0,
+                "offsetMm": 0,
+                "outside": false,
+                "type": "Cylinder"
+            },
+            {
+                "afterFace": 9,
+                "afterMm": 20,
+                "beforeFace": 9,
+                "beforeMm": 20,
+                "cylinderSide": "outer",
+                "deltaMm": 0,
+                "offsetMm": 0,
+                "outside": false,
+                "type": "Cylinder"
+            },
+            {
+                "afterFace": 10,
+                "afterMm": 59,
+                "beforeFace": 10,
+                "beforeMm": 59,
+                "deltaMm": 0,
+                "offsetMm": 0,
+                "outside": false,
+                "type": "Plane"
+            },
+            {
+                "afterFace": 13,
+                "afterMm": 8,
+                "beforeFace": 13,
+                "beforeMm": 8,
+                "cylinderSide": "inner",
+                "deltaMm": 0,
+                "offsetMm": 0,
+                "outside": false,
+                "type": "Cylinder"
+            },
+            {
+                "afterFace": 14,
+                "afterMm": -47,
+                "beforeFace": 14,
+                "beforeMm": -47,
+                "deltaMm": 0,
+                "offsetMm": 0,
+                "outside": false,
+                "type": "Plane"
+            },
+            {
+                "afterFace": 15,
+                "afterMm": 39,
+                "beforeFace": 15,
+                "beforeMm": 39,
+                "deltaMm": 0,
+                "offsetMm": 0,
+                "outside": false,
+                "type": "Plane"
+            },
+            {
+                "afterFace": 16,
+                "afterMm": 8,
+                "beforeFace": 16,
+                "beforeMm": 8,
+                "cylinderSide": "inner",
+                "deltaMm": 0,
+                "offsetMm": 0,
+                "outside": false,
+                "type": "Cylinder"
+            },
+            {
+                "afterFace": 19,
+                "afterMm": 8,
+                "beforeFace": 19,
+                "beforeMm": 8,
+                "cylinderSide": "inner",
+                "deltaMm": 0,
+                "offsetMm": 0,
+                "outside": false,
+                "type": "Cylinder"
+            },
+            {
+                "afterFace": 20,
+                "afterMm": 39,
+                "beforeFace": 20,
+                "beforeMm": 39,
+                "deltaMm": 0,
+                "offsetMm": 0,
+                "outside": false,
+                "type": "Plane"
+            },
+            {
+                "afterFace": 21,
+                "afterMm": 8,
+                "beforeFace": 21,
+                "beforeMm": 8,
+                "cylinderSide": "inner",
+                "deltaMm": 0,
+                "offsetMm": 0,
+                "outside": false,
+                "type": "Cylinder"
+            },
+            {
+                "afterFace": 22,
+                "afterMm": -47,
+                "beforeFace": 22,
+                "beforeMm": -47,
+                "deltaMm": 0,
+                "offsetMm": 0,
+                "outside": false,
+                "type": "Plane"
+            }
+        ],
+        "unmatchedAfter": 0,
+        "unmatchedAfterIds": [
+        ],
+        "unmatchedBefore": 0,
+        "unmatchedBeforeIds": [
+        ],
+        "unsupportedAfter": 0,
+        "unsupportedBefore": 0
+    },
+    "commonMm3": 113792.97393794532,
+    "commonSolids": 1,
+    "frame": "world",
+    "inputSha256": "7fd7ff079e52c0a35a2414ddfadd9612af6fc1a0d29e75090b430ad656cff479",
+    "netMm3": -1635.6812281274033,
+    "relation": "mixed",
+    "removedMm3": 8164.408692991315,
+    "removedSolids": 2,
+    "toleranceMm": 0.1
+}

@@ -122,6 +122,15 @@ void addLive(Registry& r){
         "type and applicable diameters and directions. Pass next as first for another page.",
         object({{"revision",revision},{"id",component},{"first",face},{"count",bounded("Page size, default 32.",1,64)}},
                {"revision","id"}),Effect::Read);
+    auto deltaLimit=num("Flag matched plane shifts, diameter changes or axis offsets above this many mm.");
+    deltaLimit["minimum"]=0;deltaLimit["maximum"]=100000000;
+    add("zerix_live_delta","Compare two components in the open assembly at this revision. One solid per component, "
+        "up to 256 faces each. Uses world coordinates by default. Local removes assembly placement. "
+        "Returns added/removed/common material in mm3 and estimated plane and cylinder matches.",
+        object({{"revision",revision},{"beforeId",component},{"afterId",component},{"toleranceMm",deltaLimit},
+                {"frame",str("Reference frame, default world.",{"world","local"})},
+                {"image",boolean("Include a PNG comparison sheet.")}},
+               {"revision","beforeId","afterId","toleranceMm"}),Effect::Read);
     auto nominal=num("Nominal mm, only with toleranceMm.");
     auto tolerance=num("Symmetric +/- allowance in mm, only with nominalMm.");
     for(auto bound:{&nominal,&tolerance}){(*bound)["minimum"]=0;(*bound)["maximum"]=100000000;}

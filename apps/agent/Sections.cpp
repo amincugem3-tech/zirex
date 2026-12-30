@@ -2,6 +2,7 @@
 #include "adapters/Draft.h"
 #include "adapters/Wall.h"
 #include "adapters/Inspection.h"
+#include "adapters/Revision.h"
 #include "adapters/WallVariants.h"
 #include "adapters/SectionStudy.h"
 #include <QFileInfo>
@@ -9,6 +10,26 @@
 
 namespace zx::ai {
 namespace {
+Json revisionDelta(Context& c,const Json& args){
+    const auto input=c.input(args["input"].toString());
+    const auto candidate=c.input(args["candidate"].toString());
+    const auto hash=sha256(candidate);
+    if(args.contains("expectedCandidateSha256")&&args["expectedCandidateSha256"].toString().toLower()!=hash)
+        throw std::runtime_error("Stale candidate. Inspect the new revision first.");
+    auto d=compareFiles(input,args["beforeId"].toInt(),candidate,args["afterId"].toInt(),
+                        args["toleranceMm"].toDouble(),args["frame"]=="local");
+    d.report["inputSha256"]=sha256(input);
+    d.report["candidateSha256"]=hash;
+    if(args.contains("output")){
+        const auto path=c.output(args["output"].toString());
+        const auto region=args["region"].toString();
+        const auto mime=exportRevision(d,path,region);
+        d.report["mimeType"]=mime;
+        if(!region.isEmpty())d.report["region"]=region;
+    }
+    return d.report;
+}
+
 Json inspectFaces(Context& c,const Json& args){
     const auto a=sectionSource(c.input(args["input"].toString()));
     const auto b=rebuild(a);
@@ -140,6 +161,25 @@ void addSections(Registry& r){
 
     auto component=integer("One component ID. Use 1 for a single part or STEP file.");
     component["minimum"]=1;component["maximum"]=96;
+    auto fingerprint=str("Optional SHA-256 of candidate. A mismatch rejects the call before CAD processing.");
+    fingerprint["pattern"]="^[0-9a-fA-F]{64}$";
+    auto limit=num("Flag matched face diameter, axis or plane changes over this many mm. Does not filter solid volumes.");
+    limit["minimum"]=0;limit["maximum"]=100000000;
+    Json delta{{"input",input},{"candidate",input},{"beforeId",component},{"afterId",component},
+               {"expectedCandidateSha256",fingerprint},{"toleranceMm",limit},
+               {"frame",str("Default world. Local removes assembly placements on both components.",{"world","local"})}};
+    QStringList required{"input","candidate","beforeId","afterId","toleranceMm"};
+    r.add("zerix_delta","Compare one solid in input to one in candidate. Report added, removed and common material "
+          "in mm3 plus estimated plane and cylinder correspondences. Check unmatched faces separately. "
+          "No automatic alignment. Use zerix_compare for assembly definitions and cut histories.",
+          object(delta,required),Effect::Read,revisionDelta);
+    delta["output"]=str("New .json or .csv report, .glb scene or .step/.stp solid region.");
+    delta["region"]=str("Required for STEP, optional for GLB, omit for JSON/CSV. Empty material is not exported.",
+                        {"added","removed","common"});
+    required.append("output");
+    r.add("zerix_delta_export","Save the CAD revision comparison, a colored GLB, or a specific material region. "
+          "Direction is input to candidate. Check both file fingerprints before publishing.",
+          object(delta,required),Effect::Publish,revisionDelta);
     Json face=integer("One-based CAD face number from zerix_faces for this component and revision.");
     face["minimum"]=1;face["maximum"]=1000000;
     auto count=integer("Number of faces to return. Default 32.");

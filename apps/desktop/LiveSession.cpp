@@ -2,6 +2,8 @@
 #include "DraftDialog.h"
 #include "WallDialog.h"
 #include "CaliperDialog.h"
+#include "DeltaDialog.h"
+#include "adapters/Revision.h"
 #include "adapters/Inspection.h"
 #include "adapters/Parameters.h"
 #include "AIWorkspace.h"
@@ -153,6 +155,24 @@ QJsonObject LiveSession::dispatch(const QJsonObject& request){
         auto result=capture(sheet);result["ok"]=true;result["revision"]=revision;
         updateStrip(sheet?"Client captured the camera sheet":"Client captured the CAD viewport");
         return result;
+    }
+    if(tool=="zerix_live_delta"){
+        require(args["revision"].toString()==revision,"Stale revision. Read the current assembly and try again.");
+        require(!args.contains("image")||args["image"].isBool(),"Invalid image option.");
+        require(!args.contains("frame")||args["frame"]=="world"||args["frame"]=="local","Use world or local.");
+        require(args["toleranceMm"].isDouble(),"Specify a tolerance in mm.");
+        const int before=args["beforeId"].toInt(),after=args["afterId"].toInt();
+        for(int id:{before,after}){
+            require(id>0&&id<=int(model.world.size()),"Choose two existing components.");
+            const auto& g=*model.world.at(id-1);
+            require(g.faces<=256&&g.triangles.size()<=100000,
+                    "Live comparison supports up to 256 faces and 100000 triangles per component. Use files for larger jobs.");
+        }
+        auto d=compareParts(current,model,before,after,args["toleranceMm"].toDouble(),args["frame"]=="local");
+        if(args["image"].toBool())attachInspection(d.report,deltaSheet(d));
+        d.report["ok"]=true;d.report["revision"]=revision;
+        updateStrip("Client compared CAD components");
+        return d.report;
     }
     if(tool=="zerix_live_faces"||tool=="zerix_live_caliper"){
         require(args["revision"].toString()==revision,"Stale revision. List faces on the current assembly and try again.");

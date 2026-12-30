@@ -4,6 +4,7 @@
 #include "DraftDialog.h"
 #include "WallDialog.h"
 #include "CaliperDialog.h"
+#include "DeltaDialog.h"
 #include "adapters/HousingDemo.h"
 #include "adapters/DraftDemo.h"
 #include "AIWorkspace.h"
@@ -316,6 +317,9 @@ class Studio final : public QMainWindow {
         tool(tools,"Travel study…","graph","Ctrl+Shift+T",[this]{study();},true);
         tool(tools,"Compare variants…","graph","Ctrl+Shift+V",[this]{compareVariants();});
         tool(tools,"Section properties…","cross","Ctrl+Shift+K",[this]{sectionReport();});
+        tool(tools,"Compare revisions…","graph","Ctrl+Alt+R",[this]{
+            if(ready())showDeltaDialog(this,data,model,selected);
+        });
         tool(tools,"Face caliper…","measure","Ctrl+Alt+M",[this]{
             if(ready())showCaliperDialog(this,data,model,selected);
         });
@@ -369,7 +373,7 @@ class Studio final : public QMainWindow {
             if(!QFileInfo::exists(guide)||!QDesktopServices::openUrl(QUrl::fromLocalFile(guide)))
                 throw std::runtime_error("Open START.html in your extracted Zerix folder.");
         });
-        tool(help,"Assembly basics","measure","F1",[this]{QMessageBox::information(this,"Zerix 0.19   /   زریکس",
+        tool(help,"Assembly basics","measure","F1",[this]{QMessageBox::information(this,"Zerix 0.20   /   زریکس",
             "Insert a part or a custom XY sketch. Pick a component to edit it.\n"
             "Use Move to set a position or follow an earlier component.\n"
             "Preview before applying. Ctrl+S saves the assembly as .zasm.\n\n"

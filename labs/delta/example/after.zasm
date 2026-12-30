@@ -1,0 +1,112 @@
+{
+    "parameters": [
+    ],
+    "parts": [
+        {
+            "angles": [
+                0,
+                0,
+                0
+            ],
+            "density": 2.7,
+            "hole": 0,
+            "mate": 0,
+            "name": "Bearing plate · Rev B",
+            "offset": [
+                0,
+                0,
+                0
+            ],
+            "parent": -1,
+            "rgb": "638db0",
+            "shape": {
+                "bore": 0,
+                "count": 0,
+                "cuts": [
+                    {
+                        "depth": 0,
+                        "key": "bore",
+                        "kind": "Hole",
+                        "suppressed": false,
+                        "width": 44,
+                        "x": 0,
+                        "y": 0
+                    },
+                    {
+                        "depth": 0,
+                        "key": "mount1",
+                        "kind": "Hole",
+                        "suppressed": false,
+                        "width": 12,
+                        "x": -43,
+                        "y": -26
+                    },
+                    {
+                        "depth": 0,
+                        "key": "mount2",
+                        "kind": "Hole",
+                        "suppressed": false,
+                        "width": 12,
+                        "x": 43,
+                        "y": -26
+                    },
+                    {
+                        "depth": 0,
+                        "key": "mount3",
+                        "kind": "Hole",
+                        "suppressed": false,
+                        "width": 12,
+                        "x": -43,
+                        "y": 26
+                    },
+                    {
+                        "depth": 0,
+                        "key": "mount4",
+                        "kind": "Hole",
+                        "suppressed": false,
+                        "width": 12,
+                        "x": 46,
+                        "y": 26
+                    },
+                    {
+                        "angle": 90,
+                        "depth": 4,
+                        "key": "guideL",
+                        "kind": "Slot",
+                        "length": 26,
+                        "suppressed": false,
+                        "width": 8,
+                        "x": -43,
+                        "y": 0
+                    },
+                    {
+                        "angle": 90,
+                        "depth": 4,
+                        "key": "guideR",
+                        "kind": "Slot",
+                        "length": 26,
+                        "suppressed": false,
+                        "width": 8,
+                        "x": 43,
+                        "y": 0
+                    }
+                ],
+                "diameter": 8,
+                "fillet": 10,
+                "height": 16,
+                "hub": 35,
+                "kind": "Plate",
+                "length": 118,
+                "module": 2,
+                "pitch": 20,
+                "points": [
+                ],
+                "rise": 10,
+                "webHoles": 0,
+                "width": 82
+            }
+        }
+    ],
+    "schema": "zirex.assembly/3",
+    "title": "Bearing plate  /  B"
+}

@@ -22,6 +22,7 @@
 #include "DraftDialog.h"
 #include "WallDialog.h"
 #include "CaliperDialog.h"
+#include "DeltaDialog.h"
 #include "WallSizes.h"
 #include "StudyReport.h"
 #include "adapters/Parameters.h"
@@ -163,7 +164,7 @@ class Workbench final: public QMainWindow {
         action(ex,"Choose FreeCADCmd executable…","","open",[this]{chooseFreeCAD();});
         action(ex,"Choose Blender executable…","","open",[this]{chooseBlender();});
         action(help,"Controls & scope","F1","measure",[this]{
-            QMessageBox::information(this,"Zerix 0.19  /  Part design",
+            QMessageBox::information(this,"Zerix 0.20  /  Part design",
                 "Edit dimensions in mm. Preview is temporary until Apply.\n"
                 "Use File > New plate for the 80 × 50 × 10 benchmark.\n"
                 "The local command accepts one thickness in English or Persian.\n\n"
@@ -610,17 +611,18 @@ void zx::launchPart(const QString& path){
 }
 int main(int argc,char** argv){
     QApplication app(argc,argv);
-    app.setApplicationName("Zerix");app.setOrganizationName("Zerix");app.setApplicationVersion("0.19.0");
+    app.setApplicationName("Zerix");app.setOrganizationName("Zerix");app.setApplicationVersion("0.20.0");
     auto args=app.arguments().mid(1);
     const bool bypass=args.value(0)=="--no-intro";
     if(bypass)args.removeFirst();
-    const bool check=args.value(0)=="--test-caliper"||args.value(0)=="--test-wall"||args.value(0)=="--test-draft"||args.value(0)=="--test-intro"||args.value(0)=="--test-live"||args.value(0)=="--self-test"||args.value(0)=="--test-assembly";
+    const bool check=args.value(0)=="--test-delta"||args.value(0)=="--test-caliper"||args.value(0)=="--test-wall"||args.value(0)=="--test-draft"||args.value(0)=="--test-intro"||args.value(0)=="--test-live"||args.value(0)=="--self-test"||args.value(0)=="--test-assembly";
     const bool agent=args.value(0)=="--agent-view";
     const bool shot=args.value(0)=="--screenshot"&&args.size()>=2;
     try{
         configureResources();art::theme();
         if(agent){agentView(args);return 0;}
         if(check){
+            if(args.first()=="--test-delta"){testDeltaDialog();return 0;}
             if(args.first()=="--test-caliper"){testCaliperDialog();return 0;}
             if(args.first()=="--test-wall"){testWallDialog();testWallSizes();testWallDialog({},false,true);testWallSizes({},true);return 0;}
             if(args.first()=="--test-draft"){testDraftDialog();return 0;}
@@ -632,6 +634,7 @@ int main(int argc,char** argv){
         QString picture;if(shot){args.removeFirst();picture=args.takeLast();}
         auto path=args.value(0);
         if(shot&&path=="--intro"){testIntro(picture);return 0;}
+        if(shot&&(path=="--delta"||path=="--delta-sheet")){testDeltaDialog(picture,path=="--delta-sheet");return 0;}
         if(shot&&(path=="--caliper"||path=="--caliper-sheet")){testCaliperDialog(picture,path=="--caliper-sheet");return 0;}
         if(shot&&path=="--surface-sizes"){testWallSizes(picture,true);return 0;}
         if(shot&&path=="--surface-wall"){testWallDialog(picture,false,true);return 0;}

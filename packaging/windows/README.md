@@ -53,6 +53,13 @@ previous package outputs in `$WIN_HOME/dist`.
    need separate runtime tests. Blender and FreeCADCmd are separate installations. The
    package includes the integration scripts only.
 
+For [revision comparison](../../docs/delta.md), check that the package
+contains `docs/delta.md`, `examples/delta-job.json` and the interactive
+`labs/delta/example/index.html`. Open `labs/caliper/example/housing-3.zasm`,
+press **Ctrl+Alt+R** and choose `examples/housing.zasm` as the reference.
+The recessed diameter grows from 52 to 54 mm. Check **Changes only**, then
+select **Added** and export that region as STEP.
+
 The [face caliper](../../docs/caliper.md) uses `examples/housing.zasm`. Verify
 that `docs/caliper.md` and `examples/caliper-job.json` are installed. Open the
 housing in the assembly editor, press **Ctrl+Alt+M** and check faces 12 and 24.
@@ -98,6 +105,13 @@ $check = Start-Process .\Zerix.exe -ArgumentList '--self-test' -Wait -PassThru
 if ($check.ExitCode -ne 0) { throw "Desktop check failed" }
 $check = Start-Process .\Zerix.exe -ArgumentList '--test-intro' -Wait -PassThru
 if ($check.ExitCode -ne 0) { throw "Startup movie check failed" }
+$check = Start-Process .\Zerix.exe -ArgumentList '--test-delta' -Wait -PassThru
+if ($check.ExitCode -ne 0) { throw "Revision dialog check failed" }
+$d = .\zerix-cli.exe delta .\examples\housing.zasm 1 .\labs\caliper\example\housing-3.step 1 0.05 | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0 -or !$d.ok -or $d.changes.outsideCount -ne 1 -or
+    $d.relation -ne 'added' -or [math]::Abs($d.addedMm3 - 3497.639821) -gt 0.0001) {
+    throw "Housing revision check failed"
+}
 $check = Start-Process .\Zerix.exe -ArgumentList '--test-caliper' -Wait -PassThru
 if ($check.ExitCode -ne 0) { throw "Caliper dialog check failed" }
 $gap = .\zerix-cli.exe caliper .\examples\housing.zasm 1 12 1 24 2 0.05 | ConvertFrom-Json

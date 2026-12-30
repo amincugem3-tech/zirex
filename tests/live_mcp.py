@@ -80,12 +80,12 @@ class LiveMCP(unittest.IsolatedAsyncioTestCase):
                 names = {t.name for t in tools}
                 self.assertEqual(len(tools), len(names))
                 reads = {"zerix_live_state", "zerix_live_image", "zerix_live_draft", "zerix_live_wall",
-                         "zerix_live_faces", "zerix_live_caliper"}
+                         "zerix_live_faces", "zerix_live_caliper", "zerix_live_delta"}
                 writes = {"zerix_live_" + s for s in ("snapshot", "view", "propose", "history")}
                 live = {n for n in names if n.startswith("zerix_live_")}
                 expected = (reads if read_only else reads | writes) if token else set()
                 self.assertEqual(live, expected)
-                self.assertEqual(len(names - live), 31 if read_only else 64)
+                self.assertEqual(len(names - live), 32 if read_only else 66)
                 for tool in tools:
                     if tool.name.startswith("zerix_live_"):
                         self.assertEqual(tool.annotations.readOnlyHint, tool.name in reads)
@@ -181,6 +181,36 @@ class LiveMCP(unittest.IsolatedAsyncioTestCase):
                 await self.call(client, "live_state", error=True)
         async with self.connect(token) as client:
             await self.call(client, "live_state", error=True)
+
+    async def test_delta(self):
+        # The identical rails occupy different positions in the linear stage.
+        async with self.editor("read") as token, self.connect(token, read_only=True) as client:
+            start = await self.call(client, "live_state")
+            req = dict(revision=start["revision"], beforeId=2, afterId=3, toleranceMm=0.1)
+            before = await self.image(client)
+            result = await client.call_tool("zerix_live_delta", dict(**req, image=True))
+            self.assertFalse(result.isError, result.structuredContent)
+            self.assertEqual([i.type for i in result.content], ["text", "image"])
+            png = base64.b64decode(result.content[1].data, validate=True)
+            self.assertEqual(struct.unpack(">II", png[16:24]), (1800, 1120))
+            world = result.structuredContent
+            self.assertEqual(world["frame"], "world")
+            self.assertEqual(world["relation"], "separate")
+            self.assertEqual(world["revision"], start["revision"])
+            self.assertAlmostEqual(world["netMm3"], 0)
+            self.assertAlmostEqual(world["changedMm3"], 2 * world["beforeMm3"])
+            local = await self.call(client, "live_delta", **req, frame="local")
+            self.assertEqual(local["frame"], "local")
+            self.assertEqual(local["relation"], "equal")
+            self.assertEqual(local["changedMm3"], 0)
+            self.assertEqual(local["changes"]["outsideCount"], 0)
+            for bad in (dict(revision="old"), dict(beforeId=16), dict(toleranceMm=-1),
+                        dict(frame="auto"), dict(image="yes")):
+                await self.call(client, "live_delta", error=True, **{**req, **bad})
+            end = await self.call(client, "live_state")
+            for key in ("revision", "cameraPose", "bookmarks", "selectedId"):
+                self.assertEqual(start[key], end[key])
+            self.assertEqual(before, await self.image(client))
 
     async def test_caliper(self):
         async with self.editor("read") as token, self.connect(token, read_only=True) as client:

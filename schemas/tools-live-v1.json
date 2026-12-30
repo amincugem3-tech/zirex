@@ -2223,6 +2223,154 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
+      "description": "Compare one solid in input to one in candidate. Report added, removed and common material in mm3 plus estimated plane and cylinder correspondences. Check unmatched faces separately. No automatic alignment. Use zerix_compare for assembly definitions and cut histories.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "afterId": {
+            "description": "One component ID. Use 1 for a single part or STEP file.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "beforeId": {
+            "description": "One component ID. Use 1 for a single part or STEP file.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "candidate": {
+            "description": "Saved .zasm assembly or one .zirex, .step or .stp component.",
+            "type": "string"
+          },
+          "expectedCandidateSha256": {
+            "description": "Optional SHA-256 of candidate. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "frame": {
+            "description": "Default world. Local removes assembly placements on both components.",
+            "enum": [
+              "world",
+              "local"
+            ],
+            "type": "string"
+          },
+          "input": {
+            "description": "Saved .zasm assembly or one .zirex, .step or .stp component.",
+            "type": "string"
+          },
+          "toleranceMm": {
+            "description": "Flag matched face diameter, axis or plane changes over this many mm. Does not filter solid volumes.",
+            "maximum": 100000000,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "input",
+          "candidate",
+          "beforeId",
+          "afterId",
+          "toleranceMm"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_delta"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Save the CAD revision comparison, a colored GLB, or a specific material region. Direction is input to candidate. Check both file fingerprints before publishing.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "afterId": {
+            "description": "One component ID. Use 1 for a single part or STEP file.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "beforeId": {
+            "description": "One component ID. Use 1 for a single part or STEP file.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "candidate": {
+            "description": "Saved .zasm assembly or one .zirex, .step or .stp component.",
+            "type": "string"
+          },
+          "expectedCandidateSha256": {
+            "description": "Optional SHA-256 of candidate. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "frame": {
+            "description": "Default world. Local removes assembly placements on both components.",
+            "enum": [
+              "world",
+              "local"
+            ],
+            "type": "string"
+          },
+          "input": {
+            "description": "Saved .zasm assembly or one .zirex, .step or .stp component.",
+            "type": "string"
+          },
+          "output": {
+            "description": "New .json or .csv report, .glb scene or .step/.stp solid region.",
+            "type": "string"
+          },
+          "region": {
+            "description": "Required for STEP, optional for GLB, omit for JSON/CSV. Empty material is not exported.",
+            "enum": [
+              "added",
+              "removed",
+              "common"
+            ],
+            "type": "string"
+          },
+          "toleranceMm": {
+            "description": "Flag matched face diameter, axis or plane changes over this many mm. Does not filter solid volumes.",
+            "maximum": 100000000,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "input",
+          "candidate",
+          "beforeId",
+          "afterId",
+          "toleranceMm",
+          "output"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_delta_export"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
       "description": "List CAD surface types, areas, centroids, diameters and directions in world coordinates. Pass next as first for another page. After geometry changes request a fresh list.",
       "inputSchema": {
         "additionalProperties": false,
@@ -4577,6 +4725,65 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
+      "description": "Compare two components in the open assembly at this revision. One solid per component, up to 256 faces each. Uses world coordinates by default. Local removes assembly placement. Returns added/removed/common material in mm3 and estimated plane and cylinder matches.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "afterId": {
+            "description": "One-based component ID.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "beforeId": {
+            "description": "One-based component ID.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "frame": {
+            "description": "Reference frame, default world.",
+            "enum": [
+              "world",
+              "local"
+            ],
+            "type": "string"
+          },
+          "image": {
+            "description": "Include a PNG comparison sheet.",
+            "type": "boolean"
+          },
+          "revision": {
+            "description": "Exact revision returned by zerix_live_state. Refresh and re-evaluate after a conflict.",
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "toleranceMm": {
+            "description": "Flag matched plane shifts, diameter changes or axis offsets above this many mm.",
+            "maximum": 100000000,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "revision",
+          "beforeId",
+          "afterId",
+          "toleranceMm"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_live_delta"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
       "description": "Measure the unsigned shortest gap between two trimmed CAD faces of the open model. Use zerix_live_faces to discover IDs. Optionally compare to a tolerance and include a PNG sheet.",
       "inputSchema": {
         "additionalProperties": false,
@@ -4916,5 +5123,5 @@
       "name": "zerix_live_history"
     }
   ],
-  "version": "0.19.0"
+  "version": "0.20.0"
 }

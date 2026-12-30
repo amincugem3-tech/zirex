@@ -2,6 +2,7 @@
 #include "adapters/Draft.h"
 #include "adapters/Wall.h"
 #include "adapters/Inspection.h"
+#include "adapters/Revision.h"
 #include "adapters/PartJson.h"
 #include "adapters/Exchange.h"
 #include "adapters/SectionStudy.h"
@@ -27,6 +28,7 @@ using Json = QJsonObject;
 constexpr auto usage =
     "version | self-test | create OUTPUT [--profile plate|cylinder] [--length N --width N "
     "--thickness N --fillet N --holes N --diameter N --pitch N] | inspect INPUT | "
+    "delta INPUT BEFORE_ID CANDIDATE AFTER_ID TOLERANCE_MM [--local] [OUTPUT [added|removed|common]] | "
     "faces INPUT ID [FIRST COUNT] | caliper INPUT ID_A FACE_A ID_B FACE_B [NOMINAL_MM TOLERANCE_MM] [OUT.csv|OUT.json] | "
     "wall INPUT ID LOWER_MM UPPER_MM [--surface] [OUT.csv|OUT.json] | "
     "draft INPUT ID DX DY DZ MIN_DEG [OUT.csv|OUT.json] | "
@@ -232,6 +234,24 @@ Json selfTest() {
     return {{"workflow", "passed"}, {"preview", metrics}, {"roundtrip", inspect(imported)}};
 }
 
+Json delta(QStringList args) {
+    const bool local=args.value(6)=="--local";
+    if(local)args.removeAt(6);
+    require(args.size()>=6&&args.size()<=8,
+            "Use delta INPUT BEFORE_ID CANDIDATE AFTER_ID TOLERANCE_MM [--local] [OUTPUT [added|removed|common]].");
+    bool valid=false;
+    const auto mm=args[5].toDouble(&valid);
+    require(valid&&std::isfinite(mm)&&mm>=0&&mm<=1.e8,"Specify a tolerance from 0 to 100000000 mm.");
+    const auto d=compareFiles(args[1],args[2].toInt(),args[3],args[4].toInt(),mm,local);
+    auto result=d.report;
+    if(args.size()>6){
+        result["mimeType"]=exportRevision(d,args[6],args.value(7));
+        result["output"]=args[6];
+        if(args.size()==8)result["region"]=args[7];
+    }
+    return result;
+}
+
 Json caliper(const QStringList& args) {
     const bool listing=args.first()=="faces";
     require(listing?(args.size()==3||args.size()==5):(args.size()>=6&&args.size()<=9),
@@ -322,6 +342,7 @@ Json draft(const QStringList& args) {
 
 Json dispatch(const QStringList& args) {
     const auto action = args.value(0);
+    if (action == "delta") return delta(args);
     if (action == "faces" || action == "caliper") return caliper(args);
     if (action == "wall") return wall(args);
     if (action == "draft") return draft(args);
@@ -329,7 +350,7 @@ Json dispatch(const QStringList& args) {
     if ((action == "inspect" || action == "convert") && suffix(args.value(1))=="zasm")
         return assemblyCli(args);
     if (action == "version" && args.size() == 1)
-        return {{"product", "Zerix"}, {"version", "0.19.0"}, {"protocol", "zenix.command/1"}};
+        return {{"product", "Zerix"}, {"version", "0.20.0"}, {"protocol", "zenix.command/1"}};
     if ((action == "help" || action == "--help") && args.size() == 1) return {{"usage", usage}};
     if (action == "self-test" && args.size() == 1) return selfTest();
     if (action == "inspect" && args.size() == 2) return inspect(openModel(args[1]));

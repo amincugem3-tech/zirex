@@ -1,6 +1,6 @@
 # Building and testing Zerix
 
-Zerix 0.19.0 uses C++20, Qt Widgets and Open CASCADE. Both the desktop editor and CLI rebuild exact geometry from dimensions. The viewport draws a tessellation in software. Two-point picking uses triangles, while assembly interference checks use the underlying solids. Single-part projects (`.zirex`) store parameters and edit history in SQLite. Assembly projects (`.zasm`) store the current components, parent relationships, offsets and embedded STEP geometry in JSON. Assembly undo history lasts for the session.
+Zerix 0.20.0 uses C++20, Qt Widgets and Open CASCADE. Both the desktop editor and CLI rebuild exact geometry from dimensions. The viewport draws a tessellation in software. Two-point picking uses triangles, while assembly interference checks use the underlying solids. Single-part projects (`.zirex`) store parameters and edit history in SQLite. Assembly projects (`.zasm`) store the current components, parent relationships, offsets and embedded STEP geometry in JSON. Assembly undo history lasts for the session.
 
 ## Linux build
 
@@ -17,6 +17,19 @@ cmake --install build --prefix "$PWD/out"
 ```
 
 Launch the installed copy to use its included assets, examples and external workers. The default window opens the gear assembly. Use `./out/Zerix --part` for the single-part editor or pass a project path. No checkout of the reference submodules is required. The Windows cross-build uses [the locked UCRT toolchain](../packaging/windows/README.md) with runtime source packages and notices.
+
+## Check revision comparison
+
+The [revision comparison](delta.md) uses OCCT solid partitions and matches planar and cylindrical faces independently. Run these commands from the source directory after installing. The housing has one outer diameter change from 52 to 54 mm. Expect about 3497.64 mm³ added and zero removed when comparing the original to the 3 mm STEP revision.
+
+```sh
+ctest --test-dir build -R 'delta|face_changes' --output-on-failure
+./out/zerix-cli delta examples/housing.zasm 1 labs/caliper/example/housing-3.step 1 0.05
+QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --delta delta.png
+QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --delta-sheet delta-sheet.png
+```
+
+The `face_changes` test covers reversed cylinder axes, ambiguous pairs and STEP round trips. The `delta` test checks volume balances for matching, shifted and drilled parts. The `agent-delta` and `delta-ui` tests exercise the command and desktop interfaces.
 
 ## Check the CAD caliper
 
@@ -68,7 +81,9 @@ python3 tests/intro.py ./out/assets
 QT_QPA_PLATFORM=offscreen ./out/Zerix --test-intro
 ```
 
-To export the example review sheet without navigating menus, use `QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --cameras camera-sheet.png`.\n\nThe desktop check decodes all 150 frames, plays the movie, tries keyboard and mouse shortcuts, and checks missing and invalid input. It then builds the gear assembly on the startup worker and opens the real editor after both full playback and an early Escape. To save a still from the player, run `QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --intro intro.png`.
+To export the example review sheet without navigating menus, use `QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --cameras camera-sheet.png`.
+
+The desktop check decodes all 150 frames, plays the movie, tries keyboard and mouse shortcuts, and checks missing and invalid input. It then builds the gear assembly on the startup worker and opens the real editor after both full playback and an early Escape. To save a still from the player, run `QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --intro intro.png`.
 
 For a manual check, run `./out/Zerix` and press Esc or Space during playback. A click also skips the current play. In either editor, use **Help → Replay intro** to watch it again. The **Help → Show intro at startup** checkbox controls future launches. Windows users with animation effects disabled can still replay it manually.
 
@@ -82,6 +97,7 @@ With Python 3.9 or later, native CTest also runs the tool contract and parametri
 python3 tests/agent_contract.py ./out/zerix-agent
 python3 tests/design_agent.py ./out/zerix-agent
 python3 tests/agent_sections.py ./out/zerix-agent ./out/zerix-cli
+python3 tests/agent_delta.py ./out/zerix-agent ./out/zerix-cli
 python3 tests/agent_caliper.py ./out/zerix-agent ./out/zerix-cli
 python3 tests/agent_wall.py ./out/zerix-agent ./out/zerix-cli
 python3 tests/agent_draft.py ./out/zerix-agent ./out/zerix-cli
