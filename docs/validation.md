@@ -1,6 +1,12 @@
-# گزارش آزمون زریکس ۰٫۲۱ · بیست‌ویکمین نسخهٔ آزمایشی
+# گزارش آزمون زریکس ۰٫۲۲ · بیست‌ودومین نسخهٔ آزمایشی
 
-[کد این نسخه](https://github.com/amincugem3-tech/zirex/tree/v0.21.0-alpha.21) · [دریافت بستهٔ ویندوز](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.21.0-win64.21/Zerix-windows-x64.zip) · [هش SHA256](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.21.0-win64.21/Zerix-windows-x64.zip.sha256) · [روش تکرار آزمون‌ها](build.md)
+[کد این نسخه](https://github.com/amincugem3-tech/zirex/tree/v0.22.0-alpha.22) · [دریافت بستهٔ ویندوز](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.22.0-win64.22/Zerix-windows-x64.zip) · [هش SHA256](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.22.0-win64.22/Zerix-windows-x64.zip.sha256) · [روش تکرار آزمون‌ها](build.md)
+
+## دمای مستقل دو قطعه و حدود لقی در ۰٫۲۲
+
+[آزمون هسته](../tests/fit_window.cpp) تغییر جهت بازهٔ دما، ضرایب انبساط منفی، فاصلهٔ محور، برابری دقیق با حد، نبود پاسخ و گام ساخت را بررسی می‌کند. [آزمون خط فرمان و عامل](../tests/agent_window.py) خروجی‌های JSON و CSV، ورودی نامعتبر و دسترسی خواندنی را می‌سنجد. [تمرین فارسی](../tests/window_lab.py) دو مدل مستقل می‌سازد و لقی هر چهار گوشه را از ابعاد و تلرانس‌ها دوباره محاسبه می‌کند.
+
+با [ورودی‌های نمونه](../examples/window-settings.json)، کمترین لقی پیش از تغییر ۰٫۱۲۳۴۷۵۲ و بیشترین لقی ۰٫۱۷۰۵۹۳۶ میلی‌متر است. دو مقدار در دو گوشهٔ متفاوت رخ می‌دهند. [مدل بازسازی‌شده](../labs/window/example/after.zasm) با تغییر ۱۴ میکرومتری قطر، بازهٔ ۰٫۱۳۰۴۷۵۲ تا ۰٫۱۷۷۵۹۶۸۲ میلی‌متر را نشان می‌دهد. [گزارش چهار حالت](../labs/window/example/after.csv)
 
 ## بررسی لقی شفت و سوراخ در ۰٫۲۱
 
@@ -275,7 +281,7 @@
 
 ## آزمون‌های لینوکس
 
-در ساخت بومی ۰٫۲۱ با پایتون، فهرست CTest شامل ۶۱ آزمون است. برای اجرای آزمون‌های هندسه، عامل و پنجره‌های لقی، مقایسه، ضخامت و کولیس از `ctest --test-dir build -R "fit|delta|face_changes|wall|caliper" --output-on-failure` استفاده کنید. ۱۸ آزمون اتصال زندهٔ MCP جداگانه با کلاینت پایتون اجرا می‌شوند. [دستورهای آزمون](build.md)
+در ساخت بومی ۰٫۲۲ با پایتون، فهرست CTest شامل ۶۵ آزمون است. برای اجرای آزمون‌های هندسه، عامل و پنجره‌های لقی، مقایسه، ضخامت و کولیس از `ctest --test-dir build -R "window|fit|delta|face_changes|wall|caliper" --output-on-failure` استفاده کنید. ۱۹ آزمون اتصال زندهٔ MCP جداگانه با کلاینت پایتون اجرا می‌شوند. [دستورهای آزمون](build.md)
 
 در نسخهٔ ۰٫۱۴ روی لینوکس هر ۳۸ آزمون CTest و ۱۲ آزمون اتصال زندهٔ MCP موفق بودند. سه مجموعهٔ جدید شامل [بررسی حرکت مونتاژ](../tests/audit.py)، [گزارش آفلاین](../tests/audit_lab.py) و [اجرای عامل](../tests/agent_audit.py) هستند.
 
@@ -334,7 +340,7 @@
 
 ## بررسی دانلود
 
-در PowerShell از همان پوشه‌ای که فایل ZIP را ذخیره کرده‌اید اجرا کنید و مقدار را با [هش انتشار](https://github.com/amincugem3-tech/zirex/releases/tag/v0.21.0-alpha.21) مقایسه کنید.
+در PowerShell از همان پوشه‌ای که فایل ZIP را ذخیره کرده‌اید اجرا کنید و مقدار را با [هش انتشار](https://github.com/amincugem3-tech/zirex/releases/tag/v0.22.0-alpha.22) مقایسه کنید.
 
 ```powershell
 Get-FileHash .\Zerix-windows-x64.zip -Algorithm SHA256

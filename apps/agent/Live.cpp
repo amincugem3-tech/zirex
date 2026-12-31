@@ -123,14 +123,20 @@ void addLive(Registry& r){
         "type and applicable diameters and directions. Pass next as first for another page.",
         object({{"revision",revision},{"id",component},{"first",face},{"count",bounded("Page size, default 32.",1,64)}},
                {"revision","id"}),Effect::Read);
-    auto scan=fitFields(true);scan["revision"]=revision;
+    auto scan=fitFields(FitMode::Scan);scan["revision"]=revision;
     add("zerix_live_fits","Find candidate bore and shaft face pairs in the open assembly. Only full parallel "
         "cylindrical bands on different components are eligible. Review skipped faces separately.",
         object(scan,{"revision"}),Effect::Read);
-    auto fit=fitFields(false);fit["revision"]=revision;fit["image"]=boolean("Include a PNG fit sheet.");
+    auto fit=fitFields(FitMode::Ramp);fit["revision"]=revision;fit["image"]=boolean("Include a PNG fit sheet.");
     add("zerix_live_fit","Evaluate one pair from zerix_live_fits at the same revision. Reports clearance "
         "limits and a thermal sweep using independent diameter errors and fixed axes.",
         object(fit,{"revision","holeId","holeFace","shaftId","shaftFace"}),Effect::Read);
+    auto window=fitFields(FitMode::Window);
+    window["revision"]=revision;window["image"]=boolean("Include a PNG temperature map.");
+    add("zerix_live_fit_window","Check nearest-side radial clearance limits over independent bore and shaft "
+        "temperature ranges for a pair from zerix_live_fits at this revision. Suggests a stepped diameter "
+        "change when possible. Free uniform expansion with fixed axes. Does not edit CAD.",
+        object(window,{"revision","holeId","holeFace","shaftId","shaftFace","settings"}),Effect::Read);
     auto deltaLimit=num("Flag matched plane shifts, diameter changes or axis offsets above this many mm.");
     deltaLimit["minimum"]=0;deltaLimit["maximum"]=100000000;
     add("zerix_live_delta","Compare two components in the open assembly at this revision. One solid per component, "

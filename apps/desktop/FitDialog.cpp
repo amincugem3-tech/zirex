@@ -1,4 +1,5 @@
 #include "FitDialog.h"
+#include "FitWindowDialog.h"
 #include "Viewport.h"
 #include "adapters/Fit.h"
 #include "adapters/FitScan.h"
@@ -241,7 +242,7 @@ class Panel final:public QDialog{
     QLabel* diameters[2]{};
     QDoubleSpinBox* controls[2][4]{};
     QDoubleSpinBox* target=new QDoubleSpinBox;
-    QPushButton* save=new QPushButton("Export…");
+    QPushButton *save=new QPushButton("Export…"),*windowMap=new QPushButton("Thermal map…");
     bool changing=false;
     Json current()const{return pairs.at(zone->currentIndex()).toObject();}
     void section(){
@@ -277,7 +278,7 @@ class Panel final:public QDialog{
             tip->setText(QString::fromUtf8(e.what()));tip->setStyleSheet("#note{color:#973b21;background:#fff0e9;}");
             info->setText("Correct the inputs before exporting.");
         }
-        save->setEnabled(!report.isEmpty());plot->report=report;plot->update();
+        windowMap->setEnabled(!report.isEmpty());save->setEnabled(!report.isEmpty());plot->report=report;plot->update();
     }
     void select(){
         auto r=current();
@@ -401,7 +402,13 @@ class Panel final:public QDialog{
         example->setToolTip("Illustrative limits for a 24 mm shaft. Always verify the values for your materials.");
         auto reset=new QPushButton("Reset");reset->setAutoDefault(false);
         reset->setToolTip("Set all deviations, temperatures, coefficients and target to zero.");
-        commands->addWidget(example);commands->addWidget(reset);commands->addStretch();side->addLayout(commands);
+        commands->addWidget(example);commands->addWidget(reset);commands->addStretch();
+        windowMap->setAutoDefault(false);
+        windowMap->setToolTip("Vary both temperatures independently and check minimum and maximum radial clearance.");
+        commands->addWidget(windowMap);side->addLayout(commands);
+        connect(windowMap,&QPushButton::clicked,this,[this]{
+            if(!report.isEmpty())showFitWindowDialog(this,current(),report["settings"].toObject());
+        });
         auto note=text("Low and high are signed deviations on diameter. ΔT is relative to the reference temperature.","muted");
         note->setWordWrap(true);side->addWidget(note);
         side->addStretch();tip->setWordWrap(true);tip->setTextInteractionFlags(Qt::TextSelectableByMouse);side->addWidget(tip);
@@ -448,7 +455,7 @@ public:
         if(!path.isEmpty())ensure((sheet?fitSheet(build,report):grab().toImage()).save(path));
         else{
             ensure(fitSheet(build,report).size()==QSize(1800,1120));
-            controls[0][0]->setValue(22);ensure(report.isEmpty()&&!save->isEnabled());
+            controls[0][0]->setValue(22);ensure(report.isEmpty()&&!save->isEnabled()&&!windowMap->isEnabled());
             preset(false);ensure(save->isEnabled()&&report["meetsRequirement"].toBool());
             zone->setCurrentIndex(1);ensure(report["shaftId"]!=1||report["holeId"]!=2);
             for(int n=1;n<=AssemblyView;++n){mode->setCurrentIndex(n);ensure(bool(geometry));}

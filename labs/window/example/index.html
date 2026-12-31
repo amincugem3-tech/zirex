@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>زریکس | انتخاب قطر سوراخ</title>
+<style>
+*{box-sizing:border-box}
+:root{color:#102f45;background:#eff4f7;font:14px/1.82 Tahoma,"DejaVu Sans",sans-serif;--teal:#006d71;--muted:#4e6d80}
+body{max-width:1180px;margin:auto;padding:0 24px 24px}
+header,.brand,nav,.line,footer,.keys,.row{display:flex;align-items:center;gap:12px}
+header,footer,.line{justify-content:space-between}
+header{height:74px}
+.brand{font:bold 20px/1 Arial;letter-spacing:1.6px}
+.brand small,figcaption,.unit{font:bold 11px/1.5 Arial;letter-spacing:1.25px}
+.brand small,p,footer{color:var(--muted)}
+nav,footer,.keys,.row{flex-wrap:wrap}
+a{color:var(--teal);font-weight:bold;text-decoration:none}
+a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #ee872d;outline-offset:3px}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(23px,3vw,32px);line-height:1.55}
+h2{font-size:16px;margin-bottom:9px}
+p{margin-top:7px}
+main,.cards{display:grid;grid-template-columns: minmax(0, .92fr) minmax(0,1.5fr);gap:18px;margin:20px auto}
+aside,figure,article{border:1px solid #d2e0e9;background:#fff;border-radius:16px;padding:22px;min-width:0}
+figure{background:#102d40;color:white;border:0;display:flex;flex-direction:column;justify-content:space-between}
+figcaption{color:#9fe0e0}
+.unit{color:#537388}
+.keys{font-size:12px;color:#dbe9ed;gap:8px 18px}
+.keys i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-left:6px;vertical-align:middle}
+output,bdi,.number{font:600 16px/1.5 Arial,sans-serif;font-variant-numeric:tabular-nums;direction:ltr}
+output{font-size:22px;color:var(--teal)}
+input[type=range]{width:100%;margin:12px 0 0;accent-color:var(--teal);cursor:pointer}
+label{font-weight:bold}
+button{color:#173e55;background:#fff;border:1px solid #bfd2de;border-radius:8px;font:inherit;cursor:pointer;padding:6px 12px}
+button:disabled{opacity:.48;cursor:default}button:hover:not(:disabled){background:#f0f8fa}
+button[aria-pressed=true]{color:white;border-color:#096973;background:#096973}
+.line{gap:4px;flex-wrap:wrap}
+.row{margin-top:12px;gap:7px}
+.row button{flex:1}
+hr{border:0;border-top:1px solid #dce8ee;margin:15px 0}
+#state{padding:10px 14px;border-radius:9px;margin-top:16px;background:#dff5f1;color:#035f54}
+#state[data-ok=false]{background:#fff0e7;color:#9c3811}
+#message{font-size:13px}
+#chart{display:block;width:100%;margin:6px 0}
+#result{font-size:18px}
+#reading{color:#b1e6e5;font-size:13px}
+#setting{font-size:12px;margin-top:9px}
+.cards{grid-template-columns:1fr 1fr}
+article{padding:17px 22px}
+article nav{margin-top:10px;gap:12px}
+footer{padding-top:6px}
+@media(max-width:850px){main,.cards{grid-template-columns:1fr}figure{padding:16px}article,aside{padding:18px}#chart{max-height:342px}}
+@media(max-width:550px){body{padding:0 12px 20px}header{height:60px}.brand{font-size:15px;gap:6px}.brand small{display:none}header nav{font-size:12px;gap:6px}figure{padding:14px 10px}.keys{gap:5px 10px;font-size:11px}.row button{padding:5px 7px}.line output{font-size:18px}}
+</style>
+<header>
+<div class="brand" dir="ltr"><svg width="35" height="35" viewBox="0 0 256 256" aria-hidden="true">
+<rect x="2" y="2" width="252" height="252" rx="50" fill="#122636"/>
+<path d="M37 53H215L191 91H62Z" fill="#fcb146"/>
+<path d="M191 91L100 165H49L140 91Z" fill="#ff822c"/>
+<path d="M49 165H190L215 203H25Z" fill="#f46416"/>
+<path d="M211 102V153L176 129Z" fill="#76d8de"/>
+</svg>ZERIX <small>CAD LAB</small></div>
+<nav><a href="before.zasm">مدل اولیه</a><a href="after.zasm">مدل اصلاح‌شده</a></nav>
+</header>
+<h1>چقدر می‌توان قطر سوراخ را تغییر داد؟</h1>
+<p>شفت و محفظه همیشه با هم گرم نمی‌شوند. قطر را طوری انتخاب کنید که در هر چهار حالت، لقی شعاعی بین ۱۳۰ و ۱۸۰ میکرومتر بماند. هر نوار گسترهٔ لقی ناشی از تلرانس ساخت را نشان می‌دهد.</p>
+<main>
+<aside>
+<div class="line"><label for="delta">تغییر قطر سوراخ</label><output id="change" dir="ltr" for="delta"></output></div>
+<input type="range" min="-6" max="30" step="2" id="delta" value="0" dir="ltr">
+<div class="line" dir="ltr"><span class="unit">−6 µm</span><strong id="diameter" class="number"></strong><span class="unit">+30 µm</span></div>
+<hr>
+<label>گام تغییر قطر به میکرومتر</label>
+<div class="row" dir="ltr" id="steps" role="group" aria-label="گام تغییر قطر به میکرومتر">
+<button data-step="1">۱</button><button data-step="2">۲</button><button data-step="5">۵</button><button data-step="10">۱۰</button>
+</div>
+<p id="setting"></p>
+<div id="state" role="status"><strong id="result"></strong><div id="message"></div></div>
+<div class="row"><button id="reset">طرح اولیه</button><button id="apply">نزدیک‌ترین قطر مجاز</button></div>
+</aside>
+<figure>
+<div class="line"><strong>لقی شعاعی در چهار حالت</strong><figcaption dir="ltr">CLEARANCE / µm</figcaption></div>
+<svg id="chart" role="img" aria-labelledby="desc" dir="ltr"></svg>
+<div class="keys"><span><i style="background:#3edcc1"></i>در محدوده</span><span><i style="background:#ff9858"></i>بیرون محدوده</span><span><i style="background:#386373"></i>بازهٔ مجاز</span></div>
+<p id="reading" class="number" dir="ltr"></p>
+</figure>
+</main>
+<div class="cards">
+<article>
+<h2>چرا گام ساخت مهم است؟</h2>
+<p>افزایش ۱۴ میکرومتری قطر، حد پایین را رعایت می‌کند. با افزایش ۲۰ میکرومتری، در حالت محفظهٔ گرم و شفت سرد از حد بالا عبور می‌کنید. گام ۱۰ میکرومتر را امتحان کنید و ببینید آیا بین دو حد، اندازه‌ای برای ساخت باقی می‌ماند.</p>
+<nav><a href="before.json">گزارش اولیه</a><a href="after.json">گزارش اصلاح</a><a href="after.csv">جدول CSV</a></nav>
+</article>
+<article>
+<h2>مدل‌هایی که می‌توانید ویرایش کنید</h2>
+<p>عامل زریکس در یک کپی، پارامتر شعاعی را ۷ میکرومتر بیشتر کرده و مونتاژ را دوباره سنجیده است. فایل‌های اصلاح‌شده همیشه مربوط به قطر ۲۴٫۳۱۴ میلی‌مترند. تغییر لغزنده فقط پیش‌نمایش عددی را عوض می‌کند.</p>
+<nav><a href="after.step">هندسهٔ STEP</a><a href="after.glb">نمای سه‌بعدی GLB</a></nav>
+</article>
+</div>
+<footer>این تمرین انبساط خطی آزاد با محورهای ثابت را بررسی می‌کند. بار، روانکاری و قابلیت فرایند ساخت جداگانه بررسی می‌شوند.</footer>
+<script type="application/json" id="reports">{"before":{"axis":[0,0,-1],"axisOffsetMm":0,"corners":[{"holeDeltaC":0,"lowerMarginMm":0.004999999999999782,"maxRadialMm":0.16500000000000092,"meetsWindow":true,"minRadialMm":0.1349999999999998,"shaftDeltaC":0,"upperMarginMm":0.01499999999999907},{"holeDeltaC":0,"lowerMarginMm":-0.00652480000000033,"maxRadialMm":0.1534847999999993,"meetsWindow":false,"minRadialMm":0.12347519999999967,"shaftDeltaC":80,"upperMarginMm":0.026515200000000683},{"holeDeltaC":20,"lowerMarginMm":0.010584399999998051,"maxRadialMm":0.17059360000000012,"meetsWindow":true,"minRadialMm":0.14058439999999806,"shaftDeltaC":0,"upperMarginMm":0.00940639999999987},{"holeDeltaC":20,"lowerMarginMm":-0.0009404000000020618,"maxRadialMm":0.1590783999999985,"meetsWindow":false,"minRadialMm":0.12905959999999794,"shaftDeltaC":80,"upperMarginMm":0.020921600000001483}],"diametralMm":0.3000000000000007,"feasible":true,"holeCenter":[0,0,16],"holeDiameterMm":24.3,"holeFace":7,"holeId":2,"holeName":"Bearing housing","inputSha256":"3ff6cdc7e8f4e84c14478b04f6bea7681eb3ba11c04287d82267ff2bbf06a3b4","lowerCorner":1,"lowerMarginMm":-0.00652480000000033,"maxBoreChangeUm":18.8041500909579,"maxRadialMm":0.17059360000000012,"maxStepChangeUm":18,"meetsWindow":false,"minBoreChangeUm":13.04960000000066,"minRadialMm":0.12347519999999967,"minStepChangeUm":14,"overlapMm":32,"radialMm":0.15000000000000036,"recommendedChangeUm":14,"recommendedDiameterMm":24.314,"recommendedMaxRadialMm":0.17759682000000013,"recommendedMinRadialMm":0.13047519999999968,"settings":{"boreStepUm":2,"holeDeltaC":20,"holeHighUm":20,"holeLowUm":-20,"holePpmK":23,"holeStartC":0,"maximumRadialMm":0.18,"requiredRadialMm":0.13,"shaftDeltaC":80,"shaftHighUm":10,"shaftLowUm":-10,"shaftPpmK":12,"shaftStartC":0},"shaftCenter":[0,0,16],"shaftDiameterMm":24,"shaftFace":2,"shaftId":1,"shaftName":"Output shaft","stepFeasible":true,"upperCorner":2,"upperMarginMm":0.00940639999999987},"after":{"axis":[0,0,-1],"axisOffsetMm":0,"corners":[{"holeDeltaC":0,"lowerMarginMm":0.011999999999999456,"maxRadialMm":0.1720000000000006,"meetsWindow":true,"minRadialMm":0.14199999999999946,"shaftDeltaC":0,"upperMarginMm":0.007999999999999396},{"holeDeltaC":0,"lowerMarginMm":0.0004751999999993428,"maxRadialMm":0.16048479999999898,"meetsWindow":true,"minRadialMm":0.13047519999999935,"shaftDeltaC":80,"upperMarginMm":0.01951520000000101},{"holeDeltaC":20,"lowerMarginMm":0.017587619999997695,"maxRadialMm":0.17759681999999977,"meetsWindow":true,"minRadialMm":0.1475876199999977,"shaftDeltaC":0,"upperMarginMm":0.002403180000000227},{"holeDeltaC":20,"lowerMarginMm":0.006062819999997582,"maxRadialMm":0.16608161999999815,"meetsWindow":true,"minRadialMm":0.1360628199999976,"shaftDeltaC":80,"upperMarginMm":0.01391838000000184}],"diametralMm":0.31400000000000006,"feasible":true,"holeCenter":[0,0,16],"holeDiameterMm":24.314,"holeFace":7,"holeId":2,"holeName":"Bearing housing","inputSha256":"fb9e3bd4d00a79f3cefd1c9017add7091a66ff6e561b014201160510571de82b","lowerCorner":1,"lowerMarginMm":0.0004751999999993428,"maxBoreChangeUm":4.804150090958613,"maxRadialMm":0.17759681999999977,"maxStepChangeUm":4,"meetsWindow":true,"minBoreChangeUm":-0.9503999999986856,"minRadialMm":0.13047519999999935,"minStepChangeUm":0,"overlapMm":32,"radialMm":0.15700000000000003,"recommendedChangeUm":0,"recommendedDiameterMm":24.314,"recommendedMaxRadialMm":0.17759681999999977,"recommendedMinRadialMm":0.13047519999999935,"settings":{"boreStepUm":2,"holeDeltaC":20,"holeHighUm":20,"holeLowUm":-20,"holePpmK":23,"holeStartC":0,"maximumRadialMm":0.18,"requiredRadialMm":0.13,"shaftDeltaC":80,"shaftHighUm":10,"shaftLowUm":-10,"shaftPpmK":12,"shaftStartC":0},"shaftCenter":[0,0,16],"shaftDiameterMm":24,"shaftFace":2,"shaftId":1,"shaftName":"Output shaft","stepFeasible":true,"upperCorner":2,"upperMarginMm":0.002403180000000227}}</script>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const {before}=JSON.parse(byId('reports').textContent);
+const settings=before.settings,slider=byId('delta'),chart=byId('chart');
+const low=settings.requiredRadialMm*1000,high=settings.maximumRadialMm*1000;
+const fmt=new Intl.NumberFormat('fa-IR',{maximumFractionDigits:4});
+function grid(){
+ const step=Number(slider.step), first=Math.ceil(before.minBoreChangeUm/step),last=Math.floor(before.maxBoreChangeUm/step);
+ return Array.from({length:Math.max(0,last-first+1)},(_,i)=>(i+first)*step);
+}
+function plot(rows){
+ const width=Math.max(280,Math.round(chart.getBoundingClientRect().width)),small=width<450;
+ const height=small?300:318, left=18,right=width-18, top=17,bottom=height-34;
+ const x=value=>left+(value-110)*(right-left)/90;
+ const text=(x,y,label,fill='#dcebf1',anchor='middle',size=12)=>
+  '<text x="'+x+'" y="'+y+'" style="direction:ltr;unicode-bidi:isolate" text-anchor="'+anchor+'" fill="'+fill+'" font-size="'+size+'">'+label+'</text>';
+ let svg='<desc id="desc">'+rows.map(r=>'ΔT '+r.shaft+' / '+r.hole+' °C, '+r.min.toFixed(3)+' – '+r.max.toFixed(3)+' µm').join('. ')+'</desc>';
+ svg+='<rect x="'+x(low)+'" y="'+top+'" width="'+(x(high)-x(low))+'" height="'+(bottom-top)+'" fill="#254d60" rx="5"/>';
+ for(let n=110;n<=200;n+=10){
+  const edge=n===low||n===high;
+  svg+='<path d="M'+x(n)+' '+top+' V'+bottom+'" stroke="'+(edge?'#95e0df':'#517288')+'" stroke-dasharray="'+(edge?'4 3':'1 4')+'"/>';
+  if(!small||edge||n%20===0)svg+=text(x(n),bottom+20,n,edge?'#91f8e6':'#bbd2df');
+ }
+ rows.forEach((r,i)=>{
+  const y=top+41+i*(bottom-top)/4;
+  svg+=text(right,y-17,'\u2067شفت '+fmt.format(r.shaft)+'°    /    محفظه '+fmt.format(r.hole)+'°\u2069','#dcebf1','end',small?11:13);
+  svg+=text(left,y-17,r.min.toFixed(2)+' – '+r.max.toFixed(2),'#f5f8fa','start',small?11:13);
+  for(const [a,b,color] of [[r.min,Math.min(low,r.max),'#ff9858'],[Math.max(low,r.min),Math.min(high,r.max),'#3edcc1'],[Math.max(high,r.min),r.max,'#ff9858']]){
+   if(b>a)svg+='<rect x="'+x(a)+'" y="'+(y-5)+'" width="'+(x(b)-x(a))+'" height="10" fill="'+color+'"/>';
+  }
+  for(const v of [r.min,r.max])svg+='<circle cx="'+x(v)+'" cy="'+y+'" r="5" fill="#102d40" stroke="'+(v<low||v>high?'#ff9858':'#3edcc1')+'" stroke-width="2"/>';
+ });
+ chart.setAttribute('viewBox','0 0 '+width+' '+height);
+ chart.innerHTML=svg;
+}
+function draw(){
+ const delta=Number(slider.value),allowed=grid();
+ const rows=before.corners.map(c=>{
+  const shift=delta*(1+c.holeDeltaC*settings.holePpmK*1e-6)/2;
+  return {hole:c.holeDeltaC,shaft:c.shaftDeltaC,min:c.minRadialMm*1000+shift,max:c.maxRadialMm*1000+shift};
+ });
+ const min=Math.min(...rows.map(r=>r.min)),max=Math.max(...rows.map(r=>r.max));
+ const margin=Math.min(min-low,high-max),ok=margin>=-1e-7;
+ byId('change').textContent=(delta>0?'+':'')+delta+' µm';
+ byId('diameter').textContent='Ø '+(before.holeDiameterMm+delta/1000).toFixed(3)+' mm';
+ byId('setting').textContent=allowed.length?'مقادیر مجاز بر حسب میکرومتر  '+allowed.map(n=>fmt.format(n)).join('، '):'با این گام هیچ قطری هر دو حد را رعایت نمی‌کند.';
+ byId('apply').disabled=!allowed.length;
+ byId('state').dataset.ok=String(ok);
+ byId('result').textContent=ok?'هر چهار حالت مجازند':min<low?'لقی ناکافی است':'لقی بیش از حد است';
+ byId('message').textContent=(ok?'کوچک‌ترین حاشیه برابر است با ':min<low?'کسری لقی برابر است با ':'لقی اضافه برابر است با ')+fmt.format(Math.abs(margin))+' میکرومتر.';
+ byId('reading').textContent='MIN  '+min.toFixed(4)+' µm    /    MAX  '+max.toFixed(4)+' µm';
+ plot(rows);
+}
+function choose(step){
+ const current=Number(slider.value);
+ slider.min=String(Math.ceil(-6/step)*step);slider.step=String(step);
+ slider.value=String(Math.round(current/step)*step);
+ for(const b of document.querySelectorAll('[data-step]'))b.setAttribute('aria-pressed',String(Number(b.dataset.step)===step));
+ draw();
+}
+for(const b of document.querySelectorAll('[data-step]'))b.onclick=()=>choose(Number(b.dataset.step));
+byId('reset').onclick=()=>{slider.value='0';choose(settings.boreStepUm)};
+byId('apply').onclick=()=>{slider.value=String(grid()[0]);draw()};
+slider.oninput=draw;
+window.addEventListener('resize',draw);
+choose(settings.boreStepUm);
+</script>
+</html>

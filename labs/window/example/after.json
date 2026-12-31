@@ -1,0 +1,100 @@
+{
+    "axis": [
+        0,
+        0,
+        -1
+    ],
+    "axisOffsetMm": 0,
+    "corners": [
+        {
+            "holeDeltaC": 0,
+            "lowerMarginMm": 0.011999999999999456,
+            "maxRadialMm": 0.1720000000000006,
+            "meetsWindow": true,
+            "minRadialMm": 0.14199999999999946,
+            "shaftDeltaC": 0,
+            "upperMarginMm": 0.007999999999999396
+        },
+        {
+            "holeDeltaC": 0,
+            "lowerMarginMm": 0.0004751999999993428,
+            "maxRadialMm": 0.16048479999999898,
+            "meetsWindow": true,
+            "minRadialMm": 0.13047519999999935,
+            "shaftDeltaC": 80,
+            "upperMarginMm": 0.01951520000000101
+        },
+        {
+            "holeDeltaC": 20,
+            "lowerMarginMm": 0.017587619999997695,
+            "maxRadialMm": 0.17759681999999977,
+            "meetsWindow": true,
+            "minRadialMm": 0.1475876199999977,
+            "shaftDeltaC": 0,
+            "upperMarginMm": 0.002403180000000227
+        },
+        {
+            "holeDeltaC": 20,
+            "lowerMarginMm": 0.006062819999997582,
+            "maxRadialMm": 0.16608161999999815,
+            "meetsWindow": true,
+            "minRadialMm": 0.1360628199999976,
+            "shaftDeltaC": 80,
+            "upperMarginMm": 0.01391838000000184
+        }
+    ],
+    "diametralMm": 0.31400000000000006,
+    "feasible": true,
+    "holeCenter": [
+        0,
+        0,
+        16
+    ],
+    "holeDiameterMm": 24.314,
+    "holeFace": 7,
+    "holeId": 2,
+    "holeName": "Bearing housing",
+    "inputSha256": "fb9e3bd4d00a79f3cefd1c9017add7091a66ff6e561b014201160510571de82b",
+    "lowerCorner": 1,
+    "lowerMarginMm": 0.0004751999999993428,
+    "maxBoreChangeUm": 4.804150090958613,
+    "maxRadialMm": 0.17759681999999977,
+    "maxStepChangeUm": 4,
+    "meetsWindow": true,
+    "minBoreChangeUm": -0.9503999999986856,
+    "minRadialMm": 0.13047519999999935,
+    "minStepChangeUm": 0,
+    "overlapMm": 32,
+    "radialMm": 0.15700000000000003,
+    "recommendedChangeUm": 0,
+    "recommendedDiameterMm": 24.314,
+    "recommendedMaxRadialMm": 0.17759681999999977,
+    "recommendedMinRadialMm": 0.13047519999999935,
+    "settings": {
+        "boreStepUm": 2,
+        "holeDeltaC": 20,
+        "holeHighUm": 20,
+        "holeLowUm": -20,
+        "holePpmK": 23,
+        "holeStartC": 0,
+        "maximumRadialMm": 0.18,
+        "requiredRadialMm": 0.13,
+        "shaftDeltaC": 80,
+        "shaftHighUm": 10,
+        "shaftLowUm": -10,
+        "shaftPpmK": 12,
+        "shaftStartC": 0
+    },
+    "shaftCenter": [
+        0,
+        0,
+        16
+    ],
+    "shaftDiameterMm": 24,
+    "shaftFace": 2,
+    "shaftId": 1,
+    "shaftName": "Output shaft",
+    "stepFeasible": true,
+    "upperCorner": 2,
+    "upperMarginMm": 0.002403180000000227
+}

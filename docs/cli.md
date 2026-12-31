@@ -4,7 +4,7 @@
 
 For general AI integration, use [zerix-agent](ai.md). Its JSON tool descriptions and Python adapters are shared with the MCP server. The commands below target zerix-cli.
 
-## Assembly commands in 0.21.0
+## Assembly commands in 0.22.0
 
 Assembly projects use `.zasm`. A Sheet requires `zirex.assembly/4` (Zerix 0.10+). Machined parts, linked constraints and components with over 20 bindings require `zirex.assembly/3` (Zerix 0.8+). Other assemblies with parameters or links retain `zirex.assembly/2` (0.7+). Plain assemblies retain `zirex.assembly/1`. Run these PowerShell commands in the application folder. Use a new filename for each output. The [assembly walkthrough](assembly.md) describes the examples and the desktop controls.
 
@@ -105,6 +105,18 @@ In this example, the nominal radial gap is 0.15 mm. With manufacturing limits ap
 A scan accepts up to 16,384 faces, one million potential bore and shaft combinations, and 1,024 returned pairs. For a larger model, restrict the component IDs with the [file tools](ai.md#fit).
 
 The scan looks for complete cylindrical bands with parallel axes, positive axial overlap exceeding 10⁻⁷ mm, diameter difference at most 25% of the smaller diameter and axis separation at most 10% of that diameter. Check `skippedCylinders` and inspect the [fit study limits](fit.md). Partial faces, split surfaces and interrupted bores may be absent from the result. The model assumes uniform free expansion with fixed axis positions. It does not evaluate deformation, surface finish, shape errors or loading.
+
+## Check independent temperature ranges
+
+Use `fit-window INPUT.zasm HOLE_ID HOLE_FACE SHAFT_ID SHAFT_FACE --settings FILE.json [OUT.csv|OUT.json]` for [two-sided limits](fit-window.md). The settings file must provide `maximumRadialMm`. The two start values default to zero. End values are changes from the same reference temperature, not increments from the start. Use signed diameter deviations and positive diameter steps in micrometres.
+
+```powershell
+$limits = '.\examples\window-settings.json'
+$r = & $zx fit-window .\examples\parameters.zasm 2 7 1 2 --settings $limits corners.csv | ConvertFrom-Json
+$r | Select-Object minRadialMm,maxRadialMm,meetsWindow,feasible,stepFeasible,recommendedChangeUm
+```
+
+The example needs a 14 µm bore increase with 2 µm steps. A 10 µm step leaves no usable size despite a nonempty continuous interval. Check `stepFeasible` before using a recommendation. Retrieve the pair again after any design edit. The command leaves the assembly unchanged.
 
 ## Compare two revisions
 

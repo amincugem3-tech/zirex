@@ -81,12 +81,12 @@ class LiveMCP(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(len(tools), len(names))
                 reads = {"zerix_live_state", "zerix_live_image", "zerix_live_draft", "zerix_live_wall",
                          "zerix_live_faces", "zerix_live_caliper", "zerix_live_delta",
-                         "zerix_live_fits", "zerix_live_fit"}
+                         "zerix_live_fits", "zerix_live_fit", "zerix_live_fit_window"}
                 writes = {"zerix_live_" + s for s in ("snapshot", "view", "propose", "history")}
                 live = {n for n in names if n.startswith("zerix_live_")}
                 expected = (reads if read_only else reads | writes) if token else set()
                 self.assertEqual(live, expected)
-                self.assertEqual(len(names - live), 34 if read_only else 70)
+                self.assertEqual(len(names - live), 35 if read_only else 72)
                 for tool in tools:
                     if tool.name.startswith("zerix_live_"):
                         self.assertEqual(tool.annotations.readOnlyHint, tool.name in reads)
@@ -214,6 +214,38 @@ class LiveMCP(unittest.IsolatedAsyncioTestCase):
                         dict(settings={"holeLowUm": 10}), dict(settings={"units": "mm"}), dict(image="yes")):
                 await self.call(client, "live_fit", error=True, **{**req, **bad})
             await self.call(client, "live_fits", error=True, revision="old")
+            end = await self.call(client, "live_state")
+            for key in ("revision", "cameraPose", "bookmarks", "selectedId"):
+                self.assertEqual(start[key], end[key])
+            self.assertEqual(before, await self.image(client))
+
+    async def test_fit_window(self):
+        async with self.editor("read") as token, self.connect(token, read_only=True) as client:
+            start = await self.call(client, "live_state")
+            select = dict(revision=start["revision"], holeId=7, shaftId=9)
+            before = await self.image(client)
+            pair, = (await self.call(client, "live_fits", **select))["pairs"]
+            settings = dict(holeLowUm=-20, shaftHighUm=10, requiredRadialMm=.08,
+                            maximumRadialMm=.11, shaftPpmK=20, shaftDeltaC=100, boreStepUm=2)
+            req = dict(**select, holeFace=pair["holeFace"], shaftFace=pair["shaftFace"], settings=settings)
+            data = await self.call(client, "live_fit_window", **req)
+            self.assertEqual(data["revision"], start["revision"])
+            self.assertFalse(data["meetsWindow"])
+            self.assertAlmostEqual(data["minRadialMm"], (8.18 - 8.01*1.002)/2)
+            self.assertAlmostEqual(data["maxRadialMm"], .1)
+            self.assertEqual(data["recommendedChangeUm"], 8)
+            result = await client.call_tool("zerix_live_fit_window", dict(**req, image=True))
+            self.assertFalse(result.isError, result.structuredContent)
+            self.assertEqual(result.structuredContent["corners"], data["corners"])
+            self.assertEqual([i.type for i in result.content], ["text", "image"])
+            self.assertNotIn("data", result.structuredContent)
+            png = base64.b64decode(result.content[1].data, validate=True)
+            self.assertTrue(png.startswith(b"\x89PNG\r\n\x1a\n"))
+            self.assertEqual(struct.unpack(">II", png[16:24]),
+                             (result.structuredContent["width"], result.structuredContent["height"]))
+            for bad in (dict(revision="old"), dict(shaftId=7), dict(settings={}),
+                        dict(settings=dict(settings, maximumRadialMm=.07)), dict(image="yes")):
+                await self.call(client, "live_fit_window", error=True, **{**req, **bad})
             end = await self.call(client, "live_state")
             for key in ("revision", "cameraPose", "bookmarks", "selectedId"):
                 self.assertEqual(start[key], end[key])

@@ -4,6 +4,8 @@
 
 [تمرین تعاملی فارسی با فایل‌های CAD](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.21.0-win64.21/Zerix-fit-study.zip) · [گزارش نمونه](../labs/fit/example/fit.json) · [جدول ۲۱ گام](../labs/fit/example/fit.csv) · [شرایط نمونه](../examples/fit-settings.json)
 
+برای دو بازهٔ دمای مستقل و حداکثر لقی مجاز، [نقشهٔ دما](fit-window.md) را از همین پنجره باز کنید.
+
 ## بررسی یک جفت در محیط سه‌بعدی
 
 ۱. از **File → Shaft and housing** مونتاژ نمونه را باز کنید. **Ctrl+Alt+F** را بزنید یا از **Analysis → Shaft & bore fits…** وارد شوید. اگر ابعادی را ویرایش کرده‌اید ابتدا **Apply** را بزنید.

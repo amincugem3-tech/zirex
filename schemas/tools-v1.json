@@ -3193,6 +3193,301 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
+      "description": "Check both bounds on the nearest-side radial gap for independent bore and shaft temperatures. Use IDs and expectedSha256 from zerix_fits. Returns four corners and a nominal diameter change when feasible on the requested step grid. Free uniform expansion with fixed axes. Does not edit CAD.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "holeFace": {
+            "description": "One-based CAD face number in this component from the same fit scan.",
+            "maximum": 1000000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "holeId": {
+            "description": "Component ID from a fresh scan.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "input": {
+            "description": "Existing workspace .zasm file.",
+            "type": "string"
+          },
+          "settings": {
+            "additionalProperties": false,
+            "description": "Independent temperature ranges from each StartC to DeltaC. Both are changes from reference. Omitted deviations, coefficients, temperatures and minimum clearance are zero.",
+            "properties": {
+              "boreStepUm": {
+                "description": "Increment for signed changes to the nominal bore diameter in micrometres. Default 1.",
+                "maximum": 10000,
+                "minimum": 0.001,
+                "type": "number"
+              },
+              "holeDeltaC": {
+                "description": "Temperature change from the reference state in degrees Celsius.",
+                "maximum": 1000,
+                "minimum": -1000,
+                "type": "number"
+              },
+              "holeHighUm": {
+                "description": "Signed upper diameter deviation in micrometres, >= low.",
+                "maximum": 100000,
+                "minimum": -100000,
+                "type": "number"
+              },
+              "holeLowUm": {
+                "description": "Signed lower diameter deviation in micrometres.",
+                "maximum": 100000,
+                "minimum": -100000,
+                "type": "number"
+              },
+              "holePpmK": {
+                "description": "Linear expansion coefficient in ppm/K.",
+                "maximum": 500,
+                "minimum": -100,
+                "type": "number"
+              },
+              "holeStartC": {
+                "description": "Start of the range in degrees Celsius relative to the reference. Default 0. May exceed the end change.",
+                "maximum": 1000,
+                "minimum": -1000,
+                "type": "number"
+              },
+              "maximumRadialMm": {
+                "description": "Maximum permitted one-sided radial clearance in mm, >= requiredRadialMm.",
+                "maximum": 10000,
+                "minimum": 0,
+                "type": "number"
+              },
+              "requiredRadialMm": {
+                "description": "Minimum required one-sided radial clearance in mm.",
+                "maximum": 10000,
+                "minimum": 0,
+                "type": "number"
+              },
+              "shaftDeltaC": {
+                "description": "Temperature change from the reference state in degrees Celsius.",
+                "maximum": 1000,
+                "minimum": -1000,
+                "type": "number"
+              },
+              "shaftHighUm": {
+                "description": "Signed upper diameter deviation in micrometres, >= low.",
+                "maximum": 100000,
+                "minimum": -100000,
+                "type": "number"
+              },
+              "shaftLowUm": {
+                "description": "Signed lower diameter deviation in micrometres.",
+                "maximum": 100000,
+                "minimum": -100000,
+                "type": "number"
+              },
+              "shaftPpmK": {
+                "description": "Linear expansion coefficient in ppm/K.",
+                "maximum": 500,
+                "minimum": -100,
+                "type": "number"
+              },
+              "shaftStartC": {
+                "description": "Start of the range in degrees Celsius relative to the reference. Default 0. May exceed the end change.",
+                "maximum": 1000,
+                "minimum": -1000,
+                "type": "number"
+              }
+            },
+            "required": [
+              "maximumRadialMm"
+            ],
+            "type": "object"
+          },
+          "shaftFace": {
+            "description": "One-based CAD face number in this component from the same fit scan.",
+            "maximum": 1000000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "shaftId": {
+            "description": "Component ID from a fresh scan.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input",
+          "holeId",
+          "holeFace",
+          "shaftId",
+          "shaftFace",
+          "settings"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_fit_window"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Save a report to a new file. Check both bounds on the nearest-side radial gap for independent bore and shaft temperatures. Use IDs and expectedSha256 from zerix_fits. Returns four corners and a nominal diameter change when feasible on the requested step grid. Free uniform expansion with fixed axes. Does not edit CAD.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "holeFace": {
+            "description": "One-based CAD face number in this component from the same fit scan.",
+            "maximum": 1000000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "holeId": {
+            "description": "Component ID from a fresh scan.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "input": {
+            "description": "Existing workspace .zasm file.",
+            "type": "string"
+          },
+          "output": {
+            "description": "New workspace .json report or .csv table with four temperature corners.",
+            "type": "string"
+          },
+          "settings": {
+            "additionalProperties": false,
+            "description": "Independent temperature ranges from each StartC to DeltaC. Both are changes from reference. Omitted deviations, coefficients, temperatures and minimum clearance are zero.",
+            "properties": {
+              "boreStepUm": {
+                "description": "Increment for signed changes to the nominal bore diameter in micrometres. Default 1.",
+                "maximum": 10000,
+                "minimum": 0.001,
+                "type": "number"
+              },
+              "holeDeltaC": {
+                "description": "Temperature change from the reference state in degrees Celsius.",
+                "maximum": 1000,
+                "minimum": -1000,
+                "type": "number"
+              },
+              "holeHighUm": {
+                "description": "Signed upper diameter deviation in micrometres, >= low.",
+                "maximum": 100000,
+                "minimum": -100000,
+                "type": "number"
+              },
+              "holeLowUm": {
+                "description": "Signed lower diameter deviation in micrometres.",
+                "maximum": 100000,
+                "minimum": -100000,
+                "type": "number"
+              },
+              "holePpmK": {
+                "description": "Linear expansion coefficient in ppm/K.",
+                "maximum": 500,
+                "minimum": -100,
+                "type": "number"
+              },
+              "holeStartC": {
+                "description": "Start of the range in degrees Celsius relative to the reference. Default 0. May exceed the end change.",
+                "maximum": 1000,
+                "minimum": -1000,
+                "type": "number"
+              },
+              "maximumRadialMm": {
+                "description": "Maximum permitted one-sided radial clearance in mm, >= requiredRadialMm.",
+                "maximum": 10000,
+                "minimum": 0,
+                "type": "number"
+              },
+              "requiredRadialMm": {
+                "description": "Minimum required one-sided radial clearance in mm.",
+                "maximum": 10000,
+                "minimum": 0,
+                "type": "number"
+              },
+              "shaftDeltaC": {
+                "description": "Temperature change from the reference state in degrees Celsius.",
+                "maximum": 1000,
+                "minimum": -1000,
+                "type": "number"
+              },
+              "shaftHighUm": {
+                "description": "Signed upper diameter deviation in micrometres, >= low.",
+                "maximum": 100000,
+                "minimum": -100000,
+                "type": "number"
+              },
+              "shaftLowUm": {
+                "description": "Signed lower diameter deviation in micrometres.",
+                "maximum": 100000,
+                "minimum": -100000,
+                "type": "number"
+              },
+              "shaftPpmK": {
+                "description": "Linear expansion coefficient in ppm/K.",
+                "maximum": 500,
+                "minimum": -100,
+                "type": "number"
+              },
+              "shaftStartC": {
+                "description": "Start of the range in degrees Celsius relative to the reference. Default 0. May exceed the end change.",
+                "maximum": 1000,
+                "minimum": -1000,
+                "type": "number"
+              }
+            },
+            "required": [
+              "maximumRadialMm"
+            ],
+            "type": "object"
+          },
+          "shaftFace": {
+            "description": "One-based CAD face number in this component from the same fit scan.",
+            "maximum": 1000000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "shaftId": {
+            "description": "Component ID from a fresh scan.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input",
+          "holeId",
+          "holeFace",
+          "shaftId",
+          "shaftFace",
+          "settings",
+          "output"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_fit_window_export"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
       "description": "Measure two design points after placement. Each optional XYZ offset in mm is local to the specified component. Returns global coordinates and distance. For surface clearance use zerix_pair.",
       "inputSchema": {
         "additionalProperties": false,
@@ -4903,5 +5198,5 @@
       "name": "zerix_trace_export"
     }
   ],
-  "version": "0.21.0"
+  "version": "0.22.0"
 }

@@ -2,6 +2,7 @@
 #include "Agent.h"
 
 namespace zx::ai {
+enum class FitMode {Scan,Ramp,Window};
 void addFits(Registry&);
-Json fitFields(bool scan);
+Json fitFields(FitMode mode);
 }

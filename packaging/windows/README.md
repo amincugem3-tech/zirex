@@ -114,6 +114,12 @@ $check = Start-Process .\Zerix.exe -ArgumentList '--test-intro' -Wait -PassThru
 if ($check.ExitCode -ne 0) { throw "Startup movie check failed" }
 $check = Start-Process .\Zerix.exe -ArgumentList '--test-fit' -Wait -PassThru
 if ($check.ExitCode -ne 0) { throw "Fit window check failed" }
+$check = Start-Process .\Zerix.exe -ArgumentList '--test-fit-window' -Wait -PassThru
+if ($check.ExitCode -ne 0) { throw "Thermal map check failed" }
+$map = .\zerix-cli.exe fit-window .\examples\parameters.zasm 2 7 1 2 --settings .\examples\window-settings.json | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0 -or -not $map.ok -or $map.recommendedChangeUm -ne 14) {
+    throw "Diameter step check failed"
+}
 $fit = .\zerix-cli.exe fit .\examples\parameters.zasm 2 7 1 2 --settings .\examples\fit-settings.json | ConvertFrom-Json
 if ($LASTEXITCODE -ne 0 -or -not $fit.ok -or $fit.meetsRequirement -or
     [Math]::Abs($fit.minRadialMm - 0.1290596) -gt 1e-7) {

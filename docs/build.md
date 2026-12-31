@@ -1,6 +1,6 @@
 # Building and testing Zerix
 
-Zerix 0.21.0 uses C++20, Qt Widgets and Open CASCADE. Both the desktop editor and CLI rebuild exact geometry from dimensions. The viewport draws a tessellation in software. Two-point picking uses triangles, while assembly interference checks use the underlying solids. Single-part projects (`.zirex`) store parameters and edit history in SQLite. Assembly projects (`.zasm`) store the current components, parent relationships, offsets and embedded STEP geometry in JSON. Assembly undo history lasts for the session.
+Zerix 0.22.0 uses C++20, Qt Widgets and Open CASCADE. Both the desktop editor and CLI rebuild exact geometry from dimensions. The viewport draws a tessellation in software. Two-point picking uses triangles, while assembly interference checks use the underlying solids. Single-part projects (`.zirex`) store parameters and edit history in SQLite. Assembly projects (`.zasm`) store the current components, parent relationships, offsets and embedded STEP geometry in JSON. Assembly undo history lasts for the session.
 
 ## Linux build
 
@@ -26,6 +26,10 @@ Run the [fit study](fit.md) on the linked assembly. The sample contains eight ca
 ctest --test-dir build -R fit --output-on-failure
 ./out/zerix-cli fits examples/parameters.zasm
 ./out/zerix-cli fit examples/parameters.zasm 2 7 1 2 --settings examples/fit-settings.json
+QT_QPA_PLATFORM=offscreen ./out/Zerix --test-fit-window
+QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --fit-window fit-window.png
+QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --fit-window-sheet fit-window-sheet.png
+python3 -B labs/window/build.py --agent ./out/zerix-agent --out window-study
 QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --fit fit.png
 QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --fit-sheet fit-sheet.png
 python3 -B labs/fit/build.py --agent ./out/zerix-agent --out fit-study

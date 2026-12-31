@@ -4,6 +4,8 @@
 #include "CaliperDialog.h"
 #include "DeltaDialog.h"
 #include "FitDialog.h"
+#include "FitWindowDialog.h"
+#include "adapters/FitWindow.h"
 #include "adapters/Fit.h"
 #include "adapters/Revision.h"
 #include "adapters/Inspection.h"
@@ -158,22 +160,28 @@ QJsonObject LiveSession::dispatch(const QJsonObject& request){
         updateStrip(sheet?"Client captured the camera sheet":"Client captured the CAD viewport");
         return result;
     }
-    if(tool=="zerix_live_fits"||tool=="zerix_live_fit"){
+    const bool fitWindow=tool=="zerix_live_fit_window";
+    if(tool=="zerix_live_fits"||tool=="zerix_live_fit"||fitWindow){
         require(args["revision"].toString()==revision,"Stale revision. Scan the current assembly and try again.");
         const bool scan=tool=="zerix_live_fits";
         require(!args.contains("image")||(!scan&&args["image"].isBool()),"Invalid fit image option.");
         for(auto key:{"holeId","shaftId"})
             require(!args.contains(key)||args[key].toInt(-1)>=0,"Use valid component numbers.");
-        auto result=scan?scanFits(current,model,args["holeId"].toInt(),args["shaftId"].toInt()):
-                         fitReport(current,model,args);
-        if(args["image"].toBool()){
+        QJsonObject result;
+        if(scan)result=scanFits(current,model,args["holeId"].toInt(),args["shaftId"].toInt());
+        else if(fitWindow)result=fitWindowReport(current,model,args);
+        else result=fitReport(current,model,args);
+        if(args["image"].toBool()&&fitWindow){
+            attachInspection(result,fitWindowSheet(result));
+        }else if(args["image"].toBool()){
             std::size_t n=0;
             for(const auto& part:model.world)n+=part->triangles.size();
             require(n<=300000,"The assembly is too large for a live fit sheet. Retry without an image.");
             attachInspection(result,fitSheet(model,result));
         }
         result["ok"]=true;result["revision"]=revision;
-        updateStrip(scan?"Client inspected cylindrical fits":"Client checked shaft and bore limits");
+        if(fitWindow)updateStrip("Client inspected the thermal clearance window");
+        else updateStrip(scan?"Client inspected cylindrical fits":"Client checked shaft and bore limits");
         return result;
     }
     if(tool=="zerix_live_delta"){
