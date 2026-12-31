@@ -10,3 +10,4 @@
 vendor/clipper2/** -whitespace -text
 *.mjpg binary
 *.jpg binary
+labs/fit-study/example/viewer.js -whitespace -text -diff linguist-generated=true

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>زریکس | مقایسهٔ طرح‌های شفت و محفظه</title>
+<style>
+*{box-sizing:border-box}
+:root{color:#112e43;background:#eff4f7;font:14px/1.82 Tahoma,"DejaVu Sans",sans-serif;--muted:#516f83;--teal:#006d71}
+body{max-width:1260px;padding:0 24px 24px;margin:auto}
+header,nav,.brand,.line,.buttons,.row,.keys,.data,footer{display:flex;align-items:center;gap:12px}
+header,.line,.data,footer{justify-content:space-between}
+header{height:74px}
+.brand{font:bold 20px/1 Arial;letter-spacing:1.6px}
+small,.unit{font:bold 11px/1.5 Arial;letter-spacing:1.25px}
+nav,footer,.line,.keys,.buttons{flex-wrap:wrap}
+a{color:var(--teal);font-weight:bold;text-decoration:none}
+a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid #ee872d;outline-offset:3px}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(23px,3vw,31px);line-height:1.55}
+h2{font-size:17px}
+p{margin-top:7px}
+p,small,footer{color:var(--muted)}
+main{display:grid;grid-template-columns: minmax(0, .94fr) minmax(0,1.15fr);gap:18px;margin:18px auto}
+aside,figure,article{border:1px solid #d2e0e9;background:#fff;border-radius:16px;padding:19px;min-width:0}
+figure{background:radial-gradient(ellipse at 42% 42%,#254b60 0%,#102d40 70%);color:white;border:0;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+figcaption{font-size:13px;color:#accdd7}
+#stage{min-height:316px;position:relative;flex:1}
+#viewport{display:block;width:100%;height:100%;position:absolute;inset:0;cursor:grab;outline-offset:-3px}
+#viewport:active{cursor:grabbing}
+#loading,#error{position:absolute;inset:42% 0 auto;text-align:center;pointer-events:none}
+#diameter{font-size:21px;color:#b1f5f2}
+input{accent-color:#69ebe0;width:100%;min-width:30px;flex:1}
+button,select{cursor:pointer;border:1px solid #c1d5df;border-radius:8px;color:#183d53;background:#fff;padding:6px 12px;font:inherit}
+button:hover{background:#e8f5f6}
+button[aria-pressed=true]{color:white;background:#096973;border-color:#096973}
+.buttons{margin:12px 0 16px;gap:8px}
+.buttons button{flex:1;white-space:nowrap;font-size:13px;padding:6px}
+figure button,select{background:#1b4056;color:#e1fbff;border-color:#467083;font-size:13px}
+figure button:hover{background:#356780}
+#links a{color:#91eeea}
+#percent{min-width:38px;text-align:left}
+.keys{font-size:12px;color:#d1e4eb}
+.keys i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:4px}
+.number,output,.row b,.row em{font:600 16px/1.5 Arial,sans-serif;font-variant-numeric:tabular-nums;direction:ltr}
+output{color:#c1e9ed}
+#list{display:grid;gap:6px}
+.row{gap:7px;background:#f0f5f8;border:1px solid transparent;border-radius:9px;padding:8px}
+.row b{font-size:14px;color:#122e43}
+.row em{font-size:14px;color:#0b756e}
+.row[aria-current=true]{border:2px solid #008b85;padding:7px;background:#ddf6f1}
+.row[disabled] em{color:#a24520}
+.row[disabled]{background:#faf4ef;cursor:default}
+.row span:first-child{width:24px;text-align:center;color:#567380}
+.track{flex:1;height:14px;display:block;position:relative;background:linear-gradient(to right,#dce6ec 0 44%,#c2e6df 44% 88%,#dce6ec 88%);border-radius:3px;overflow:hidden}
+.track i{position:absolute;top:3px;bottom:3px;border-radius:2px}
+.row .margin{min-width:79px;text-align:right}
+.scales{display:flex;gap:7px;padding:0 8px;align-items:center;color:#4f6979;font-size:11px}
+.scales span:first-child{width:24px}.scales span:nth-child(2){width:43px}.scales span:nth-child(3){flex:1;text-align:center}.scales span:last-child{width:79px;text-align:right}
+#verdict{margin-top:14px;padding:11px 12px;border-radius:9px;background:#e6f4f4;color:#075e61;font-size:13px}
+#verdict strong{font-size:15px}
+#metrics{display:grid;grid-template-columns:1fr 1fr;gap:13px;padding-top:12px;font-size:12px;color:#516f83}
+#metrics b{display:block;color:#112e43}
+article{padding:16px 21px}
+footer{padding-top:16px;font-size:12px}
+@media(max-width:900px){main{grid-template-columns:1fr}#stage{min-height:360px}.row .margin{min-width:72px}figure{grid-row:1}}
+@media(max-width:540px){body{padding:0 12px 20px;font-size:13px}header{height:60px}.brand{font-size:16px;gap:6px}.brand small{display:none}header nav{font-size:12px;gap:8px}article,aside,figure{padding:13px}#stage{min-height:284px}#diameter{font-size:17px}.buttons button,.keys{font-size:11px}.row b,.row em{font-size:13px}.row{gap:4px}.line{gap:6px}.scales{font-size:10px}#metrics{gap:8px}#metrics b{font-size:14px}#links{font-size:12px}}
+</style>
+<header>
+<div class="brand" dir="ltr"><svg width="35" height="35" viewBox="0 0 256 256" aria-hidden="true">
+<rect x="2" y="2" width="252" height="252" rx="50" fill="#122636"/>
+<path d="M37 53H215L191 91H62Z" fill="#fcb146"/>
+<path d="M191 91L100 165H49L140 91Z" fill="#ff822c"/>
+<path d="M49 165H190L215 203H25Z" fill="#f46416"/>
+<path d="M211 102V153L176 129Z" fill="#76d8de"/>
+</svg>ZERIX <small>DESIGN STUDY</small></div>
+<nav><a href="study.json">گزارش JSON</a><a href="study.csv">جدول CSV</a></nav>
+</header>
+<h1>کدام قطر برای محفظه مناسب‌تر است؟</h1>
+<p>زریکس شش مونتاژ را بازسازی کرده است. سه طرح در همهٔ دماهای بررسی‌شده، لقی شعاعی را بین ۱۳۰ و ۱۸۰ میکرومتر نگه می‌دارند. یک ردیف سبز را انتخاب کنید تا مدل همان طرح را ببینید.</p>
+<main>
+<aside>
+<div class="line"><h2>مقایسهٔ شش طرح</h2><small dir="ltr">Ø mm &nbsp; / &nbsp; µm</small></div>
+<div class="buttons"><button id="near">کمترین تغییر</button><button id="best">بیشترین حاشیه</button></div>
+<div class="scales" dir="ltr"><span>#</span><span>قطر</span><span>گسترهٔ لقی</span><span>حاشیه</span></div>
+<div id="list"></div>
+<div id="verdict" aria-live="polite"><strong id="summary"></strong><div id="info"></div></div>
+<div id="metrics"><div>کمترین لقی<b id="min" class="number"></b></div><div>بیشترین لقی<b id="max" class="number"></b></div></div>
+</aside>
+<figure>
+<div class="line"><div class="keys"><label for="parts">نمایش</label><select id="parts"><option value="assembly">کل مونتاژ</option><option value="1">محفظه</option><option value="0">شفت</option></select><button id="home">بازنشانی</button></div><output id="diameter" dir="ltr"></output></div>
+<div id="stage"><canvas id="viewport" tabindex="0" aria-label="مدل سه‌بعدی مونتاژ، با کلیدهای جهت‌نما بچرخانید"></canvas>
+<div id="loading">در حال بارگذاری مدل…</div><div id="error" hidden>نمایش مدل ممکن نشد. فایل GLB را باز کنید.</div></div>
+<div class="row" style="background:none;border:0;padding:0"><label for="explode">جداسازی قطعات</label><input id="explode" type="range" min="0" max="100" value="0" dir="ltr"><span id="percent">۰٪</span></div>
+<div class="line"><figcaption>برای چرخاندن بکشید و برای بزرگ‌نمایی اسکرول کنید.</figcaption>
+<nav id="links"><a id="cad" download>مدل زریکس</a><a id="glb" download>فایل GLB</a></nav></div>
+</figure>
+</main>
+<article>
+<div class="line"><h2>فرق دو معیار انتخاب</h2><nav><a href="source.zasm">مدل اولیه</a><a href="balanced.step">فایل STEP طرح چهارم</a></nav></div>
+<p>طرح سوم به کمترین تغییر نسبت به قطر اولیهٔ ۲۴٫۳ میلی‌متر نیاز دارد. در طرح چهارم، حاشیه تا نزدیک‌ترین حد از ۰٫۴۷۵۲ به ۱٫۴۰۲۷۲ میکرومتر می‌رسد. در طرح پنجم هنوز لقی مجاز است، اما با گرم شدن محفظه به حد بالا نزدیک‌تر می‌شود.</p>
+<p>در هر ردیف، زمینهٔ سبز کمرنگ محدودهٔ مجاز و خط روی آن بازهٔ واقعی لقی محاسبه‌شده را نشان می‌دهد. حاشیهٔ منفی یعنی یکی از حدها رعایت نمی‌شود. تحت شرایط این تمرین اختلاف قطرها تنها چند میکرومتر است. برای قضاوت از اعداد گزارش استفاده کنید. جداسازی قطعات صرفاً برای نمایش است.</p>
+</article>
+<footer>این محاسبه با فرض انبساط خطی آزاد و محورهای ثابت انجام شده است و برای تأیید ساخت کافی نیست.<a href="THREE-LICENSE.txt">Three.js · MIT</a></footer>
+<script type="application/json" id="report">@@DATA@@</script>
+<script type="application/json" id="models">@@MODELS@@</script>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const report=JSON.parse(byId('report').textContent);
+const fa=n=>new Intl.NumberFormat('fa-IR',{maximumFractionDigits:5}).format(n);
+const unit=mm=>(mm*1000).toFixed(5).replace(/0+$/,'').replace(/\.$/,'')+' µm';
+const low=report.settings.requiredRadialMm,high=report.settings.maximumRadialMm;
+const pos=mm=>100*(mm-.12)/.065;
+const labels=['','اول','دوم','سوم','چهارم','پنجم','ششم'];
+function select(index){
+ const r=report.rows[index-1];
+ if(!r.eligible)return;
+ byId('stage').dataset.index=index;
+ byId('near').setAttribute('aria-pressed',String(index===report.nearestIndex));
+ byId('best').setAttribute('aria-pressed',String(index===report.balancedIndex));
+ for(const b of byId('list').children)b.setAttribute('aria-current',String(+b.dataset.index===index));
+ byId('summary').textContent='طرح '+labels[index]+'، '+fa((r.holeDiameterMm-report.base.holeDiameterMm)*1000)+' میکرومتر افزایش قطر';
+ byId('info').textContent='حاشیهٔ حد پایین '+fa(r.lowerMarginMm*1000)+' و حاشیهٔ حد بالا '+fa(r.upperMarginMm*1000)+' میکرومتر است.';
+ byId('min').textContent=unit(r.minRadialMm);byId('max').textContent=unit(r.maxRadialMm);
+ byId('diameter').textContent='Ø '+r.holeDiameterMm.toFixed(3)+' mm';
+ byId('cad').href='option-'+index+'.zasm';byId('glb').href='option-'+index+'.glb';
+ window.dispatchEvent(new CustomEvent('zerix-design',{detail:index}));
+}
+for(const r of report.rows){
+ const b=document.createElement('button');b.className='row';b.style.width='100%';b.dir='ltr';
+ b.disabled=!r.eligible;b.dataset.index=r.index;
+ b.innerHTML='<span></span><b></b><span class="track"><i></i></span><em class="margin"></em>';
+ b.firstChild.textContent=fa(r.index);
+ b.querySelector('b').textContent=r.holeDiameterMm.toFixed(3);
+ const track=b.querySelector('.track'),bar=track.firstChild;
+ const from=pos(low)+'%',to=pos(high)+'%';
+ track.style.background='linear-gradient(to right,#dce6ec 0 '+from+',#b6ded8 '+from+' '+to+',#dce6ec '+to+' 100%)';
+ bar.style.left=pos(r.minRadialMm)+'%';bar.style.width=(pos(r.maxRadialMm)-pos(r.minRadialMm))+'%';
+ bar.style.background=r.eligible?'#078377':'#c65424';
+ b.querySelector('em').textContent=(r.worstMarginMm>=0?'+':'')+(r.worstMarginMm*1000).toFixed(5);
+ b.title=unit(r.minRadialMm)+' – '+unit(r.maxRadialMm);
+ b.onclick=()=>select(r.index);byId('list').appendChild(b);
+}
+byId('near').onclick=()=>select(report.nearestIndex);
+byId('best').onclick=()=>select(report.balancedIndex);
+select(report.balancedIndex);
+</script>
+<script src="viewer.js"></script>
+</html>

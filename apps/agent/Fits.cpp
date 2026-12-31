@@ -1,6 +1,7 @@
 #include "Fits.h"
 #include "adapters/Fit.h"
 #include "adapters/FitWindow.h"
+#include "adapters/FitStudy.h"
 #include <QFileInfo>
 #include <stdexcept>
 
@@ -33,6 +34,30 @@ Json conditions(FitMode mode){
     s["description"]="Optional limits and operating conditions. All omitted values are zero. No material assumptions.";
     return s;
 }
+Json study(Context& c,Json args){
+    const auto path=c.input(args.take("input").toString());
+    if(!path.endsWith(".zasm",Qt::CaseInsensitive))
+        throw std::runtime_error("Choose a .zasm assembly with linked dimensions.");
+    const auto output=args.contains("output")?c.output(args.take("output").toString()):QString{};
+    const auto source=loadAssembly(path);
+    if(args.contains("index")){
+        const auto index=args.take("index").toInt();
+        if(!output.endsWith(".zasm",Qt::CaseInsensitive))
+            throw std::runtime_error("Choose a new .zasm file for this design.");
+        const auto verified=fitStudyCandidate(source,args,index);
+        saveAssembly(verified,output);
+        return {{"index",index},{"parameter",args.value("parameter")},
+                {"value",args.value("values").toArray().at(index-1)}};
+    }
+    auto report=fitStudy(source,args);
+    if(!output.isEmpty()){
+        report["inputSha256"]=sha256(path);
+        exportFitStudy(report,output);
+        report["mimeType"]=QFileInfo(output).suffix().toLower()=="csv"?"text/csv":"application/json";
+    }
+    return report;
+}
+
 Json inspect(Context& c,const Json& args,FitMode mode){
     const auto path=c.input(args["input"].toString());
     if(!path.endsWith(".zasm",Qt::CaseInsensitive))
@@ -67,6 +92,14 @@ Json fitFields(FitMode mode){
     }
     return fields;
 }
+Json fitStudyFields(){
+    const auto id=bounded(integer("Component ID from a scan with exactly one fit for these two components."),1,96);
+    auto values=array(num("Absolute design parameter value in mm."),1,16);
+    values["uniqueItems"]=true;
+    return {{"holeId",id},{"shaftId",id},{"parameter",str("Editable length input from zerix_parameters.")},
+            {"values",values},{"settings",conditions(FitMode::Window)}};
+}
+
 void addFits(Registry& r){
     auto add=[&](FitMode mode,const QString& name,const QString& purpose,const QString& output){
         auto fields=fitFields(mode);
@@ -95,5 +128,25 @@ void addFits(Registry& r){
         "Use IDs and expectedSha256 from zerix_fits. Returns four corners and a nominal diameter change "
         "when feasible on the requested step grid. Free uniform expansion with fixed axes. Does not edit CAD.",
         "New workspace .json report or .csv table with four temperature corners.");
+
+    auto fields=fitStudyFields();
+    fields["input"]=str("Existing workspace .zasm file.");
+    QStringList required{"input","holeId","shaftId","parameter","values","settings"};
+    const QString purpose="Rebuild 1 to 16 independent designs from the same assembly. Use an unambiguous "
+        "component pair from zerix_fits. Check both thermal bounds and nominal assembly interference. "
+        "Among eligible rows nearestIndex minimizes the parameter change and balancedIndex maximizes the "
+        "smaller margin. Both are one-based or null. Check failed rows before selecting a design.";
+    r.add("zerix_fit_study",purpose,object(fields,required),Effect::Read,study);
+    fields["output"]=str("New workspace .json report or .csv table of candidates.");
+    required.append("output");
+    r.add("zerix_fit_study_export","Save the results to a new file. "+purpose,
+          object(fields,required),Effect::Publish,study);
+    fields["output"]=str("New workspace .zasm file for a verified candidate.");
+    fields["index"]=bounded(integer("One-based input position in values."),1,16);
+    required.append({"index","expectedSha256"});
+    r.add("zerix_fit_study_save","Rebuild and recheck one eligible row into a new assembly copy. Pass "
+          "expectedSha256 from the study inputSha256, repeat the same settings and ordered values, and "
+          "choose a one-based index. Never changes the source or the live editor.",
+          object(fields,required),Effect::Publish,study);
 }
 }

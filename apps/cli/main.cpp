@@ -5,6 +5,7 @@
 #include "adapters/Revision.h"
 #include "adapters/Fit.h"
 #include "adapters/FitWindow.h"
+#include "adapters/FitStudy.h"
 #include "adapters/PartJson.h"
 #include "adapters/Exchange.h"
 #include "adapters/SectionStudy.h"
@@ -31,6 +32,7 @@ constexpr auto usage =
     "version | self-test | create OUTPUT [--profile plate|cylinder] [--length N --width N "
     "--thickness N --fillet N --holes N --diameter N --pitch N] | inspect INPUT | "
     "fits INPUT.zasm [OUT.json] | fit INPUT.zasm HOLE_ID HOLE_FACE SHAFT_ID SHAFT_FACE [--settings FILE.json] [OUT.csv|OUT.json] | "
+    "fit-study INPUT.zasm REQUEST.json [OUT.csv|OUT.json] | fit-study-save INPUT.zasm REQUEST.json INDEX OUT.zasm | "
     "fit-window INPUT.zasm HOLE_ID HOLE_FACE SHAFT_ID SHAFT_FACE --settings FILE.json [OUT.csv|OUT.json] | "
     "delta INPUT BEFORE_ID CANDIDATE AFTER_ID TOLERANCE_MM [--local] [OUTPUT [added|removed|common]] | "
     "faces INPUT ID [FIRST COUNT] | caliper INPUT ID_A FACE_A ID_B FACE_B [NOMINAL_MM TOLERANCE_MM] [OUT.csv|OUT.json] | "
@@ -238,6 +240,42 @@ Json selfTest() {
     return {{"workflow", "passed"}, {"preview", metrics}, {"roundtrip", inspect(imported)}};
 }
 
+Json compareFits(const QStringList& args) {
+    const bool save=args.first()=="fit-study-save";
+    require(save?args.size()==5:(args.size()==3||args.size()==4),
+            "Use fit-study INPUT.zasm REQUEST.json [OUT.csv|OUT.json] or fit-study-save INPUT.zasm REQUEST.json INDEX OUT.zasm.");
+    require(suffix(args[1])=="zasm","Choose an assembly with named dimensions.");
+    QFile file(args[2]);
+    require(file.open(QIODevice::ReadOnly)&&file.size()>0&&file.size()<=65536,"Choose a request JSON file up to 64 KiB.");
+    const auto doc=QJsonDocument::fromJson(file.read(65537));
+    require(doc.isObject(),"Expected a fit study request object.");
+    const auto request=doc.object();
+    const auto values=request["values"].toArray();
+    require(request.size()==5&&request.contains("holeId")&&request.contains("shaftId")&&
+            request.contains("parameter")&&request.contains("settings")&&!values.isEmpty(),
+            "Specify holeId, shaftId, parameter, values and settings.");
+    if(args.size()>3){
+        const QFileInfo target(args.last());
+        require(!target.exists()&&!target.isSymLink(),"Output already exists. Choose a new path.");
+    }
+    const auto source=loadAssembly(args[1]);
+    if(save){
+        const int index=args[3].toInt();
+        require(index>=1&&index<=values.size(),"Use the one-based index of an eligible design.");
+        require(suffix(args.last())=="zasm","Save a candidate to a new .zasm file.");
+        const auto verified=fitStudyCandidate(source,request,index);
+        saveAssembly(verified,args.last());
+        return {{"index",index},{"parameter",request["parameter"]},{"value",values.at(index-1)},
+                {"output",args.last()}};
+    }
+    auto report=fitStudy(source,request);
+    if(args.size()==4){
+        exportFitStudy(report,args.last());
+        report["output"]=args.last();
+    }
+    return report;
+}
+
 Json fit(QStringList args) {
     const bool scan=args.first()=="fits";
     const bool window=args.first()=="fit-window";
@@ -383,6 +421,7 @@ Json draft(const QStringList& args) {
 
 Json dispatch(const QStringList& args) {
     const auto action = args.value(0);
+    if (action == "fit-study" || action == "fit-study-save") return compareFits(args);
     if (action == "fit" || action == "fits" || action == "fit-window") return fit(args);
     if (action == "delta") return delta(args);
     if (action == "faces" || action == "caliper") return caliper(args);
@@ -392,7 +431,7 @@ Json dispatch(const QStringList& args) {
     if ((action == "inspect" || action == "convert") && suffix(args.value(1))=="zasm")
         return assemblyCli(args);
     if (action == "version" && args.size() == 1)
-        return {{"product", "Zerix"}, {"version", "0.22.0"}, {"protocol", "zenix.command/1"}};
+        return {{"product", "Zerix"}, {"version", "0.23.0"}, {"protocol", "zenix.command/1"}};
     if ((action == "help" || action == "--help") && args.size() == 1) return {{"usage", usage}};
     if (action == "self-test" && args.size() == 1) return selfTest();
     if (action == "inspect" && args.size() == 2) return inspect(openModel(args[1]));

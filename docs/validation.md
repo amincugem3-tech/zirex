@@ -1,6 +1,14 @@
-# گزارش آزمون زریکس ۰٫۲۲ · بیست‌ودومین نسخهٔ آزمایشی
+# گزارش آزمون زریکس ۰٫۲۳ · بیست‌وسومین نسخهٔ آزمایشی
 
-[کد این نسخه](https://github.com/amincugem3-tech/zirex/tree/v0.22.0-alpha.22) · [دریافت بستهٔ ویندوز](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.22.0-win64.22/Zerix-windows-x64.zip) · [هش SHA256](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.22.0-win64.22/Zerix-windows-x64.zip.sha256) · [روش تکرار آزمون‌ها](build.md)
+[کد این نسخه](https://github.com/amincugem3-tech/zirex/tree/v0.23.0-alpha.23) · [دریافت بستهٔ ویندوز](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.23.0-win64.23/Zerix-windows-x64.zip) · [هش SHA256](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.23.0-win64.23/Zerix-windows-x64.zip.sha256) · [روش تکرار آزمون‌ها](build.md)
+
+## مقایسهٔ پارامتری طرح‌ها در ۰٫۲۳
+
+[آزمون هسته](../tests/fit_study.cpp) انتخاب بر پایهٔ تغییر پارامتر یا حاشیهٔ لقی، جداسازی خطای یک ردیف و کنترل دوبارهٔ طرح را بررسی می‌کند. [آزمون عامل و خط فرمان](../tests/agent_fit_study.py) ذخیرهٔ نسخهٔ انتخابی، دسترسی فقط‌خواندنی، تغییر فایل مبدأ و جلوگیری از بازنویسی را می‌سنجد. [آزمون رابط](../apps/desktop/FitStudyDialog.cpp) وضعیت پیش‌نمایش، غیرفعال شدن اعمال طرح نامجاز و تغییر شرایط را کنترل می‌کند. بازگشت و انجام مجدد در [پنجرهٔ مونتاژ](../apps/desktop/AssemblyWindow.cpp) آزمایش می‌شود.
+
+با [ورودی نمونه](../examples/fit-study.json) از شش طرح، گزینه‌های ۳ تا ۵ در هر دو حد لقی قرار گرفتند. فاصله از نزدیک‌ترین حد برای طرح سوم ۰٫۴۷۵۲ و برای طرح چهارم ۱٫۴۰۲۷۲ میکرومتر بود. [آزمون تمرین](../tests/fit_study_lab.py) سه مدل GLB و سطوح استوانه‌ای STEP را از روی دادهٔ هندسی دوباره بررسی می‌کند. [جدول اعداد](../labs/fit-study/example/study.csv) · [گزارش تصویری](fit-study-sheet.png)
+
+در Chromium برای عرض‌های ۳۲۰، ۳۶۰، ۸۲۰ و ۱۲۱۰ پیکسل با WebGL و در عرض ۱۱۲۰ با WebGL غیرفعال، انتخاب طرح، تفکیک قطعات، چرخش با صفحه‌کلید و بازنشانی نما آزمایش شدند. در این تمرین اختلاف ابعادی در حد چند میکرومتر است. برای مقایسهٔ عددی به گزارش محاسبات مراجعه کنید.
 
 ## دمای مستقل دو قطعه و حدود لقی در ۰٫۲۲
 
@@ -281,7 +289,7 @@
 
 ## آزمون‌های لینوکس
 
-در ساخت بومی ۰٫۲۲ با پایتون، فهرست CTest شامل ۶۵ آزمون است. برای اجرای آزمون‌های هندسه، عامل و پنجره‌های لقی، مقایسه، ضخامت و کولیس از `ctest --test-dir build -R "window|fit|delta|face_changes|wall|caliper" --output-on-failure` استفاده کنید. ۱۹ آزمون اتصال زندهٔ MCP جداگانه با کلاینت پایتون اجرا می‌شوند. [دستورهای آزمون](build.md)
+در ساخت بومی ۰٫۲۳ با پایتون، فهرست CTest شامل ۶۹ آزمون است. برای اجرای آزمون‌های هندسه، عامل و پنجره‌های لقی، مقایسه، ضخامت و کولیس از `ctest --test-dir build -R "window|fit|delta|face_changes|wall|caliper" --output-on-failure` استفاده کنید. ۲۰ آزمون اتصال زندهٔ MCP جداگانه با کلاینت پایتون اجرا می‌شوند. [دستورهای آزمون](build.md)
 
 در نسخهٔ ۰٫۱۴ روی لینوکس هر ۳۸ آزمون CTest و ۱۲ آزمون اتصال زندهٔ MCP موفق بودند. سه مجموعهٔ جدید شامل [بررسی حرکت مونتاژ](../tests/audit.py)، [گزارش آفلاین](../tests/audit_lab.py) و [اجرای عامل](../tests/agent_audit.py) هستند.
 
@@ -340,7 +348,7 @@
 
 ## بررسی دانلود
 
-در PowerShell از همان پوشه‌ای که فایل ZIP را ذخیره کرده‌اید اجرا کنید و مقدار را با [هش انتشار](https://github.com/amincugem3-tech/zirex/releases/tag/v0.22.0-alpha.22) مقایسه کنید.
+در PowerShell از همان پوشه‌ای که فایل ZIP را ذخیره کرده‌اید اجرا کنید و مقدار را با [هش انتشار](https://github.com/amincugem3-tech/zirex/releases/tag/v0.23.0-alpha.23) مقایسه کنید.
 
 ```powershell
 Get-FileHash .\Zerix-windows-x64.zip -Algorithm SHA256

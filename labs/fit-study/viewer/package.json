@@ -1,0 +1,1 @@
+{"name":"zerix-fit-viewer","private":true,"version":"0.23.0","type":"module","scripts":{"build":"esbuild scene.js --bundle --platform=browser --target=es2020 --format=iife --minify --legal-comments=inline --outfile=../example/viewer.js"},"dependencies":{"three":"0.180.0"},"devDependencies":{"esbuild":"0.25.12"}}

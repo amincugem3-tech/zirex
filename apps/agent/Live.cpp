@@ -137,6 +137,12 @@ void addLive(Registry& r){
         "temperature ranges for a pair from zerix_live_fits at this revision. Suggests a stepped diameter "
         "change when possible. Free uniform expansion with fixed axes. Does not edit CAD.",
         object(window,{"revision","holeId","holeFace","shaftId","shaftFace","settings"}),Effect::Read);
+    auto study=fitStudyFields();
+    study["revision"]=revision;study["image"]=boolean("Include a PNG comparison of the candidates.");
+    add("zerix_live_fit_study","Compare independent design values on the current assembly revision. "
+        "Requires a unique shaft and bore pair. Rank rows that satisfy thermal limits and nominal "
+        "interference checks by smallest parameter change or largest minimum margin. Never applies a change.",
+        object(study,{"revision","holeId","shaftId","parameter","values","settings"}),Effect::Read);
     auto deltaLimit=num("Flag matched plane shifts, diameter changes or axis offsets above this many mm.");
     deltaLimit["minimum"]=0;deltaLimit["maximum"]=100000000;
     add("zerix_live_delta","Compare two components in the open assembly at this revision. One solid per component, "

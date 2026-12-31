@@ -80,7 +80,9 @@ void Registry::add(QString name,QString description, Json schema,Effect effect,H
         (publishes&&!schema["required"].toArray().contains("output")))
         throw std::logic_error(("Invalid tool registration: "+name).toStdString());
     if(fields.contains("input")){
-        Json hash=str("Optional SHA-256 of input. A mismatch rejects the call before CAD processing.");
+        const bool required=schema["required"].toArray().contains("expectedSha256");
+        Json hash=str(required?"Required SHA-256 of input. A mismatch rejects the call before CAD processing.":
+                               "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.");
         hash["pattern"]="^[0-9a-fA-F]{64}$";
         fields["expectedSha256"]=hash;
         schema["properties"]=fields;

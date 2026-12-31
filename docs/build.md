@@ -1,6 +1,6 @@
 # Building and testing Zerix
 
-Zerix 0.22.0 uses C++20, Qt Widgets and Open CASCADE. Both the desktop editor and CLI rebuild exact geometry from dimensions. The viewport draws a tessellation in software. Two-point picking uses triangles, while assembly interference checks use the underlying solids. Single-part projects (`.zirex`) store parameters and edit history in SQLite. Assembly projects (`.zasm`) store the current components, parent relationships, offsets and embedded STEP geometry in JSON. Assembly undo history lasts for the session.
+Zerix 0.23.0 uses C++20, Qt Widgets and Open CASCADE. Both the desktop editor and CLI rebuild exact geometry from dimensions. The viewport draws a tessellation in software. Two-point picking uses triangles, while assembly interference checks use the underlying solids. Single-part projects (`.zirex`) store parameters and edit history in SQLite. Assembly projects (`.zasm`) store the current components, parent relationships, offsets and embedded STEP geometry in JSON. Assembly undo history lasts for the session.
 
 ## Linux build
 
@@ -18,9 +18,25 @@ cmake --install build --prefix "$PWD/out"
 
 Launch the installed copy to use its included assets, examples and external workers. The default window opens the gear assembly. Use `./out/Zerix --part` for the single-part editor or pass a project path. No checkout of the reference submodules is required. The Windows cross-build uses [the locked UCRT toolchain](../packaging/windows/README.md) with runtime source packages and notices.
 
+## Compare rebuilt designs
+
+The [fit study](fit-study.md) should return three eligible designs, nearest index 3 and balanced index 4. Use new paths for all output files.
+
+```sh
+./out/zerix-cli fit-study examples/parameters.zasm examples/fit-study.json options.csv
+./out/zerix-cli fit-study-save examples/parameters.zasm examples/fit-study.json 4 balanced.zasm
+QT_QPA_PLATFORM=offscreen ./out/Zerix --test-fit-study
+QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --fit-study fit-study.png
+QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --fit-study-sheet fit-study-sheet.png
+python3 -B tests/fit_study_lab.py ./out/zerix-agent
+python3 -B labs/fit-study/build.py --agent ./out/zerix-agent --out design-study
+```
+
+Open `design-study/index.html` offline. The prebuilt viewer and its license are copied from the repository. See the [lab instructions](../labs/fit-study/README.md) to rebuild the viewer from source.
+
 ## Check shaft and bore fits
 
-Run the [fit study](fit.md) on the linked assembly. The sample contains eight candidate pairs. Its main bore on component 2 and the shaft on component 1 overlap by 32 mm. With the example operating conditions, expect `minRadialMm` near 0.1290596 and `meetsRequirement` false.
+Run the [single fit check](fit.md) on the linked assembly. The sample contains eight candidate pairs. Its main bore on component 2 and the shaft on component 1 overlap by 32 mm. With the example operating conditions, expect `minRadialMm` near 0.1290596 and `meetsRequirement` false.
 
 ```sh
 ctest --test-dir build -R fit --output-on-failure

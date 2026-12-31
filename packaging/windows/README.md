@@ -114,6 +114,12 @@ $check = Start-Process .\Zerix.exe -ArgumentList '--test-intro' -Wait -PassThru
 if ($check.ExitCode -ne 0) { throw "Startup movie check failed" }
 $check = Start-Process .\Zerix.exe -ArgumentList '--test-fit' -Wait -PassThru
 if ($check.ExitCode -ne 0) { throw "Fit window check failed" }
+$check = Start-Process .\Zerix.exe -ArgumentList '--test-fit-study' -Wait -PassThru
+if ($check.ExitCode -ne 0) { throw "Fit study check failed" }
+$study = .\zerix-cli.exe fit-study .\examples\parameters.zasm .\examples\fit-study.json | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0 -or $study.eligibleCount -ne 3 -or $study.nearestIndex -ne 3 -or $study.balancedIndex -ne 4) {
+    throw "Fit study selection failed"
+}
 $check = Start-Process .\Zerix.exe -ArgumentList '--test-fit-window' -Wait -PassThru
 if ($check.ExitCode -ne 0) { throw "Thermal map check failed" }
 $map = .\zerix-cli.exe fit-window .\examples\parameters.zasm 2 7 1 2 --settings .\examples\window-settings.json | ConvertFrom-Json

@@ -81,12 +81,13 @@ class LiveMCP(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(len(tools), len(names))
                 reads = {"zerix_live_state", "zerix_live_image", "zerix_live_draft", "zerix_live_wall",
                          "zerix_live_faces", "zerix_live_caliper", "zerix_live_delta",
-                         "zerix_live_fits", "zerix_live_fit", "zerix_live_fit_window"}
+                         "zerix_live_fits", "zerix_live_fit", "zerix_live_fit_window",
+                         "zerix_live_fit_study"}
                 writes = {"zerix_live_" + s for s in ("snapshot", "view", "propose", "history")}
                 live = {n for n in names if n.startswith("zerix_live_")}
                 expected = (reads if read_only else reads | writes) if token else set()
                 self.assertEqual(live, expected)
-                self.assertEqual(len(names - live), 35 if read_only else 72)
+                self.assertEqual(len(names - live), 36 if read_only else 75)
                 for tool in tools:
                     if tool.name.startswith("zerix_live_"):
                         self.assertEqual(tool.annotations.readOnlyHint, tool.name in reads)
@@ -218,6 +219,44 @@ class LiveMCP(unittest.IsolatedAsyncioTestCase):
             for key in ("revision", "cameraPose", "bookmarks", "selectedId"):
                 self.assertEqual(start[key], end[key])
             self.assertEqual(before, await self.image(client))
+
+    async def test_fit_study(self):
+        # The default linear stage has no editable input. Load the linked
+        # assembly once, then drive the study from an independent read-only client.
+        example = Path(__file__).resolve().parents[1] / "examples/fit-study.json"
+        request = json.loads(example.read_bytes())
+        async with self.editor("edit") as token, self.connect(token) as writer:
+            old = await self.call(writer, "live_state")
+            sample = await self.call(writer, "sample", name="parameters", output="housing.zasm")
+            loaded = await self.call(writer, "live_propose", revision=old["revision"],
+                                     input=sample["output"], expectedSha256=sample["sha256"], apply=True)
+            async with self.connect(token, read_only=True) as client:
+                start = await self.call(client, "live_state")
+                self.assertEqual(start["revision"], loaded["revision"])
+                before = await self.image(client)
+                req = dict(request, revision=start["revision"], values=[.157, .158, .160])
+                result = await client.call_tool("zerix_live_fit_study", dict(req, image=True))
+                self.assertFalse(result.isError, result.structuredContent)
+                study = result.structuredContent
+                self.assertEqual(study["revision"], start["revision"])
+                self.assertEqual((study["nearestIndex"], study["balancedIndex"]), (1, 2))
+                self.assertEqual([r["eligible"] for r in study["rows"]], [True, True, False])
+                self.assertAlmostEqual(study["rows"][1]["worstMarginMm"], .00140272)
+                self.assertNotIn("data", study)
+                self.assertEqual([i.type for i in result.content], ["text", "image"])
+                png = base64.b64decode(result.content[1].data, validate=True)
+                self.assertEqual(struct.unpack(">II", png[16:24]), (1800, 1120))
+                plain = await self.call(client, "live_fit_study", **dict(req, values=[.155]))
+                self.assertIsNone(plain["balancedIndex"])
+                self.assertIsNone(plain["nearestIndex"])
+                for bad in (dict(revision=old["revision"]), dict(parameter="bore_d"),
+                            dict(values=[]), dict(values=[.15, .15]), dict(settings={}),
+                            dict(holeId=1), dict(image="yes")):
+                    await self.call(client, "live_fit_study", error=True, **{**req, **bad})
+                end = await self.call(client, "live_state")
+                for key in ("revision", "parameters", "massG", "cameraPose", "bookmarks", "selectedId"):
+                    self.assertEqual(start[key], end[key])
+                self.assertEqual(before, await self.image(client))
 
     async def test_fit_window(self):
         async with self.editor("read") as token, self.connect(token, read_only=True) as client:

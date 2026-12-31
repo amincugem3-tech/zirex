@@ -5,6 +5,8 @@
 #include "DeltaDialog.h"
 #include "FitDialog.h"
 #include "FitWindowDialog.h"
+#include "FitStudyDialog.h"
+#include "adapters/FitStudy.h"
 #include "adapters/FitWindow.h"
 #include "adapters/Fit.h"
 #include "adapters/Revision.h"
@@ -158,6 +160,18 @@ QJsonObject LiveSession::dispatch(const QJsonObject& request){
                          "Save a camera bookmark first with Ctrl+B.");
         auto result=capture(sheet);result["ok"]=true;result["revision"]=revision;
         updateStrip(sheet?"Client captured the camera sheet":"Client captured the CAD viewport");
+        return result;
+    }
+    if(tool=="zerix_live_fit_study"){
+        require(args["revision"].toString()==revision,"Stale revision. Read the current assembly and try again.");
+        require(!args.contains("image")||args["image"].isBool(),"Invalid study image option.");
+        auto study=args;
+        study.remove("revision");
+        const bool image=study.take("image").toBool();
+        auto result=fitStudy(current,study);
+        if(image)attachInspection(result,fitStudySheet(result));
+        result["ok"]=true;result["revision"]=revision;
+        updateStrip("Client compared shaft and bore design variants");
         return result;
     }
     const bool fitWindow=tool=="zerix_live_fit_window";

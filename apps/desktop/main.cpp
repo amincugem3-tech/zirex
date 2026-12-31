@@ -25,6 +25,7 @@
 #include "DeltaDialog.h"
 #include "FitDialog.h"
 #include "FitWindowDialog.h"
+#include "FitStudyDialog.h"
 #include "WallSizes.h"
 #include "StudyReport.h"
 #include "adapters/Parameters.h"
@@ -166,7 +167,7 @@ class Workbench final: public QMainWindow {
         action(ex,"Choose FreeCADCmd executable…","","open",[this]{chooseFreeCAD();});
         action(ex,"Choose Blender executable…","","open",[this]{chooseBlender();});
         action(help,"Controls & scope","F1","measure",[this]{
-            QMessageBox::information(this,"Zerix 0.22  /  Part design",
+            QMessageBox::information(this,"Zerix 0.23  /  Part design",
                 "Edit dimensions in mm. Preview is temporary until Apply.\n"
                 "Use File > New plate for the 80 × 50 × 10 benchmark.\n"
                 "The local command accepts one thickness in English or Persian.\n\n"
@@ -613,17 +614,18 @@ void zx::launchPart(const QString& path){
 }
 int main(int argc,char** argv){
     QApplication app(argc,argv);
-    app.setApplicationName("Zerix");app.setOrganizationName("Zerix");app.setApplicationVersion("0.22.0");
+    app.setApplicationName("Zerix");app.setOrganizationName("Zerix");app.setApplicationVersion("0.23.0");
     auto args=app.arguments().mid(1);
     const bool bypass=args.value(0)=="--no-intro";
     if(bypass)args.removeFirst();
-    const bool check=args.value(0)=="--test-fit-window"||args.value(0)=="--test-fit"||args.value(0)=="--test-delta"||args.value(0)=="--test-caliper"||args.value(0)=="--test-wall"||args.value(0)=="--test-draft"||args.value(0)=="--test-intro"||args.value(0)=="--test-live"||args.value(0)=="--self-test"||args.value(0)=="--test-assembly";
+    const bool check=args.value(0)=="--test-fit-study"||args.value(0)=="--test-fit-window"||args.value(0)=="--test-fit"||args.value(0)=="--test-delta"||args.value(0)=="--test-caliper"||args.value(0)=="--test-wall"||args.value(0)=="--test-draft"||args.value(0)=="--test-intro"||args.value(0)=="--test-live"||args.value(0)=="--self-test"||args.value(0)=="--test-assembly";
     const bool agent=args.value(0)=="--agent-view";
     const bool shot=args.value(0)=="--screenshot"&&args.size()>=2;
     try{
         configureResources();art::theme();
         if(agent){agentView(args);return 0;}
         if(check){
+            if(args.first()=="--test-fit-study"){testFitStudyDialog();return 0;}
             if(args.first()=="--test-fit-window"){testFitWindowDialog();return 0;}
             if(args.first()=="--test-fit"){testFitDialog();return 0;}
             if(args.first()=="--test-delta"){testDeltaDialog();return 0;}
@@ -638,6 +640,7 @@ int main(int argc,char** argv){
         QString picture;if(shot){args.removeFirst();picture=args.takeLast();}
         auto path=args.value(0);
         if(shot&&path=="--intro"){testIntro(picture);return 0;}
+        if(shot&&(path=="--fit-study"||path=="--fit-study-sheet")){testFitStudyDialog(picture,path=="--fit-study-sheet");return 0;}
         if(shot&&(path=="--fit-window"||path=="--fit-window-sheet")){testFitWindowDialog(picture,path=="--fit-window-sheet");return 0;}
         if(shot&&(path=="--fit"||path=="--fit-sheet")){testFitDialog(picture,path=="--fit-sheet");return 0;}
         if(shot&&(path=="--delta"||path=="--delta-sheet")){testDeltaDialog(picture,path=="--delta-sheet");return 0;}

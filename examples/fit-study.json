@@ -1,0 +1,28 @@
+{
+  "holeId": 2,
+  "shaftId": 1,
+  "parameter": "clearance",
+  "values": [
+    0.155,
+    0.156,
+    0.157,
+    0.158,
+    0.159,
+    0.16
+  ],
+  "settings": {
+    "holeLowUm": -20,
+    "holeHighUm": 20,
+    "shaftLowUm": -10,
+    "shaftHighUm": 10,
+    "holePpmK": 23,
+    "shaftPpmK": 12,
+    "holeStartC": 0,
+    "holeDeltaC": 20,
+    "shaftStartC": 0,
+    "shaftDeltaC": 80,
+    "requiredRadialMm": 0.13,
+    "maximumRadialMm": 0.18,
+    "boreStepUm": 2
+  }
+}

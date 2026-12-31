@@ -19,6 +19,8 @@ QString instructions(const Config& config){
         "zerix_section for actual section geometry, zerix_section_study for parallel samples, "
         "Use zerix_faces to identify surfaces and zerix_caliper for unsigned CAD distances and tolerances. "
         "Use zerix_fits then zerix_fit for proportional heating or zerix_fit_window for independent temperature ranges with lower and upper radial limits. Signed diameter deviations and suggested bore changes use micrometres. Rebuild and recheck any change. "
+        "Use zerix_fit_study to compare rebuilt variants of one input. Only eligible rows can be saved with "
+        "zerix_fit_study_save. Supply the original expectedSha256, unchanged study inputs and a one-based index. "
         "Use zerix_delta for material changes between input and candidate. Check unmatched faces. "
         "Use zerix_wall for sampled wall thickness and unresolved areas, "
         "zerix_draft for a two-sided mold check with an explicit world pull vector and shallow threshold, "
@@ -38,6 +40,7 @@ QString instructions(const Config& config){
     if(!config.live.isEmpty()){
         guide+="Check zerix_live_state for the shared assembly and zerix_live_image for the actual viewport. ";
         guide+="Use zerix_live_faces and zerix_live_caliper with a fresh revision to check CAD dimensions. ";
+        guide+="Use zerix_live_fit_study to compare parameter values without changing the open design. ";
         guide+="Use zerix_live_fits then zerix_live_fit or zerix_live_fit_window on the same revision to evaluate bore and shaft limits. ";
         guide+="Use zerix_live_delta to compare two open components, frame local to ignore assembly placement. ";
         guide+="Use zerix_live_wall to inspect wall thickness on an open component. Treat unresolved areas as unknown. ";

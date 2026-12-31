@@ -6,6 +6,8 @@
 #include "CaliperDialog.h"
 #include "DeltaDialog.h"
 #include "FitDialog.h"
+#include "FitStudyDialog.h"
+#include "adapters/FitStudy.h"
 #include "adapters/HousingDemo.h"
 #include "adapters/DraftDemo.h"
 #include "AIWorkspace.h"
@@ -321,6 +323,7 @@ class Studio final : public QMainWindow {
         tool(tools,"Shaft && bore fits…","measure","Ctrl+Alt+F",[this]{
             if(ready())showFitDialog(this,data,model,selected);
         });
+        tool(tools,"Fit study…","graph","Ctrl+Alt+B",[this]{compareFits();});
         tool(tools,"Compare revisions…","graph","Ctrl+Alt+R",[this]{
             if(ready())showDeltaDialog(this,data,model,selected);
         });
@@ -377,7 +380,7 @@ class Studio final : public QMainWindow {
             if(!QFileInfo::exists(guide)||!QDesktopServices::openUrl(QUrl::fromLocalFile(guide)))
                 throw std::runtime_error("Open START.html in your extracted Zerix folder.");
         });
-        tool(help,"Assembly basics","measure","F1",[this]{QMessageBox::information(this,"Zerix 0.22   /   زریکس",
+        tool(help,"Assembly basics","measure","F1",[this]{QMessageBox::information(this,"Zerix 0.23   /   زریکس",
             "Insert a part or a custom XY sketch. Pick a component to edit it.\n"
             "Use Move to set a position or follow an earlier component.\n"
             "Preview before applying. Ctrl+S saves the assembly as .zasm.\n\n"
@@ -387,6 +390,7 @@ class Studio final : public QMainWindow {
             "Ctrl+Shift+M previews and exports a GLB animation.\n"
             "Ctrl+Shift+B edits sheet bends and exports flat patterns.\n"
             "Ctrl+Alt+F checks shaft and bore fits under size and temperature changes.\n"
+            "Ctrl+Alt+B compares rebuilt designs against both radial limits and nominal interference.\n"
             "Ctrl+Alt+R compares two revisions of one solid.\n"
             "Ctrl+Alt+M measures two CAD faces, including faces on different components.\n"
             "Ctrl+Alt+W checks wall thickness on the selected component.\n"
@@ -573,6 +577,12 @@ class Studio final : public QMainWindow {
         form->addRow(text("ROTATION   /   degrees","section"));
         field(form,"X",draft.angles.x,-1e6,1e6);field(form,"Y",draft.angles.y,-1e6,1e6);field(form,"Z",draft.angles.z,-1e6,1e6);
     }
+    void compareFits(){
+        if(!ready())return;
+        stopMotion();
+        auto next=fitStudyDialog(this,data,model,selected);
+        if(next)change(std::move(*next),selected,true);
+    }
     void compareVariants(){
         if(!ready())return;
         auto next=variantsDialog(this,data,model,selected);
@@ -709,6 +719,7 @@ class Studio final : public QMainWindow {
         checkResult=text("Select two different solids.","muted");checkResult->setWordWrap(true);analysis->addRow(checkResult);
         connect(second,&QComboBox::currentIndexChanged,this,[this]{checkResult->setText("Ready to check the selected pair.");});
         analysis->addRow(button("Scan all components…",[this]{scan();}));
+        analysis->addRow(button("Fit study…",[this]{compareFits();}));
         analysis->addRow(button("Compare variants…",[this]{compareVariants();}));
         analysis->addRow(text("BOOLEAN OUTPUT   /   STEP","section"));
         auto tip=text("A is the selected component. B is the comparison. Save a separate result and keep both sources.","muted");tip->setWordWrap(true);analysis->addRow(tip);
@@ -1431,6 +1442,13 @@ public:
         testParametersDialog();
         testVariantsDialog();
         replace(parametersDemo());
+        const QJsonObject fitInputs{{"holeId",2},{"shaftId",1},{"parameter","clearance"},
+            {"values",QJsonArray{.157,.158}},{"settings",QJsonObject{{"requiredRadialMm",.13},{"maximumRadialMm",.18}}}};
+        change(fitStudyCandidate(data,fitInputs,2),1,true);
+        ensure(std::abs(data.parts.at(1).shape.bore-24.316)<1.e-8);
+        history(false);ensure(id==checkpoint&&std::abs(data.parts.at(1).shape.bore-24.3)<1.e-8);
+        history(true);ensure(std::abs(data.parts.at(1).shape.bore-24.316)<1.e-8);
+        history(false);
         auto resized=data;
         resized.parameters.at(0).value=28;
         updateParameters(resized);

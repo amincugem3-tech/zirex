@@ -42,7 +42,7 @@ py -3 -B .\services\ai\live_demo.py "$work"
 py -3 -B .\services\ai\live_demo.py "$work" --read-only
 ```
 
-در برنامهٔ میزبان مقدار `live` را هنگام ساخت کلاینت به آن بدهید. این مثال نه ابزار خواندنی را در دسترس مدل قرار می‌دهد.
+در برنامهٔ میزبان مقدار `live` را هنگام ساخت کلاینت به آن بدهید. این مثال یازده ابزار خواندنی را در دسترس مدل قرار می‌دهد.
 
 ```python
 from getpass import getpass
@@ -53,7 +53,8 @@ folder = Path.home() / "Documents" / "Zerix Demo"
 client = Zerix(folder, live=getpass("Zerix session ID: "), read_only=True,
                only={"zerix_live_state", "zerix_live_image", "zerix_live_draft", "zerix_live_wall",
                      "zerix_live_faces", "zerix_live_caliper", "zerix_live_delta",
-                     "zerix_live_fits", "zerix_live_fit"})
+                     "zerix_live_fits", "zerix_live_fit",
+                     "zerix_live_fit_window", "zerix_live_fit_study"})
 state = client.call("zerix_live_state")
 print(state["title"], state["selectedId"], state["access"])
 tools = client.tools("responses")
@@ -67,6 +68,7 @@ tools = client.tools("responses")
 | `zerix_live_image` | تصویر نمای فعلی یا برگهٔ نماهای ثبت‌شده با `bookmarks=True`، به‌صورت PNG در فیلد `data` با کدگذاری Base64 |
 | `zerix_live_faces` | فهرست وجه‌ها با اندازهٔ صفحهٔ `count` و شروع از شمارهٔ `first` |
 | `zerix_live_fits` | جست‌وجوی جفت‌های شفت و سوراخ در وضعیت فعلی مونتاژ با امکان محدود کردن شمارهٔ قطعه‌ها |
+| `zerix_live_fit_study` | بازسازی چند مقدار یک پارامتر، کنترل لقی و تداخل و دریافت برگهٔ اختیاری PNG |
 | `zerix_live_fit_window` | نقشهٔ دما و حاشیهٔ دو حد لقی، پیشنهاد تغییر قطر و تصویر اختیاری PNG |
 | `zerix_live_fit` | محاسبهٔ حدهای لقی یک جفت با تلرانس ساخت و انبساط حرارتی و برگهٔ اختیاری PNG |
 | `zerix_live_delta` | مقایسهٔ دو قطعه در دستگاه مختصات محلی یا مونتاژ و برگهٔ اختیاری PNG |
@@ -78,7 +80,44 @@ tools = client.tools("responses")
 | `zerix_live_propose` | ارائهٔ فایل `input` برای بازبینی یا اعمال مستقیم با `apply=True` در صورت داشتن مجوز |
 | `zerix_live_history` | بازگرداندن یا تکرار تغییر با `action="undo"` یا `action="redo"` در حالت ویرایش مستقیم |
 
-برای یازده ابزار آخر مقدار `revision` را از وضعیت مبنای همان کار بگیرید. این مقدار با `expectedSha256` تفاوت دارد. اولی به نسخهٔ مونتاژ باز و دومی به محتوای فایل ورودی مربوط است. اگر نسخه قدیمی شد، ابتدا مونتاژ را دوباره بررسی کنید و پیشنهاد را از نو بسازید. دسترسی واقعی را پنجرهٔ زریکس کنترل می‌کند. با `read_only=True` فقط نه ابزار اول از این جدول برای میزبان قابل استفاده‌اند. [راهنمای دسترسی هوش مصنوعی](../../docs/ai.md)
+برای سیزده ابزار آخر مقدار `revision` را از وضعیت مبنای همان کار بگیرید. این مقدار با `expectedSha256` تفاوت دارد. اولی به نسخهٔ مونتاژ باز و دومی به محتوای فایل ورودی مربوط است. اگر نسخه قدیمی شد، ابتدا مونتاژ را دوباره بررسی کنید و پیشنهاد را از نو بسازید. دسترسی واقعی را پنجرهٔ زریکس کنترل می‌کند. با `read_only=True` فقط یازده ابزار اول از این جدول برای میزبان قابل استفاده‌اند. [راهنمای دسترسی هوش مصنوعی](../../docs/ai.md)
+
+### انتخاب و ذخیرهٔ یک طرح
+
+این نمونه را از پوشهٔ اصلی برنامه اجرا کنید. هر بار یک پوشهٔ تازه می‌سازد تا گزارش و طرح منتخب روی فایل قبلی نوشته نشوند.
+
+```python
+import json
+from pathlib import Path
+from shutil import copyfile
+from tempfile import mkdtemp
+from services.ai.zerix_ai import Zerix
+
+work = Path(mkdtemp(prefix="zerix-study-"))
+print(work)
+copyfile("examples/parameters.zasm", work / "source.zasm")
+files = Zerix(work)
+req = json.loads(Path("examples/fit-study.json").read_bytes())
+req["input"] = "source.zasm"
+study = files.call("zerix_fit_study", req)
+req["expectedSha256"] = study["inputSha256"]
+files.call("zerix_fit_study_export", dict(req, output="study.csv"))
+if study["complete"] and study["balancedIndex"] is not None:
+    files.call("zerix_fit_study_save",
+                dict(req, index=study["balancedIndex"], output="balanced.zasm"))
+```
+
+شمارهٔ گزینه از یک شروع می‌شود. ترتیب `values` را پس از محاسبه نگه دارید. برای ذخیره، عامل هش فایل مبنا را کنترل و گزینه را دوباره ارزیابی می‌کند. در [جلسهٔ زنده](../../docs/live.md) از کلاینت دارای دسترسی به پنجره استفاده کنید. در این مثال `client` همان کلاینت زندهٔ بخش بالا است و نمونهٔ **Shaft and housing** باید باز باشد.
+
+```python
+import json
+from pathlib import Path
+
+args = json.loads(Path("examples/fit-study.json").read_bytes())
+state = client.call("zerix_live_state")
+study = client.call("zerix_live_fit_study", dict(args, revision=state["revision"], image=True))
+print(study["nearestIndex"], study["balancedIndex"])
+```
 
 ### بررسی لقی شفت با تلرانس و دمای کاری
 

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(Zerix VERSION 0.22.0 LANGUAGES C CXX)
+project(Zerix VERSION 0.23.0 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -32,7 +32,7 @@ target_link_directories(zirex-geometry PUBLIC "${OpenCASCADE_LIBRARY_DIR}")
 target_link_libraries(zirex-geometry PUBLIC zirex-core PRIVATE
     TKDESTEP TKXSBase TKMesh TKFillet TKBO TKBool TKPrim TKShHealing TKTopAlgo
     TKGeomAlgo TKBRep TKGeomBase TKG3d TKG2d TKMath TKernel)
-add_library(zirex-io adapters/Assembly.cpp adapters/Caliper.cpp adapters/FitScan.cpp adapters/Fit.cpp adapters/FitWindow.cpp adapters/Delta.cpp adapters/FaceChanges.cpp adapters/Revision.cpp adapters/SurfaceWall.cpp adapters/Inspection.cpp adapters/Wall.cpp adapters/WallVariants.cpp adapters/WallExport.cpp adapters/HousingDemo.cpp adapters/Draft.cpp adapters/DraftExport.cpp adapters/DraftDemo.cpp adapters/Sequence.cpp adapters/Sweep.cpp adapters/Guard.cpp adapters/Audit.cpp adapters/Sheet.cpp adapters/SheetExport.cpp adapters/Parameters.cpp adapters/Variants.cpp adapters/Pattern.cpp adapters/WorkspaceFile.cpp adapters/Reports.cpp adapters/Samples.cpp
+add_library(zirex-io adapters/Assembly.cpp adapters/Caliper.cpp adapters/FitScan.cpp adapters/Fit.cpp adapters/FitWindow.cpp adapters/FitStudy.cpp adapters/Delta.cpp adapters/FaceChanges.cpp adapters/Revision.cpp adapters/SurfaceWall.cpp adapters/Inspection.cpp adapters/Wall.cpp adapters/WallVariants.cpp adapters/WallExport.cpp adapters/HousingDemo.cpp adapters/Draft.cpp adapters/DraftExport.cpp adapters/DraftDemo.cpp adapters/Sequence.cpp adapters/Sweep.cpp adapters/Guard.cpp adapters/Audit.cpp adapters/Sheet.cpp adapters/SheetExport.cpp adapters/Parameters.cpp adapters/Variants.cpp adapters/Pattern.cpp adapters/WorkspaceFile.cpp adapters/Reports.cpp adapters/Samples.cpp
     adapters/occt/Section.cpp adapters/SectionStudy.cpp adapters/SectionExport.cpp
     adapters/occt/MassProperties.cpp adapters/TravelStudy.cpp adapters/Clash.cpp adapters/ProfileDxf.cpp adapters/CutLayout.cpp
     vendor/clipper2/src/clipper.engine.cpp vendor/clipper2/src/clipper.offset.cpp adapters/AssemblySheet.cpp adapters/SceneGlb.cpp
@@ -48,7 +48,7 @@ add_executable(zerix-cli apps/cli/main.cpp)
 target_link_libraries(zerix-cli PRIVATE zirex-io)
 add_executable(Zerix WIN32 apps/desktop/main.cpp apps/desktop/Viewport.cpp apps/desktop/SketchPad.cpp apps/desktop/ScanReport.cpp
     apps/desktop/MotionDialog.cpp apps/desktop/SequenceDialog.cpp apps/desktop/TraceDialog.cpp apps/desktop/SweepDialog.cpp apps/desktop/GuardDialog.cpp apps/desktop/AuditDialog.cpp apps/desktop/SheetDialog.cpp apps/desktop/SectionDialog.cpp apps/desktop/SectionStudyDialog.cpp apps/desktop/MassReport.cpp apps/desktop/LiveSession.cpp apps/desktop/PatternDialog.cpp apps/desktop/ParametersDialog.cpp
-    apps/desktop/VariantsDialog.cpp apps/desktop/CutsDialog.cpp apps/desktop/StudyReport.cpp apps/desktop/AgentView.cpp apps/desktop/AIWorkspace.cpp apps/desktop/AssemblyWindow.cpp apps/desktop/Intro.cpp apps/desktop/CameraSheet.cpp apps/desktop/DraftDialog.cpp apps/desktop/WallDialog.cpp apps/desktop/WallSizes.cpp apps/desktop/CaliperDialog.cpp apps/desktop/DeltaDialog.cpp apps/desktop/FitDialog.cpp apps/desktop/FitWindowDialog.cpp)
+    apps/desktop/VariantsDialog.cpp apps/desktop/CutsDialog.cpp apps/desktop/StudyReport.cpp apps/desktop/AgentView.cpp apps/desktop/AIWorkspace.cpp apps/desktop/AssemblyWindow.cpp apps/desktop/Intro.cpp apps/desktop/CameraSheet.cpp apps/desktop/DraftDialog.cpp apps/desktop/WallDialog.cpp apps/desktop/WallSizes.cpp apps/desktop/CaliperDialog.cpp apps/desktop/DeltaDialog.cpp apps/desktop/FitDialog.cpp apps/desktop/FitWindowDialog.cpp apps/desktop/FitStudyDialog.cpp)
 # Keep the IDE build tree and portable install on the same pair of movie files.
 # copy_if_different also handles content-only updates without relinking Qt.
 set(ZERIX_ASSETS
@@ -87,7 +87,7 @@ install(FILES ${ZERIX_ASSETS} assets/zerix.svg DESTINATION assets)
 install(FILES services/blender/studio.py services/blender/assembly.py DESTINATION services/blender)
 install(FILES README.md THIRD_PARTY.md START.html DESTINATION .)
 install(DIRECTORY examples docs schemas DESTINATION .)
-install(DIRECTORY labs/scara labs/guard labs/audit labs/mold labs/housing labs/caliper labs/delta labs/fit labs/window DESTINATION labs PATTERN "__pycache__" EXCLUDE)
+install(DIRECTORY labs/scara labs/guard labs/audit labs/mold labs/housing labs/caliper labs/delta labs/fit labs/window labs/fit-study DESTINATION labs PATTERN "__pycache__" EXCLUDE PATTERN "node_modules" EXCLUDE)
 install(FILES services/freecad/part.FCMacro DESTINATION services/freecad)
 if(BUILD_TESTING)
     if(NOT CMAKE_CROSSCOMPILING)
@@ -133,6 +133,10 @@ if(BUILD_TESTING)
                 "${CMAKE_CURRENT_SOURCE_DIR}/tests/wall_lab.py" "$<TARGET_FILE:zerix-agent>" "$<TARGET_FILE:zerix-cli>")
             add_test(NAME agent-fit COMMAND "${Python3_EXECUTABLE}"
                 "${CMAKE_CURRENT_SOURCE_DIR}/tests/agent_fit.py" "$<TARGET_FILE:zerix-agent>" "$<TARGET_FILE:zerix-cli>")
+            add_test(NAME agent-fit-study COMMAND "${Python3_EXECUTABLE}"
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/agent_fit_study.py" "$<TARGET_FILE:zerix-agent>" "$<TARGET_FILE:zerix-cli>")
+            add_test(NAME fit-study-lab COMMAND "${Python3_EXECUTABLE}"
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/fit_study_lab.py" "$<TARGET_FILE:zerix-agent>")
             add_test(NAME agent-window COMMAND "${Python3_EXECUTABLE}"
                 "${CMAKE_CURRENT_SOURCE_DIR}/tests/agent_window.py" "$<TARGET_FILE:zerix-agent>" "$<TARGET_FILE:zerix-cli>")
             add_test(NAME window-lab COMMAND "${Python3_EXECUTABLE}"
@@ -156,7 +160,7 @@ if(BUILD_TESTING)
     add_executable(test-linked-sketch tests/linked_sketch.cpp)
     target_link_libraries(test-linked-sketch PRIVATE zirex-io)
     add_test(NAME linked-sketch COMMAND test-linked-sketch)
-    foreach(name IN ITEMS fit fit_scan fit_window delta face_changes caliper surface_wall wall wall_variants draft parameters variants pattern section sheet_export mesh_optimization)
+    foreach(name IN ITEMS fit fit_scan fit_window fit_study delta face_changes caliper surface_wall wall wall_variants draft parameters variants pattern section sheet_export mesh_optimization)
         add_executable(test-${name} tests/${name}.cpp)
         target_link_libraries(test-${name} PRIVATE zirex-io)
         add_test(NAME ${name} COMMAND test-${name})
@@ -185,5 +189,6 @@ if(BUILD_TESTING)
     add_test(NAME delta-ui COMMAND Zerix --test-delta)
     add_test(NAME fit-ui COMMAND Zerix --test-fit)
     add_test(NAME fit-window-ui COMMAND Zerix --test-fit-window)
-    set_tests_properties(ui fit-window-ui fit-ui delta-ui caliper-ui wall-ui draft-ui assembly-ui intro-player PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+    add_test(NAME fit-study-ui COMMAND Zerix --test-fit-study)
+    set_tests_properties(ui fit-study-ui fit-window-ui fit-ui delta-ui caliper-ui wall-ui draft-ui assembly-ui intro-player PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()

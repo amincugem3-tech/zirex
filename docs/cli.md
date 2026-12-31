@@ -4,7 +4,7 @@
 
 For general AI integration, use [zerix-agent](ai.md). Its JSON tool descriptions and Python adapters are shared with the MCP server. The commands below target zerix-cli.
 
-## Assembly commands in 0.22.0
+## Assembly commands in 0.23.0
 
 Assembly projects use `.zasm`. A Sheet requires `zirex.assembly/4` (Zerix 0.10+). Machined parts, linked constraints and components with over 20 bindings require `zirex.assembly/3` (Zerix 0.8+). Other assemblies with parameters or links retain `zirex.assembly/2` (0.7+). Plain assemblies retain `zirex.assembly/1`. Run these PowerShell commands in the application folder. Use a new filename for each output. The [assembly walkthrough](assembly.md) describes the examples and the desktop controls.
 
@@ -117,6 +117,27 @@ $r | Select-Object minRadialMm,maxRadialMm,meetsWindow,feasible,stepFeasible,rec
 ```
 
 The example needs a 14 µm bore increase with 2 µm steps. A 10 µm step leaves no usable size despite a nonempty continuous interval. Check `stepFeasible` before using a recommendation. Retrieve the pair again after any design edit. The command leaves the assembly unchanged.
+
+## مقایسهٔ طرح‌های شفت و سوراخ
+
+```text
+fit-study INPUT.zasm REQUEST.json [OUT.csv|OUT.json]
+fit-study-save INPUT.zasm REQUEST.json INDEX OUT.zasm
+```
+
+در PowerShell از پوشهٔ اصلی برنامه اجرا کنید. گزارش JSON از خروجی استاندارد خوانده می‌شود و یک نسخهٔ جدولی هم در `variants.csv` ذخیره می‌شود.
+
+```powershell
+$zx = (Resolve-Path ./zerix-cli.exe).Path
+$src = './examples/parameters.zasm'
+$req = './examples/fit-study.json'
+$study = & $zx fit-study $src $req variants.csv | ConvertFrom-Json
+if ($LASTEXITCODE -eq 0 -and $study.ok -and $study.complete -and $null -ne $study.balancedIndex) {
+    & $zx fit-study-save $src $req $study.balancedIndex balanced.zasm
+}
+```
+
+[درخواست نمونه](../examples/fit-study.json) پنج فیلد `holeId`، `shaftId`، `parameter`، `values` و `settings` دارد. حداکثر اندازهٔ فایل ۶۴ کیبی‌بایت است. ۱ تا ۱۶ مقدار متمایز بر حسب میلی‌متر بدهید. شمارهٔ گزینه از یک شروع می‌شود. در نمونه، ردیف ۴ با مقدار ۰٫۱۵۸ میلی‌متر بیشترین حاشیه را دارد. فرمان ذخیره، ردیف را دوباره می‌سازد و لقی و تداخل را کنترل می‌کند. بین دو فرمان فایل مبنا، درخواست و ترتیب مقادیر را ثابت نگه دارید. خط فرمان هش اجرای قبلی را بررسی نمی‌کند. برای هر خروجی نام تازه انتخاب کنید.
 
 ## Compare two revisions
 
