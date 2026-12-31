@@ -5,6 +5,7 @@
 #include "WallDialog.h"
 #include "CaliperDialog.h"
 #include "DeltaDialog.h"
+#include "FitDialog.h"
 #include "adapters/HousingDemo.h"
 #include "adapters/DraftDemo.h"
 #include "AIWorkspace.h"
@@ -317,6 +318,9 @@ class Studio final : public QMainWindow {
         tool(tools,"Travel study…","graph","Ctrl+Shift+T",[this]{study();},true);
         tool(tools,"Compare variants…","graph","Ctrl+Shift+V",[this]{compareVariants();});
         tool(tools,"Section properties…","cross","Ctrl+Shift+K",[this]{sectionReport();});
+        tool(tools,"Shaft && bore fits…","measure","Ctrl+Alt+F",[this]{
+            if(ready())showFitDialog(this,data,model,selected);
+        });
         tool(tools,"Compare revisions…","graph","Ctrl+Alt+R",[this]{
             if(ready())showDeltaDialog(this,data,model,selected);
         });
@@ -373,7 +377,7 @@ class Studio final : public QMainWindow {
             if(!QFileInfo::exists(guide)||!QDesktopServices::openUrl(QUrl::fromLocalFile(guide)))
                 throw std::runtime_error("Open START.html in your extracted Zerix folder.");
         });
-        tool(help,"Assembly basics","measure","F1",[this]{QMessageBox::information(this,"Zerix 0.20   /   زریکس",
+        tool(help,"Assembly basics","measure","F1",[this]{QMessageBox::information(this,"Zerix 0.21   /   زریکس",
             "Insert a part or a custom XY sketch. Pick a component to edit it.\n"
             "Use Move to set a position or follow an earlier component.\n"
             "Preview before applying. Ctrl+S saves the assembly as .zasm.\n\n"
@@ -382,6 +386,8 @@ class Studio final : public QMainWindow {
             "Ctrl+Shift+J opens Motion studio. Ctrl+Shift+G shows mass properties.\n"
             "Ctrl+Shift+M previews and exports a GLB animation.\n"
             "Ctrl+Shift+B edits sheet bends and exports flat patterns.\n"
+            "Ctrl+Alt+F checks shaft and bore fits under size and temperature changes.\n"
+            "Ctrl+Alt+R compares two revisions of one solid.\n"
             "Ctrl+Alt+M measures two CAD faces, including faces on different components.\n"
             "Ctrl+Alt+W checks wall thickness on the selected component.\n"
             "Ctrl+Alt+D checks mold draft and blocked surfaces on the selected component.\n"

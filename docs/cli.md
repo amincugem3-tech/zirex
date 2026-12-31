@@ -4,7 +4,7 @@
 
 For general AI integration, use [zerix-agent](ai.md). Its JSON tool descriptions and Python adapters are shared with the MCP server. The commands below target zerix-cli.
 
-## Assembly commands in 0.20.0
+## Assembly commands in 0.21.0
 
 Assembly projects use `.zasm`. A Sheet requires `zirex.assembly/4` (Zerix 0.10+). Machined parts, linked constraints and components with over 20 bindings require `zirex.assembly/3` (Zerix 0.8+). Other assemblies with parameters or links retain `zirex.assembly/2` (0.7+). Plain assemblies retain `zirex.assembly/1`. Run these PowerShell commands in the application folder. Use a new filename for each output. The [assembly walkthrough](assembly.md) describes the examples and the desktop controls.
 
@@ -83,6 +83,28 @@ In the fixture example, `interferences` falls from 16 to 0 when you lower the di
 Use one-based joint and component IDs for all commands. Check the process exit code and `ok` before using any data. A failed geometry check has an unknown result. The study returns `rows` with `value`, `state`, `gapMm` and `overlapMm3`. The joint command creates a new file without changing the saved input. Open assemblies with joints or lofts in version 0.4 or newer.
 
 The sketch or lathe record in `parts` includes the solved `points`, `constraints`, `dof` and `redundant`. Each constraint uses zero-based vertex indices `a` and `b`. A fixed coordinate repeats its index. Delta dimensions use B minus A. Edit a new copy of the input and keep the original until the host approves it. Version 0.2 does not preserve this metadata on save.
+
+## Check shaft and bore fits
+
+Use `fits INPUT.zasm [OUT.json]` to find eligible pairs in the saved pose. Choose a pair from `pairs` and pass its four one-based IDs to `fit INPUT.zasm HOLE_ID HOLE_FACE SHAFT_ID SHAFT_FACE [--settings FILE.json] [OUT.csv|OUT.json]`. Re-run the scan after changing the assembly. These commands expect different components. To inspect imported STEP geometry, put each member in its own assembly component.
+
+```powershell
+$assembly = '.\examples\parameters.zasm'
+$limits = '.\examples\fit-settings.json'
+$scan = & $zx fits $assembly pairs.json | ConvertFrom-Json
+$p = $scan.pairs | Where-Object { $_.holeId -eq 2 -and $_.shaftId -eq 1 } | Select-Object -First 1
+if (-not $p) { throw 'Expected bearing pair missing' }
+$r = & $zx fit $assembly $p.holeId $p.holeFace $p.shaftId $p.shaftFace --settings $limits ramp.csv | ConvertFrom-Json
+$r | Select-Object nominalRadialMm, minRadialMm, maxRadialMm, marginMm, fit, meetsSweepRequirement
+```
+
+The [settings file](../examples/fit-settings.json) is a JSON object up to 64 KiB. Omitted values default to zero. Low and high deviations are signed diameter limits in micrometres. Temperatures are changes in °C from the reference state, expansion coefficients are in ppm/K, and the required one-sided gap is in mm. At each step, the lower gap uses the smallest expanded bore and largest expanded shaft. Subtract the axis offset after halving the diameter difference.
+
+In this example, the nominal radial gap is 0.15 mm. With manufacturing limits applied, the lower bound falls from 0.135 mm at reference temperature to 0.1290596 mm at the operating point. The gap stays positive but misses the 0.13 mm requirement. The CSV contains 21 samples. The JSON result also reports the analytical crossing along the proportional temperature ramp and the minimum bore diameter increase at reference temperature under the stated assumptions.
+
+A scan accepts up to 16,384 faces, one million potential bore and shaft combinations, and 1,024 returned pairs. For a larger model, restrict the component IDs with the [file tools](ai.md#fit).
+
+The scan looks for complete cylindrical bands with parallel axes, positive axial overlap exceeding 10⁻⁷ mm, diameter difference at most 25% of the smaller diameter and axis separation at most 10% of that diameter. Check `skippedCylinders` and inspect the [fit study limits](fit.md). Partial faces, split surfaces and interrupted bores may be absent from the result. The model assumes uniform free expansion with fixed axis positions. It does not evaluate deformation, surface finish, shape errors or loading.
 
 ## Compare two revisions
 
@@ -277,6 +299,7 @@ python tests/assembly_cli.py ./build/zerix-cli
 python tests/joints.py ./build/zerix-cli
 python tests/travel.py ./build/zerix-cli
 python tests/mass.py ./build/zerix-cli
+python tests/agent_fit.py ./build/zerix-agent ./build/zerix-cli
 python tests/agent_delta.py ./build/zerix-agent ./build/zerix-cli
 python tests/agent_caliper.py ./build/zerix-agent ./build/zerix-cli
 python tests/agent_wall.py ./build/zerix-agent ./build/zerix-cli

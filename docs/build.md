@@ -1,6 +1,6 @@
 # Building and testing Zerix
 
-Zerix 0.20.0 uses C++20, Qt Widgets and Open CASCADE. Both the desktop editor and CLI rebuild exact geometry from dimensions. The viewport draws a tessellation in software. Two-point picking uses triangles, while assembly interference checks use the underlying solids. Single-part projects (`.zirex`) store parameters and edit history in SQLite. Assembly projects (`.zasm`) store the current components, parent relationships, offsets and embedded STEP geometry in JSON. Assembly undo history lasts for the session.
+Zerix 0.21.0 uses C++20, Qt Widgets and Open CASCADE. Both the desktop editor and CLI rebuild exact geometry from dimensions. The viewport draws a tessellation in software. Two-point picking uses triangles, while assembly interference checks use the underlying solids. Single-part projects (`.zirex`) store parameters and edit history in SQLite. Assembly projects (`.zasm`) store the current components, parent relationships, offsets and embedded STEP geometry in JSON. Assembly undo history lasts for the session.
 
 ## Linux build
 
@@ -17,6 +17,21 @@ cmake --install build --prefix "$PWD/out"
 ```
 
 Launch the installed copy to use its included assets, examples and external workers. The default window opens the gear assembly. Use `./out/Zerix --part` for the single-part editor or pass a project path. No checkout of the reference submodules is required. The Windows cross-build uses [the locked UCRT toolchain](../packaging/windows/README.md) with runtime source packages and notices.
+
+## Check shaft and bore fits
+
+Run the [fit study](fit.md) on the linked assembly. The sample contains eight candidate pairs. Its main bore on component 2 and the shaft on component 1 overlap by 32 mm. With the example operating conditions, expect `minRadialMm` near 0.1290596 and `meetsRequirement` false.
+
+```sh
+ctest --test-dir build -R fit --output-on-failure
+./out/zerix-cli fits examples/parameters.zasm
+./out/zerix-cli fit examples/parameters.zasm 2 7 1 2 --settings examples/fit-settings.json
+QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --fit fit.png
+QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --fit-sheet fit-sheet.png
+python3 -B labs/fit/build.py --agent ./out/zerix-agent --out fit-study
+```
+
+The `fit_scan` test includes separate STEP round trips, interrupted cylinders, axis reversal, offsets, and a translated and rotated fit. Use the live MCP suite below to test the read-only editor connection separately. The offline exercise builder expects a fresh output directory.
 
 ## Check revision comparison
 
@@ -97,6 +112,7 @@ With Python 3.9 or later, native CTest also runs the tool contract and parametri
 python3 tests/agent_contract.py ./out/zerix-agent
 python3 tests/design_agent.py ./out/zerix-agent
 python3 tests/agent_sections.py ./out/zerix-agent ./out/zerix-cli
+python3 tests/agent_fit.py ./out/zerix-agent ./out/zerix-cli
 python3 tests/agent_delta.py ./out/zerix-agent ./out/zerix-cli
 python3 tests/agent_caliper.py ./out/zerix-agent ./out/zerix-cli
 python3 tests/agent_wall.py ./out/zerix-agent ./out/zerix-cli

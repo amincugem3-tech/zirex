@@ -2869,6 +2869,330 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
+      "description": "Find candidate bore and shaft pairs on different placed components. Scans regular full cylindrical bands with parallel axes, similar diameter, nearby centers and positive axial overlap. Check skippedCylinders and verify intent. No assembly-wide interference guarantee.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "holeId": {
+            "description": "Optional component filter, zero for all.",
+            "maximum": 96,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "input": {
+            "description": "Existing workspace .zasm file.",
+            "type": "string"
+          },
+          "shaftId": {
+            "description": "Optional component filter, zero for all.",
+            "maximum": 96,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_fits"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Save a report to a new file. Find candidate bore and shaft pairs on different placed components. Scans regular full cylindrical bands with parallel axes, similar diameter, nearby centers and positive axial overlap. Check skippedCylinders and verify intent. No assembly-wide interference guarantee.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "holeId": {
+            "description": "Optional component filter, zero for all.",
+            "maximum": 96,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "input": {
+            "description": "Existing workspace .zasm file.",
+            "type": "string"
+          },
+          "output": {
+            "description": "New workspace .json scan file.",
+            "type": "string"
+          },
+          "shaftId": {
+            "description": "Optional component filter, zero for all.",
+            "maximum": 96,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_fits_export"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Evaluate one pair from zerix_fits. Use expectedSha256 from that scan. Signed radial gap includes axis offset. Check both the final margin and worstMarginMm along the linear temperature ramp. Free uniform expansion with fixed axes, no deformation or fit standard assumed.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "holeFace": {
+            "description": "One-based CAD face number in this component from the same fit scan.",
+            "maximum": 1000000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "holeId": {
+            "description": "Component ID from a fresh scan.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "input": {
+            "description": "Existing workspace .zasm file.",
+            "type": "string"
+          },
+          "settings": {
+            "additionalProperties": false,
+            "description": "Optional limits and operating conditions. All omitted values are zero. No material assumptions.",
+            "properties": {
+              "holeDeltaC": {
+                "description": "Temperature change from the reference state in degrees Celsius.",
+                "maximum": 1000,
+                "minimum": -1000,
+                "type": "number"
+              },
+              "holeHighUm": {
+                "description": "Signed upper diameter deviation in micrometres, >= low.",
+                "maximum": 100000,
+                "minimum": -100000,
+                "type": "number"
+              },
+              "holeLowUm": {
+                "description": "Signed lower diameter deviation in micrometres.",
+                "maximum": 100000,
+                "minimum": -100000,
+                "type": "number"
+              },
+              "holePpmK": {
+                "description": "Linear expansion coefficient in ppm/K.",
+                "maximum": 500,
+                "minimum": -100,
+                "type": "number"
+              },
+              "requiredRadialMm": {
+                "description": "Minimum required one-sided radial clearance in mm.",
+                "maximum": 10000,
+                "minimum": 0,
+                "type": "number"
+              },
+              "shaftDeltaC": {
+                "description": "Temperature change from the reference state in degrees Celsius.",
+                "maximum": 1000,
+                "minimum": -1000,
+                "type": "number"
+              },
+              "shaftHighUm": {
+                "description": "Signed upper diameter deviation in micrometres, >= low.",
+                "maximum": 100000,
+                "minimum": -100000,
+                "type": "number"
+              },
+              "shaftLowUm": {
+                "description": "Signed lower diameter deviation in micrometres.",
+                "maximum": 100000,
+                "minimum": -100000,
+                "type": "number"
+              },
+              "shaftPpmK": {
+                "description": "Linear expansion coefficient in ppm/K.",
+                "maximum": 500,
+                "minimum": -100,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "shaftFace": {
+            "description": "One-based CAD face number in this component from the same fit scan.",
+            "maximum": 1000000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "shaftId": {
+            "description": "Component ID from a fresh scan.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input",
+          "holeId",
+          "holeFace",
+          "shaftId",
+          "shaftFace"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_fit"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Save a report to a new file. Evaluate one pair from zerix_fits. Use expectedSha256 from that scan. Signed radial gap includes axis offset. Check both the final margin and worstMarginMm along the linear temperature ramp. Free uniform expansion with fixed axes, no deformation or fit standard assumed.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedSha256": {
+            "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "holeFace": {
+            "description": "One-based CAD face number in this component from the same fit scan.",
+            "maximum": 1000000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "holeId": {
+            "description": "Component ID from a fresh scan.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "input": {
+            "description": "Existing workspace .zasm file.",
+            "type": "string"
+          },
+          "output": {
+            "description": "New workspace .json report or .csv table with 21 temperature steps.",
+            "type": "string"
+          },
+          "settings": {
+            "additionalProperties": false,
+            "description": "Optional limits and operating conditions. All omitted values are zero. No material assumptions.",
+            "properties": {
+              "holeDeltaC": {
+                "description": "Temperature change from the reference state in degrees Celsius.",
+                "maximum": 1000,
+                "minimum": -1000,
+                "type": "number"
+              },
+              "holeHighUm": {
+                "description": "Signed upper diameter deviation in micrometres, >= low.",
+                "maximum": 100000,
+                "minimum": -100000,
+                "type": "number"
+              },
+              "holeLowUm": {
+                "description": "Signed lower diameter deviation in micrometres.",
+                "maximum": 100000,
+                "minimum": -100000,
+                "type": "number"
+              },
+              "holePpmK": {
+                "description": "Linear expansion coefficient in ppm/K.",
+                "maximum": 500,
+                "minimum": -100,
+                "type": "number"
+              },
+              "requiredRadialMm": {
+                "description": "Minimum required one-sided radial clearance in mm.",
+                "maximum": 10000,
+                "minimum": 0,
+                "type": "number"
+              },
+              "shaftDeltaC": {
+                "description": "Temperature change from the reference state in degrees Celsius.",
+                "maximum": 1000,
+                "minimum": -1000,
+                "type": "number"
+              },
+              "shaftHighUm": {
+                "description": "Signed upper diameter deviation in micrometres, >= low.",
+                "maximum": 100000,
+                "minimum": -100000,
+                "type": "number"
+              },
+              "shaftLowUm": {
+                "description": "Signed lower diameter deviation in micrometres.",
+                "maximum": 100000,
+                "minimum": -100000,
+                "type": "number"
+              },
+              "shaftPpmK": {
+                "description": "Linear expansion coefficient in ppm/K.",
+                "maximum": 500,
+                "minimum": -100,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "shaftFace": {
+            "description": "One-based CAD face number in this component from the same fit scan.",
+            "maximum": 1000000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "shaftId": {
+            "description": "Component ID from a fresh scan.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input",
+          "holeId",
+          "holeFace",
+          "shaftId",
+          "shaftFace",
+          "output"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_fit_export"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
       "description": "Measure two design points after placement. Each optional XYZ offset in mm is local to the specified component. Returns global coordinates and distance. For surface clearance use zerix_pair.",
       "inputSchema": {
         "additionalProperties": false,
@@ -4725,6 +5049,163 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
+      "description": "Find candidate bore and shaft face pairs in the open assembly. Only full parallel cylindrical bands on different components are eligible. Review skipped faces separately.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "holeId": {
+            "description": "Optional component filter, zero for all.",
+            "maximum": 96,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "revision": {
+            "description": "Exact revision returned by zerix_live_state. Refresh and re-evaluate after a conflict.",
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "shaftId": {
+            "description": "Optional component filter, zero for all.",
+            "maximum": 96,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_live_fits"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Evaluate one pair from zerix_live_fits at the same revision. Reports clearance limits and a thermal sweep using independent diameter errors and fixed axes.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "holeFace": {
+            "description": "One-based CAD face number in this component from the same fit scan.",
+            "maximum": 1000000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "holeId": {
+            "description": "Component ID from a fresh scan.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "image": {
+            "description": "Include a PNG fit sheet.",
+            "type": "boolean"
+          },
+          "revision": {
+            "description": "Exact revision returned by zerix_live_state. Refresh and re-evaluate after a conflict.",
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "settings": {
+            "additionalProperties": false,
+            "description": "Optional limits and operating conditions. All omitted values are zero. No material assumptions.",
+            "properties": {
+              "holeDeltaC": {
+                "description": "Temperature change from the reference state in degrees Celsius.",
+                "maximum": 1000,
+                "minimum": -1000,
+                "type": "number"
+              },
+              "holeHighUm": {
+                "description": "Signed upper diameter deviation in micrometres, >= low.",
+                "maximum": 100000,
+                "minimum": -100000,
+                "type": "number"
+              },
+              "holeLowUm": {
+                "description": "Signed lower diameter deviation in micrometres.",
+                "maximum": 100000,
+                "minimum": -100000,
+                "type": "number"
+              },
+              "holePpmK": {
+                "description": "Linear expansion coefficient in ppm/K.",
+                "maximum": 500,
+                "minimum": -100,
+                "type": "number"
+              },
+              "requiredRadialMm": {
+                "description": "Minimum required one-sided radial clearance in mm.",
+                "maximum": 10000,
+                "minimum": 0,
+                "type": "number"
+              },
+              "shaftDeltaC": {
+                "description": "Temperature change from the reference state in degrees Celsius.",
+                "maximum": 1000,
+                "minimum": -1000,
+                "type": "number"
+              },
+              "shaftHighUm": {
+                "description": "Signed upper diameter deviation in micrometres, >= low.",
+                "maximum": 100000,
+                "minimum": -100000,
+                "type": "number"
+              },
+              "shaftLowUm": {
+                "description": "Signed lower diameter deviation in micrometres.",
+                "maximum": 100000,
+                "minimum": -100000,
+                "type": "number"
+              },
+              "shaftPpmK": {
+                "description": "Linear expansion coefficient in ppm/K.",
+                "maximum": 500,
+                "minimum": -100,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "shaftFace": {
+            "description": "One-based CAD face number in this component from the same fit scan.",
+            "maximum": 1000000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "shaftId": {
+            "description": "Component ID from a fresh scan.",
+            "maximum": 96,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision",
+          "holeId",
+          "holeFace",
+          "shaftId",
+          "shaftFace"
+        ],
+        "type": "object"
+      },
+      "name": "zerix_live_fit"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
       "description": "Compare two components in the open assembly at this revision. One solid per component, up to 256 faces each. Uses world coordinates by default. Local removes assembly placement. Returns added/removed/common material in mm3 and estimated plane and cylinder matches.",
       "inputSchema": {
         "additionalProperties": false,
@@ -5123,5 +5604,5 @@
       "name": "zerix_live_history"
     }
   ],
-  "version": "0.20.0"
+  "version": "0.21.0"
 }

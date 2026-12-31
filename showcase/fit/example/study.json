@@ -1,0 +1,169 @@
+{
+  "targetMm": 0.13,
+  "settings": {
+    "holeLowUm": -20,
+    "holeHighUm": 20,
+    "shaftLowUm": -10,
+    "shaftHighUm": 10,
+    "holePpmK": 23,
+    "shaftPpmK": 12,
+    "holeDeltaC": 20,
+    "shaftDeltaC": 80,
+    "requiredRadialMm": 0.13
+  },
+  "designs": [
+    {
+      "name": "original",
+      "diameterMm": 24.3,
+      "pair": {
+        "holeId": 2,
+        "holeFace": 7,
+        "shaftId": 1,
+        "shaftFace": 2
+      },
+      "minMm": 0.12347519999999967,
+      "scanInterferences": 0,
+      "inputSha256": "3ff6cdc7e8f4e84c14478b04f6bea7681eb3ba11c04287d82267ff2bbf06a3b4",
+      "corners": [
+        {
+          "holeDeltaC": 0,
+          "shaftDeltaC": 0,
+          "minRadialMm": 0.1349999999999998,
+          "maxRadialMm": 0.16500000000000092,
+          "marginMm": 0.004999999999999782,
+          "meetsRequirement": true,
+          "requiredBoreIncreaseUm": 0
+        },
+        {
+          "holeDeltaC": 0,
+          "shaftDeltaC": 80,
+          "minRadialMm": 0.12347519999999967,
+          "maxRadialMm": 0.1534847999999993,
+          "marginMm": -0.00652480000000033,
+          "meetsRequirement": false,
+          "requiredBoreIncreaseUm": 13.04960000000066
+        },
+        {
+          "holeDeltaC": 20,
+          "shaftDeltaC": 0,
+          "minRadialMm": 0.14058439999999806,
+          "maxRadialMm": 0.17059360000000012,
+          "marginMm": 0.010584399999998051,
+          "meetsRequirement": true,
+          "requiredBoreIncreaseUm": 0
+        },
+        {
+          "holeDeltaC": 20,
+          "shaftDeltaC": 80,
+          "minRadialMm": 0.12905959999999794,
+          "maxRadialMm": 0.1590783999999985,
+          "marginMm": -0.0009404000000020618,
+          "meetsRequirement": false,
+          "requiredBoreIncreaseUm": 1.8799352297984164
+        }
+      ]
+    },
+    {
+      "name": "ramp",
+      "diameterMm": 24.302,
+      "pair": {
+        "holeId": 2,
+        "holeFace": 7,
+        "shaftId": 1,
+        "shaftFace": 2
+      },
+      "minMm": 0.12447519999999912,
+      "scanInterferences": 0,
+      "inputSha256": "5ccb89d017aa4c171519b7c62195225023ef8b0cbdb410b94d7ec97b22dc0801",
+      "corners": [
+        {
+          "holeDeltaC": 0,
+          "shaftDeltaC": 0,
+          "minRadialMm": 0.13599999999999923,
+          "maxRadialMm": 0.16600000000000037,
+          "marginMm": 0.005999999999999228,
+          "meetsRequirement": true,
+          "requiredBoreIncreaseUm": 0
+        },
+        {
+          "holeDeltaC": 0,
+          "shaftDeltaC": 80,
+          "minRadialMm": 0.12447519999999912,
+          "maxRadialMm": 0.15448479999999876,
+          "marginMm": -0.0055248000000008846,
+          "meetsRequirement": false,
+          "requiredBoreIncreaseUm": 11.04960000000177
+        },
+        {
+          "holeDeltaC": 20,
+          "shaftDeltaC": 0,
+          "minRadialMm": 0.14158485999999826,
+          "maxRadialMm": 0.17159405999999855,
+          "marginMm": 0.011584859999998254,
+          "meetsRequirement": true,
+          "requiredBoreIncreaseUm": 0
+        },
+        {
+          "holeDeltaC": 20,
+          "shaftDeltaC": 80,
+          "minRadialMm": 0.13006005999999815,
+          "maxRadialMm": 0.16007885999999694,
+          "marginMm": 6.0059999998141045e-05,
+          "meetsRequirement": true,
+          "requiredBoreIncreaseUm": 0
+        }
+      ]
+    },
+    {
+      "name": "independent",
+      "diameterMm": 24.314,
+      "pair": {
+        "holeId": 2,
+        "holeFace": 7,
+        "shaftId": 1,
+        "shaftFace": 2
+      },
+      "minMm": 0.13047519999999935,
+      "scanInterferences": 0,
+      "inputSha256": "fb9e3bd4d00a79f3cefd1c9017add7091a66ff6e561b014201160510571de82b",
+      "corners": [
+        {
+          "holeDeltaC": 0,
+          "shaftDeltaC": 0,
+          "minRadialMm": 0.14199999999999946,
+          "maxRadialMm": 0.1720000000000006,
+          "marginMm": 0.011999999999999456,
+          "meetsRequirement": true,
+          "requiredBoreIncreaseUm": 0
+        },
+        {
+          "holeDeltaC": 0,
+          "shaftDeltaC": 80,
+          "minRadialMm": 0.13047519999999935,
+          "maxRadialMm": 0.16048479999999898,
+          "marginMm": 0.0004751999999993428,
+          "meetsRequirement": true,
+          "requiredBoreIncreaseUm": 0
+        },
+        {
+          "holeDeltaC": 20,
+          "shaftDeltaC": 0,
+          "minRadialMm": 0.1475876199999977,
+          "maxRadialMm": 0.17759681999999977,
+          "marginMm": 0.017587619999997695,
+          "meetsRequirement": true,
+          "requiredBoreIncreaseUm": 0
+        },
+        {
+          "holeDeltaC": 20,
+          "shaftDeltaC": 80,
+          "minRadialMm": 0.1360628199999976,
+          "maxRadialMm": 0.16608161999999815,
+          "marginMm": 0.006062819999997582,
+          "meetsRequirement": true,
+          "requiredBoreIncreaseUm": 0
+        }
+      ]
+    }
+  ]
+}

@@ -42,7 +42,7 @@ py -3 -B .\services\ai\live_demo.py "$work"
 py -3 -B .\services\ai\live_demo.py "$work" --read-only
 ```
 
-در برنامهٔ میزبان مقدار `live` را هنگام ساخت کلاینت به آن بدهید. این مثال هفت ابزار خواندنی را در دسترس مدل قرار می‌دهد.
+در برنامهٔ میزبان مقدار `live` را هنگام ساخت کلاینت به آن بدهید. این مثال نه ابزار خواندنی را در دسترس مدل قرار می‌دهد.
 
 ```python
 from getpass import getpass
@@ -52,7 +52,8 @@ from zerix_ai import Zerix
 folder = Path.home() / "Documents" / "Zerix Demo"
 client = Zerix(folder, live=getpass("Zerix session ID: "), read_only=True,
                only={"zerix_live_state", "zerix_live_image", "zerix_live_draft", "zerix_live_wall",
-                     "zerix_live_faces", "zerix_live_caliper", "zerix_live_delta"})
+                     "zerix_live_faces", "zerix_live_caliper", "zerix_live_delta",
+                     "zerix_live_fits", "zerix_live_fit"})
 state = client.call("zerix_live_state")
 print(state["title"], state["selectedId"], state["access"])
 tools = client.tools("responses")
@@ -65,6 +66,8 @@ tools = client.tools("responses")
 | `zerix_live_state` | وضعیت، قطعهٔ انتخاب‌شده، دسترسی، `revision`، دوربین در `cameraPose` و نماهای ثبت‌شده در `bookmarks` |
 | `zerix_live_image` | تصویر نمای فعلی یا برگهٔ نماهای ثبت‌شده با `bookmarks=True`، به‌صورت PNG در فیلد `data` با کدگذاری Base64 |
 | `zerix_live_faces` | فهرست وجه‌ها با اندازهٔ صفحهٔ `count` و شروع از شمارهٔ `first` |
+| `zerix_live_fits` | جست‌وجوی جفت‌های شفت و سوراخ در وضعیت فعلی مونتاژ با امکان محدود کردن شمارهٔ قطعه‌ها |
+| `zerix_live_fit` | محاسبهٔ حدهای لقی یک جفت با تلرانس ساخت و انبساط حرارتی و برگهٔ اختیاری PNG |
 | `zerix_live_delta` | مقایسهٔ دو قطعه در دستگاه مختصات محلی یا مونتاژ و برگهٔ اختیاری PNG |
 | `zerix_live_caliper` | فاصلهٔ دو وجه، کنترل تلرانس و برگهٔ اختیاری PNG |
 | `zerix_live_wall` | بررسی ضخامت قطعه، دریافت آمار یک وجه با `face` و برگهٔ PNG با `image=True` |
@@ -74,7 +77,34 @@ tools = client.tools("responses")
 | `zerix_live_propose` | ارائهٔ فایل `input` برای بازبینی یا اعمال مستقیم با `apply=True` در صورت داشتن مجوز |
 | `zerix_live_history` | بازگرداندن یا تکرار تغییر با `action="undo"` یا `action="redo"` در حالت ویرایش مستقیم |
 
-برای نه ابزار آخر مقدار `revision` را از وضعیت مبنای همان کار بگیرید. این مقدار با `expectedSha256` تفاوت دارد. اولی به نسخهٔ مونتاژ باز و دومی به محتوای فایل ورودی مربوط است. اگر نسخه قدیمی شد، ابتدا مونتاژ را دوباره بررسی کنید و پیشنهاد را از نو بسازید. دسترسی واقعی را پنجرهٔ زریکس کنترل می‌کند. با `read_only=True` فقط هفت ابزار اول از این جدول برای میزبان قابل استفاده‌اند. [راهنمای دسترسی هوش مصنوعی](../../docs/ai.md)
+برای یازده ابزار آخر مقدار `revision` را از وضعیت مبنای همان کار بگیرید. این مقدار با `expectedSha256` تفاوت دارد. اولی به نسخهٔ مونتاژ باز و دومی به محتوای فایل ورودی مربوط است. اگر نسخه قدیمی شد، ابتدا مونتاژ را دوباره بررسی کنید و پیشنهاد را از نو بسازید. دسترسی واقعی را پنجرهٔ زریکس کنترل می‌کند. با `read_only=True` فقط نه ابزار اول از این جدول برای میزبان قابل استفاده‌اند. [راهنمای دسترسی هوش مصنوعی](../../docs/ai.md)
+
+### بررسی لقی شفت با تلرانس و دمای کاری
+
+این مثال را از پوشهٔ اصلی برنامه اجرا کنید. شمارهٔ دو وجه از مدل خوانده می‌شود و شناسهٔ محتوای فایل در مرحلهٔ دوم کنترل می‌شود.
+
+```python
+import json
+from pathlib import Path
+from shutil import copyfile
+from tempfile import TemporaryDirectory
+from services.ai.zerix_ai import Zerix
+
+with TemporaryDirectory() as work:
+    name = "parameters.zasm"
+    copyfile(Path("examples") / name, Path(work) / name)
+    reader = Zerix(work, read_only=True, only={"zerix_fits", "zerix_fit"})
+    scan = reader.call("zerix_fits", {"input": name, "holeId": 2, "shaftId": 1})
+    pair, = scan["pairs"]
+    args = {k: pair[k] for k in ("holeId", "holeFace", "shaftId", "shaftFace")}
+    args.update(input=name, expectedSha256=scan["inputSha256"],
+                settings=json.loads(Path("examples/fit-settings.json").read_bytes()))
+    result = reader.call("zerix_fit", args)
+    print(result["fit"], result["minRadialMm"], result["meetsRequirement"])
+    print(result["crossingFraction"], result["requiredBoreIncreaseUm"])
+```
+
+در این مثال لقی مثبت می‌ماند اما در انتهای مسیر دما حدود ۰٫۹۴ میکرومتر از حد شعاعی موردنیاز کمتر می‌شود. `requiredBoreIncreaseUm` میزان افزایش **قطر** سوراخ در دمای مرجع را برای رعایت حد در کل مسیر، با ثابت ماندن سایر فرض‌ها، برمی‌گرداند. این مقدار حدود ۱٫۸۸ میکرومتر است. مدل خودکار تغییر نمی‌کند. [فرض‌های تحلیل](../../docs/fit.md) · [اجرای زنده](../../docs/live.md#fit)
 
 ### مقایسهٔ ابعاد و حجم دو نسخه
 

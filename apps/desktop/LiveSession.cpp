@@ -3,6 +3,8 @@
 #include "WallDialog.h"
 #include "CaliperDialog.h"
 #include "DeltaDialog.h"
+#include "FitDialog.h"
+#include "adapters/Fit.h"
 #include "adapters/Revision.h"
 #include "adapters/Inspection.h"
 #include "adapters/Parameters.h"
@@ -154,6 +156,24 @@ QJsonObject LiveSession::dispatch(const QJsonObject& request){
                          "Save a camera bookmark first with Ctrl+B.");
         auto result=capture(sheet);result["ok"]=true;result["revision"]=revision;
         updateStrip(sheet?"Client captured the camera sheet":"Client captured the CAD viewport");
+        return result;
+    }
+    if(tool=="zerix_live_fits"||tool=="zerix_live_fit"){
+        require(args["revision"].toString()==revision,"Stale revision. Scan the current assembly and try again.");
+        const bool scan=tool=="zerix_live_fits";
+        require(!args.contains("image")||(!scan&&args["image"].isBool()),"Invalid fit image option.");
+        for(auto key:{"holeId","shaftId"})
+            require(!args.contains(key)||args[key].toInt(-1)>=0,"Use valid component numbers.");
+        auto result=scan?scanFits(current,model,args["holeId"].toInt(),args["shaftId"].toInt()):
+                         fitReport(current,model,args);
+        if(args["image"].toBool()){
+            std::size_t n=0;
+            for(const auto& part:model.world)n+=part->triangles.size();
+            require(n<=300000,"The assembly is too large for a live fit sheet. Retry without an image.");
+            attachInspection(result,fitSheet(model,result));
+        }
+        result["ok"]=true;result["revision"]=revision;
+        updateStrip(scan?"Client inspected cylindrical fits":"Client checked shaft and bore limits");
         return result;
     }
     if(tool=="zerix_live_delta"){

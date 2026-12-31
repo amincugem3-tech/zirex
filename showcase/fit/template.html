@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>زریکس | اثر مستقل دمای شفت و سوراخ</title>
+<style>
+*{box-sizing:border-box}
+:root{background:#edf3f7;color:#102e42;font:14px/1.8 Tahoma,"DejaVu Sans",sans-serif;--accent:#006e70}
+body{max-width:1160px;margin:auto;padding:0 24px 28px}
+header,.brand,footer,nav,.row,.actions,label,.scale,.key{display:flex;align-items:center;gap:12px}
+header,.row,footer,label,.scale{justify-content:space-between}
+header{height:74px}
+.brand{font:bold 20px/1 Arial;letter-spacing:1.6px}
+.brand small,figcaption{font:bold 11px/1.5 Arial;letter-spacing:1.25px}
+.brand small{color:#607a8d}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:5px}
+button,input{font:inherit;color:inherit;cursor:pointer}
+button{border-radius:8px;border:1px solid #c5d6e0;padding:5px 12px;background:white}
+button:hover{background:#e5f6f5}
+:focus-visible{outline:3px solid #ed902b;outline-offset:3px}
+h1,h2,p,figure,fieldset{margin:0}
+h1{font-size:clamp(20px,2.4vw,27px);line-height:1.5}
+h2{font-size:16px}
+p,small,footer,nav{font-size:13px;color:#496879}
+p{margin-top:5px}
+fieldset{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0;border:none;margin:17px 0}
+fieldset button{padding:10px 16px;text-align:right;border-radius:13px}
+fieldset [aria-pressed=true]{border-color:#008b8a;background:#e0f6f2;box-shadow:inset -4px 0 #008b8a}
+fieldset strong{font:bold 18px/1.5 Arial}
+fieldset small{display:block}
+section{margin-bottom:15px;background:white;border-radius:18px;border:1px solid #dae7ef;overflow:hidden}
+.hero{display:grid;grid-template-columns:37% 63%}
+article,figure,.box{padding:21px 24px}
+article{display:flex;flex-direction:column;justify-content:center;gap:7px}
+label{font-size:13px}
+label b,.scale{font:600 14px Arial;direction:ltr}
+input{width:100%;margin:1px 0 6px;accent-color:var(--accent)}
+.actions{gap:7px;flex-wrap:wrap;font-size:12px}
+.actions button{padding:5px 9px}
+output{display:block;background:#e2f6ee;color:#006653;padding:10px 14px;margin:9px 0 0;border-radius:11px;font-size:13px}
+output.bad{background:#fff0eb;color:#a4341e}
+output strong{display:block;font:600 24px/1.6 Arial;text-align:right}
+#warning{font-size:12px}
+figure{background:#102d41;color:#dfedf5;display:flex;flex-direction:column;justify-content:center}
+figcaption{color:#9edce4}
+figure .row,.key{font-size:12px;flex-wrap:wrap}
+.key{justify-content:center;gap:10px 20px}
+.key span:before{content:"";display:inline-block;width:25px;vertical-align:middle;border-top:2px solid white;margin-left:6px}
+.key .ramp:before{border-top:2px dashed #ffdc92}
+#plot{position:relative;margin:15px 0 12px;direction:ltr}
+canvas{position:absolute;left:9.375%;top:5.88235%;width:87.5%;height:79.41176%;border-radius:2px}
+#map{display:block;position:relative;width:100%;direction:ltr;font:600 13px Arial;color:#c5dce9;touch-action:none;cursor:crosshair}
+.scale{font-size:12px;margin:14px 0 3px;gap:0;justify-content:center;color:#cedfe8}
+.scale i{height:9px;width:25%;margin:0 6px;background:linear-gradient(to right,#db634c,#61313b)}
+.scale i:last-of-type{margin-left:0;background:linear-gradient(to right,#11505e,#22bba1);width:38%}
+.box{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+footer,nav{flex-wrap:wrap}
+@media(max-width:980px){
+ .hero{grid-template-columns:40% 60%}article,figure,.box{padding:16px}
+ fieldset button{padding:10px}.row{flex-wrap:wrap;gap:4px}fieldset strong{font-size:16px}
+}
+@media(max-width:780px){
+ body{padding:0 12px 25px}.hero,.box{display:block}.brand small{display:none}
+ header{height:64px}.brand{font-size:16px;gap:8px}nav{gap:8px;font-size:12px}
+ fieldset{gap:6px}fieldset button{font-size:12px;padding:8px 9px}
+ fieldset small{font-size:11px}fieldset strong{font-size:15px}
+ .box div+div{margin-top:14px}figure{padding:14px}#map{font-size:16px}
+ .scale{font-size:11px}.row{gap:5px}figcaption{font-size:10px}
+}
+@media(max-width:470px){
+ fieldset{grid-template-columns:1fr}fieldset button{display:flex;gap:4px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+ fieldset .row{display:grid}fieldset strong{font-size:14px}article{padding:14px}
+ .actions{gap:5px}.actions button{padding:5px 7px}.key{font-size:11px;gap:5px 8px}
+}
+</style>
+<body>
+<header>
+<div class="brand" dir="ltr"><svg width="35" height="35" viewBox="0 0 256 256" aria-hidden="true">
+<rect x="2" y="2" width="252" height="252" rx="50" fill="#122636"/>
+<path d="M37 53H215L191 91H62Z" fill="#fcb146"/>
+<path d="M191 91L100 165H49L140 91Z" fill="#ff822c"/>
+<path d="M49 165H190L215 203H25Z" fill="#f46416"/>
+<path d="M211 102V153L176 129Z" fill="#76d8de"/>
+</svg>ZERIX <small>CAD LAB</small></div>
+<nav><a href="study.csv">جدول CSV</a><a href="study.json">داده‌های JSON</a></nav>
+</header>
+<main>
+<h1>اگر شفت زودتر از محفظه گرم شود چه می‌شود؟</h1>
+<p>قطر سوراخ را انتخاب کنید. لقی شعاعی شفت ۲۴ میلی‌متری باید دست‌کم <b id="target"></b> میلی‌متر باشد. حاشیهٔ منفی یعنی لقی از این حد کمتر است.</p>
+<fieldset id="designs" aria-label="انتخاب طرح سوراخ"></fieldset>
+<section class="hero">
+<article>
+<h2>تغییر دما نسبت به مبنا</h2>
+<label for="shaft">شفت <b id="sx"></b></label><input id="shaft" type="range" min="0" max="80" step="0.1" value="80" dir="ltr">
+<label for="hole">سوراخ محفظه <b id="hy"></b></label><input id="hole" type="range" min="0" max="20" step="0.1" value="0" dir="ltr">
+<div class="actions"><button id="cold">دمای مبنا</button><button id="hot">هر دو گرم</button><button id="worst">شفت داغ و محفظهٔ سرد</button></div>
+<output aria-live="polite" id="status"><span>حاشیهٔ لقی در این نقطه</span><strong dir="ltr" id="margin"></strong><span id="detail"></span></output>
+<p id="warning"></p>
+<a id="model" download>دریافت طرح انتخابی (ZASM)</a>
+</article>
+<figure>
+<div class="row"><span>↑ تغییر دمای سوراخ (°C)</span><figcaption>MARGIN &nbsp; / &nbsp; µm</figcaption></div>
+<div id="plot"><canvas width="560" height="270" id="heat" aria-hidden="true"></canvas>
+<svg id="map" role="group" tabindex="0" aria-label="نقشهٔ حاشیهٔ لقی، با کلیدهای جهت یا با کلیک دمای هر قطعه را تغییر دهید" viewBox="0 0 640 340" dir="ltr">
+<g id="grid" fill="currentColor"></g>
+<path id="boundary" stroke="white" fill="none" stroke-width="2.6"/>
+<path d="M60 290L620 20" fill="none" stroke="#ffdc92" stroke-dasharray="9 6" stroke-width="2.5"/>
+<g id="cursor"><path d="M-14 0H14M0 -14V14" stroke="#102d41" stroke-width="4"/><circle r="8" fill="#102d41" stroke="white" stroke-width="3"/><circle r="2" fill="#fff"/></g>
+</svg></div>
+<div class="row"><span>تغییر دمای شفت (°C) →</span><span id="threshold"></span></div>
+<div class="scale"><span>−8 µm</span><i></i><span>0</span><i></i><span>+12 µm</span></div>
+<div class="key"><span id="zero">مرز صفر</span><span class="ramp">گرم شدن هم‌زمان</span></div>
+</figure>
+</section>
+<section class="box">
+<div><h2>گوشهٔ بحرانی را پیدا کنید</h2><p>روی نقشه کلیک کنید یا از کلیدهای جهت استفاده کنید. سمت راست، شفت ۸۰ درجه گرم‌تر است. در پایین نقشه، محفظه هنوز در دمای مبناست. در این گوشه، لقی به کمترین مقدار می‌رسد. قرمز نشان‌دهندهٔ کمبود لقی و سبز نشان‌دهندهٔ تأمین حد لازم است.</p></div>
+<div><h2>چرا بررسی مسیر به‌تنهایی کافی نیست؟</h2><p>خط‌چین نشان می‌دهد هر دو قطعه با درصد یکسانی از افزایش دمای نهایی گرم می‌شوند. در طرح دوم، انتهای خط‌چین را با گوشهٔ پایین راست مقایسه کنید. مقدارها از چهار گوشه و با درون‌یابی دوخطی به دست می‌آیند. مدل، انبساط خطی آزاد و دمای یکنواخت هر قطعه را فرض می‌کند.</p></div>
+</section>
+</main>
+<footer><span>فایل‌های طرح سوم</span><nav><a href="independent.step">مدل STEP</a><a href="independent.glb">نمای سه‌بعدی GLB</a></nav></footer>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const {targetMm,designs}=JSON.parse($("data").textContent);
+const names={original:"طرح اولیه",ramp:"بررسی مسیر",independent:"بررسی مستقل"};
+const fa=(x,n=4)=>x.toLocaleString("fa-IR",{maximumFractionDigits:n});
+const format=m=>(m>0?"+":"")+(Math.abs(m)<1e-8?0:m).toFixed(4)+" µm";
+const blend=(a,b,t)=>a*(1-t)+b*t;
+$("target").textContent=fa(targetMm);
+for(const d of designs){
+ const button=document.createElement("button");
+ button.id=d.name;
+ button.innerHTML='<span class="row"><b>'+names[d.name]+'</b><strong dir="ltr">Ø '+d.diameterMm.toFixed(3)+' mm</strong></span><small>کمینهٔ لقی '+fa(d.minMm*1000)+' میکرومتر</small>';
+ button.onclick=()=>choose(d);
+ $("designs").append(button);
+}
+let grid="";
+for(let i=0;i<=4;i++){
+ let x=60+140*i,y=290-67.5*i;
+ grid+='<path d="M'+x+' 20V290M60 '+y+'H620" stroke="#fff" opacity=".23"/>';
+ grid+='<text x="'+x+'" y="318" text-anchor="middle">'+(i*20)+'</text>';
+ grid+='<text x="46" y="'+(y+5)+'" text-anchor="end">'+(i*5)+'</text>';
+}
+$("grid").innerHTML=grid;
+let a,b,c,d;
+const at=(x,y)=>blend(blend(a,b,x),blend(c,d,x),y);
+function draw(){
+ const ctx=$("heat").getContext("2d"),im=ctx.createImageData(560,270);
+ const cool=[17,80,94],warm=[34,187,161],low=[219,99,76],near=[97,49,59];
+ for(let i=0;i<270;i++)for(let j=0;j<560;j++){
+  const m=at(j/559,1-i/269),k=(i*560+j)*4;
+  for(let n=0;n<3;n++)im.data[k+n]=m<0?blend(near[n],low[n],Math.min(1,-m/8)):blend(cool[n],warm[n],Math.min(1,m/12));
+  im.data[k+3]=255;
+ }
+ ctx.putImageData(im,0,0);
+ const points=[];
+ // Intersect the bilinear field with each horizontal line. Include
+ // boundary crossings between rows so the isoline reaches the edges.
+ const yy=Array.from({length:271},(_,i)=>i/270);
+ if(a!==c)yy.push(-a/(c-a));
+ if(b!==d)yy.push(-b/(d-b));
+ for(const y of yy.sort((i,j)=>i-j)){
+  if(y<0||y>1)continue;
+  const u=at(0,y),v=at(1,y),x=u/(u-v);
+  if(x>=-1e-10&&x<=1+1e-10)points.push((60+560*x)+" "+(290-270*y));
+ }
+ $("boundary").setAttribute("d",points.length?"M"+points.join("L"):"");
+ $("zero").hidden=points.length<2;
+ $("threshold").textContent=points.length<2?"تمام بازه در محدوده است":"";
+}
+function choose(design){
+
+ for(const other of designs)$(other.name).setAttribute("aria-pressed",design===other);
+ const corner=(s,h)=>1000*design.corners.find(p=>p.shaftDeltaC===s&&p.holeDeltaC===h).marginMm;
+ [a,b,c,d]=[corner(0,0),corner(80,0),corner(0,20),corner(80,20)];
+ $("model").href=design.name+".zasm";
+ $("warning").textContent="کمترین حاشیه در کل بازه "+fa((design.minMm-targetMm)*1000)+" میکرومتر است. "+(design.minMm>=targetMm?"هر چهار گوشه حد لازم را تأمین می‌کنند.":"در بخش قرمز، لقی کمتر از حد لازم است.");
+ draw();update();
+}
+function update(){
+ const s=+$("shaft").value,h=+$("hole").value,m=at(s/80,h/20),ok=m>=-1e-7;
+ $("sx").textContent=s.toFixed(1)+" °C";$("hy").textContent=h.toFixed(1)+" °C";
+ $("status").className=ok?"":"bad";
+ $("margin").textContent=format(m);
+ $("detail").textContent="کمینهٔ لقی "+fa(targetMm*1000+m)+" میکرومتر است. "+(ok?"حد لازم تأمین می‌شود.":"لقی کافی نیست.");
+ $("cursor").setAttribute("transform","translate("+(60+7*s)+" "+(290-13.5*h)+")");
+}
+function set(s,h){$("shaft").value=s;$("hole").value=h;update()}
+$("shaft").oninput=$("hole").oninput=update;
+$("cold").onclick=()=>set(0,0);$("hot").onclick=()=>set(80,20);$("worst").onclick=()=>set(80,0);
+const map=$("map");
+function pick(e){
+ const p=map.createSVGPoint();p.x=e.clientX;p.y=e.clientY;
+ const v=p.matrixTransform(map.getScreenCTM().inverse());
+ set((v.x-60)/7,(290-v.y)/13.5);
+}
+map.onpointerdown=e=>{map.setPointerCapture(e.pointerId);pick(e)};
+map.onpointermove=e=>{if(map.hasPointerCapture(e.pointerId))pick(e)};
+map.onkeydown=e=>{
+ const move={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];
+ if(!move)return;e.preventDefault();
+ const step=e.shiftKey ? .1 : 1;
+ set(+$("shaft").value+step*move[0],+$("hole").value+step*move[1]);
+};
+choose(designs.find(p=>p.name==="ramp"));
+</script>
+</body>
+</html>

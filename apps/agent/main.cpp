@@ -1,3 +1,4 @@
+#include "Fits.h"
 #include "Server.h"
 #include "adapters/Exchange.h"
 #include <QCoreApplication>
@@ -62,7 +63,7 @@ void registerTools(Registry& r,const Config& config){
         require(w&&w<=4096&&h&&h<=4096,"Use PNG dimensions up to 4096 pixels per side.");
         return Json{{"mimeType","image/png"},{"width",int(w)},{"height",int(h)},{"data",QString::fromLatin1(bytes.toBase64())}};
     });
-    addDesign(r);addOperations(r);addSections(r);addInspection(r);addRender(r);addPattern(r);addParameters(r);addCuts(r);addSequences(r);
+    addDesign(r);addOperations(r);addSections(r);addFits(r);addInspection(r);addRender(r);addPattern(r);addParameters(r);addCuts(r);addSequences(r);
     if(!config.live.isEmpty())addLive(r);
 }
 

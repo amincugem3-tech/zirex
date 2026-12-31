@@ -1,0 +1,249 @@
+{
+    "axis": [
+        0,
+        0,
+        -1
+    ],
+    "axisOffsetMm": 0,
+    "crossingFraction": 0.8416941620089944,
+    "diametralMm": 0.3000000000000007,
+    "fit": "clearance",
+    "holeCenter": [
+        0,
+        0,
+        16
+    ],
+    "holeDiameterMm": 24.3,
+    "holeFace": 7,
+    "holeId": 2,
+    "holeMaxMm": 24.3311872,
+    "holeMinMm": 24.291168799999998,
+    "holeName": "Bearing housing",
+    "inputSha256": "3ff6cdc7e8f4e84c14478b04f6bea7681eb3ba11c04287d82267ff2bbf06a3b4",
+    "marginMm": -0.0009404000000020618,
+    "maxDiametralMm": 0.318156799999997,
+    "maxRadialMm": 0.1590783999999985,
+    "meetsRequirement": false,
+    "meetsSweepRequirement": false,
+    "minDiametralMm": 0.2581191999999959,
+    "minRadialMm": 0.12905959999999794,
+    "nominalRadialMm": 0.15000000000000036,
+    "operatingRadialMm": 0.14406899999999823,
+    "overlapMm": 32,
+    "radialMm": 0.15000000000000036,
+    "requiredBoreIncreaseUm": 1.8799352297984164,
+    "settings": {
+        "holeDeltaC": 20,
+        "holeHighUm": 20,
+        "holeLowUm": -20,
+        "holePpmK": 23,
+        "requiredRadialMm": 0.13,
+        "shaftDeltaC": 80,
+        "shaftHighUm": 10,
+        "shaftLowUm": -10,
+        "shaftPpmK": 12
+    },
+    "shaftCenter": [
+        0,
+        0,
+        16
+    ],
+    "shaftDiameterMm": 24,
+    "shaftFace": 2,
+    "shaftId": 1,
+    "shaftMaxMm": 24.033049600000002,
+    "shaftMinMm": 24.0130304,
+    "shaftName": "Output shaft",
+    "sweep": [
+        {
+            "fraction": 0,
+            "holeDeltaC": 0,
+            "marginMm": 0.004999999999999782,
+            "maxRadialMm": 0.16500000000000092,
+            "meetsRequirement": true,
+            "minRadialMm": 0.1349999999999998,
+            "shaftDeltaC": 0
+        },
+        {
+            "fraction": 0.05,
+            "holeDeltaC": 1,
+            "marginMm": 0.004702980000000134,
+            "maxRadialMm": 0.16470392000000267,
+            "meetsRequirement": true,
+            "minRadialMm": 0.13470298000000014,
+            "shaftDeltaC": 4
+        },
+        {
+            "fraction": 0.1,
+            "holeDeltaC": 2,
+            "marginMm": 0.00440595999999871,
+            "maxRadialMm": 0.16440784000000086,
+            "meetsRequirement": true,
+            "minRadialMm": 0.13440595999999871,
+            "shaftDeltaC": 8
+        },
+        {
+            "fraction": 0.15,
+            "holeDeltaC": 3,
+            "marginMm": 0.004108940000002614,
+            "maxRadialMm": 0.1641117600000026,
+            "meetsRequirement": true,
+            "minRadialMm": 0.13410894000000262,
+            "shaftDeltaC": 12
+        },
+        {
+            "fraction": 0.2,
+            "holeDeltaC": 4,
+            "marginMm": 0.0038119199999994136,
+            "maxRadialMm": 0.1638156800000008,
+            "meetsRequirement": true,
+            "minRadialMm": 0.13381191999999942,
+            "shaftDeltaC": 16
+        },
+        {
+            "fraction": 0.25,
+            "holeDeltaC": 5,
+            "marginMm": 0.0035148999999997654,
+            "maxRadialMm": 0.16351960000000254,
+            "meetsRequirement": true,
+            "minRadialMm": 0.13351489999999977,
+            "shaftDeltaC": 20
+        },
+        {
+            "fraction": 0.3,
+            "holeDeltaC": 6,
+            "marginMm": 0.0032178800000001173,
+            "maxRadialMm": 0.16322351999999896,
+            "meetsRequirement": true,
+            "minRadialMm": 0.13321788000000012,
+            "shaftDeltaC": 24
+        },
+        {
+            "fraction": 0.35,
+            "holeDeltaC": 7,
+            "marginMm": 0.0029208600000022455,
+            "maxRadialMm": 0.16292744000000425,
+            "meetsRequirement": true,
+            "minRadialMm": 0.13292086000000225,
+            "shaftDeltaC": 28
+        },
+        {
+            "fraction": 0.4,
+            "holeDeltaC": 8,
+            "marginMm": 0.0026238399999990447,
+            "maxRadialMm": 0.16263136000000245,
+            "meetsRequirement": true,
+            "minRadialMm": 0.13262383999999905,
+            "shaftDeltaC": 32
+        },
+        {
+            "fraction": 0.45,
+            "holeDeltaC": 9,
+            "marginMm": 0.002326820000001173,
+            "maxRadialMm": 0.16233528000000064,
+            "meetsRequirement": true,
+            "minRadialMm": 0.13232682000000118,
+            "shaftDeltaC": 36
+        },
+        {
+            "fraction": 0.5,
+            "holeDeltaC": 10,
+            "marginMm": 0.0020297999999997485,
+            "maxRadialMm": 0.16203919999999883,
+            "meetsRequirement": true,
+            "minRadialMm": 0.13202979999999975,
+            "shaftDeltaC": 40
+        },
+        {
+            "fraction": 0.55,
+            "holeDeltaC": 11,
+            "marginMm": 0.0017327800000001004,
+            "maxRadialMm": 0.16174312000000057,
+            "meetsRequirement": true,
+            "minRadialMm": 0.1317327800000001,
+            "shaftDeltaC": 44
+        },
+        {
+            "fraction": 0.6,
+            "holeDeltaC": 12,
+            "marginMm": 0.0014357600000004522,
+            "maxRadialMm": 0.16144704000000054,
+            "meetsRequirement": true,
+            "minRadialMm": 0.13143576000000046,
+            "shaftDeltaC": 48
+        },
+        {
+            "fraction": 0.65,
+            "holeDeltaC": 13,
+            "marginMm": 0.0011387400000008041,
+            "maxRadialMm": 0.16115096000000229,
+            "meetsRequirement": true,
+            "minRadialMm": 0.1311387400000008,
+            "shaftDeltaC": 52
+        },
+        {
+            "fraction": 0.7,
+            "holeDeltaC": 14,
+            "marginMm": 0.0008417199999993796,
+            "maxRadialMm": 0.16085488000000048,
+            "meetsRequirement": true,
+            "minRadialMm": 0.13084171999999938,
+            "shaftDeltaC": 56
+        },
+        {
+            "fraction": 0.75,
+            "holeDeltaC": 15,
+            "marginMm": 0.0005446999999997315,
+            "maxRadialMm": 0.16055880000000045,
+            "meetsRequirement": true,
+            "minRadialMm": 0.13054469999999974,
+            "shaftDeltaC": 60
+        },
+        {
+            "fraction": 0.8,
+            "holeDeltaC": 16,
+            "marginMm": 0.0002476799999965307,
+            "maxRadialMm": 0.16026271999999864,
+            "meetsRequirement": true,
+            "minRadialMm": 0.13024767999999654,
+            "shaftDeltaC": 64
+        },
+        {
+            "fraction": 0.85,
+            "holeDeltaC": 17,
+            "marginMm": -4.933999999956473e-05,
+            "maxRadialMm": 0.15996664000000216,
+            "meetsRequirement": false,
+            "minRadialMm": 0.12995066000000044,
+            "shaftDeltaC": 68
+        },
+        {
+            "fraction": 0.9,
+            "holeDeltaC": 18,
+            "marginMm": -0.0003463600000009892,
+            "maxRadialMm": 0.15967056000000035,
+            "meetsRequirement": false,
+            "minRadialMm": 0.12965363999999902,
+            "shaftDeltaC": 72
+        },
+        {
+            "fraction": 0.95,
+            "holeDeltaC": 19,
+            "marginMm": -0.0006433800000006373,
+            "maxRadialMm": 0.1593744800000021,
+            "meetsRequirement": false,
+            "minRadialMm": 0.12935661999999937,
+            "shaftDeltaC": 76
+        },
+        {
+            "fraction": 1,
+            "holeDeltaC": 20,
+            "marginMm": -0.0009404000000020618,
+            "maxRadialMm": 0.1590783999999985,
+            "meetsRequirement": false,
+            "minRadialMm": 0.12905959999999794,
+            "shaftDeltaC": 80
+        }
+    ],
+    "worstMarginMm": -0.0009404000000020618
+}

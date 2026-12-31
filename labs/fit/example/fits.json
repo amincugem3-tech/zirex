@@ -1,0 +1,248 @@
+{
+    "comparisons": 88,
+    "cylinderFaces": 19,
+    "facesScanned": 81,
+    "holeFaces": 8,
+    "inputSha256": "3ff6cdc7e8f4e84c14478b04f6bea7681eb3ba11c04287d82267ff2bbf06a3b4",
+    "maxDiameterDifferenceFraction": 0.25,
+    "maxOffsetFraction": 0.1,
+    "minOverlapMm": 1e-07,
+    "pairCount": 8,
+    "pairs": [
+        {
+            "axis": [
+                0,
+                0,
+                -1
+            ],
+            "axisOffsetMm": 0,
+            "diametralMm": 0.3000000000000007,
+            "holeCenter": [
+                0,
+                0,
+                16
+            ],
+            "holeDiameterMm": 24.3,
+            "holeFace": 7,
+            "holeId": 2,
+            "holeName": "Bearing housing",
+            "overlapMm": 32,
+            "radialMm": 0.15000000000000036,
+            "shaftCenter": [
+                0,
+                0,
+                16
+            ],
+            "shaftDiameterMm": 24,
+            "shaftFace": 2,
+            "shaftId": 1,
+            "shaftName": "Output shaft"
+        },
+        {
+            "axis": [
+                0,
+                0,
+                1
+            ],
+            "axisOffsetMm": 0,
+            "diametralMm": 1,
+            "holeCenter": [
+                37,
+                0,
+                5
+            ],
+            "holeDiameterMm": 9,
+            "holeFace": 5,
+            "holeId": 2,
+            "holeName": "Bearing housing",
+            "overlapMm": 10,
+            "radialMm": 0.5,
+            "shaftCenter": [
+                37,
+                0,
+                5
+            ],
+            "shaftDiameterMm": 8,
+            "shaftFace": 9,
+            "shaftId": 4,
+            "shaftName": "M8 fixing 1"
+        },
+        {
+            "axis": [
+                0,
+                0,
+                1
+            ],
+            "axisOffsetMm": 0,
+            "diametralMm": 1,
+            "holeCenter": [
+                18.500000000000004,
+                32.042939940024226,
+                5
+            ],
+            "holeDiameterMm": 9,
+            "holeFace": 6,
+            "holeId": 2,
+            "holeName": "Bearing housing",
+            "overlapMm": 10,
+            "radialMm": 0.5,
+            "shaftCenter": [
+                18.500000000000004,
+                32.042939940024226,
+                5
+            ],
+            "shaftDiameterMm": 8,
+            "shaftFace": 9,
+            "shaftId": 5,
+            "shaftName": "M8 fixing 2"
+        },
+        {
+            "axis": [
+                0,
+                0,
+                1
+            ],
+            "axisOffsetMm": 0,
+            "diametralMm": 1,
+            "holeCenter": [
+                -18.499999999999993,
+                32.04293994002423,
+                5
+            ],
+            "holeDiameterMm": 9,
+            "holeFace": 9,
+            "holeId": 2,
+            "holeName": "Bearing housing",
+            "overlapMm": 10,
+            "radialMm": 0.5,
+            "shaftCenter": [
+                -18.499999999999993,
+                32.04293994002423,
+                5
+            ],
+            "shaftDiameterMm": 8,
+            "shaftFace": 9,
+            "shaftId": 6,
+            "shaftName": "M8 fixing 3"
+        },
+        {
+            "axis": [
+                0,
+                0,
+                1
+            ],
+            "axisOffsetMm": 0,
+            "diametralMm": 1,
+            "holeCenter": [
+                -37,
+                4.531193156845207e-15,
+                5
+            ],
+            "holeDiameterMm": 9,
+            "holeFace": 8,
+            "holeId": 2,
+            "holeName": "Bearing housing",
+            "overlapMm": 10,
+            "radialMm": 0.5,
+            "shaftCenter": [
+                -37,
+                4.531193156845207e-15,
+                5
+            ],
+            "shaftDiameterMm": 8,
+            "shaftFace": 9,
+            "shaftId": 7,
+            "shaftName": "M8 fixing 4"
+        },
+        {
+            "axis": [
+                0,
+                0,
+                1
+            ],
+            "axisOffsetMm": 0,
+            "diametralMm": 1,
+            "holeCenter": [
+                -18.500000000000018,
+                -32.04293994002422,
+                5
+            ],
+            "holeDiameterMm": 9,
+            "holeFace": 4,
+            "holeId": 2,
+            "holeName": "Bearing housing",
+            "overlapMm": 10,
+            "radialMm": 0.5,
+            "shaftCenter": [
+                -18.500000000000018,
+                -32.04293994002422,
+                5
+            ],
+            "shaftDiameterMm": 8,
+            "shaftFace": 9,
+            "shaftId": 8,
+            "shaftName": "M8 fixing 5"
+        },
+        {
+            "axis": [
+                0,
+                0,
+                1
+            ],
+            "axisOffsetMm": 0,
+            "diametralMm": 1,
+            "holeCenter": [
+                18.500000000000004,
+                -32.042939940024226,
+                5
+            ],
+            "holeDiameterMm": 9,
+            "holeFace": 3,
+            "holeId": 2,
+            "holeName": "Bearing housing",
+            "overlapMm": 10,
+            "radialMm": 0.5,
+            "shaftCenter": [
+                18.500000000000004,
+                -32.042939940024226,
+                5
+            ],
+            "shaftDiameterMm": 8,
+            "shaftFace": 9,
+            "shaftId": 9,
+            "shaftName": "M8 fixing 6"
+        },
+        {
+            "axis": [
+                0,
+                0,
+                1
+            ],
+            "axisOffsetMm": 0,
+            "diametralMm": 0.3000000000000007,
+            "holeCenter": [
+                0,
+                0,
+                34
+            ],
+            "holeDiameterMm": 24.3,
+            "holeFace": 4,
+            "holeId": 3,
+            "holeName": "Bronze thrust washer",
+            "overlapMm": 4,
+            "radialMm": 0.15000000000000036,
+            "shaftCenter": [
+                0,
+                0,
+                34
+            ],
+            "shaftDiameterMm": 24,
+            "shaftFace": 2,
+            "shaftId": 1,
+            "shaftName": "Output shaft"
+        }
+    ],
+    "parallelSinLimit": 1e-08,
+    "shaftFaces": 11,
+    "skippedCylinders": 0
+}

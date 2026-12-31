@@ -3,6 +3,7 @@
 #include "adapters/Wall.h"
 #include "adapters/Inspection.h"
 #include "adapters/Revision.h"
+#include "adapters/Fit.h"
 #include "adapters/PartJson.h"
 #include "adapters/Exchange.h"
 #include "adapters/SectionStudy.h"
@@ -28,6 +29,7 @@ using Json = QJsonObject;
 constexpr auto usage =
     "version | self-test | create OUTPUT [--profile plate|cylinder] [--length N --width N "
     "--thickness N --fillet N --holes N --diameter N --pitch N] | inspect INPUT | "
+    "fits INPUT.zasm [OUT.json] | fit INPUT.zasm HOLE_ID HOLE_FACE SHAFT_ID SHAFT_FACE [--settings FILE.json] [OUT.csv|OUT.json] | "
     "delta INPUT BEFORE_ID CANDIDATE AFTER_ID TOLERANCE_MM [--local] [OUTPUT [added|removed|common]] | "
     "faces INPUT ID [FIRST COUNT] | caliper INPUT ID_A FACE_A ID_B FACE_B [NOMINAL_MM TOLERANCE_MM] [OUT.csv|OUT.json] | "
     "wall INPUT ID LOWER_MM UPPER_MM [--surface] [OUT.csv|OUT.json] | "
@@ -234,6 +236,36 @@ Json selfTest() {
     return {{"workflow", "passed"}, {"preview", metrics}, {"roundtrip", inspect(imported)}};
 }
 
+Json fit(QStringList args) {
+    const bool scan=args.first()=="fits";
+    Json request;
+    if(!scan&&args.value(6)=="--settings"){
+        QFile f(args.value(7));
+        require(f.open(QIODevice::ReadOnly)&&f.size()>0&&f.size()<=65536,"Choose a settings JSON file up to 64 KiB.");
+        const auto doc=QJsonDocument::fromJson(f.read(65537));
+        require(doc.isObject(),"Expected settings as a JSON object.");
+        request["settings"]=doc.object();
+        args.remove(6,2);
+    }
+    const int size=scan?2:6;
+    require(args.size()==size||args.size()==size+1,
+            "Use fits INPUT.zasm [OUT.json] or fit INPUT.zasm HOLE_ID HOLE_FACE SHAFT_ID SHAFT_FACE [--settings FILE.json] [OUT.csv|OUT.json].");
+    if(!scan){
+        request["holeId"]=args[2].toInt();request["holeFace"]=args[3].toInt();
+        request["shaftId"]=args[4].toInt();request["shaftFace"]=args[5].toInt();
+    }
+    const auto a=loadAssembly(args[1]);
+    const auto b=rebuild(a);
+    auto result=scan?scanFits(a,b):fitReport(a,b,request);
+    if(args.size()>size){
+        const QFileInfo target(args.last());
+        require(!target.exists()&&!target.isSymLink(),"Output already exists. Choose a new path.");
+        exportFit(result,args.last());
+        result["output"]=args.last();
+    }
+    return result;
+}
+
 Json delta(QStringList args) {
     const bool local=args.value(6)=="--local";
     if(local)args.removeAt(6);
@@ -342,6 +374,7 @@ Json draft(const QStringList& args) {
 
 Json dispatch(const QStringList& args) {
     const auto action = args.value(0);
+    if (action == "fit" || action == "fits") return fit(args);
     if (action == "delta") return delta(args);
     if (action == "faces" || action == "caliper") return caliper(args);
     if (action == "wall") return wall(args);
@@ -350,7 +383,7 @@ Json dispatch(const QStringList& args) {
     if ((action == "inspect" || action == "convert") && suffix(args.value(1))=="zasm")
         return assemblyCli(args);
     if (action == "version" && args.size() == 1)
-        return {{"product", "Zerix"}, {"version", "0.20.0"}, {"protocol", "zenix.command/1"}};
+        return {{"product", "Zerix"}, {"version", "0.21.0"}, {"protocol", "zenix.command/1"}};
     if ((action == "help" || action == "--help") && args.size() == 1) return {{"usage", usage}};
     if (action == "self-test" && args.size() == 1) return selfTest();
     if (action == "inspect" && args.size() == 2) return inspect(openModel(args[1]));

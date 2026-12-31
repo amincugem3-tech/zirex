@@ -53,6 +53,13 @@ previous package outputs in `$WIN_HOME/dist`.
    need separate runtime tests. Blender and FreeCADCmd are separate installations. The
    package includes the integration scripts only.
 
+For the [shaft and bore fit study](../../docs/fit.md), verify the package
+contains `examples/fit-settings.json`, `examples/fit-job.json` and
+`labs/fit/example/index.html`. Open **File → Shaft and housing** and press
+**Ctrl+Alt+F**. Choose bore 2 and shaft 1. Confirm a 0.15 mm nominal radial
+gap. Apply **Use example** and check the lower bound of 0.12906 mm against
+the requested 0.13 mm. Reset the assumptions and check the original gap.
+
 For [revision comparison](../../docs/delta.md), check that the package
 contains `docs/delta.md`, `examples/delta-job.json` and the interactive
 `labs/delta/example/index.html`. Open `labs/caliper/example/housing-3.zasm`,
@@ -105,6 +112,13 @@ $check = Start-Process .\Zerix.exe -ArgumentList '--self-test' -Wait -PassThru
 if ($check.ExitCode -ne 0) { throw "Desktop check failed" }
 $check = Start-Process .\Zerix.exe -ArgumentList '--test-intro' -Wait -PassThru
 if ($check.ExitCode -ne 0) { throw "Startup movie check failed" }
+$check = Start-Process .\Zerix.exe -ArgumentList '--test-fit' -Wait -PassThru
+if ($check.ExitCode -ne 0) { throw "Fit window check failed" }
+$fit = .\zerix-cli.exe fit .\examples\parameters.zasm 2 7 1 2 --settings .\examples\fit-settings.json | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0 -or -not $fit.ok -or $fit.meetsRequirement -or
+    [Math]::Abs($fit.minRadialMm - 0.1290596) -gt 1e-7) {
+    throw "Bearing clearance check failed"
+}
 $check = Start-Process .\Zerix.exe -ArgumentList '--test-delta' -Wait -PassThru
 if ($check.ExitCode -ne 0) { throw "Revision dialog check failed" }
 $d = .\zerix-cli.exe delta .\examples\housing.zasm 1 .\labs\caliper\example\housing-3.step 1 0.05 | ConvertFrom-Json

@@ -1,0 +1,28 @@
+{
+  "steps": [
+    {"name":"zerix_sample","arguments":{"name":"parameters","output":"housing.zasm"}},
+    {"name":"zerix_fits_export","arguments":{"input":"housing.zasm","output":"fits.json"}},
+    {"name":"zerix_fit_export","arguments":{
+      "input":"housing.zasm","holeId":2,"holeFace":7,"shaftId":1,"shaftFace":2,
+      "settings":{"holeLowUm":-20,"holeHighUm":20,"shaftLowUm":-10,"shaftHighUm":10,
+                  "holePpmK":23,"shaftPpmK":12,"holeDeltaC":20,"shaftDeltaC":80,"requiredRadialMm":0.13},
+      "output":"fit.json"
+    }},
+    {"name":"zerix_fit_export","arguments":{
+      "input":"housing.zasm","holeId":2,"holeFace":7,"shaftId":1,"shaftFace":2,
+      "settings":{"holeLowUm":-20,"holeHighUm":20,"shaftLowUm":-10,"shaftHighUm":10,
+                  "holePpmK":23,"shaftPpmK":12,"holeDeltaC":20,"shaftDeltaC":80,"requiredRadialMm":0.13},
+      "output":"fit.csv"
+    }},
+    {"name":"zerix_convert","arguments":{"input":"housing.zasm","output":"housing.glb"}},
+    {"name":"zerix_extract","arguments":{"input":"housing.zasm","id":2,"output":"bore.step"}},
+    {"name":"zerix_extract","arguments":{"input":"housing.zasm","id":1,"output":"shaft.step"}},
+    {"name":"zerix_configure","arguments":{"input":"housing.zasm","parameters":[{"name":"clearance","value":0.151}],"output":"wider.zasm"}},
+    {"name":"zerix_fits","arguments":{"input":"wider.zasm","holeId":2,"shaftId":1}},
+    {"name":"zerix_fit","arguments":{
+      "input":"wider.zasm","holeId":2,"holeFace":7,"shaftId":1,"shaftFace":2,
+      "settings":{"holeLowUm":-20,"holeHighUm":20,"shaftLowUm":-10,"shaftHighUm":10,
+                  "holePpmK":23,"shaftPpmK":12,"holeDeltaC":20,"shaftDeltaC":80,"requiredRadialMm":0.13}
+    }}
+  ]
+}
