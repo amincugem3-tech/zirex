@@ -27,3 +27,13 @@ python tests/fit_study_browser.py Zerix/labs/fit-study/example/index.html --isol
 ```
 
 اجرای روزمرهٔ تمرین به ابزارهای آزمون وابسته نیست. کافی است پوشهٔ تمرین کامل استخراج شده باشد.
+
+## کنترل هندسهٔ STEP در FreeCAD
+
+[آزمون STEP](../../tests/fit_study_freecad.py) مدل طرح چهارم را در FreeCAD باز می‌کند، اعتبار ۹ جسم و شعاع سطح استوانه‌ای در دو جسم جدا را کنترل می‌کند. در FreeCAD 1.0.0 تعداد ۸۱ وجه و حجم کل حدود ۱۲۶٬۷۳۷٫۲۰۵ میلی‌متر مکعب ثبت شد. قطر داخلی هر دو قطعه ۲۴٫۳۱۶ میلی‌متر بود.
+
+در لینوکس با نسخهٔ پایتون سازگار با FreeCAD، مسیر ماژول‌ها را متناسب با نصب خود تنظیم کنید.
+
+```sh
+PYTHONPATH=/usr/lib/freecad/lib /usr/bin/python3 -B tests/fit_study_freecad.py
+```
