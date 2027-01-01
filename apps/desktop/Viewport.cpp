@@ -156,6 +156,125 @@ QFont smallFont(const QPainter& painter, int px, bool bold=false) {
     QFont f=painter.font(); f.setPixelSize(px); f.setBold(bold); return f;
 }
 
+// Along a straight axis, a displacement t in model space projects to
+// speed*t/(1-depthRate*t) pixels. Retain the press-time projection so a
+// snapped preview, even one with a new bounding box, cannot feed back
+// into the measurement.
+struct MoveAxis {
+    QPointF direction;
+    double speed=0,depthRate=0,reach=0;
+    double pixels(QPointF delta) const {return QPointF::dotProduct(delta,direction);}
+    explicit operator bool() const {return speed>0;}
+};
+struct MoveProjection {
+    QPointF center;
+    std::array<MoveAxis,3> arms{};
+    int hit(QPointF point) const {
+        auto delta=point-center;
+        int best=-1;
+        double distance=std::numeric_limits<double>::max();
+        for(int i=0;i<3;++i){
+            const auto& arm=arms[i];
+            if(!arm)continue;
+            double along=arm.pixels(delta);
+            if(along<12 || along>arm.reach+25)continue;
+            const double side=std::abs(cross2(delta,arm.direction));
+            const bool tip=along>arm.reach-20;
+            if(side>=(tip?11.:6.))continue;
+            // A short arrow's head takes precedence over a longer shaft
+            // behind it when both project along the same line.
+            const double score=side+(tip?0.:12.);
+            if(score<distance){best=i;distance=score;}
+        }
+        return best;
+    }
+    void draw(QPainter& p,int active,int hovered,int drag,QSize size)const{
+        static const QColor colors[]={QColor("#ff5969"),QColor("#56df93"),QColor("#549fff")};
+        const QColor outline(12,20,31,211);
+        const QColor paper("#f8fbff");
+        p.save();
+        p.setFont(smallFont(p,12,true));
+        std::array<int,3> order{0,1,2};
+        std::sort(order.begin(),order.end(),[&](int a,int b){return arms[a].reach>arms[b].reach;});
+        for(int i:order){
+            const auto& arm=arms[i];
+            if(!arm)continue;
+            const QPointF u=arm.direction,n(-u.y(),u.x());
+            const bool hot=(drag>=0?drag:hovered)==i;
+            const bool selected=hot||(drag<0&&active==i);
+            const auto color=hot?colors[i].lighter(122):colors[i];
+            const QPointF tip=center+u*arm.reach,base=tip-u*18.;
+            if(drag==i){
+                const QPointF extent=u*std::hypot(size.width(),size.height());
+                QColor guide=color;guide.setAlpha(165);
+                p.setPen(QPen(guide,1.3,Qt::DashLine));
+                p.drawLine(center-extent,center+extent);
+            }
+            if(selected){
+                QColor accent=color;accent.setAlpha(62);
+                p.setPen(QPen(accent,11,Qt::SolidLine,Qt::RoundCap));
+                p.drawLine(center,tip-u*6.);
+            }
+            p.setPen(QPen(outline,selected?6.5:5.,Qt::SolidLine,Qt::RoundCap));
+            p.drawLine(center,base+u*2.);
+            p.setPen(QPen(color,selected?4.:2.8,Qt::SolidLine,Qt::RoundCap));
+            p.drawLine(center,base+u*2.);
+            const auto wing=n*(selected?8.:7.);
+            QLinearGradient shine(base-wing,base+wing);
+            shine.setColorAt(0,color.darker(135));
+            shine.setColorAt(.36,color.lighter(142));
+            shine.setColorAt(.68,color);
+            shine.setColorAt(1,color.darker(160));
+            p.setPen(QPen(outline,1.3,Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin));
+            p.setBrush(shine);
+            p.drawPolygon(QPolygonF{tip,base+wing,base-wing});
+            const auto label=tip+u*14.;
+            p.setPen(QPen(selected?paper:color,selected?1.5:1.));
+            p.setBrush(selected?color:QColor(17,24,34,238));
+            p.drawEllipse(label,10.,10.);
+            p.setPen(selected?QColor("#131c29"):color.lighter(125));
+            p.drawText(QRectF(label-QPointF(10,10),QSizeF(20,20)),Qt::AlignCenter,QString(QChar('X'+i)));
+        }
+        p.setPen(QPen(outline,2.));p.setBrush(paper);
+        p.drawEllipse(center,8.,8.);
+        p.setPen(Qt::NoPen);p.setBrush(QColor("#202937"));
+        p.drawEllipse(center,5.,5.);
+        p.setBrush(drag>=0?colors[drag]:paper);
+        p.drawEllipse(center,2.,2.);
+        p.restore();
+    }
+};
+struct MoveGizmo {
+    Vec center;
+    std::array<Vec,3> directions;
+    int active=-1,hovered=-1,drag=-1;
+    MoveAxis pressed;
+    MoveProjection project(const Camera& cam,QSize extent) const {
+        MoveProjection view;
+        const double w=1-dot(center-cam.center,cam.eye)*cam.invDistance;
+        if(!(w>0))return view;
+        view.center=cam.project(center).p;
+        const double reach=std::clamp(.15*std::min(extent.width(),extent.height()),54.,86.);
+        for(int i=0;i<3;++i){
+            const Vec axis=directions[i];
+            const double depthRate=dot(axis,cam.eye)*cam.invDistance/w;
+            const auto gradient=cam.direction(axis)*(cam.scale/w)+(view.center-cam.origin)*depthRate;
+            const double speed=length(gradient),alignment=speed*w/cam.scale;
+            if(alignment<.14) continue; // End-on axes cannot be dragged reliably.
+            view.arms[i]={gradient/speed,speed,depthRate,reach*(.55+.45*std::min(1.,alignment))};
+        }
+        // At a grazing view two nonzero axes may project onto the same ray.
+        // Stagger the tips, retaining the exact directions for dragging.
+        for(int i=0;i<3;++i)for(int j=0;j<i;++j){
+            auto& a=view.arms[i];auto& b=view.arms[j];
+            if(a&&b&&QPointF::dotProduct(a.direction,b.direction)>.95){
+                a.reach=reach+22.;b.reach=reach-24.;
+            }
+        }
+        return view;
+    }
+};
+
 } // namespace
 
 struct Viewport::State {
@@ -185,6 +304,16 @@ struct Viewport::State {
     }
     QPointF press,last;
     bool dragging=false, panning=false, dirty=true;
+    std::optional<MoveGizmo> move;
+    bool consumedPress=false; // Also swallow a release after Escape or tool teardown.
+    struct Frame { Vec low, high; };
+    std::optional<Frame> moveFrame;
+    void anchorFrame(){
+        if(move&&g)moveFrame=Frame{g->low,g->high};
+        else moveFrame.reset();
+    }
+    bool moving()const{return move&&move->drag>=0;}
+    bool showMove()const{return move&&g&&visible&&!measuring;}
     QImage layer,shadow;
     std::vector<float> depth;
     std::vector<int> ids;
@@ -195,11 +324,19 @@ struct Viewport::State {
         Camera cam{{},{ca,sa,0},{-sa*se,ca*se,ce},{sa*ce,-ca*ce,se},
                    QPointF(size.width()/2.,size.height()/2.)+pan};
         if(!g) { cam.scale=4.*zoom; return cam; }
-        cam.center=(g->low+g->high)*.5;
-        const double diagonal=std::max(1e-8,norm(g->high-g->low));
+        auto bounds=moveFrame.value_or(Frame{g->low,g->high});
+        cam.center=(bounds.low+bounds.high)*.5;
+        const double diagonal=std::max(1e-8,norm(bounds.high-bounds.low));
         // Use the isometric view as a stable baseline during orbit.
         cam.scale=zoom*cameraSpan(size)/diagonal;
         cam.invDistance=projectionBlend.value_or(perspective?1.:0.)*.38/diagonal;
+        // A very large numeric move toward the viewer could cross the
+        // pinhole. Keep all corners in front of it, even in a frozen frame.
+        if(moveFrame&&cam.invDistance){
+            double nearDepth=0;
+            for(int i=0;i<8;++i)nearDepth=std::max(nearDepth,dot(corner(*g,i)-cam.center,cam.eye));
+            if(nearDepth*cam.invDistance>.9)cam.invDistance=.9/nearDepth;
+        }
         return cam;
     }
 
@@ -225,6 +362,7 @@ struct Viewport::State {
     }
 
     void fit(QSize size) {
+        anchorFrame();
         pan={};
         zoom=1;
         if(!g) return;
@@ -254,6 +392,7 @@ struct Viewport::State {
         if(!grid || std::abs(cam.eye.z)<.06) return;
         // Project a true model-space XY grid, using the bottom of the part.
         double plane=g ? (cam.eye.z>0 ? g->low.z:g->high.z):0;
+        if(moveFrame)plane=cam.eye.z>0?moveFrame->low.z:moveFrame->high.z;
         const double step=niceStep((studio?28.:34.)/cam.scale);
         const double fade=std::min(1.,std::abs(cam.eye.z)*3.);
         Vec center=cam.center;
@@ -945,6 +1084,7 @@ Viewport::InitialFrame Viewport::prepareInitialFrame(){
 }
 void Viewport::setGeometryData(std::shared_ptr<const Geometry> g,bool fit) {
     d->g=std::move(g);
+    if(!d->g||!d->moveFrame)d->anchorFrame();
     if(!d->g){
         d->layer={};d->shadow={};
         d->ids.clear();d->depth.clear();
@@ -1011,10 +1151,79 @@ void Viewport::setSelected(bool enabled){d->selected=enabled;if(!enabled)d->face
 void Viewport::setDimensions(bool enabled){d->dimensions=enabled;update();}
 void Viewport::setPerspective(bool enabled){cancelCameraMove();d->perspective=enabled;refresh();}
 
+void Viewport::setMoveGizmo(Vec worldCenter,std::array<Vec,3> worldUnitAxes,int activeAxis){
+    if(!d->move){
+        d->move.emplace();
+        d->anchorFrame();
+        setMouseTracking(true);
+    }
+    d->move->center=worldCenter;
+    d->move->directions=worldUnitAxes;
+    d->move->active=activeAxis;
+    update();
+}
+void Viewport::clearMoveGizmo(){
+    if(!d->move)return;
+    if(d->moving())d->dragging=false;
+    d->move.reset();
+    d->moveFrame.reset();
+    setMouseTracking(false);
+    setCursor(d->measuring?Qt::CrossCursor:Qt::ArrowCursor);
+    refresh();
+}
+QPointF Viewport::moveHandle(int axis)const{
+    if(axis<0||axis>=3||!d->showMove())return {};
+    auto view=d->move->project(d->camera(size()),size());
+    const auto& arm=view.arms[axis];
+    return arm?view.center+arm.direction*(arm.reach-9.):QPointF{};
+}
+void Viewport::moveTo(QPointF pixel){
+    if(pixel==d->last||!d->moving())return;
+    d->last=pixel;
+    const auto& axis=d->move->pressed;
+    const double pixels=axis.pixels(pixel-d->press);
+    if(!d->dragging&&std::abs(pixels)<2.)return;
+    const double rate=axis.speed+pixels*axis.depthRate;
+    if(rate<axis.speed*.01)return; // Cursor beyond the axis vanishing point.
+    d->dragging=true;
+    if(onMoveDrag)onMoveDrag(pixels/rate);
+}
+void Viewport::endMove(bool accept){
+    if(!d->moving())return;
+    d->move->drag=d->move->hovered=-1;
+    d->dragging=false;
+    setCursor(d->measuring?Qt::CrossCursor:Qt::ArrowCursor);
+    refresh();
+    if(onMoveEnd)onMoveEnd(accept);
+}
+bool Viewport::event(QEvent* e){
+    if(d&&d->moving()){
+        // While the pointer owns the axis, a shortcut such as Fit must
+        // not rebase the camera used to convert pixels to millimetres.
+        if(e->type()==QEvent::ShortcutOverride){
+            e->accept();return true;
+        }
+        if(e->type()==QEvent::WindowDeactivate||e->type()==QEvent::UngrabMouse)
+            endMove(false);
+    }
+    return QWidget::event(e);
+}
+void Viewport::leaveEvent(QEvent* e){
+    if(d->move&&!d->moving()&&d->move->hovered>=0){
+        d->move->hovered=-1;setCursor(d->measuring?Qt::CrossCursor:Qt::ArrowCursor);
+        update();
+    }
+    QWidget::leaveEvent(e);
+}
+
 void Viewport::paintEvent(QPaintEvent*) {
     QPainter p(this);
     d->paintScene(p,size(),devicePixelRatioF());
     if(d->overlays)d->drawOverlay(p,d->camera(size()),size());
+    if(d->showMove()){
+        const auto& move=*d->move;
+        move.project(d->camera(size()),size()).draw(p,move.active,move.hovered,move.drag,size());
+    }
 }
 
 std::vector<QImage> Viewport::renderShots(const std::vector<Shot>& shots) const {
@@ -1053,6 +1262,7 @@ void Viewport::zoomAt(QPointF pixel,double factor) {
     refresh();
 }
 void Viewport::wheelEvent(QWheelEvent* e) {
+    if(d->moving()){e->accept();return;}
     const double steps=e->angleDelta().y() ? e->angleDelta().y()/120. : e->pixelDelta().y()/45.;
     zoomAt(e->position(),std::pow(1.16,steps));
     e->accept();
@@ -1085,14 +1295,44 @@ void Viewport::pick(QPointF point) {
 
 void Viewport::mousePressEvent(QMouseEvent* e) {
     if(e->button()!=Qt::LeftButton && e->button()!=Qt::MiddleButton && e->button()!=Qt::RightButton) return;
+    if(d->moving()){
+        if(e->button()==Qt::RightButton)endMove(false);
+        return;
+    }
     cancelCameraMove();
+    d->consumedPress=false;
     d->press=d->last=e->position();
     d->dragging=false;
     d->panning=e->button()==Qt::RightButton || e->modifiers().testFlag(Qt::ShiftModifier);
     setFocus(Qt::MouseFocusReason);
+    if(e->button()==Qt::LeftButton&&d->showMove()&&onMoveBegin){
+        const auto view=d->move->project(d->camera(size()),size());
+        const int axis=view.hit(e->position());
+        if(axis>=0){
+            d->consumedPress=true;
+            if(onMoveBegin(axis)&&d->showMove()){
+                d->move->drag=axis;
+                d->move->pressed=view.arms[axis];
+                setCursor(Qt::ClosedHandCursor);update();
+            }
+        }
+    }
 }
 
 void Viewport::mouseMoveEvent(QMouseEvent* e) {
+    if(d->consumedPress&&e->buttons()){
+        if(e->buttons()&Qt::LeftButton)moveTo(e->position());
+        return;
+    }
+    if(!e->buttons()&&d->showMove()&&onMoveBegin&&!d->moving()){
+        const int hit=d->move->project(d->camera(size()),size()).hit(e->position());
+        if(hit!=d->move->hovered){
+            d->move->hovered=hit;
+            setCursor(hit>=0?Qt::OpenHandCursor:Qt::ArrowCursor);
+            update();
+        }
+        return;
+    }
     if((!d->g&&!d->studio) || !(e->buttons()&(Qt::LeftButton|Qt::MiddleButton|Qt::RightButton))) return;
     if(!d->dragging && length(e->position()-d->press)<3.) return;
     d->dragging=true;
@@ -1107,16 +1347,30 @@ void Viewport::mouseMoveEvent(QMouseEvent* e) {
     refresh();
 }
 void Viewport::mouseReleaseEvent(QMouseEvent* e) {
+    if(d->consumedPress){
+        if(e->button()==Qt::LeftButton){
+            moveTo(e->position());
+            d->consumedPress=false;
+            endMove(true);
+        }
+        return;
+    }
     if(d->dragging) {
         d->dragging=false;refresh();
     } else if(e->button()==Qt::LeftButton) {
         const auto target=d->hitCompass(e->position(),size());
-        if(target.isEmpty())pick(e->position());else orient(target);
+        if(!target.isEmpty())orient(target);
+        else if(!d->move)pick(e->position());
     }
     setCursor(d->measuring ? Qt::CrossCursor:Qt::ArrowCursor);
 }
 void Viewport::keyPressEvent(QKeyEvent* e) {
+    if(d->moving()){
+        if(e->key()==Qt::Key_Escape)endMove(false);
+        e->accept();return;
+    }
     bool reverse=e->modifiers().testFlag(Qt::ControlModifier);
+    if(d->move&&reverse&&e->key()>=Qt::Key_1&&e->key()<=Qt::Key_4){e->accept();return;}
     switch(e->key()) {
     case Qt::Key_0: orient("Iso");break;
     case Qt::Key_1: orient(reverse ? "Back":"Front");break;

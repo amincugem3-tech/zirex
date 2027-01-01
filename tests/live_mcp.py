@@ -769,6 +769,31 @@ class LiveMCP(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(back["parameters"], original["parameters"])
             self.assertAlmostEqual(back["massG"], loaded["massG"])
 
+    async def test_translation(self):
+        async with self.editor("edit") as token, self.connect(token) as client:
+            state = await self.call(client, "live_state")
+            rev = state["revision"]
+            initial = await self.snapshot(client, rev, "base.zasm", 28)
+            # Changing the carriage's attachment offset translates all six
+            # dependent bodies together, without changing its slider travel.
+            move = dict(id=6, frame="world", deltaMm=[7.5, 0, 0])
+            request = dict(input="base.zasm", translation=move, expectedSha256=initial)
+            async with self.connect(token, read_only=True) as reader:
+                preview = await self.call(reader, "definition", id=6, **request)
+            summary = preview["translation"]
+            self.assertEqual(summary["movedIds"], [6, 7, 8, 9, 10, 11])
+            self.assertEqual(summary["parentOffsetMm"], [-40.5, 24, 0])
+            saved = await self.call(client, "edit", output="shift.zasm", **request)
+            self.assertEqual(saved["translation"], summary)
+            self.assertEqual((await self.call(client, "live_state"))["revision"], rev)
+            applied = await self.call(client, "live_propose", revision=rev, input=saved["output"],
+                                      expectedSha256=saved["sha256"], apply=True)
+            self.assertNotEqual(applied["revision"], rev)
+            current = await self.snapshot(client, applied["revision"], "applied.zasm", 28)
+            self.assertEqual(current, saved["sha256"])
+            back = await self.call(client, "live_history", revision=applied["revision"], action="undo")
+            self.assertEqual(await self.snapshot(client, back["revision"], "undo.zasm", 28), initial)
+
     async def test_edit_and_history(self):
         async with self.editor("edit") as token, self.connect(token) as client:
             state = await self.call(client, "live_state")

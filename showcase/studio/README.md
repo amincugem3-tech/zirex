@@ -1,6 +1,6 @@
-# از صحنهٔ خالی تا حرکت در زریکس ۰٫۲۴
+# از صحنهٔ خالی تا حرکت در زریکس ۰٫۲۵
 
-[دانلود ویندوز ۶۴ بیتی](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.24.0-win64.24/Zerix-windows-x64.zip) · [فهرست تصویری ۱۵ نمونه](examples.md) · [راهنمای استودیو](../../docs/studio.md) · [راهنمای اتصال به هوش مصنوعی](../../docs/live.md)
+[دانلود ویندوز ۶۴ بیتی](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.25.0-win64.25/Zerix-windows-x64.zip) · [فهرست تصویری ۱۵ نمونه](examples.md) · [راهنمای استودیو](../../docs/studio.md) · [راهنمای اتصال به هوش مصنوعی](../../docs/live.md)
 
 تصاویر این صفحه از اجرای خود برنامه گرفته شده‌اند. برای دیدن جزئیات، روی تصویر کلیک کنید.
 

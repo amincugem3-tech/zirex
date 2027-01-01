@@ -1,6 +1,7 @@
 #include "Agent.h"
 #include "adapters/Assembly.h"
 #include "adapters/Parameters.h"
+#include "adapters/Translation.h"
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QSet>
@@ -256,8 +257,43 @@ Assembly load(Context& ctx, const Json& args) {
     return loadAssembly(ctx.input(file));
 }
 
+Vec triple(const QJsonValue& value) {
+    const auto a = value.toArray();
+    return {a.at(0).toDouble(), a.at(1).toDouble(), a.at(2).toDouble()};
+}
+
+// Both preview and publication rebuild a private copy against the same
+// input. The existing definition fields still describe the original model.
+std::pair<Build, Json> translate(Assembly& assembly, const Json& move) {
+    const int index = move["id"].toInt() - 1;
+    const auto frame = move["frame"].toString("world");
+    const auto delta = triple(move["deltaMm"]);
+    const auto before = rebuild(assembly);
+    auto candidate = translatedComponent(assembly, before, index, delta, frame == "world");
+    const auto original = assembly.parts[index].offset;
+    const auto updated = candidate.offset;
+    require(original.x != updated.x || original.y != updated.y || original.z != updated.z,
+            "Choose a nonzero translation that changes the offset.");
+    assembly.parts[index] = std::move(candidate);
+    auto after = rebuild(assembly, &before);
+    const auto start = before.poses[index].origin, end = after.poses[index].origin;
+    const auto xyz = [](Vec v) { return QJsonArray{v.x, v.y, v.z}; };
+    QJsonArray moved;
+    for (int i = 0; i < int(assembly.parts.size()); ++i) {
+        const auto a = before.poses[i].origin, b = after.poses[i].origin;
+        if (a.x != b.x || a.y != b.y || a.z != b.z) moved.append(i + 1);
+    }
+    require(moved.contains(index + 1), "Translation is too small to change this world position.");
+    Json summary{{"id", index + 1}, {"frame", frame}, {"deltaMm", xyz(delta)},
+                 {"movedIds", moved}, {"parentId", assembly.parts[index].parent + 1},
+                 {"beforeParentOffsetMm", xyz(original)}, {"parentOffsetMm", xyz(updated)},
+                 {"beforeOriginMm", xyz(start)}, {"afterOriginMm", xyz(end)},
+                 {"worldDeltaMm", xyz({end.x-start.x, end.y-start.y, end.z-start.z})}};
+    return {std::move(after), std::move(summary)};
+}
+
 Json definition(Context& ctx, const Json& args) {
-    const auto assembly = load(ctx, args);
+    auto assembly = load(ctx, args);
     int id = args["id"].toInt();
     require(id <= int(assembly.parts.size()), "Unknown component ID.");
     QJsonArray parts;
@@ -271,12 +307,12 @@ Json definition(Context& ctx, const Json& args) {
     }
     Json result{{"title", assembly.title}, {"parts", parts}};
     if (!assembly.parameters.empty()) result["parameters"] = parameterRows(assembly);
+    if (args.contains("translation")) {
+        const auto move = args["translation"].toObject();
+        require(!id || id == move["id"].toInt(), "Use the same component ID for definition and translation.");
+        result["translation"] = translate(assembly, move).second;
+    }
     return result;
-}
-
-Vec triple(const QJsonValue& value) {
-    const auto a = value.toArray();
-    return {a.at(0).toDouble(), a.at(1).toDouble(), a.at(2).toDouble()};
 }
 
 void patchComponent(Context& ctx, Component& part, const Json& changes, bool fresh) {
@@ -397,6 +433,15 @@ Json design(Context& ctx, const Json& args) {
     require(file.endsWith(".zasm", Qt::CaseInsensitive), "Output must use .zasm.");
     const auto path = ctx.output(file);
     Assembly assembly = args.contains("input") ? load(ctx, args) : Assembly{};
+    if (args.contains("translation")) {
+        require(!args.contains("parts") && !args.contains("remove") && !args.contains("title"),
+                "Send translation separately from parts, remove and title.");
+        auto [built, summary] = translate(assembly, args["translation"].toObject());
+        auto result = designStats(assemblyStats(assembly, built));
+        result["translation"] = summary;
+        saveAssembly(assembly, path);
+        return result;
+    }
     if (args.contains("title")) assembly.title = name(args["title"]);
 
     // Resolve every reference before erasing components. An edit that
@@ -466,14 +511,20 @@ void addDesign(Registry& r) {
     auto output = str("New workspace .zasm file.");
     r.add("zerix_catalog", "List native parametric feature defaults, fields, mates, anchors and units.",
           object(), false, catalog);
-    r.add("zerix_definition", "Read editable assembly parameters, appearance and joints. IDs start at 1. Embedded STEP payloads are omitted.",
-          object({{"input", input}, {"id", range(integer("Optional component ID."), 1, limit)}}, {"input"}),
+    const auto translation = object({
+        {"id", range(integer("One-based component ID to translate with its descendants."), 1, limit)},
+        {"frame", str("Axes for the displacement. Default world. Parent axes include the parent's rotation.", {"world", "parent"})},
+        {"deltaMm", array(num("Relative displacement in mm, ordered X, Y, Z. Final parent offset must stay within +/- 1e6 mm on each axis."), 3, 3)}
+    }, {"id", "deltaMm"});
+    r.add("zerix_definition", "Read editable assembly parameters, appearance and joints. IDs start at 1. Embedded STEP payloads are omitted. Optional translation previews new parent offset, world origins and movedIds while parts retains the current values. If supplied, id must match translation.id.",
+          object({{"input", input}, {"id", range(integer("Optional component ID."), 1, limit)},
+                  {"translation", translation}}, {"input"}),
           false, definition);
     r.add("zerix_design", "Build an editable assembly from ordered parts. Each needs shape.kind, copyId or import. See zerix_catalog for defaults. IDs, holes and vertices start at 1. Units are mm and degrees.",
           object({{"output", output}, {"title", nameField()}, {"parts", array(partSchema(false), 1, limit)}},
                  {"output", "parts"}), true, design);
-    r.add("zerix_edit", "Rebuild a new assembly copy. Patch by original id, append without id, remove by original IDs last. Earlier appended parents are numbered after original parts. Use zerix_configure for linked fields. Changing shape.kind resets shape defaults. Profile arrays replace the supplied field. Retained children require a retained parent.",
-          object({{"input", input}, {"output", output}, {"title", nameField()},
+    r.add("zerix_edit", "Rebuild a new assembly copy. Patch by original id, append without id, remove by original IDs last. Earlier appended parents are numbered after original parts. Use zerix_configure for linked fields. Changing shape.kind resets shape defaults. Profile arrays replace the supplied field. Retained children require a retained parent. Alternatively send translation as the only edit to move a component and its descendants. Use the inputSha256 from zerix_definition as expectedSha256.",
+          object({{"input", input}, {"output", output}, {"title", nameField()}, {"translation", translation},
                   {"parts", array(partSchema(true), 1, limit)},
                   {"remove", array(range(integer(), 1, limit), 1, limit)}}, {"input", "output"}),
           true, design);

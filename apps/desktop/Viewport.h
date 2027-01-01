@@ -4,6 +4,7 @@
 #include <QColor>
 #include <QVariantAnimation>
 #include <QWidget>
+#include <array>
 #include <functional>
 #include <memory>
 
@@ -63,14 +64,25 @@ public:
     void setDimensions(bool);
     void setPerspective(bool);
 
+    // Translation is a screen overlay. Replacing geometry without fitting
+    // keeps the same camera frame while the handles are active.
+    void setMoveGizmo(Vec worldCenter,std::array<Vec,3> worldUnitAxes,int activeAxis=-1);
+    void clearMoveGizmo();
+    QPointF moveHandle(int axis) const; // Logical pixels, null for a hidden or end-on axis.
+    std::function<bool(int)> onMoveBegin; // X, Y, Z are 0, 1, 2.
+    std::function<void(double)> onMoveDrag; // Signed mm from the original press.
+    std::function<void(bool)> onMoveEnd; // Left release accepts, Escape/right press cancels.
+
     std::function<void(QString)> onStatus;
     std::function<void(int)> onPick; // One-based, zero means background.
 
 protected:
+    bool event(QEvent*) override;
     void paintEvent(QPaintEvent*) override;
     void mousePressEvent(QMouseEvent*) override;
     void mouseMoveEvent(QMouseEvent*) override;
     void mouseReleaseEvent(QMouseEvent*) override;
+    void leaveEvent(QEvent*) override;
     void wheelEvent(QWheelEvent*) override;
     void keyPressEvent(QKeyEvent*) override;
 
@@ -79,6 +91,8 @@ private:
     std::unique_ptr<State> d;
     QVariantAnimation flight;
     void cancelCameraMove();
+    void endMove(bool accept);
+    void moveTo(QPointF pixel);
     void refresh();
     void pick(QPointF);
     void zoomAt(QPointF, double);

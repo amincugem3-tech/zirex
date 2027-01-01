@@ -1,5 +1,6 @@
 #include "AssemblyWindow.h"
 #include "StudioStart.h"
+#include "MovePanel.h"
 #include "Commands.h"
 #include "Intro.h"
 #include "CameraSheet.h"
@@ -152,6 +153,120 @@ class Studio final : public QMainWindow {
     QLabel *treeCount=text("","accent"),*explosion=text("0 mm","muted");
     QSet<int> hidden;
     QSet<QAction*> needsModel;
+    // A move stays outside the live document until the single Apply operation.
+    MovePanel* mover=new MovePanel;
+    bool moving=false;
+    QList<QAction*> pausedActions;
+    QTimer moveDelay;
+    void bindMove(){
+        moveDelay.setSingleShot(true);
+        connect(&moveDelay,&QTimer::timeout,this,[this]{previewMove();});
+        mover->onPreview=[this]{
+            if(!moving)return;
+            if(mover->dragging()){
+                if(!moveDelay.isActive())moveDelay.start(16);
+            }else previewMove();
+        };
+        mover->onCancel=[this]{safe([this]{finishMove(false);});};
+        mover->onApply=[this]{safe([this]{finishMove(true);});};
+        view->onMoveBegin=[this](int axis){
+            if(!moving||busy||axis<0||axis>2)return false;
+            mover->begin(axis);
+            return true;
+        };
+        view->onMoveDrag=[this](double delta){if(moving)mover->drag(delta);};
+        view->onMoveEnd=[this](bool keep){
+            if(!moving)return;
+            mover->release(keep);
+            previewMove();
+        };
+    }
+    void handles(const Build& built){
+        const auto& body=*built.world.at(selected);
+        const Vec center{(body.low.x+body.high.x)/2,(body.low.y+body.high.y)/2,(body.low.z+body.high.z)/2};
+        view->setMoveGizmo(center,translationAxes(data,model,selected,mover->world()),mover->activeAxis());
+    }
+    void beginMove(){
+        if(moving||!ready())return;
+        if(!isolate->isChecked()&&hidden.contains(selected))
+            throw std::runtime_error("Show the selected component first with H or Alt+H.");
+        if(view->cameraMoving())throw std::runtime_error("Wait for the camera to stop before moving.");
+        if(explode->value())explode->setValue(0);
+        actions["Measure"]->setChecked(false);
+        mover->start(data,model,selected);
+        moving=true;
+        // Keep camera and rendering controls accessible. No other actions
+        // may edit, replace or export the document behind the preview.
+        const QSet<QString> keep={"Fit","Grid","Overlays","Studio lighting","Perspective","Wire",
+            "Iso","Top","Bottom","Front","Back","Left","Right","Stop sharing"};
+        for(auto action:findChildren<QAction*>()){
+            if(!action->isEnabled()||action->menu()||qobject_cast<QWidgetAction*>(action)||
+               keep.contains(action->text())||!qobject_cast<QMenu*>(action->parent()))continue;
+            pausedActions.append(action);action->setEnabled(false);
+        }
+        for(auto mode:modes->buttons())mode->setEnabled(false);
+        leftPanel->setEnabled(false);lowerBar->setEnabled(false);timeline->setEnabled(false);
+        rightPanel->show();inspector->setCurrentWidget(mover);
+        qApp->installEventFilter(this);view->setFocus();
+        handles(model);
+        mover->result(model.poses.at(selected).origin);
+        message("Move    •    Drag X, Y or Z    •    Enter to apply    •    Esc to cancel");
+    }
+    void previewMove(){
+        if(!moving)return;
+        moveDelay.stop();
+        try{
+            auto next=data;
+            next.parts[selected]=translatedComponent(data,model,selected,mover->delta(),mover->world());
+            const auto built=rebuild(next,&model);
+            showModel(built,next);
+            handles(built);
+            mover->result(built.poses.at(selected).origin);
+            message(QString("Move    /    %1    •    X  %2     Y  %3     Z  %4    mm")
+                    .arg(mover->world()?"World":"Parent").arg(fmt(mover->delta().x,4))
+                    .arg(fmt(mover->delta().y,4)).arg(fmt(mover->delta().z,4)));
+        }catch(const std::exception& e){
+            showModel(model,data);handles(model);mover->result({},QString::fromUtf8(e.what()));
+            message("Outside the allowed range. The original position is shown.");
+        }
+    }
+    void finishMove(bool commit){
+        if(!moving||mover->dragging())return;
+        mover->readFields();
+        Assembly next;
+        if(commit){
+            if(!mover->modified())return;
+            try{
+                next=data;
+                next.parts[selected]=translatedComponent(data,model,selected,mover->delta(),mover->world());
+                rebuild(next,&model); // Retain the editor and its inputs on a rejected transform.
+            }catch(const std::exception& e){mover->result({},QString::fromUtf8(e.what()));return;}
+        }
+        qApp->removeEventFilter(this);moveDelay.stop();moving=false;view->clearMoveGizmo();
+        for(auto action:pausedActions)action->setEnabled(true);
+        pausedActions.clear();
+        for(auto mode:modes->buttons())mode->setEnabled(true);
+        leftPanel->setEnabled(true);arrange();
+        if(commit)change(std::move(next),selected);
+        else {buttons();showModel(model,data);}
+        view->setFocus();
+        message(commit?"Move applied    •    Ctrl+Z to undo":"Move cancelled    •    Original position restored");
+    }
+    bool eventFilter(QObject* watched,QEvent* event)override{
+        if(moving&&event->type()==QEvent::KeyPress&&!QApplication::activePopupWidget()&&
+           !QApplication::activeModalWidget()&&!mover->dragging()){
+            auto target=qobject_cast<QWidget*>(watched);
+            auto key=static_cast<QKeyEvent*>(event);
+            if(target&&target->window()==this){
+                if(key->key()==Qt::Key_Escape){finishMove(false);return true;}
+                if(key->key()==Qt::Key_Return||key->key()==Qt::Key_Enter){
+                    if(target->inherits("QAbstractButton"))return false;
+                    finishMove(true);return true;
+                }
+            }
+        }
+        return QMainWindow::eventFilter(watched,event);
+    }
     void openFile(const QString& p){
         if(p.isEmpty())return;
         if(p.endsWith(".zasm",Qt::CaseInsensitive)){
@@ -470,7 +585,7 @@ class Studio final : public QMainWindow {
         add->addSeparator();
         tool(add,"From STEP or .zirex…","open","Ctrl+I",[this]{insert(Kind::Step);});
         tool(e,"Sketch","sketch","",[this]{if(!data.parts.empty()&&isProfile(draft.shape.kind))editProfile();else insert(Kind::Sketch);},true);
-        tool(e,"Move","axes","",[this]{tabs->setCurrentIndex(1);},true);
+        tool(e,"Move","axes","G",[this]{beginMove();},true);
         tool(v,"Fit","fit","F",[this]{view->fitAll();},true);
         for(QString name:{"Iso","Front","Right","Top","Back","Bottom","Left"})
             tool(v,name,"cube","",[this,name]{view->orient(name);});
@@ -546,9 +661,9 @@ class Studio final : public QMainWindow {
             if(!QFileInfo::exists(guide)||!QDesktopServices::openUrl(QUrl::fromLocalFile(guide)))
                 throw std::runtime_error("Open START.html in your extracted Zerix folder.");
         });
-        tool(help,"Assembly basics","measure","F1",[this]{QMessageBox::information(this,"Zerix 0.24   /   زریکس",
+        tool(help,"Assembly basics","measure","F1",[this]{QMessageBox::information(this,"Zerix 0.25   /   زریکس",
             "Insert a part or a custom XY sketch. Pick a component to edit it.\n"
-            "Use Move to set a position or follow an earlier component.\n"
+            "G moves a component. Drag the arrows or type XYZ and press Enter. Esc cancels.\n"
             "Preview before applying. Ctrl+S saves the assembly as .zasm.\n\n"
             "Ctrl+B saves a camera for this session. Alt+1 through Alt+9 recall saved views.\n"
             "Sketch edits constraints. For Lathe, X is radius and Y is axial height.\n"
@@ -736,7 +851,7 @@ class Studio final : public QMainWindow {
         view->setDimensions(false);
         view->onStatus=[this](QString s){message(s);};
         view->onPick=[this](int face){
-            if(!face||busy)return;
+            if(!face||busy||moving)return;
             for(int i=0;i<int(ranges.size());++i)if(face>=ranges[i].first&&face<=ranges[i].second){
                 safe([&]{select(i);});break;
             }
@@ -1068,7 +1183,7 @@ class Studio final : public QMainWindow {
         undoAction->setEnabled(!undoStack.empty()&&!pending);redoAction->setEnabled(!redoStack.empty()&&!pending);
     }
     void showModel(const Build& b,const Assembly& a,bool fit=false,Body initial={}){
-        view->setAnimating(motion.isActive()||ruler->isSliderDown());
+        view->setAnimating(motion.isActive()||ruler->isSliderDown()||(moving&&mover->dragging()));
         auto parts=explode->value()?exploded(b,explode->value()):std::vector<Geometry>{};
         std::vector<const Geometry*> list;
         std::vector<QColor> colors;
@@ -1133,6 +1248,7 @@ class Studio final : public QMainWindow {
         note("Edit a dimension, then preview or apply.");
     }
     bool ready(bool allowEmpty=false){
+        if(moving)return false;
         stopMotion();
         if(data.parts.empty()&&!allowEmpty){message("Add your first component with Insert.");return false;}
         if(!pending)return true;
@@ -1427,6 +1543,12 @@ class Studio final : public QMainWindow {
     }
     bool mayLeave(){
         if(busy)return false;
+        if(moving){
+            if(mover->dragging())return false;
+            if(mover->modified()&&QMessageBox::question(this,"Move preview","Discard this move?",
+                QMessageBox::Discard|QMessageBox::Cancel,QMessageBox::Cancel)!=QMessageBox::Discard)return false;
+            finishMove(false);
+        }
         stopMotion();
         if(pending){
             if(QMessageBox::question(this,"Unapplied edit","Discard this edit?",QMessageBox::Discard|QMessageBox::Cancel,QMessageBox::Cancel)!=QMessageBox::Discard)return false;
@@ -1552,7 +1674,7 @@ class Studio final : public QMainWindow {
         message("Saved "+out);
     }
     void bindLive(){
-        live.ready=[this]{return !data.parts.empty()&&!busy&&!pending&&!loading&&!spin->isChecked()&&!view->cameraMoving();};
+        live.ready=[this]{return !data.parts.empty()&&!busy&&!pending&&!moving&&!loading&&!spin->isChecked()&&!view->cameraMoving();};
         live.status=[this]{
             if(data.parts.empty())return QJsonObject{{"ready",false},{"canUndo",false},{"canRedo",false},{"selectedId",0}};
             const auto& c=data.parts.at(selected);
@@ -1571,7 +1693,7 @@ class Studio final : public QMainWindow {
                                {"perspective",pose.perspective}};
             return QJsonObject{{"selectedId",selected+1},{"selected",part},{"unsaved",id!=checkpoint},
                     {"bookmarks",bookmarks},{"cameraPose",camera},{"cameraMoving",view->cameraMoving()},
-                    {"pendingEdit",pending},{"motion",spin->isChecked()},{"ready",live.ready()},
+                    {"pendingEdit",pending||moving},{"movePreview",moving},{"motion",spin->isChecked()},{"ready",live.ready()},
                     {"canUndo",!undoStack.empty()&&!undoStack.back().data.parts.empty()},{"canRedo",!redoStack.empty()},
                     {"isolate",isolate->isChecked()},{"wire",wire->isChecked()},
                     {"dimensions",dimensions->isChecked()},{"explode",explode->value()}};
@@ -1639,7 +1761,7 @@ public:
         auto host=new QWidget;setCentralWidget(host);auto l=column(host,0);l->setSpacing(0);
         l->addWidget(live.banner());
         auto split=new QSplitter;split->setChildrenCollapsible(false);split->setHandleWidth(1);
-        inspector->addWidget(creation());inspector->addWidget(properties());
+        inspector->addWidget(creation());inspector->addWidget(properties());inspector->addWidget(mover);bindMove();
         leftPanel=explorer();rightPanel=inspector;
         split->addWidget(leftPanel);split->addWidget(scene());split->addWidget(rightPanel);
         split->setStretchFactor(0,0);split->setStretchFactor(1,1);split->setStretchFactor(2,0);
@@ -1650,7 +1772,7 @@ public:
         status->setTextFormat(Qt::PlainText);
         status->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Ignored);
         auto footer=row();footer->setSpacing(0);footer->addWidget(status,1);footer->addWidget(stats);stats->setObjectName("status");
-        footer->addWidget(text("ASSEMBLY    /    mm    /    0.24","status"));
+        footer->addWidget(text("ASSEMBLY    /    mm    /    0.25","status"));
         l->addLayout(footer);
         connect(&motion,&QTimer::timeout,this,[this]{try{advance();}catch(const std::exception& e){stopMotion();note(e.what(),true);}});
         bindLive();
@@ -1673,6 +1795,7 @@ public:
         try{if(mayLeave()){live.stop();ev->accept();}else ev->ignore();}
         catch(const std::exception& e){note(e.what(),true);ev->ignore();}
     }
+    void moveChecks();
     void studioChecks(){
         auto check=[](bool valid,std::source_location line=std::source_location::current()){
             if(!valid)throw std::runtime_error("Studio check failed at "+std::to_string(line.line()));
@@ -1724,7 +1847,8 @@ public:
         actions["New"]->trigger();check(data.parts.empty()&&data.parameters.empty()&&data.title==Assembly{}.title);
     }
     void picture(QString mode,QString output){
-        if(mode=="--motion-space"){replace(robotDemo(),{},4);modes->button(2)->click();ruler->setValue(23);}
+        if(mode=="--move"){replace(stageDemo(),{},5);}
+        else if(mode=="--motion-space"){replace(robotDemo(),{},4);modes->button(2)->click();ruler->setValue(23);}
         else if(mode=="--blank"){welcome->hide();}
         else {
             replace(driveDemo(),{},2);
@@ -1732,6 +1856,11 @@ public:
             if(mode=="--compact")resize(1024,680);
         }
         show();qApp->processEvents();view->fitAll();qApp->processEvents();
+        if(mode=="--move"){
+            beginMove();mover->findChild<QComboBox*>("moveSnap")->setCurrentIndex(4);
+            mover->findChild<QDoubleSpinBox*>("deltaX")->setValue(12);
+            mover->findChild<QDoubleSpinBox*>("deltaZ")->setValue(9);qApp->processEvents();
+        }
         if(mode=="--commands"){findCommand(this,"fit",output);return;}
         if(!grab().save(output))throw std::runtime_error("Could not save studio preview.");
     }
@@ -1897,6 +2026,84 @@ public:
         testSketchPad();
     }
 };
+
+void Studio::moveChecks(){
+    auto check=[](bool ok,std::source_location line=std::source_location::current()){
+        if(!ok)throw std::runtime_error("Move check failed at "+std::to_string(line.line()));
+    };
+    auto close=[](double a,double b){return std::abs(a-b)<1.e-6;};
+    auto key=[this](int code){
+        QKeyEvent press(QEvent::KeyPress,code,Qt::NoModifier);
+        QApplication::sendEvent(view,&press);
+    };
+    auto mouse=[this](QEvent::Type kind,QPointF point,Qt::MouseButton button,Qt::MouseButtons buttons){
+        QMouseEvent event(kind,point,point,button,buttons,Qt::NoModifier);
+        QApplication::sendEvent(view,&event);
+    };
+    check(!actions["Move"]->isEnabled());
+    Assembly a;
+    auto base=preset(Kind::Plate);
+    base.angles.z=90;
+    auto pin=preset(Kind::Cylinder);pin.parent=0;pin.mate=1;
+    auto top=preset(Kind::Cylinder);top.parent=1;top.mate=1;
+    a.parts={base,pin,top};replace(a,{},1);
+    qApp->processEvents();view->fitAll();
+    auto origin=model.poses[1].origin,child=model.poses[2].origin;
+    const auto initial=id;
+    actions["Move"]->trigger();qApp->processEvents();
+    check(moving&&!live.ready()&&mover->isVisible()&&mover->world());
+    check(!actions["Save"]->isEnabled()&&!actions["Duplicate"]->isEnabled()&&!actions["New"]->isEnabled());
+    auto x=mover->findChild<QDoubleSpinBox*>("deltaX"),y=mover->findChild<QDoubleSpinBox*>("deltaY");
+    auto frame=mover->findChild<QComboBox*>("moveFrame"),snap=mover->findChild<QComboBox*>("moveSnap");
+    check(x&&y&&frame&&snap);
+    x->setValue(5.75);frame->setCurrentIndex(1);
+    check(close(x->value(),0)&&close(y->value(),-5.75));
+    frame->setCurrentIndex(0);check(close(x->value(),5.75)&&close(y->value(),0));
+    check(id==initial&&model.poses[1].origin.x==origin.x);
+    key(Qt::Key_Escape);check(!moving&&id==initial&&undoStack.empty()&&live.ready());
+    beginMove();qApp->processEvents();
+    snap->setCurrentIndex(snap->findData(1.));
+    auto handle=view->moveHandle(0);
+    check(!handle.isNull());
+    mouse(QEvent::MouseButtonPress,handle,Qt::LeftButton,Qt::LeftButton);
+    check(mover->activeAxis()==0);
+    QKeyEvent fit(QEvent::ShortcutOverride,Qt::Key_F,Qt::NoModifier);
+    fit.ignore();QApplication::sendEvent(view,&fit);check(fit.isAccepted());
+    mouse(QEvent::MouseMove,handle+QPointF(42,0),Qt::NoButton,Qt::LeftButton);
+    check(x->value()!=0&&x->value()==std::round(x->value()));
+    key(Qt::Key_Escape);check(moving&&!mover->dragging()&&!mover->modified());
+    mouse(QEvent::MouseButtonRelease,handle+QPointF(42,0),Qt::LeftButton,Qt::NoButton);
+    view->setPerspective(true);
+    handle=view->moveHandle(1);check(!handle.isNull());
+    mouse(QEvent::MouseButtonPress,handle,Qt::LeftButton,Qt::LeftButton);
+    check(mover->activeAxis()==1);
+    mouse(QEvent::MouseButtonRelease,handle+QPointF(46,35),Qt::LeftButton,Qt::NoButton);
+    check(!mover->dragging()&&mover->modified()&&id==initial);
+    const auto orientation=view->cameraPose().orientation;
+    QKeyEvent workspace(QEvent::KeyPress,Qt::Key_3,Qt::ControlModifier);
+    QApplication::sendEvent(view,&workspace);check(view->cameraPose().orientation==orientation);
+    mover->resetValues();view->setPerspective(false);
+    x->setValue(1000001.);finishMove(true);check(moving&&id==initial);
+    x->setValue(12.345);y->setValue(2.5);key(Qt::Key_Return);
+    check(!moving&&undoStack.size()==1&&live.ready()&&actions["Save"]->isEnabled());
+    check(close(model.poses[1].origin.x-origin.x,12.345)&&close(model.poses[1].origin.y-origin.y,2.5));
+    check(close(model.poses[2].origin.x-child.x,12.345)&&close(model.poses[2].origin.y-child.y,2.5));
+    check(close(data.parts[1].offset.y,-12.345)&&close(data.parts[1].offset.x,2.5));
+    check(data.parts[1].parent==0&&data.parts[1].mate==1&&data.parts[2].parent==1);
+    history(false);check(id==initial&&close(model.poses[2].origin.x,child.x));
+    history(true);check(close(model.poses[2].origin.x-child.x,12.345));
+    history(false);
+    visibility(1);actions["Move"]->trigger();check(!moving);visibility(1);
+    replace(stageDemo(),{},5);
+    const double travel=data.parts[5].travel;
+    const auto before=model.poses[5].origin;
+    focusMode->trigger();actions["Move"]->trigger();qApp->processEvents();
+    check(mover->isVisible());x->setValue(7);finishMove(true);
+    check(!moving&&rightPanel->isHidden()&&close(data.parts[5].travel,travel));
+    check(close(model.poses[5].origin.x-before.x,7));
+    history(false);focusMode->trigger();
+    actions["New"]->trigger();check(data.parts.empty());
+}
 }
 QMainWindow* assemblyWindow(const QString& path){return new Studio(path);}
 void sampleCameraSheet(const QString& path){
@@ -1938,6 +2145,7 @@ int liveFixture(const QString& folder,const QString& mode,const QString& picture
     int result=qApp->exec();
     ready.remove();return result;
 }
+void testMove(){Studio w({});w.show();qApp->processEvents();w.moveChecks();}
 void testStudio(){Studio w({});w.show();qApp->processEvents();w.studioChecks();}
 void studioPicture(QString mode,QString output){Studio w({});w.picture(mode,output);}
 void testAssemblyWindow(){Studio w({});w.show();qApp->processEvents();w.test();}

@@ -1,6 +1,6 @@
 # استودیوی طراحی زریکس
 
-[دانلود نسخهٔ ۰٫۲۴ ویندوز](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.24.0-win64.24/Zerix-windows-x64.zip) · [میان‌برهای مونتاژ](assembly.md) · [اتصال به هوش مصنوعی](live.md)
+[دانلود نسخهٔ ۰٫۲۵ ویندوز](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.25.0-win64.25/Zerix-windows-x64.zip) · [میان‌برهای مونتاژ](assembly.md) · [اتصال به هوش مصنوعی](live.md)
 
 ## شروع بدون مدل نمونه
 
@@ -30,6 +30,7 @@
 
 | میان‌بر | عملکرد |
 |---|---|
+| G | [جابه‌جایی مستقیم با فلش‌های سه‌بعدی یا فاصلهٔ عددی](move.md) |
 | F3 یا Ctrl+K | جست‌وجوی فرمان‌های فعال بر اساس نام، منو یا میان‌بر |
 | Ctrl+1 تا Ctrl+4 | جابه‌جایی میان Design، Inspect، Motion و Output |
 | Ctrl+[ و Ctrl+] | نمایش و پنهان کردن دو پنل کناری |

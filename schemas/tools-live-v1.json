@@ -87,7 +87,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "Read editable assembly parameters, appearance and joints. IDs start at 1. Embedded STEP payloads are omitted.",
+      "description": "Read editable assembly parameters, appearance and joints. IDs start at 1. Embedded STEP payloads are omitted. Optional translation previews new parent offset, world origins and movedIds while parts retains the current values. If supplied, id must match translation.id.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -105,6 +105,39 @@
           "input": {
             "description": "Existing workspace .zasm file.",
             "type": "string"
+          },
+          "translation": {
+            "additionalProperties": false,
+            "properties": {
+              "deltaMm": {
+                "items": {
+                  "description": "Relative displacement in mm, ordered X, Y, Z. Final parent offset must stay within +/- 1e6 mm on each axis.",
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              "frame": {
+                "description": "Axes for the displacement. Default world. Parent axes include the parent's rotation.",
+                "enum": [
+                  "world",
+                  "parent"
+                ],
+                "type": "string"
+              },
+              "id": {
+                "description": "One-based component ID to translate with its descendants.",
+                "maximum": 96,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id",
+              "deltaMm"
+            ],
+            "type": "object"
           }
         },
         "required": [
@@ -530,7 +563,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "description": "Rebuild a new assembly copy. Patch by original id, append without id, remove by original IDs last. Earlier appended parents are numbered after original parts. Use zerix_configure for linked fields. Changing shape.kind resets shape defaults. Profile arrays replace the supplied field. Retained children require a retained parent.",
+      "description": "Rebuild a new assembly copy. Patch by original id, append without id, remove by original IDs last. Earlier appended parents are numbered after original parts. Use zerix_configure for linked fields. Changing shape.kind resets shape defaults. Profile arrays replace the supplied field. Retained children require a retained parent. Alternatively send translation as the only edit to move a component and its descendants. Use the inputSha256 from zerix_definition as expectedSha256.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -947,6 +980,39 @@
             "maxLength": 120,
             "minLength": 1,
             "type": "string"
+          },
+          "translation": {
+            "additionalProperties": false,
+            "properties": {
+              "deltaMm": {
+                "items": {
+                  "description": "Relative displacement in mm, ordered X, Y, Z. Final parent offset must stay within +/- 1e6 mm on each axis.",
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              "frame": {
+                "description": "Axes for the displacement. Default world. Parent axes include the parent's rotation.",
+                "enum": [
+                  "world",
+                  "parent"
+                ],
+                "type": "string"
+              },
+              "id": {
+                "description": "One-based component ID to translate with its descendants.",
+                "maximum": 96,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id",
+              "deltaMm"
+            ],
+            "type": "object"
           }
         },
         "required": [
@@ -6654,5 +6720,5 @@
       "name": "zerix_live_history"
     }
   ],
-  "version": "0.24.0"
+  "version": "0.25.0"
 }

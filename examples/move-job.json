@@ -1,0 +1,11 @@
+{
+  "steps": [
+    {"name":"zerix_sample","arguments":{"name":"stage","output":"stage.zasm"}},
+    {"name":"zerix_definition","arguments":{"input":"stage.zasm","id":6,
+      "translation":{"id":6,"frame":"world","deltaMm":[12,0,9]}}},
+    {"name":"zerix_edit","arguments":{"input":"stage.zasm","output":"moved.zasm",
+      "translation":{"id":6,"frame":"world","deltaMm":[12,0,9]}}},
+    {"name":"zerix_convert","arguments":{"input":"moved.zasm","output":"moved.step"}},
+    {"name":"zerix_convert","arguments":{"input":"moved.zasm","output":"moved.glb"}}
+  ]
+}

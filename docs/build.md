@@ -1,6 +1,6 @@
 # Building and testing Zerix
 
-Zerix 0.24.0 uses C++20, Qt Widgets and Open CASCADE. Both the desktop editor and CLI rebuild exact geometry from dimensions. The viewport draws a tessellation in software. Two-point picking uses triangles, while assembly interference checks use the underlying solids. Single-part projects (`.zirex`) store parameters and edit history in SQLite. Assembly projects (`.zasm`) store the current components, parent relationships, offsets and embedded STEP geometry in JSON. Assembly undo history lasts for the session.
+Zerix 0.25.0 uses C++20, Qt Widgets and Open CASCADE. Both the desktop editor and CLI rebuild exact geometry from dimensions. The viewport draws a tessellation in software. Two-point picking uses triangles, while assembly interference checks use the underlying solids. Single-part projects (`.zirex`) store parameters and edit history in SQLite. Assembly projects (`.zasm`) store the current components, parent relationships, offsets and embedded STEP geometry in JSON. Assembly undo history lasts for the session.
 
 ## Linux build
 
@@ -25,7 +25,8 @@ Launch `./out/Zerix --no-intro` to skip the startup film once. Choose **Empty wo
 Run the [workspace](studio.md) and command search checks either with CTest or against the installed executable.
 
 ```sh
-ctest --test-dir build -R '^(studio-ui|command-search)$' --output-on-failure
+ctest --test-dir build -R '^(studio-ui|command-search|move-ui|agent-translation)$' --output-on-failure
+QT_QPA_PLATFORM=offscreen ./out/Zerix --test-move
 QT_QPA_PLATFORM=offscreen ./out/Zerix --test-studio
 QT_QPA_PLATFORM=offscreen ./out/Zerix --test-commands
 ```
@@ -35,6 +36,7 @@ The studio test inserts a plate and cylinder, crosses the empty state with undo 
 Capture the empty viewport and the sample views below. The `--studio` screenshot explicitly loads the gear example. The `--motion-space` screenshot loads the SCARA robot.
 
 ```sh
+QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --move move.png
 QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --blank empty.png
 QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --studio studio.png
 QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --compact compact.png
