@@ -1,6 +1,6 @@
 # جابه‌جایی مستقیم قطعه در زریکس
 
-[دریافت نسخهٔ ۰٫۲۵ ویندوز](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.25.0-win64.25/Zerix-windows-x64.zip) · [راهنمای محیط طراحی](studio.md) · [اتصال‌ها و مراجع](assembly.md) · [راهنمای عامل](ai.md)
+[دریافت نسخهٔ ۰٫۲۶ ویندوز](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.26.0-win64.26/Zerix-windows-x64.zip) · [راهنمای محیط طراحی](studio.md) · [اتصال‌ها و مراجع](assembly.md) · [راهنمای عامل](ai.md)
 
 ## تمرین با میز خطی
 

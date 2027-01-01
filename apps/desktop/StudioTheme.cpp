@@ -174,6 +174,12 @@ public:
         }else if(k=="out"){
             path({{4,12},{4,20},{20,20},{20,12}});pen(sky);
             line(12,15,12,3);path({{6,9},{12,3},{18,9}});
+        }else if(k=="rotate"){
+            p.drawArc(QRectF(3,3,18,18),-41*16,277*16);
+            path({{4,14},{6.8,19.6},{12,16.8}});pen(sky);
+            p.drawEllipse(QRectF(8.8,8.8,6.4,6.4));line(14.3,14.3,20,20);
+        }else if(k=="pointer"){
+            p.setBrush(wash);p.drawPolygon(QPolygonF{{4,2},{20,12},{13,13},{17,21},{13.5,22.5},{9.5,14.5},{5,19}});
         }else if(k=="axes"){
             for(int i=0;i<4;++i){line(12,12,12,2);path({{9,5},{12,2},{15,5}});quarter();}
         }else if(k=="sketch"){

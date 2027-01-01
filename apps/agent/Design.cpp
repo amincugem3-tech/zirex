@@ -2,6 +2,7 @@
 #include "adapters/Assembly.h"
 #include "adapters/Parameters.h"
 #include "adapters/Translation.h"
+#include "adapters/Rotation.h"
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QSet>
@@ -264,31 +265,57 @@ Vec triple(const QJsonValue& value) {
 
 // Both preview and publication rebuild a private copy against the same
 // input. The existing definition fields still describe the original model.
-std::pair<Build, Json> translate(Assembly& assembly, const Json& move) {
-    const int index = move["id"].toInt() - 1;
+std::pair<Build, Json> transformComponent(Assembly& assembly, const Json& args) {
+    const bool rotate = args.contains("rotation");
+    require(!rotate || !args.contains("translation"), "Send either a rotation or a translation.");
+    const auto move = args[rotate ? "rotation" : "translation"].toObject();
+    const int index = move["id"].toInt()-1;
     const auto frame = move["frame"].toString("world");
-    const auto delta = triple(move["deltaMm"]);
     const auto before = rebuild(assembly);
-    auto candidate = translatedComponent(assembly, before, index, delta, frame == "world");
-    const auto original = assembly.parts[index].offset;
-    const auto updated = candidate.offset;
-    require(original.x != updated.x || original.y != updated.y || original.z != updated.z,
-            "Choose a nonzero translation that changes the offset.");
-    assembly.parts[index] = std::move(candidate);
+    require(index >= 0 && index < int(assembly.parts.size()), "Unknown component ID.");
+    auto& part = assembly.parts[index];
+    const auto original = part.offset;
+    const auto xyz = [](Vec v) { return QJsonArray{v.x, v.y, v.z}; };
+    Json summary{{"id", index+1}, {"frame", frame}, {"parentId", part.parent+1},
+                 {"beforeParentOffsetMm", xyz(original)}};
+    if (rotate) {
+        const auto pivot = move["pivot"].toString("attachment");
+        const auto axis = move["axis"].toString();
+        const int which = QStringList{"X","Y","Z"}.indexOf(axis);
+        const double degrees = move["degrees"].toDouble();
+        require(which >= 0 && std::remainder(degrees,360.) != 0.,
+                "Choose a rotation axis and a nonzero angle other than a full turn.");
+        summary["degrees"] = degrees;
+        summary["axis"] = axis;
+        summary["pivot"] = pivot;
+        summary["worldPivotMm"] = xyz(rotationPivot(assembly,before,index,pivot));
+        summary["worldAxis"] = xyz(rotationAxes(assembly,before,index,frame)[which]);
+        summary["beforeAnglesDeg"] = xyz(part.angles);
+        part = rotatedComponent(assembly,before,index,frame,pivot,which,degrees);
+        summary["anglesDeg"] = xyz(part.angles);
+    } else {
+        const auto delta = triple(move["deltaMm"]);
+        part = translatedComponent(assembly,before,index,delta,frame == "world");
+        require(original.x != part.offset.x || original.y != part.offset.y || original.z != part.offset.z,
+                "Choose a nonzero translation that changes the offset.");
+        summary["deltaMm"] = xyz(delta);
+    }
     auto after = rebuild(assembly, &before);
     const auto start = before.poses[index].origin, end = after.poses[index].origin;
-    const auto xyz = [](Vec v) { return QJsonArray{v.x, v.y, v.z}; };
     QJsonArray moved;
     for (int i = 0; i < int(assembly.parts.size()); ++i) {
-        const auto a = before.poses[i].origin, b = after.poses[i].origin;
-        if (a.x != b.x || a.y != b.y || a.z != b.z) moved.append(i + 1);
+        const auto& a = before.poses[i];
+        const auto& b = after.poses[i];
+        // A part on the axis may turn in place without changing its origin.
+        if (a.rotation != b.rotation || a.origin.x != b.origin.x ||
+            a.origin.y != b.origin.y || a.origin.z != b.origin.z) moved.append(i+1);
     }
-    require(moved.contains(index + 1), "Translation is too small to change this world position.");
-    Json summary{{"id", index + 1}, {"frame", frame}, {"deltaMm", xyz(delta)},
-                 {"movedIds", moved}, {"parentId", assembly.parts[index].parent + 1},
-                 {"beforeParentOffsetMm", xyz(original)}, {"parentOffsetMm", xyz(updated)},
-                 {"beforeOriginMm", xyz(start)}, {"afterOriginMm", xyz(end)},
-                 {"worldDeltaMm", xyz({end.x-start.x, end.y-start.y, end.z-start.z})}};
+    require(moved.contains(index+1), "Transform is too small to change this world pose.");
+    summary["movedIds"] = moved;
+    summary["parentOffsetMm"] = xyz(part.offset);
+    summary["beforeOriginMm"] = xyz(start);
+    summary["afterOriginMm"] = xyz(end);
+    summary["worldDeltaMm"] = xyz({end.x-start.x, end.y-start.y, end.z-start.z});
     return {std::move(after), std::move(summary)};
 }
 
@@ -307,10 +334,10 @@ Json definition(Context& ctx, const Json& args) {
     }
     Json result{{"title", assembly.title}, {"parts", parts}};
     if (!assembly.parameters.empty()) result["parameters"] = parameterRows(assembly);
-    if (args.contains("translation")) {
-        const auto move = args["translation"].toObject();
-        require(!id || id == move["id"].toInt(), "Use the same component ID for definition and translation.");
-        result["translation"] = translate(assembly, move).second;
+    if (args.contains("translation") || args.contains("rotation")) {
+        const auto key = args.contains("rotation") ? "rotation" : "translation";
+        require(!id || id == args[key].toObject()["id"].toInt(), "Use the same component ID for definition and transform.");
+        result[key] = transformComponent(assembly, args).second;
     }
     return result;
 }
@@ -433,12 +460,12 @@ Json design(Context& ctx, const Json& args) {
     require(file.endsWith(".zasm", Qt::CaseInsensitive), "Output must use .zasm.");
     const auto path = ctx.output(file);
     Assembly assembly = args.contains("input") ? load(ctx, args) : Assembly{};
-    if (args.contains("translation")) {
+    if (args.contains("translation") || args.contains("rotation")) {
         require(!args.contains("parts") && !args.contains("remove") && !args.contains("title"),
-                "Send translation separately from parts, remove and title.");
-        auto [built, summary] = translate(assembly, args["translation"].toObject());
+                "Send a transform separately from parts, remove and title.");
+        auto [built, summary] = transformComponent(assembly, args);
         auto result = designStats(assemblyStats(assembly, built));
-        result["translation"] = summary;
+        result[args.contains("rotation") ? "rotation" : "translation"] = summary;
         saveAssembly(assembly, path);
         return result;
     }
@@ -516,15 +543,23 @@ void addDesign(Registry& r) {
         {"frame", str("Axes for the displacement. Default world. Parent axes include the parent's rotation.", {"world", "parent"})},
         {"deltaMm", array(num("Relative displacement in mm, ordered X, Y, Z. Final parent offset must stay within +/- 1e6 mm on each axis."), 3, 3)}
     }, {"id", "deltaMm"});
-    r.add("zerix_definition", "Read editable assembly parameters, appearance and joints. IDs start at 1. Embedded STEP payloads are omitted. Optional translation previews new parent offset, world origins and movedIds while parts retains the current values. If supplied, id must match translation.id.",
+    const auto rotation = object({
+        {"id", range(integer("One-based component ID to rotate with its descendants."), 1, limit)},
+        {"frame", str("Use world (default), parent or initial component axes.", {"world", "parent", "local"})},
+        {"pivot", str("Use the source attachment (default), world bounding box center or component origin.",
+                      {"attachment", "center", "origin"})},
+        {"axis", str("Positive axis in the selected frame.", {"X", "Y", "Z"})},
+        {"degrees", range(num("Signed right-handed angle. Exclude zero and multiples of 360."), -1e6, 1e6)}
+    }, {"id", "axis", "degrees"});
+    r.add("zerix_definition", "Read editable assembly parameters, appearance and joints. IDs start at 1. Embedded STEP payloads are omitted. Preview one translation or rotation to get parent offset, world origins and movedIds. For rotation also returns worldPivotMm, worldAxis and anglesDeg. The parts array retains its original values. If supplied, id must match the transform ID.",
           object({{"input", input}, {"id", range(integer("Optional component ID."), 1, limit)},
-                  {"translation", translation}}, {"input"}),
+                  {"translation", translation}, {"rotation", rotation}}, {"input"}),
           false, definition);
     r.add("zerix_design", "Build an editable assembly from ordered parts. Each needs shape.kind, copyId or import. See zerix_catalog for defaults. IDs, holes and vertices start at 1. Units are mm and degrees.",
           object({{"output", output}, {"title", nameField()}, {"parts", array(partSchema(false), 1, limit)}},
                  {"output", "parts"}), true, design);
-    r.add("zerix_edit", "Rebuild a new assembly copy. Patch by original id, append without id, remove by original IDs last. Earlier appended parents are numbered after original parts. Use zerix_configure for linked fields. Changing shape.kind resets shape defaults. Profile arrays replace the supplied field. Retained children require a retained parent. Alternatively send translation as the only edit to move a component and its descendants. Use the inputSha256 from zerix_definition as expectedSha256.",
-          object({{"input", input}, {"output", output}, {"title", nameField()}, {"translation", translation},
+    r.add("zerix_edit", "Rebuild a new assembly copy. Patch by original id, append without id, remove by original IDs last. Earlier appended parents are numbered after original parts. Use zerix_configure for linked fields. Changing shape.kind resets shape defaults. Profile arrays replace the supplied field. Retained children require a retained parent. Alternatively send a translation or rotation as the only edit to move a component and its descendants. Use the inputSha256 from zerix_definition as expectedSha256.",
+          object({{"input", input}, {"output", output}, {"title", nameField()}, {"translation", translation}, {"rotation", rotation},
                   {"parts", array(partSchema(true), 1, limit)},
                   {"remove", array(range(integer(), 1, limit), 1, limit)}}, {"input", "output"}),
           true, design);

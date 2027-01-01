@@ -64,13 +64,15 @@ public:
     void setDimensions(bool);
     void setPerspective(bool);
 
-    // Translation is a screen overlay. Replacing geometry without fitting
+    // Transform handles are screen overlays. Replacing geometry without fitting
     // keeps the same camera frame while the handles are active.
     void setMoveGizmo(Vec worldCenter,std::array<Vec,3> worldUnitAxes,int activeAxis=-1);
-    void clearMoveGizmo();
+    void setRotationGizmo(Vec worldPivot,std::array<Vec,3> worldUnitAxes,int activeAxis,double degrees);
+    QPointF rotationHandle(int axis) const; // Logical pixels on the ring, null when unavailable.
+    void clearMoveGizmo(); // Clears either translation or rotation.
     QPointF moveHandle(int axis) const; // Logical pixels, null for a hidden or end-on axis.
     std::function<bool(int)> onMoveBegin; // X, Y, Z are 0, 1, 2.
-    std::function<void(double)> onMoveDrag; // Signed mm from the original press.
+    std::function<void(double)> onMoveDrag; // Signed mm or degrees from the original press.
     std::function<void(bool)> onMoveEnd; // Left release accepts, Escape/right press cancels.
 
     std::function<void(QString)> onStatus;

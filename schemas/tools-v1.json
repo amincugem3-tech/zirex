@@ -87,7 +87,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "Read editable assembly parameters, appearance and joints. IDs start at 1. Embedded STEP payloads are omitted. Optional translation previews new parent offset, world origins and movedIds while parts retains the current values. If supplied, id must match translation.id.",
+      "description": "Read editable assembly parameters, appearance and joints. IDs start at 1. Embedded STEP payloads are omitted. Preview one translation or rotation to get parent offset, world origins and movedIds. For rotation also returns worldPivotMm, worldAxis and anglesDeg. The parts array retains its original values. If supplied, id must match the transform ID.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -105,6 +105,56 @@
           "input": {
             "description": "Existing workspace .zasm file.",
             "type": "string"
+          },
+          "rotation": {
+            "additionalProperties": false,
+            "properties": {
+              "axis": {
+                "description": "Positive axis in the selected frame.",
+                "enum": [
+                  "X",
+                  "Y",
+                  "Z"
+                ],
+                "type": "string"
+              },
+              "degrees": {
+                "description": "Signed right-handed angle. Exclude zero and multiples of 360.",
+                "maximum": 1000000,
+                "minimum": -1000000,
+                "type": "number"
+              },
+              "frame": {
+                "description": "Use world (default), parent or initial component axes.",
+                "enum": [
+                  "world",
+                  "parent",
+                  "local"
+                ],
+                "type": "string"
+              },
+              "id": {
+                "description": "One-based component ID to rotate with its descendants.",
+                "maximum": 96,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "pivot": {
+                "description": "Use the source attachment (default), world bounding box center or component origin.",
+                "enum": [
+                  "attachment",
+                  "center",
+                  "origin"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "axis",
+              "degrees"
+            ],
+            "type": "object"
           },
           "translation": {
             "additionalProperties": false,
@@ -563,7 +613,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "description": "Rebuild a new assembly copy. Patch by original id, append without id, remove by original IDs last. Earlier appended parents are numbered after original parts. Use zerix_configure for linked fields. Changing shape.kind resets shape defaults. Profile arrays replace the supplied field. Retained children require a retained parent. Alternatively send translation as the only edit to move a component and its descendants. Use the inputSha256 from zerix_definition as expectedSha256.",
+      "description": "Rebuild a new assembly copy. Patch by original id, append without id, remove by original IDs last. Earlier appended parents are numbered after original parts. Use zerix_configure for linked fields. Changing shape.kind resets shape defaults. Profile arrays replace the supplied field. Retained children require a retained parent. Alternatively send a translation or rotation as the only edit to move a component and its descendants. Use the inputSha256 from zerix_definition as expectedSha256.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -975,6 +1025,56 @@
             "maxItems": 96,
             "minItems": 1,
             "type": "array"
+          },
+          "rotation": {
+            "additionalProperties": false,
+            "properties": {
+              "axis": {
+                "description": "Positive axis in the selected frame.",
+                "enum": [
+                  "X",
+                  "Y",
+                  "Z"
+                ],
+                "type": "string"
+              },
+              "degrees": {
+                "description": "Signed right-handed angle. Exclude zero and multiples of 360.",
+                "maximum": 1000000,
+                "minimum": -1000000,
+                "type": "number"
+              },
+              "frame": {
+                "description": "Use world (default), parent or initial component axes.",
+                "enum": [
+                  "world",
+                  "parent",
+                  "local"
+                ],
+                "type": "string"
+              },
+              "id": {
+                "description": "One-based component ID to rotate with its descendants.",
+                "maximum": 96,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "pivot": {
+                "description": "Use the source attachment (default), world bounding box center or component origin.",
+                "enum": [
+                  "attachment",
+                  "center",
+                  "origin"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "axis",
+              "degrees"
+            ],
+            "type": "object"
           },
           "title": {
             "maxLength": 120,
@@ -5723,5 +5823,5 @@
       "name": "zerix_trace_export"
     }
   ],
-  "version": "0.25.0"
+  "version": "0.26.0"
 }

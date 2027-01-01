@@ -1,4 +1,4 @@
-# ورق‌کاری در زریکس ۰٫۲۵
+# ورق‌کاری در زریکس ۰٫۲۶
 
 [مدل قابل ویرایش](../examples/sheet.zasm) · [قطعهٔ سه‌بعدی STEP](../examples/sheet.step) · [نقشهٔ چاپی](../examples/sheet.svg) · [طرح تخت DXF](../examples/sheet.dxf) · [جدول خم‌ها](../examples/sheet.csv) · [آزمایش ضریب K در مرورگر](../examples/sheet-lab.html)
 

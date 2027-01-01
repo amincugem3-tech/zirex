@@ -1,8 +1,7 @@
 #pragma once
 
 #include "adapters/Translation.h"
-#include <QWidget>
-#include <functional>
+#include "TransformPanel.h"
 
 class QComboBox;
 class QDoubleSpinBox;
@@ -13,22 +12,24 @@ namespace zx {
 
 // A transaction owns its displacement, never the document or its undo stack.
 // The coordinates are relative to the unmodified selection at tool entry.
-class MovePanel final : public QWidget {
+class MovePanel final : public TransformPanel {
 public:
     MovePanel();
-    void start(const Assembly&,const Build&,int index);
+    void start(const Assembly&,const Build&,int index) override;
     bool world() const;
     Vec delta() const;
-    bool modified() const;
-    bool dragging() const {return axis>=0;}
+    bool modified() const override;
+    bool dragging() const override {return axis>=0;}
     int activeAxis() const {return axis;}
-    void result(Vec worldOrigin,const QString& error={});
-    void begin(int);
-    void drag(double displacement);
-    void release(bool keep);
-    void readFields();
+    void result(Vec worldOrigin,const QString& error={}) override;
+    void begin(int) override;
+    void drag(double displacement) override;
+    void release(bool keep) override;
+    void readFields() override;
     void resetValues();
-    std::function<void()> onPreview,onApply,onCancel;
+    Component candidate(const Assembly&,const Build&,int) const override;
+    void handles(Viewport&,const Assembly&,const Build&,const Build&,int) const override;
+    QString status() const override;
 private:
     void reframe();
     void values(Vec);

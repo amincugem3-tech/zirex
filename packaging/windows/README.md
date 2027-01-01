@@ -1,6 +1,6 @@
 # Building the portable package for Windows x64
 
-Zerix 0.25 targets Windows 10 22H2 and Windows 11 on x64. The packaging
+Zerix 0.26 targets Windows 10 22H2 and Windows 11 on x64. The packaging
 checks use Wine 10 on Linux. Native testing on each Windows version is
 still pending. The application can use a native dark title bar when
 supported by Windows. A standard caption is the fallback on older builds.

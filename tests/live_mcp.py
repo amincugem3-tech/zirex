@@ -769,6 +769,31 @@ class LiveMCP(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(back["parameters"], original["parameters"])
             self.assertAlmostEqual(back["massG"], loaded["massG"])
 
+    async def test_rotation(self):
+        async with self.editor("edit") as token, self.connect(token) as client:
+            rev = (await self.call(client, "live_state"))["revision"]
+            initial = await self.snapshot(client, rev, "base.zasm", 28)
+            # The rotating arm uses a hole at the hinge, away from its origin.
+            request = dict(input="base.zasm", expectedSha256=initial,
+                           rotation=dict(id=8, frame="world", axis="Z", degrees=30, pivot="attachment"))
+            async with self.connect(token, read_only=True) as reader:
+                preview = await self.call(reader, "definition", **request)
+            report = preview["rotation"]
+            self.assertEqual(report["movedIds"], [8, 9, 10, 11])
+            self.assertEqual(report["parentOffsetMm"], report["beforeParentOffsetMm"])
+            self.assertNotEqual(report["afterOriginMm"], report["beforeOriginMm"])
+            candidate = await self.call(client, "edit", output="turn.zasm", **request)
+            self.assertEqual(candidate["rotation"], report)
+            self.assertEqual(candidate["parts"][7]["travel"], 42)
+            self.assertEqual((await self.call(client, "live_state"))["revision"], rev)
+            applied = await self.call(client, "live_propose", revision=rev, input=candidate["output"],
+                                      expectedSha256=candidate["sha256"], apply=True)
+            self.assertNotEqual(applied["revision"], rev)
+            current = await self.snapshot(client, applied["revision"], "turned.zasm", 28)
+            self.assertEqual(current, candidate["sha256"])
+            back = await self.call(client, "live_history", revision=applied["revision"], action="undo")
+            self.assertEqual(await self.snapshot(client, back["revision"], "undo.zasm", 28), initial)
+
     async def test_translation(self):
         async with self.editor("edit") as token, self.connect(token) as client:
             state = await self.call(client, "live_state")

@@ -52,7 +52,7 @@ public:
         auto f=font();f.setPixelSize(22);f.setWeight(QFont::Bold);f.setLetterSpacing(QFont::AbsoluteSpacing,4.2);
         p.setFont(f);p.setPen(Qt::white);p.drawText(23,288,"ZERIX");
         f.setPixelSize(11);f.setLetterSpacing(QFont::AbsoluteSpacing,1.45);p.setFont(f);p.setPen(QColor("#93c6df"));
-        p.drawText(QRect(130,270,128,24),Qt::AlignRight|Qt::AlignVCenter,"0.25   ALPHA");
+        p.drawText(QRect(130,270,128,24),Qt::AlignRight|Qt::AlignVCenter,"0.26   ALPHA");
     }
 };
 }

@@ -244,11 +244,225 @@ struct MoveProjection {
         p.restore();
     }
 };
+// A projected circle in the plane normal to an axis. In perspective its
+// denominator changes across the rim, but cancels from the angle calculation.
+// Keep these coefficients from mouse-down throughout a drag.
+struct Ring {
+    QPointF center,u,v;
+    double du=0,dv=0,front=0,radius=0;
+    bool edge=false;
+    QPointF at(double angle,double scale=1.)const{
+        const auto x=std::cos(angle)*scale,y=std::sin(angle)*scale;
+        return center+(u*x+v*y)/(1-du*x-dv*y);
+    }
+    double angle(QPointF point)const{
+        const auto delta=point-center;
+        const double sign=cross2(u,v)<0?-1:1;
+        return std::atan2(sign*cross2(u,delta),sign*cross2(delta,v));
+    }
+    // Near grazing incidence there is no reliable inverse. Roll along the
+    // tangent of the near side, which remains well defined even edge-on.
+    QPointF tangent()const{
+        const auto t=at(front+.01)-at(front-.01);
+        return t/std::max(1.e-8,length(t));
+    }
+};
+struct RotationDrag {
+    Ring ring;
+    double degrees=0,zero=0,last=0,total=0;
+    void begin(Ring r,QPointF pixel){
+        ring=r;
+        last=r.edge?r.front:r.angle(pixel);
+        zero=last-degrees*pi/180.;
+        total=0;
+    }
+    double delta(QPointF press,QPointF point){
+        if(ring.edge)total=QPointF::dotProduct(point-press,ring.tangent())/ring.radius;
+        else if(length(point-ring.center)>6.){
+            const double a=ring.angle(point);
+            total+=std::remainder(a-last,2*pi);
+            last=a;
+        }
+        return total*180./pi;
+    }
+};
+
+struct RotationProjection {
+    static constexpr int count=144;
+    static constexpr double step=2*pi/count;
+    QPointF center;
+    double radius=0;
+    struct Rim {
+        Ring ring;
+        std::array<QPointF,count+1> points;
+        QPointF handle;
+        // Squared screen distance to the polyline, including its endpoints.
+        double distance(QPointF pixel)const{
+            double result=std::numeric_limits<double>::max();
+            for(int k=0;k<count;++k){
+                const auto a=pixel-points[k],b=points[k+1]-points[k];
+                const auto t=std::clamp(QPointF::dotProduct(a,b)/std::max(1.e-12,QPointF::dotProduct(b,b)),0.,1.);
+                const auto d=a-b*t;
+                result=std::min(result,QPointF::dotProduct(d,d));
+            }
+            return result;
+        }
+    };
+    std::array<Rim,3> rims;
+    RotationProjection(const Camera& cam,QSize extent,Vec pivot,const std::array<Vec,3>& basis){
+        const double w=1-dot(pivot-cam.center,cam.eye)*cam.invDistance;
+        if(!(w>1.e-6))return;
+        center=cam.project(pivot).p;
+        radius=std::clamp(.185*std::min(extent.width(),extent.height()),52.,126.);
+        if(cam.invDistance>0)radius=std::min(radius,.35*cam.scale/cam.invDistance);
+        if(radius<8){radius=0;return;}
+        const auto axis=[&](Vec e){
+            const double depth=radius*cam.invDistance*dot(e,cam.eye)/cam.scale;
+            return std::pair{cam.direction(e)*radius+(center-cam.origin)*depth,depth};
+        };
+        for(int i=0;i<3;++i){
+            auto& rim=rims[i];
+            // Cyclic order makes each positive turn right-handed about X, Y or Z.
+            const auto a=basis[(i+1)%3],b=basis[(i+2)%3];
+            const auto [u,du]=axis(a);
+            const auto [v,dv]=axis(b);
+            const double front=std::atan2(dot(b,cam.eye),dot(a,cam.eye));
+            rim.ring={center,u,v,du,dv,front,radius,std::abs(cross2(u,v))<.14*radius*radius};
+            for(int k=0;k<=count;k++)rim.points[k]=rim.ring.at(k*step);
+        }
+        // Place each handle on a visible front arc, well away from the other
+        // two rings. It remains a reliable grab target at an orthogonal view.
+        const QRectF safe=QRectF(QPointF(),extent).adjusted(11,11,-11,-11);
+        for(int i=0;i<3;++i){
+            auto& rim=rims[i];
+            double best=0;
+            for(int k=0;k<count;k+=4){
+                const auto pt=rim.points[k];
+                if(!safe.contains(pt)||length(pt-center)<19.)continue;
+                const auto distance=std::min(rims[(i+1)%3].distance(pt),rims[(i+2)%3].distance(pt));
+                if(distance<36)continue;
+                const auto score=std::min(625.,distance)+170*std::cos(k*step-rim.ring.front)
+                                +std::min(100.,length(pt-center));
+                if(score>best){best=score;rim.handle=pt;}
+            }
+        }
+    }
+    int hit(QPointF pixel)const{
+        if(!radius||length(pixel-center)<10.)return -1;
+        double best=8.*8.;
+        int selected=-1;
+        for(int i=0;i<3;++i){
+            const auto& rim=rims[i];
+            if(!rim.handle.isNull()&&length(pixel-rim.handle)<=11.)return i;
+            const auto proximity=rim.distance(pixel);
+            if(proximity<best){best=proximity;selected=i;}
+        }
+        return selected;
+    }
+    void draw(QPainter& p,const RotationDrag& dial,int active,int hover,int drag,QSize size)const{
+        if(!radius)return;
+        static const QColor colors[]={QColor("#ff6171"),QColor("#55e29b"),QColor("#5ea6ff")};
+        const QColor ink(12,19,30,221),white("#f8fbff");
+        const int hot=drag>=0?drag:hover;
+        const int top=hot>=0?hot:active;
+        p.save();
+        p.setRenderHint(QPainter::Antialiasing,true);
+        p.setBrush(Qt::NoBrush);
+        // Draw distant arcs underneath all three front arcs.
+        for(bool near:{false,true})for(int j=0;j<3;++j){
+            const int i=(j+top+1)%3;
+            const auto& rim=rims[i];
+            const auto& ring=rim.ring;
+            const bool emphasized=i==active||i==hot;
+            if(!near&&ring.edge)continue;
+            QPainterPath arcs;
+            bool started=false;
+            for(int k=0;k<count;++k){
+                if((std::cos((k+.5)*step-ring.front)>=0)!=near){started=false;continue;}
+                if(!started)arcs.moveTo(rim.points[k]);
+                arcs.lineTo(rim.points[k+1]);
+                started=true;
+            }
+            auto color=colors[i].lighter(i==hot?116:100);
+            if(!near)color.setAlpha(emphasized?200:140);
+            if(near&&emphasized){
+                auto glow=color;glow.setAlpha(55);
+                p.strokePath(arcs,QPen(glow,10.,Qt::SolidLine,Qt::RoundCap));
+            }
+            p.strokePath(arcs,QPen(ink,near?5.4:3.5,Qt::SolidLine,Qt::RoundCap));
+            p.strokePath(arcs,QPen(color,near?(emphasized?3.7:2.6):1.65,Qt::SolidLine,Qt::RoundCap));
+        }
+        if(active>=0){
+            const auto& ring=rims[active].ring;
+            auto accent=colors[active];
+            const double origin=dial.zero,turn=dial.degrees*pi/180.;
+            if(!ring.edge){
+                for(int i=0;i<72;++i){
+                    const double a=origin+2*pi*i/72.;
+                    const bool major=i%3==0;
+                    auto from=ring.at(a,1.025),to=ring.at(a,major?1.108:1.064);
+                    p.setPen(QPen(ink,major?3.:2.));p.drawLine(from,to);
+                    p.setPen(QPen(major?white:accent,major?1.65:1.05));p.drawLine(from,to);
+                }
+            }
+            if(std::abs(turn)>1.e-8){
+                // The dial fills one revolution at most. The readout keeps the
+                // signed total as the user turns through multiple revolutions.
+                QPainterPath arc;
+                const double sweep=std::clamp(turn,-2*pi,2*pi);
+                const int segments=std::max(1,int(std::ceil(std::abs(sweep)/step)));
+                arc.moveTo(ring.at(origin,.94));
+                for(int k=1;k<=segments;++k)arc.lineTo(ring.at(origin+sweep*k/segments,.94));
+                auto tint=accent;tint.setAlpha(62);
+                auto fan=arc;fan.lineTo(center);fan.closeSubpath();p.fillPath(fan,tint);
+                p.strokePath(arc,QPen(ink,4.5));p.strokePath(arc,QPen(white,2.2));
+                p.setPen(QPen(white,1.4,Qt::DashLine));p.drawLine(center,ring.at(origin));
+                const auto tip=ring.at(origin+turn);
+                p.setPen(QPen(ink,4.));p.drawLine(center,tip);
+                p.setPen(QPen(white,1.8));p.drawLine(center,tip);
+                p.setBrush(white);p.setPen(QPen(ink,1.7));p.drawEllipse(tip,4.6,4.6);
+            }
+        }
+        p.setFont(smallFont(p,12,true));
+        for(int i=0;i<3;++i){
+            const auto h=rims[i].handle;
+            if(h.isNull())continue;
+            const bool selected=i==hot||i==active;
+            p.setBrush(selected?colors[i]:ink);
+            p.setPen(QPen(selected?white:colors[i],1.5));
+            p.drawEllipse(h,10.,10.);
+            p.setPen(selected?ink:colors[i].lighter(115));
+            p.drawText(QRectF(h-QPointF(10,10),QSizeF(20,20)),Qt::AlignCenter,QString(QChar('X'+i)));
+        }
+        p.setPen(QPen(ink,1.8));p.setBrush(white);p.drawEllipse(center,6.,6.);
+        p.setBrush(ink);p.setPen(Qt::NoPen);p.drawEllipse(center,3.,3.);
+        if(active>=0){
+            const auto color=colors[active];
+            const QString value=(dial.degrees>0?"+":"")+QString::number(dial.degrees,'f',2)+"°";
+            const double width=p.fontMetrics().horizontalAdvance(value)+45.;
+            const double x=std::clamp(center.x()-width*.5,6.,std::max(6.,size.width()-width-6.));
+            double y=center.y()+radius+20;
+            if(y+34>size.height())y=center.y()-radius-48;
+            y=std::clamp(y,6.,std::max(6.,size.height()-34.));
+            p.setBrush(QColor(19,25,35,241));p.setPen(QPen(color,1.1));
+            p.drawRoundedRect(QRectF(x,y,width,27),5,5);
+            p.setPen(color);p.drawText(QRectF(x+1,y,26,27),Qt::AlignCenter,QString(QChar('X'+active)));
+            p.setPen(QColor("#495469"));p.drawLine(QPointF(x+26,y+5),QPointF(x+26,y+22));
+            p.setPen(white);p.drawText(QRectF(x+26,y,width-26,27),Qt::AlignCenter,value);
+        }
+        p.restore();
+    }
+};
+
 struct MoveGizmo {
     Vec center;
     std::array<Vec,3> directions;
     int active=-1,hovered=-1,drag=-1;
     MoveAxis pressed;
+    std::optional<RotationDrag> rotation;
+    RotationProjection rings(const Camera& cam,QSize extent)const{
+        return RotationProjection(cam,extent,center,directions);
+    }
     MoveProjection project(const Camera& cam,QSize extent) const {
         MoveProjection view;
         const double w=1-dot(center-cam.center,cam.eye)*cam.invDistance;
@@ -1152,6 +1366,7 @@ void Viewport::setDimensions(bool enabled){d->dimensions=enabled;update();}
 void Viewport::setPerspective(bool enabled){cancelCameraMove();d->perspective=enabled;refresh();}
 
 void Viewport::setMoveGizmo(Vec worldCenter,std::array<Vec,3> worldUnitAxes,int activeAxis){
+    if(d->move&&d->move->rotation)clearMoveGizmo();
     if(!d->move){
         d->move.emplace();
         d->anchorFrame();
@@ -1161,6 +1376,25 @@ void Viewport::setMoveGizmo(Vec worldCenter,std::array<Vec,3> worldUnitAxes,int 
     d->move->directions=worldUnitAxes;
     d->move->active=activeAxis;
     update();
+}
+void Viewport::setRotationGizmo(Vec pivot,std::array<Vec,3> basis,int active,double degrees){
+    if(d->move&&!d->move->rotation)clearMoveGizmo();
+    if(!d->move){
+        d->move.emplace();
+        d->move->rotation.emplace();
+        d->anchorFrame();
+        setMouseTracking(true);
+    }
+    auto& move=*d->move;
+    if(active!=move.active&&!d->moving())move.rotation->zero=0;
+    move.active=active>=0&&active<3?active:-1;
+    move.center=pivot;move.directions=basis;
+    move.rotation->degrees=std::isfinite(degrees)?degrees:0;
+    update();
+}
+QPointF Viewport::rotationHandle(int axis)const{
+    if(axis<0||axis>=3||!d->showMove()||!d->move->rotation)return {};
+    return d->move->rings(d->camera(size()),size()).rims[axis].handle;
 }
 void Viewport::clearMoveGizmo(){
     if(!d->move)return;
@@ -1172,7 +1406,7 @@ void Viewport::clearMoveGizmo(){
     refresh();
 }
 QPointF Viewport::moveHandle(int axis)const{
-    if(axis<0||axis>=3||!d->showMove())return {};
+    if(axis<0||axis>=3||!d->showMove()||d->move->rotation)return {};
     auto view=d->move->project(d->camera(size()),size());
     const auto& arm=view.arms[axis];
     return arm?view.center+arm.direction*(arm.reach-9.):QPointF{};
@@ -1180,6 +1414,13 @@ QPointF Viewport::moveHandle(int axis)const{
 void Viewport::moveTo(QPointF pixel){
     if(pixel==d->last||!d->moving())return;
     d->last=pixel;
+    if(auto& rotation=d->move->rotation){
+        if(!d->dragging&&length(pixel-d->press)<2.)return;
+        d->dragging=true;
+        const auto degrees=rotation->delta(d->press,pixel);
+        if(onMoveDrag)onMoveDrag(degrees);
+        return;
+    }
     const auto& axis=d->move->pressed;
     const double pixels=axis.pixels(pixel-d->press);
     if(!d->dragging&&std::abs(pixels)<2.)return;
@@ -1222,7 +1463,8 @@ void Viewport::paintEvent(QPaintEvent*) {
     if(d->overlays)d->drawOverlay(p,d->camera(size()),size());
     if(d->showMove()){
         const auto& move=*d->move;
-        move.project(d->camera(size()),size()).draw(p,move.active,move.hovered,move.drag,size());
+        if(move.rotation)move.rings(d->camera(size()),size()).draw(p,*move.rotation,move.active,move.hovered,move.drag,size());
+        else move.project(d->camera(size()),size()).draw(p,move.active,move.hovered,move.drag,size());
     }
 }
 
@@ -1306,15 +1548,28 @@ void Viewport::mousePressEvent(QMouseEvent* e) {
     d->panning=e->button()==Qt::RightButton || e->modifiers().testFlag(Qt::ShiftModifier);
     setFocus(Qt::MouseFocusReason);
     if(e->button()==Qt::LeftButton&&d->showMove()&&onMoveBegin){
-        const auto view=d->move->project(d->camera(size()),size());
-        const int axis=view.hit(e->position());
-        if(axis>=0){
+        const auto cam=d->camera(size());
+        const auto begin=[&](int axis,bool rotation){
+            if(axis<0)return false;
             d->consumedPress=true;
-            if(onMoveBegin(axis)&&d->showMove()){
-                d->move->drag=axis;
-                d->move->pressed=view.arms[axis];
-                setCursor(Qt::ClosedHandCursor);update();
+            if(!onMoveBegin(axis)||!d->showMove()||bool(d->move->rotation)!=rotation)return false;
+            d->move->drag=axis;
+            setCursor(Qt::ClosedHandCursor);update();
+            return true;
+        };
+        if(d->move->rotation){
+            const auto view=d->move->rings(cam,size());
+            const int axis=view.hit(e->position());
+            if(begin(axis,true)){
+                // Axis changes reset the angle. The panel may defer its preview
+                // to the next frame, so never inherit the old ring's offset.
+                if(axis!=d->move->active)d->move->rotation->degrees=0;
+                d->move->rotation->begin(view.rims[axis].ring,d->press);
             }
+        }else{
+            const auto view=d->move->project(cam,size());
+            const int axis=view.hit(e->position());
+            if(begin(axis,false))d->move->pressed=view.arms[axis];
         }
     }
 }
@@ -1325,7 +1580,9 @@ void Viewport::mouseMoveEvent(QMouseEvent* e) {
         return;
     }
     if(!e->buttons()&&d->showMove()&&onMoveBegin&&!d->moving()){
-        const int hit=d->move->project(d->camera(size()),size()).hit(e->position());
+        const auto cam=d->camera(size());
+        const int hit=d->move->rotation?d->move->rings(cam,size()).hit(e->position()):
+                                          d->move->project(cam,size()).hit(e->position());
         if(hit!=d->move->hovered){
             d->move->hovered=hit;
             setCursor(hit>=0?Qt::OpenHandCursor:Qt::ArrowCursor);

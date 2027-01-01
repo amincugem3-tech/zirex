@@ -1,5 +1,6 @@
 #include "MovePanel.h"
 #include "branding.h"
+#include "Viewport.h"
 #include <QtWidgets>
 #include <cmath>
 
@@ -135,5 +136,19 @@ void MovePanel::release(bool keep){
     if(axis<0)return;
     auto field=coordinates.at(axis);axis=-1;
     if(!keep){QSignalBlocker block(field);field->setValue(initial);}
+}
+
+Component MovePanel::candidate(const Assembly& doc,const Build& built,int index)const{
+    return translatedComponent(doc,built,index,delta(),world());
+}
+void MovePanel::handles(Viewport& view,const Assembly& doc,const Build& original,const Build& preview,int index)const{
+    const auto& body=*preview.world.at(index);
+    const Vec center{(body.low.x+body.high.x)/2,(body.low.y+body.high.y)/2,(body.low.z+body.high.z)/2};
+    view.setMoveGizmo(center,translationAxes(doc,original,index,world()),activeAxis());
+}
+QString MovePanel::status()const{
+    const auto d=delta();
+    return QString("Move    /    %1    •    X  %2     Y  %3     Z  %4    mm")
+        .arg(world()?"World":"Parent").arg(d.x,0,'f',4).arg(d.y,0,'f',4).arg(d.z,0,'f',4);
 }
 }
