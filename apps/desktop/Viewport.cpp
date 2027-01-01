@@ -3,6 +3,7 @@
 
 #include <QKeyEvent>
 #include <QLinearGradient>
+#include <QRadialGradient>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QPainterPath>
@@ -108,6 +109,31 @@ double light(Vec n,const Camera& cam) {
     return .39+.57*key+.11*std::max(0.,n.z)+.49*softbox+.38*fill+.26*rim+.09*std::abs(x);
 }
 
+// Camera-space studio rig. Reflected direction determines whether a surface
+// catches the ceiling or one of the tall side lights. The broad component
+// also keeps flat stock and shapes without interpolated normals readable.
+double studioLight(Vec n,const Camera& cam){
+    const double x=dot(n,cam.right),y=dot(n,cam.up),z=std::abs(dot(n,cam.eye));
+    const double rx=2*z*x,ry=2*z*y;
+    auto box=[](double x,double width){
+        double t=x/width;
+        return 1./(1.+t*t*t*t);
+    };
+    const double left=box(rx+.75,.20)*box(ry-.08,.7);
+    const double right=box(rx-.89,.13)*box(ry-.1,.85);
+    const double overhead=box(ry-.78,.24)*box(rx+.14,.79);
+    const double rim=1.-std::min(1.,z);
+    return .26+.34*std::max(0.,-.52*x+.73*y+.44*z)+.17*std::max(0.,n.z)
+         +.52*left+.68*right+.26*overhead+.42*rim*rim*rim+.09*z;
+}
+
+// A narrow highlight on the light-facing side of a B-rep edge. The picking
+// buffer remains the unmodified model surface, including at clipping planes.
+QRgb sheen(QRgb base,double light){
+    auto channel=[&](int c){return std::clamp(int(c+(255-c)*light),0,255);};
+    return qRgb(channel(qRed(base)),channel(qGreen(base)),channel(qBlue(base)));
+}
+
 QRgb shade(QColor c, double value) {
     auto channel=[&](int k, int ambient){
         double diffuse=k*std::min(1.,value), highlight=std::max(0.,value-1);
@@ -142,6 +168,7 @@ struct Viewport::State {
     std::optional<double> projectionBlend;
     double fromProjection=0;
     QColor color=QColor("#8daac5");
+    bool studio=false, studioLighting=true, overlays=true, animating=false;
     bool grid=true, wire=false, visible=true, preview=false, selected=false;
     bool dimensions=true, perspective=false, measuring=false;
     std::optional<Vec> start,end;
@@ -167,7 +194,7 @@ struct Viewport::State {
         const double ce=std::cos(elevation),se=std::sin(elevation);
         Camera cam{{},{ca,sa,0},{-sa*se,ca*se,ce},{sa*ce,-ca*ce,se},
                    QPointF(size.width()/2.,size.height()/2.)+pan};
-        if(!g) { cam.scale=4.; return cam; }
+        if(!g) { cam.scale=4.*zoom; return cam; }
         cam.center=(g->low+g->high)*.5;
         const double diagonal=std::max(1e-8,norm(g->high-g->low));
         // Use the isometric view as a stable baseline during orbit.
@@ -209,13 +236,13 @@ struct Viewport::State {
         }
         // Compact inspection views have no witness lines or grid. Fit the
         // projected solid, since most corners of a robot's bounding box are empty.
-        if(!dimensions&&!grid&&!g->triangles.empty()){
+        if(!dimensions&&(!grid||studio)&&!g->triangles.empty()){
             x=y=1e-8;
             for(const auto& t:g->triangles)for(auto vertex:{t.a,t.b,t.c}){
                 const auto v=cam.project(vertex).p-cam.origin;
                 x=std::max(x,std::abs(v.x()));y=std::max(y,std::abs(v.y()));
             }
-            zoom=std::min(size.width()*.71/(2*x),size.height()*.82/(2*y));
+            zoom=std::min(size.width()*(studio?.81:.71)/(2*x),size.height()*(studio?.78:.82)/(2*y));
             return;
         }
         // Keep room for witness lines and the compass on a small viewport.
@@ -227,7 +254,7 @@ struct Viewport::State {
         if(!grid || std::abs(cam.eye.z)<.06) return;
         // Project a true model-space XY grid, using the bottom of the part.
         double plane=g ? (cam.eye.z>0 ? g->low.z:g->high.z):0;
-        const double step=niceStep(34/cam.scale);
+        const double step=niceStep((studio?28.:34.)/cam.scale);
         const double fade=std::min(1.,std::abs(cam.eye.z)*3.);
         Vec center=cam.center;
         center.z=plane;
@@ -247,7 +274,11 @@ struct Viewport::State {
             for(int i=-n;i<=n;++i) {
                 double k=base+i;
                 QColor pen=k==0 ? axisColors[1-axis]:ink;
-                pen.setAlphaF(fade*(k==0 ? .27 : std::fmod(k,5)==0 ? .115:.056));
+                const bool major=std::fmod(k,5)==0;
+                if(studio){
+                    pen=k==0 ? (axis ? QColor("#ff666e"):QColor("#72db9e")):QColor("#c8d6ef");
+                    pen.setAlphaF(fade*(k==0 ? .38:major?.133:.061));
+                }else pen.setAlphaF(fade*(k==0 ? .27:major?.115:.056));
                 painter.setPen(QPen(pen,k==0 ? 1.1:.8));
                 Vec at=center+axes[axis]*(k*step-coord);
                 Vec half=axes[1-axis]*extent;
@@ -259,7 +290,7 @@ struct Viewport::State {
 
     void groundShadow(const Camera& cam,QSize size) {
         shadow={};
-        if(wire || dragging || projectionBlend || section>=0 || cam.eye.z<.12 || cam.eye.z>.98 ||
+        if(wire || animating || dragging || projectionBlend || section>=0 || cam.eye.z<.12 || cam.eye.z>.98 ||
            g->triangles.size()>60000) return;
         // Project onto the XY grid. A reduced-size footprint keeps the two
         // separable blur passes inexpensive and allows holes to transmit light.
@@ -306,14 +337,99 @@ struct Viewport::State {
         }
         for(int y=0;y<h;++y){
             auto* row=reinterpret_cast<QRgb*>(mask.scanLine(y));
-            for(int x=0;x<w;++x)row[x]=qPremultiply(qRgba(18,44,68,a[y*w+x]*24/100));
+            for(int x=0;x<w;++x)row[x]=qPremultiply(studio?qRgba(4,8,15,a[y*w+x]*64/100):qRgba(18,44,68,a[y*w+x]*24/100));
         }
         shadow=std::move(mask);
     }
 
+    // Approximate contact occlusion from opposing depth samples. On a flat
+    // plane the signed slopes cancel, even when viewed at a steep angle.
+    // Ignore silhouettes, and fade out occluders far from the receiving
+    // surface. Use a single result for each small supersampled pixel block.
+    void contactShading(const Camera& cam,double samples){
+        const int w=layer.width(),h=layer.height();
+        const int stride=std::max(1,qRound(samples));
+        const float pixels=float(cam.scale*samples);
+        const float radius=float(std::clamp(.034*norm(g->high-g->low)*cam.scale,12.,38.)*samples);
+        const float reach=radius*3.f;
+        struct Tap{int offset,limit;float dist,weight;};
+        // Distribute directions and radii over neighbouring pixels instead
+        // of repeating the same four crosses and leaving visible shadow steps.
+        // All trigonometry is outside the image loop. The pattern is fixed so
+        // captures and re-rendered still frames remain deterministic.
+        std::array<std::array<Tap,16>,16> kernels;
+        for(int phase=0;phase<16;++phase){
+            for(int i=0;i<16;++i){
+                const double t=(i+(phase+.5)/16.)/16.;
+                const double f=.045+.955*t*t;
+                const double angle=pi*(i*.61803398875+phase*.41421356237);
+                int dx=qRound(radius*f*std::cos(angle)),dy=qRound(radius*f*std::sin(angle));
+                if(!dx&&!dy)dx=1;
+                kernels[phase][i]={dy*w+dx,std::max(std::abs(dx),std::abs(dy)),
+                                   float(std::hypot(dx,dy)),float(.097-.045*f)};
+            }
+        }
+        constexpr int order[]={0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5};
+        const int cols=(w+stride-1)/stride,rows=(h+stride-1)/stride;
+        std::vector<unsigned char> shade(size_t(cols)*rows),temp(shade.size());
+        for(int v=0;v<rows;++v)for(int u=0;u<cols;++u){
+            const int x=u*stride,y=v*stride;
+            const auto& taps=kernels[order[(v%4)*4+u%4]];
+            const int j=y*w+x;
+            if(!ids[j])continue;
+            const int edge=std::min({x,y,w-1-x,h-1-y});
+            const float z=depth[j];
+            float occlusion=0;
+            for(const auto& tap:taps){
+                if(edge<tap.limit)continue;
+                const float a=(depth[j-tap.offset]-z)*pixels;
+                const float b=(depth[j+tap.offset]-z)*pixels;
+                if(a+b<=.055f*tap.dist)continue;
+                const float high=std::max(a,b);
+                if(high>=reach)continue;
+                const float angle=a/(std::abs(a)+tap.dist)+b/(std::abs(b)+tap.dist);
+                occlusion+=tap.weight*std::max(0.f,angle-.035f)*(1.f-high/reach);
+            }
+            shade[v*cols+u]=static_cast<unsigned char>(std::min(159.f,occlusion*256.f)+.5f);
+        }
+        // A short separable filter blends ambient visibility only within the
+        // same receiving surface. It cannot soften silhouettes, facet colours,
+        // direct reflections, the depth buffer, or component selection IDs.
+        auto filter=[&](int j,int index,int limit,int pitch,int depthPitch){
+            int sum=4*int(shade[index]),weight=4;
+            for(int n=1;n<=std::min(limit,3);++n){
+                for(int side:{-1,1}){
+                    if(ids[j]!=ids[j+side*n*depthPitch])continue;
+                    weight+=4-n;
+                    sum+=(4-n)*int(shade[index+side*n*pitch]);
+                }
+            }
+            return (sum+weight/2)/weight;
+        };
+        for(int v=0;v<rows;++v)for(int u=0;u<cols;++u){
+            const int j=(v*w+u)*stride;
+            if(ids[j])temp[v*cols+u]=filter(j,v*cols+u,std::min(u,cols-u-1),1,stride);
+        }
+        shade.swap(temp);
+        for(int v=0;v<rows;++v)for(int u=0;u<cols;++u){
+            const int x=u*stride,y=v*stride,j=y*w+x;
+            if(!ids[j])continue;
+            const int factor=256-filter(j,v*cols+u,std::min(v,rows-v-1),cols,w*stride);
+            if(factor==256)continue;
+            for(int yy=y;yy<std::min(h,y+stride);++yy){
+                auto row=reinterpret_cast<QRgb*>(layer.scanLine(yy));
+                for(int xx=x;xx<std::min(w,x+stride);++xx){
+                    if(ids[yy*w+xx]!=ids[j])continue;
+                    const auto rgb=row[xx];
+                    row[xx]=qRgb(qRed(rgb)*factor>>8,qGreen(rgb)*factor>>8,qBlue(rgb)*factor>>8);
+                }
+            }
+        }
+    }
+
     void rasterize(const Camera& cam,QSize size,double dpr) {
         // Supersample when stationary. Bound memory on high-resolution screens.
-        const double samples=std::min((dragging || projectionBlend) ? 1. : std::max(2.,dpr),
+        const double samples=std::min((animating || dragging || projectionBlend) ? 1. : std::max(2.,dpr),
             std::sqrt(6400000./std::max(1.,double(size.width())*size.height())));
         QSize target(std::max(1,qRound(size.width()*samples)),std::max(1,qRound(size.height()*samples)));
         if(!dirty && target==layer.size()) return;
@@ -347,6 +463,19 @@ struct Viewport::State {
         // by 1/w is affine in the projected x, y and depth coordinates.
         const bool slicing=section>=0;
         const double softboxScale=48./std::max(w,h);
+        const bool polished=studio&&studioLighting&&!wire&&facetColors.empty();
+        // Vary the reflection continuously over the image plane, with no
+        // dependence on triangle boundaries or tessellation density.
+        std::vector<double> reflection;
+        if(polished){
+            reflection.resize(w+h);
+            for(int i=0;i<w+h;++i){
+                const double u=(i-.5*w-.29*h)/std::max(w,h);
+                auto strip=[](double t){return 1./(1.+t*t);};
+                reflection[i]=96.*strip((u+.22)/.106)+42.*strip((u-.29)/.066)
+                             -48.*strip((u-.10)/.132)-17.;
+            }
+        }
         const Vec axis=slicing? axes[section]:Vec{};
         const double cut=slicing? cutAt():0;
         const double plane=cut-dot(cam.center,axis);
@@ -380,8 +509,10 @@ struct Viewport::State {
             const int y1=bounds(std::max({p.y(),q.y(),r.y()})+1,h);
             if(x1<=x0 || y1<=y0) continue;
             const Normals ns=normals.empty()? Normals{t.normal,t.normal,t.normal}:normals[i];
-            const double l0=light(ns[0],cam)*300;
-            const double lu=light(ns[1],cam)*300-l0, lv=light(ns[2],cam)*300-l0;
+            const auto rig=polished?studioLight:light;
+            const double l0=rig(ns[0],cam)*300;
+            const double lu=rig(ns[1],cam)*300-l0, lv=rig(ns[2],cam)*300-l0;
+            const double glint=.39+.61*std::max(0.,dot(t.normal,cam.up));
             const auto& colors=finish(t.face,i).palette;
             // A back-facing first intersection with a closed solid means
             // that the section plane crossed material along the camera ray.
@@ -400,7 +531,8 @@ struct Viewport::State {
                     if(float(z)<=depth[j]) continue;
                     if(crosses && sign*(z*eye+cx*x+cy*y-c0)>tolerance) continue;
                     depth[j]=float(z); ids[j]=id;
-                    line[x]=(!wire || face==t.face) ? colors[std::clamp(int(l0+lu*u+lv*v+falloff-.36*x*softboxScale),0,511)]:0;
+                    const double reflected=polished?glint*reflection[x+int(.58*y)]:falloff-.36*x*softboxScale;
+                    line[x]=(!wire || face==t.face) ? colors[std::clamp(int(l0+lu*u+lv*v+reflected),0,511)]:0;
                 }
             }
         }
@@ -421,6 +553,7 @@ struct Viewport::State {
                 }
             }
         }
+        if(polished&&!slicing&&!animating&&!dragging&&!projectionBlend)contactShading(cam,samples);
         // Keep generated caps continuous across tessellation and face seams.
         const QRgb outline=selected ? orange.rgb() : preview ? qRgb(9,110,136):qRgb(37,59,80);
         for(int y=1;y<h-1;++y) {
@@ -436,7 +569,17 @@ struct Viewport::State {
                     return active!=highlighted(-other) || finish(f).cut!=finish(-other).cut;
                 };
                 if(border(ids[j-1]) || border(ids[j+1]) || border(ids[j-w]) || border(ids[j+w]))
-                    line[x]=f==face ? (facetColors.empty()?qRgb(171,77,18):qRgb(250,255,255)):active ? qRgb(244,125,32):outline;
+                {
+                    if(studio&&wire)line[x]=active||f==face?orange.rgb():qRgb(192,220,240);
+                    else if(polished&&!slicing){
+                        const bool silhouette=active&&(!highlighted(ids[j-1])||!highlighted(ids[j+1])||
+                                                      !highlighted(ids[j-w])||!highlighted(ids[j+w]));
+                        if(silhouette||f==face||selected)line[x]=qRgb(255,154,52);
+                        else if(ids[j-w]!=id||ids[j-1]!=id)
+                            line[x]=sheen(line[x],.35);
+                        else line[x]=qRgb(qRed(line[x])*2/3,qGreen(line[x])*2/3,qBlue(line[x])*2/3);
+                    }else line[x]=f==face ? (facetColors.empty()?qRgb(171,77,18):qRgb(250,255,255)):active ? qRgb(244,125,32):outline;
+                }
             }
         }
         if(showCap) for(auto& id:ids)id=std::abs(id);
@@ -451,7 +594,7 @@ struct Viewport::State {
     }
 
     void drawWire(QPainter& p,const Camera& cam) const {
-        p.setPen(QPen(QColor(48,74,96,132),.9,Qt::DashLine));
+        p.setPen(QPen(studio?QColor(158,193,212,150):QColor(48,74,96,132),.9,Qt::DashLine));
         for(auto& line:g->edges) {
             if(line.size()<2) continue;
             QPainterPath edge;
@@ -495,7 +638,7 @@ struct Viewport::State {
         if(!dimensions || size.width()<260 || size.height()<205) return;
         p.save();
         p.setFont(smallFont(p,12,true));
-        const QColor dimColor(49,87,117,220);
+        const QColor dimColor=studio?QColor(201,225,250,230):QColor(49,87,117,220);
         for(int axis=0;axis<3;++axis) {
             double span=dot(g->high-g->low,axes[axis]);
             if(span<=0) continue;
@@ -526,7 +669,7 @@ struct Viewport::State {
             const QPointF at=(a+b)/2+n*(30+std::abs(n.x())*labelW/2);
             if(at.x()<labelW/2+3 || at.x()>size.width()-labelW/2-3 ||
                 at.y()<14 || at.y()>size.height()-14) continue;
-            p.setPen(QPen(QColor(48,88,119,150),.8));
+            p.setPen(QPen(studio?QColor(184,214,244,180):QColor(48,88,119,150),.8));
             for(auto point:{a,b}) p.drawLine(point+n*5,point+n*32);
             p.setPen(QPen(dimColor,1));
             p.drawLine(start,end);
@@ -537,7 +680,7 @@ struct Viewport::State {
                 auto back=tip+v*(side ? -6 : 6);
                 p.drawPolygon(QPolygonF{tip,back+n*2.15,back-n*2.15});
             }
-            label(p,at,txt,QColor(245,249,253,235),ink);
+            label(p,at,txt,studio?QColor(20,25,33,240):QColor(245,249,253,235),studio?dimColor:ink);
         }
         p.restore();
     }
@@ -583,21 +726,87 @@ struct Viewport::State {
         p.restore();
     }
 
+    struct Handle{
+        int axis,sign;
+        QPointF tip;
+        double depth;
+    };
+
+    static QPointF pivot(QSize size){return {size.width()-62.,60.};}
+    static std::array<Handle,6> handles(const Camera& cam,QSize size){
+        std::array<Handle,6> items;
+        int index=0;
+        for(int i=0;i<3;++i)for(int sign:{-1,1}){
+            items[index++]={i,sign,pivot(size)+cam.direction(axes[i])*(37.*sign),
+                            dot(axes[i],cam.eye)*sign};
+        }
+        std::sort(items.begin(),items.end(),[](auto a,auto b){return a.depth<b.depth;});
+        return items;
+    }
+    QString hitCompass(QPointF mouse,QSize size)const{
+        if(!studio||!overlays||size.width()<220||size.height()<210||measuring)return {};
+        const auto items=handles(camera(size),size);
+        static const char* names[3][2]={{"Left","Right"},{"Front","Back"},{"Bottom","Top"}};
+        for(auto it=items.rbegin();it!=items.rend();++it)
+            if(length(mouse-it->tip)<(it->sign>0?11.:7.))return names[it->axis][it->sign>0];
+        return length(mouse-pivot(size))<=7?"Iso":"";
+    }
+    static void drawCompass(QPainter& p,const Camera& cam,QSize size){
+        const auto center=pivot(size);
+        const auto items=handles(cam,size);
+        const QColor colors[]={QColor("#ff6b7b"),QColor("#7bd999"),QColor("#62a5ff")};
+        p.save();
+        p.setPen(QPen(QColor(196,215,239,34),1));
+        p.setBrush(QColor(16,21,28,58));
+        p.drawEllipse(center,47.,47.);
+        for(const auto& h:items){
+            const QColor color=colors[h.axis];
+            auto tint=color;
+            tint.setAlpha(h.sign>0?220:85);
+            p.setPen(QPen(tint,h.sign>0?2.:1.35,Qt::SolidLine,Qt::RoundCap));
+            p.drawLine(center,h.tip);
+        }
+        p.setPen(QPen(QColor("#cad4df"),1.4));
+        p.setBrush(QColor("#292f37"));
+        p.drawEllipse(center,4.2,4.2);
+        p.setFont(smallFont(p,11,true));
+        for(const auto& h:items){
+            const auto color=colors[h.axis];
+            if(h.sign>0){
+                p.setPen(QPen(QColor("#21262e"),1.));
+                p.setBrush(color);
+                p.drawEllipse(h.tip,10.,10.);
+                p.setPen(QColor("#151b22"));
+                p.drawText(QRectF(h.tip-QPointF(10,10),QSizeF(20,20)),Qt::AlignCenter,
+                           QString(QChar('X'+h.axis)));
+            }else{
+                p.setPen(QPen(color,1.4));
+                p.setBrush(color.darker(300));
+                p.drawEllipse(h.tip,4.5,4.5);
+            }
+        }
+        p.restore();
+    }
+
     void drawOverlay(QPainter& p,const Camera& cam,QSize size) const {
         p.save();
-        p.setPen(ink);
+        const QColor foreground=studio?QColor("#d5ddea"):ink;
+        const QColor muted=studio?QColor("#acbacd"):ink;
+        p.setPen(foreground);
         p.setFont(smallFont(p,12,true));
         const int w=size.width(),h=size.height();
         if(w>=265) p.drawText(QPointF(16,25),view);
         if(w>=305) {
+            p.setPen(muted);
             p.setFont(smallFont(p,11));
             p.drawText(QPointF(16,43),perspective ? "Perspective" : "Orthographic");
         }
         if(section>=0 && g && w>=305 && visible) {
-            p.setFont(smallFont(p,11,true));p.setPen(QColor("#236a80"));
+            p.setFont(smallFont(p,11,true));p.setPen(studio?QColor("#80ddf5"):QColor("#236a80"));
             p.drawText(QPointF(16,62),QString("Section  %1  %2").arg(QChar('X'+section)).arg(mm(cutAt())));
         }
-        if(w>=220 && h>=210) {
+        if(studio&&w>=220&&h>=210)drawCompass(p,cam,size);
+        else if(w>=220 && h>=210) {
             // Axis triad with near axes drawn last so the direction is unambiguous.
             const QPointF center(w-58,58);
             std::array<int,3> order={0,1,2};
@@ -622,9 +831,9 @@ struct Viewport::State {
         if(!perspective && w>=280 && h>=180) {
             const double step=niceStep(65/cam.scale);
             const QPointF a(18,h-20),b=a+QPointF(step*cam.scale,0),tick(0,4);
-            p.setPen(QPen(ink,1.3));
+            p.setPen(QPen(muted,1.3));
             p.drawLine(a,b);p.drawLine(a-tick,a+tick);p.drawLine(b-tick,b+tick);
-            p.setFont(smallFont(p,11,true));
+            p.setFont(smallFont(p,11,!studio));
             p.drawText(b+QPointF(8,4),mm(step));
         }
         if(w>=330 && h>=150) {
@@ -648,7 +857,14 @@ struct Viewport::State {
         bg.setColorAt(0,QColor("#dce6f0"));
         bg.setColorAt(.62,QColor("#eaf0f6"));
         bg.setColorAt(1,QColor("#f5f8fb"));
-        p.fillRect(QRect(QPoint(),extent),bg);
+        if(studio){
+            QRadialGradient light(QPointF(extent.width()*.46,extent.height()*.42),
+                                  std::max(1.,std::hypot(extent.width(),extent.height())*.59));
+            light.setColorAt(0,QColor("#393f48"));
+            light.setColorAt(.68,QColor("#2b3038"));
+            light.setColorAt(1,QColor("#1c2026"));
+            p.fillRect(QRect(QPoint(),extent),light);
+        }else p.fillRect(QRect(QPoint(),extent),bg);
         const auto cam=camera(extent);
         drawGrid(p,cam,extent);
         if(g && visible) {
@@ -704,7 +920,7 @@ void Viewport::restoreCamera(const CameraPose& pose,bool animated){
 
 void Viewport::refresh(){d->dirty=true; update();}
 Viewport::InitialFrame Viewport::prepareInitialFrame(){
-    Q_ASSERT(!isVisible() && d->g && d->layer.isNull());
+    Q_ASSERT(!isVisible() && d->layer.isNull());
     fitAll();
     const auto extent=size();
     const auto ratio=devicePixelRatioF();
@@ -712,7 +928,7 @@ Viewport::InitialFrame Viewport::prepareInitialFrame(){
     // immutable mesh and normals. No widget or QPixmap access in the worker.
     auto frame=std::make_shared<State>(*d);
     return {
-        [frame,extent,ratio]{frame->rasterize(frame->camera(extent),extent,ratio);},
+        [frame,extent,ratio]{if(frame->g)frame->rasterize(frame->camera(extent),extent,ratio);},
         [this,frame,extent,ratio]{
             if(size()!=extent||devicePixelRatioF()!=ratio||frame->g!=d->g){
                 fitAll();
@@ -729,6 +945,10 @@ Viewport::InitialFrame Viewport::prepareInitialFrame(){
 }
 void Viewport::setGeometryData(std::shared_ptr<const Geometry> g,bool fit) {
     d->g=std::move(g);
+    if(!d->g){
+        d->layer={};d->shadow={};
+        d->ids.clear();d->depth.clear();
+    }
     d->normals=d->g ? smoothNormals(*d->g) : std::vector<Normals>{};
     d->face=0; d->selected=false;
     d->witness.reset();
@@ -748,6 +968,12 @@ void Viewport::orient(QString name) {
     else {d->azimuth=isoA;d->elevation=isoE;name="Isometric";}
     d->view=name;
     fitAll();
+}
+void Viewport::setStudio(bool enabled){d->studio=enabled;refresh();}
+void Viewport::setStudioLighting(bool enabled){d->studioLighting=enabled;refresh();}
+void Viewport::setOverlays(bool enabled){d->overlays=enabled;update();}
+void Viewport::setAnimating(bool enabled){
+    if(d->animating!=enabled){d->animating=enabled;refresh();}
 }
 void Viewport::setGrid(bool enabled){d->grid=enabled;update();}
 void Viewport::setWireframe(bool enabled){d->wire=enabled;refresh();}
@@ -788,13 +1014,14 @@ void Viewport::setPerspective(bool enabled){cancelCameraMove();d->perspective=en
 void Viewport::paintEvent(QPaintEvent*) {
     QPainter p(this);
     d->paintScene(p,size(),devicePixelRatioF());
-    d->drawOverlay(p,d->camera(size()),size());
+    if(d->overlays)d->drawOverlay(p,d->camera(size()),size());
 }
 
 std::vector<QImage> Viewport::renderShots(const std::vector<Shot>& shots) const {
     // All poses share one private rasterizer. Exclude live selection tools
     // and screen-space controls, keep the same visible geometry and section.
     State pass;
+    pass.studio=d->studio;pass.studioLighting=d->studioLighting;
     pass.g=d->g;pass.normals=d->normals;pass.color=d->color;
     pass.faceColors=d->faceColors;pass.facetColors=d->facetColors;pass.visible=d->visible;pass.wire=d->wire;
     pass.firstID=d->firstID;pass.lastID=d->lastID;
@@ -817,7 +1044,7 @@ std::vector<QImage> Viewport::renderShots(const std::vector<Shot>& shots) const 
 }
 
 void Viewport::zoomAt(QPointF pixel,double factor) {
-    if(!d->g || !std::isfinite(factor)) return;
+    if((!d->g&&!d->studio) || !std::isfinite(factor)) return;
     cancelCameraMove();
     const auto origin=d->camera(size()).origin;
     const double newZoom=std::clamp(d->zoom*factor,.04,150.);
@@ -866,7 +1093,7 @@ void Viewport::mousePressEvent(QMouseEvent* e) {
 }
 
 void Viewport::mouseMoveEvent(QMouseEvent* e) {
-    if(!d->g || !(e->buttons()&(Qt::LeftButton|Qt::MiddleButton|Qt::RightButton))) return;
+    if((!d->g&&!d->studio) || !(e->buttons()&(Qt::LeftButton|Qt::MiddleButton|Qt::RightButton))) return;
     if(!d->dragging && length(e->position()-d->press)<3.) return;
     d->dragging=true;
     QPointF delta=e->position()-d->last;d->last=e->position();
@@ -883,7 +1110,8 @@ void Viewport::mouseReleaseEvent(QMouseEvent* e) {
     if(d->dragging) {
         d->dragging=false;refresh();
     } else if(e->button()==Qt::LeftButton) {
-        pick(e->position());
+        const auto target=d->hitCompass(e->position(),size());
+        if(target.isEmpty())pick(e->position());else orient(target);
     }
     setCursor(d->measuring ? Qt::CrossCursor:Qt::ArrowCursor);
 }

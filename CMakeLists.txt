@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(Zerix VERSION 0.23.0 LANGUAGES C CXX)
+project(Zerix VERSION 0.24.0 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -46,12 +46,13 @@ target_include_directories(zerix-live PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(zerix-live PUBLIC Qt6::Core Qt6::Network)
 add_executable(zerix-cli apps/cli/main.cpp)
 target_link_libraries(zerix-cli PRIVATE zirex-io)
-add_executable(Zerix WIN32 apps/desktop/main.cpp apps/desktop/Viewport.cpp apps/desktop/SketchPad.cpp apps/desktop/ScanReport.cpp
+add_executable(Zerix WIN32 apps/desktop/StudioTheme.cpp apps/desktop/Commands.cpp apps/desktop/StudioStart.cpp apps/desktop/main.cpp apps/desktop/Viewport.cpp apps/desktop/SketchPad.cpp apps/desktop/ScanReport.cpp
     apps/desktop/MotionDialog.cpp apps/desktop/SequenceDialog.cpp apps/desktop/TraceDialog.cpp apps/desktop/SweepDialog.cpp apps/desktop/GuardDialog.cpp apps/desktop/AuditDialog.cpp apps/desktop/SheetDialog.cpp apps/desktop/SectionDialog.cpp apps/desktop/SectionStudyDialog.cpp apps/desktop/MassReport.cpp apps/desktop/LiveSession.cpp apps/desktop/PatternDialog.cpp apps/desktop/ParametersDialog.cpp
     apps/desktop/VariantsDialog.cpp apps/desktop/CutsDialog.cpp apps/desktop/StudyReport.cpp apps/desktop/AgentView.cpp apps/desktop/AIWorkspace.cpp apps/desktop/AssemblyWindow.cpp apps/desktop/Intro.cpp apps/desktop/CameraSheet.cpp apps/desktop/DraftDialog.cpp apps/desktop/WallDialog.cpp apps/desktop/WallSizes.cpp apps/desktop/CaliperDialog.cpp apps/desktop/DeltaDialog.cpp apps/desktop/FitDialog.cpp apps/desktop/FitWindowDialog.cpp apps/desktop/FitStudyDialog.cpp)
 # Keep the IDE build tree and portable install on the same pair of movie files.
 # copy_if_different also handles content-only updates without relinking Qt.
 set(ZERIX_ASSETS
+    "${CMAKE_CURRENT_SOURCE_DIR}/assets/fonts/Vazirmatn.ttf"
     "${CMAKE_CURRENT_SOURCE_DIR}/assets/zerix.png"
     "${CMAKE_CURRENT_SOURCE_DIR}/assets/zerix-intro.mjpg"
     "${CMAKE_CURRENT_SOURCE_DIR}/assets/zerix-intro.json")
@@ -84,6 +85,7 @@ install(FILES vendor/tinygltf/NOTICE.txt DESTINATION licenses RENAME TinyGLTF-NO
 install(FILES vendor/clipper2/LICENSE DESTINATION licenses RENAME Clipper2.txt)
 install(FILES vendor/clipper2/NOTICE.txt DESTINATION licenses RENAME Clipper2-NOTICE.txt)
 install(FILES ${ZERIX_ASSETS} assets/zerix.svg DESTINATION assets)
+install(FILES assets/fonts/OFL.txt DESTINATION licenses RENAME Vazirmatn-OFL.txt)
 install(FILES services/blender/studio.py services/blender/assembly.py DESTINATION services/blender)
 install(FILES README.md THIRD_PARTY.md START.html DESTINATION .)
 install(DIRECTORY examples docs schemas DESTINATION .)
@@ -189,6 +191,8 @@ if(BUILD_TESTING)
     add_test(NAME delta-ui COMMAND Zerix --test-delta)
     add_test(NAME fit-ui COMMAND Zerix --test-fit)
     add_test(NAME fit-window-ui COMMAND Zerix --test-fit-window)
+    add_test(NAME studio-ui COMMAND Zerix --test-studio)
+    add_test(NAME command-search COMMAND Zerix --test-commands)
     add_test(NAME fit-study-ui COMMAND Zerix --test-fit-study)
-    set_tests_properties(ui fit-study-ui fit-window-ui fit-ui delta-ui caliper-ui wall-ui draft-ui assembly-ui intro-player PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+    set_tests_properties(ui studio-ui command-search fit-study-ui fit-window-ui fit-ui delta-ui caliper-ui wall-ui draft-ui assembly-ui intro-player PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()

@@ -243,7 +243,7 @@ public:
 };
 }
 QString motionDialog(QWidget* parent,const Assembly& a,const Build& model,int initial){
-    if(initial<0)throw std::runtime_error("Create a hinge or slider first, or open File > Linear stage.");
+    if(initial<0)throw std::runtime_error("Create a hinge or slider first, or open File > Examples > Linear stage.");
     return ClipEditor(parent,a,model,initial).run();
 }
 void testMotionDialog(const QString& picture){

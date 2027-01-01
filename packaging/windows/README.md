@@ -1,4 +1,9 @@
-# Building the Windows 11 x64 portable package
+# Building the portable package for Windows x64
+
+Zerix 0.24 targets Windows 10 22H2 and Windows 11 on x64. The packaging
+checks use Wine 10 on Linux. Native testing on each Windows version is
+still pending. The application can use a native dark title bar when
+supported by Windows. A standard caption is the fallback on older builds.
 
 Run these commands from a checkout of the matching Zerix revision. The host
 is Debian 13 on x86-64. The target uses the Windows Universal C Runtime.
@@ -53,9 +58,19 @@ previous package outputs in `$WIN_HOME/dist`.
    need separate runtime tests. Blender and FreeCADCmd are separate installations. The
    package includes the integration scripts only.
 
+For the [studio workspace](../../docs/studio.md), confirm that a normal launch
+opens an empty assembly. Dismiss the start panel with **Empty workspace**
+and add a plate using **Insert → Plate**. **Ctrl+Z** returns to the empty
+scene and **Ctrl+Y** restores the part. After saving or discarding the
+test design, use **Ctrl+N** for another blank assembly. Press **F3** and
+search for **Twin gear drive**, or open **File → Examples → Twin gear drive**
+to load that example. Test toolbar overflow, panel resizing and **Ctrl+Space**
+at 100%, 125% and 150% display scaling. The light appearance is available
+with `Zerix.exe --no-intro --classic`.
+
 For the [shaft and bore fit study](../../docs/fit.md), verify the package
 contains `examples/fit-settings.json`, `examples/fit-job.json` and
-`labs/fit/example/index.html`. Open **File → Shaft and housing** and press
+`labs/fit/example/index.html`. Open **File → Examples → Shaft and housing** and press
 **Ctrl+Alt+F**. Choose bore 2 and shaft 1. Confirm a 0.15 mm nominal radial
 gap. Apply **Use example** and check the lower bound of 0.12906 mm against
 the requested 0.13 mm. Reset the assumptions and check the original gap.
@@ -110,6 +125,10 @@ if ($LASTEXITCODE -ne 0) { throw "CLI check failed" }
 $env:QT_QPA_PLATFORM = 'offscreen'
 $check = Start-Process .\Zerix.exe -ArgumentList '--self-test' -Wait -PassThru
 if ($check.ExitCode -ne 0) { throw "Desktop check failed" }
+$check = Start-Process .\Zerix.exe -ArgumentList '--test-studio' -Wait -PassThru
+if ($check.ExitCode -ne 0) { throw "Studio workspace check failed" }
+$check = Start-Process .\Zerix.exe -ArgumentList '--test-commands' -Wait -PassThru
+if ($check.ExitCode -ne 0) { throw "Command search check failed" }
 $check = Start-Process .\Zerix.exe -ArgumentList '--test-intro' -Wait -PassThru
 if ($check.ExitCode -ne 0) { throw "Startup movie check failed" }
 $check = Start-Process .\Zerix.exe -ArgumentList '--test-fit' -Wait -PassThru

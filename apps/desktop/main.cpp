@@ -1,4 +1,5 @@
 #include "AssemblyWindow.h"
+#include "Commands.h"
 #include "Intro.h"
 #include "AgentView.h"
 #include "AIWorkspace.h"
@@ -65,7 +66,7 @@ Part sample() {
     return p;
 }
 class Workbench final: public QMainWindow {
-    Document doc{sample()};
+    Document doc{Part{}};
     Shape actual, shown;
     std::optional<Proposal> proposal;
     QString file;
@@ -167,7 +168,7 @@ class Workbench final: public QMainWindow {
         action(ex,"Choose FreeCADCmd executable…","","open",[this]{chooseFreeCAD();});
         action(ex,"Choose Blender executable…","","open",[this]{chooseBlender();});
         action(help,"Controls & scope","F1","measure",[this]{
-            QMessageBox::information(this,"Zerix 0.23  /  Part design",
+            QMessageBox::information(this,"Zerix 0.24  /  Part design",
                 "Edit dimensions in mm. Preview is temporary until Apply.\n"
                 "Use File > New plate for the 80 × 50 × 10 benchmark.\n"
                 "The local command accepts one thickness in English or Persian.\n\n"
@@ -180,10 +181,11 @@ class Workbench final: public QMainWindow {
                 "FreeCADCmd 1.0+ enables editable FCStd output.\n"
                 "Engineering preview. Verify dimensions independently before fabrication.");
         });
+        action(help,"Find command…","F3","search",[this]{findCommand(this);});
         addIntroActions(help,this);
         auto bar=addToolBar("Part design");bar->setMovable(false);bar->setFloatable(false);
-        bar->setIconSize({23,23});bar->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
-        auto logo=label("");logo->setPixmap(windowIcon().pixmap(32,32));bar->addWidget(logo);
+        bar->setIconSize({18,18});bar->setToolButtonStyle(Qt::ToolButtonIconOnly);
+        auto logo=label("");logo->setPixmap(windowIcon().pixmap(24,24));bar->addWidget(logo);
         bar->addWidget(label("ZERIX","brand"));
         for(auto group:{QList<QAction*>{fresh,open,saveAction},QList<QAction*>{undoAction,redoAction},
                         QList<QAction*>{fit,wire,grid,dims,measure},QList<QAction*>{change,step,glb,drawing,render}}){
@@ -556,7 +558,7 @@ class Workbench final: public QMainWindow {
 public:
     explicit Workbench(){
         setWindowIcon(QIcon(asset("assets/zerix.png")));
-        resize(1280,800);setMinimumSize(845,600);
+        resize(1280,800);setMinimumSize(845,600);view->setStudio(art::isDark());
         commands();
         auto host=new QWidget;setCentralWidget(host);auto v=column(host,0,0,0);
         auto split=new QSplitter;split->setHandleWidth(1);split->setChildrenCollapsible(false);
@@ -614,17 +616,21 @@ void zx::launchPart(const QString& path){
 }
 int main(int argc,char** argv){
     QApplication app(argc,argv);
-    app.setApplicationName("Zerix");app.setOrganizationName("Zerix");app.setApplicationVersion("0.23.0");
+    app.setApplicationName("Zerix");app.setOrganizationName("Zerix");app.setApplicationVersion("0.24.0");
     auto args=app.arguments().mid(1);
     const bool bypass=args.value(0)=="--no-intro";
     if(bypass)args.removeFirst();
-    const bool check=args.value(0)=="--test-fit-study"||args.value(0)=="--test-fit-window"||args.value(0)=="--test-fit"||args.value(0)=="--test-delta"||args.value(0)=="--test-caliper"||args.value(0)=="--test-wall"||args.value(0)=="--test-draft"||args.value(0)=="--test-intro"||args.value(0)=="--test-live"||args.value(0)=="--self-test"||args.value(0)=="--test-assembly";
+    const bool check=args.value(0)=="--test-commands"||args.value(0)=="--test-studio"||args.value(0)=="--test-fit-study"||args.value(0)=="--test-fit-window"||args.value(0)=="--test-fit"||args.value(0)=="--test-delta"||args.value(0)=="--test-caliper"||args.value(0)=="--test-wall"||args.value(0)=="--test-draft"||args.value(0)=="--test-intro"||args.value(0)=="--test-live"||args.value(0)=="--self-test"||args.value(0)=="--test-assembly";
     const bool agent=args.value(0)=="--agent-view";
     const bool shot=args.value(0)=="--screenshot"&&args.size()>=2;
     try{
-        configureResources();art::theme();
+        configureResources();
+        const bool classic=args.removeAll("--classic")>0;
+        art::theme(!classic);
         if(agent){agentView(args);return 0;}
         if(check){
+            if(args.first()=="--test-commands"){testCommands();return 0;}
+            if(args.first()=="--test-studio"){testStudio();return 0;}
             if(args.first()=="--test-fit-study"){testFitStudyDialog();return 0;}
             if(args.first()=="--test-fit-window"){testFitWindowDialog();return 0;}
             if(args.first()=="--test-fit"){testFitDialog();return 0;}
@@ -639,6 +645,9 @@ int main(int argc,char** argv){
         }
         QString picture;if(shot){args.removeFirst();picture=args.takeLast();}
         auto path=args.value(0);
+        if(shot&&QStringList{"--studio","--blank","--focus","--commands","--compact","--motion-space"}.contains(path)){
+            studioPicture(path,picture);return 0;
+        }
         if(shot&&path=="--intro"){testIntro(picture);return 0;}
         if(shot&&(path=="--fit-study"||path=="--fit-study-sheet")){testFitStudyDialog(picture,path=="--fit-study-sheet");return 0;}
         if(shot&&(path=="--fit-window"||path=="--fit-window-sheet")){testFitWindowDialog(picture,path=="--fit-window-sheet");return 0;}
@@ -688,7 +697,11 @@ int main(int argc,char** argv){
             auto part=new Workbench;window.reset(part);
             if(path!="--part")part->openArgument(path);
         }
-        if(!window->isVisible())window->show();
+        if(!window->isVisible()){
+            if(!shot){const auto area=window->screen()->availableGeometry();
+                window->resize(window->size().boundedTo(area.size()-QSize(14,54)));}
+            window->show();
+        }
         if(shot){app.processEvents();app.processEvents();return window->grab().save(picture)?0:1;}
         window->setAttribute(Qt::WA_DeleteOnClose);window.release();return app.exec();
     }catch(const std::exception& e){

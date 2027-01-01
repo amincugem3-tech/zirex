@@ -116,7 +116,7 @@ class Intro final:public QDialog {
         cue.setPixelSize(std::clamp(h/41,10,14));
         cue.setWeight(QFont::Medium);
         p.setFont(cue);
-        auto label=phase==Phase::Assembly?"Building gear assembly":
+        auto label=phase==Phase::Assembly?"Preparing design tools":
                    phase==Phase::Viewport?"Preparing 3D view":"Workspace ready";
         const QColor accent("#76d8de");
         if(waiting){
@@ -372,7 +372,7 @@ void testIntro(const QString& picture){
     }
     require(caught,"Failed preparation did not return control to the caller.");
 
-    // Exercise the real geometry worker and the startup event loop as well
+    // Exercise the real workspace preparation and the startup event loop as well
     // as the replay dialog, without reading or changing the user's settings.
     for(bool skip:{false,true}){
         // Observe actual construction, not a deadline or an assumed CPU speed.
@@ -385,7 +385,7 @@ void testIntro(const QString& picture){
                 }
                 if(event->type()==QEvent::WindowTitleChange&&splash&&splash->preparing()){
                     auto editor=dynamic_cast<QMainWindow*>(object);
-                    if(editor&&!editor->isVisible()&&editor->windowTitle().startsWith("Twin gear drive"))
+                    if(editor&&!editor->isVisible()&&editor->windowTitle().startsWith("Untitled assembly"))
                         prepared=editor;
                 }
                 return false;
@@ -404,8 +404,8 @@ void testIntro(const QString& picture){
         require(window->isVisible()!=skip,"Unexpected startup handoff.");
         if(skip)window->show();
         QApplication::processEvents();
-        require(window->isVisible()&&window->windowTitle().startsWith("Twin gear drive"),
-                "Startup did not open the gear assembly.");
+        require(window->isVisible()&&window->windowTitle().startsWith("Untitled assembly"),
+                "Startup did not open an empty workspace.");
     }
 }
 }

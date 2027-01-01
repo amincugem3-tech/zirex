@@ -1,8 +1,10 @@
-# Zerix 0.23.0 Alpha 23 • Software notices
+# Zerix 0.24.0 Alpha 24 • Software notices
 
 Each project retains its own terms. The public source collection grants no blanket license to Zerix or to the other projects. This release adds no general license for the original Zerix code. Review the applicable licenses before incorporating or redistributing any component.
 
 ## Included and linked code
+
+- [Vazirmatn v33.003](https://github.com/rastikerdar/vazirmatn/tree/v33.003), copyright 2015 The Vazirmatn Project Authors. The unmodified variable font [Vazirmatn.ttf](assets/fonts/Vazirmatn.ttf) ships under the [SIL Open Font License 1.1](assets/fonts/OFL.txt). The portable app loads it privately. The Windows archive includes the notice in `licenses/Vazirmatn-OFL.txt`.
 
 - Open CASCADE Technology (OCCT), copyright Open CASCADE SAS and contributors, provides geometry, tessellation and STEP. The Windows build uses shared OCCT 7.9.3 under LGPL-2.1 with the Open CASCADE exception.
 - Qt 6.12.1 Core, Gui, Network, Widgets and platform plugins, copyright The Qt Company Ltd. and contributors, are used as shared libraries under LGPL-3.0. SQLite is public domain.

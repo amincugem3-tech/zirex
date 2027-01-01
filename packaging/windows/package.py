@@ -154,6 +154,8 @@ def main():
                      "labs/housing/example/housing.csv", "labs/housing/example/housing-35.csv",
                      "labs/housing/example/housing.json", "labs/housing/example/housing-35.json",
                      "labs/housing/example/wall.png", "labs/housing/example/wall-sizes.png", "labs/housing/example/wall-sheet.png",
+                     "docs/studio.md", "docs/start.png", "docs/studio.png", "docs/commands.png",
+                     "assets/Vazirmatn.ttf", "licenses/Vazirmatn-OFL.txt",
                      "docs/fit-study.md", "docs/fit-study.png", "docs/fit-study-sheet.png",
                      "examples/fit-study.json", "labs/fit-study/README.md", "labs/fit-study/build.py",
                      "labs/fit-study/template.html", "labs/fit-study/example/index.html",

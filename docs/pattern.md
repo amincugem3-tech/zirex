@@ -6,7 +6,7 @@
 
 ## تکمیل یک کوپلینگ فلنجی
 
-۱. از **File → Open** فایل [pattern-seed.zasm](../examples/pattern-seed.zasm) را از پوشهٔ **examples** باز کنید. این فایل دو فلنج، یک محور، یک پیچ و یک مهره دارد. نمونهٔ آمادهٔ **Flange coupling** در منوی برنامه از قبل هر شش جفت را دارد.
+۱. از **File → Open** فایل [pattern-seed.zasm](../examples/pattern-seed.zasm) را از پوشهٔ **examples** باز کنید. این فایل دو فلنج، یک محور، یک پیچ و یک مهره دارد. نمونهٔ آمادهٔ **File → Examples → Flange coupling** از قبل هر شش جفت را دارد.
 
 ۲. قطعهٔ **04 M8 bolt** را انتخاب کنید. **Ctrl+Shift+P** را بزنید و گزینهٔ **Include attached parts** را فعال نگه دارید تا مهرهٔ متصل به پیچ همراه آن تکثیر شود.
 

@@ -1,6 +1,6 @@
 # Building and testing Zerix
 
-Zerix 0.23.0 uses C++20, Qt Widgets and Open CASCADE. Both the desktop editor and CLI rebuild exact geometry from dimensions. The viewport draws a tessellation in software. Two-point picking uses triangles, while assembly interference checks use the underlying solids. Single-part projects (`.zirex`) store parameters and edit history in SQLite. Assembly projects (`.zasm`) store the current components, parent relationships, offsets and embedded STEP geometry in JSON. Assembly undo history lasts for the session.
+Zerix 0.24.0 uses C++20, Qt Widgets and Open CASCADE. Both the desktop editor and CLI rebuild exact geometry from dimensions. The viewport draws a tessellation in software. Two-point picking uses triangles, while assembly interference checks use the underlying solids. Single-part projects (`.zirex`) store parameters and edit history in SQLite. Assembly projects (`.zasm`) store the current components, parent relationships, offsets and embedded STEP geometry in JSON. Assembly undo history lasts for the session.
 
 ## Linux build
 
@@ -16,7 +16,33 @@ cmake --install build --prefix "$PWD/out"
 ./out/Zerix
 ```
 
-Launch the installed copy to use its included assets, examples and external workers. The default window opens the gear assembly. Use `./out/Zerix --part` for the single-part editor or pass a project path. No checkout of the reference submodules is required. The Windows cross-build uses [the locked UCRT toolchain](../packaging/windows/README.md) with runtime source packages and notices.
+Launch the installed copy to use its included assets, examples and external workers. The default window starts with an empty assembly. Open the gear example explicitly from **File → Examples → Twin gear drive**. Use `./out/Zerix --part` for the single-part editor. It starts with a plain 80 × 50 × 10 mm plate and offers the drilled model under **File → Mounting plate example**. No checkout of the reference submodules is required. The Windows cross-build targets Windows 10 22H2 and Windows 11 on x64. It uses [the locked UCRT toolchain](../packaging/windows/README.md) with runtime source packages and notices. Current Windows executable checks run under Wine 10. Native Windows validation is pending.
+
+## Studio workspace
+
+Launch `./out/Zerix --no-intro` to skip the startup film once. Choose **Empty workspace** to dismiss the start panel. The **Show on startup** checkbox on that panel controls its visibility separately from the film. **Help → Start panel** restores it when the scene is empty. Use `./out/Zerix --no-intro --classic` for the light appearance in this process. Both modes start with zero components. Passing a project path opens that file directly.
+
+Run the [workspace](studio.md) and command search checks either with CTest or against the installed executable.
+
+```sh
+ctest --test-dir build -R '^(studio-ui|command-search)$' --output-on-failure
+QT_QPA_PLATFORM=offscreen ./out/Zerix --test-studio
+QT_QPA_PLATFORM=offscreen ./out/Zerix --test-commands
+```
+
+The studio test inserts a plate and cylinder, crosses the empty state with undo and redo, filters and hides components, switches workspaces and checks that focus mode restores the previous panel layout. It also opens an example, starts a blank project with **File → New** and checks the viewport at 960 × 640. The command test searches a nested menu by path, excludes disabled and hidden entries and uses the keyboard to invoke a command after the search window closes.
+
+Capture the empty viewport and the sample views below. The `--studio` screenshot explicitly loads the gear example. The `--motion-space` screenshot loads the SCARA robot.
+
+```sh
+QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --blank empty.png
+QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --studio studio.png
+QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --compact compact.png
+QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --commands commands.png
+QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --motion-space motion-space.png
+QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --focus focus.png
+QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --classic --studio light.png
+```
 
 ## Compare rebuilt designs
 
@@ -68,7 +94,7 @@ The `face_changes` test covers reversed cylinder axes, ambiguous pairs and STEP 
 
 ## Check the CAD caliper
 
-Open **File → Sensor housing**, press **Ctrl+Alt+M** and select faces 12 and 24 on component 1. The [caliper](caliper.md) should return a 2 mm gap and coincident axes. Compare the desktop result with the CLI. The `caliper` test also checks trimmed planes, placements, tolerances and report exports. `agent-caliper` exercises the file tools and `caliper-ui` checks the desktop workflow.
+Open **File → Examples → Sensor housing**, press **Ctrl+Alt+M** and select faces 12 and 24 on component 1. The [caliper](caliper.md) should return a 2 mm gap and coincident axes. Compare the desktop result with the CLI. The `caliper` test also checks trimmed planes, placements, tolerances and report exports. `agent-caliper` exercises the file tools and `caliper-ui` checks the desktop workflow.
 
 ```sh
 ctest --test-dir build -R caliper --output-on-failure
@@ -91,7 +117,7 @@ QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --wall-sizes wall-sizes.png
 QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --wall-sheet wall-sheet.png
 ```
 
-For an interactive check, open **File → Sensor housing** and press **Ctrl+Alt+W**. Keep the 3–7 mm interval and pick the recessed outer wall. Compare the minimum with `./out/zerix-cli wall examples/housing.zasm 1 3 7`. In **Compare sizes…**, change `wall` from 2 to 3.5 mm and verify that **Ctrl+Z** restores the original assembly. Repeat the comparison with **CAD surfaces** and a 3 mm trial. The trial inherits the sampling method. At the lower bound, check for a 3.000 mm sample in range. The native `surface_wall` test exercises this branch of the geometry kernel. See [the measured results](wall.md).
+For an interactive check, open **File → Examples → Sensor housing** and press **Ctrl+Alt+W**. Keep the 3–7 mm interval and pick the recessed outer wall. Compare the minimum with `./out/zerix-cli wall examples/housing.zasm 1 3 7`. In **Compare sizes…**, change `wall` from 2 to 3.5 mm and verify that **Ctrl+Z** restores the original assembly. Repeat the comparison with **CAD surfaces** and a 3 mm trial. The trial inherits the sampling method. At the lower bound, check for a 3.000 mm sample in range. The native `surface_wall` test exercises this branch of the geometry kernel. See [the measured results](wall.md).
 
 ## Check mold draft and the review sheet
 
@@ -103,11 +129,11 @@ QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --draft draft.png
 QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --draft-sheet draft-sheet.png
 ```
 
-For an interactive check, open **File → Panel grommet** and press **Ctrl+Alt+D**. Pick a red shoulder inside the groove and change the pull direction. Compare the surface areas in **Export…** with the CLI output from `./out/zerix-cli draft examples/mold.zasm 1 0 0 1 3` after restoring the Z direction and 3° threshold. See the [walkthrough](draft.md) for a parameter change that exposes a shallow wall.
+For an interactive check, open **File → Examples → Panel grommet** and press **Ctrl+Alt+D**. Pick a red shoulder inside the groove and change the pull direction. Compare the surface areas in **Export…** with the CLI output from `./out/zerix-cli draft examples/mold.zasm 1 0 0 1 3` after restoring the Z direction and 3° threshold. See the [walkthrough](draft.md) for a parameter change that exposes a shallow wall.
 
 ## Startup animation
 
-A normal launch without arguments plays the silent five-second intro. The animation uses the orange Z and cyan triangle from the [Zerix icon](../assets/zerix.svg). The installed player reads `assets/zerix-intro.mjpg` and its frame offsets in `assets/zerix-intro.json`. Keep both files in the `assets/` directory next to the executable. Qt's JPEG image plugin decodes the frames. The Windows package includes `imageformats/qjpeg.dll` and its dependencies. The standalone MP4 is a separate Full HD download at 60 fps. The [motion project](https://github.com/amincugem3-tech/zirex/tree/v0.16.0-alpha.16/motion/intro) includes the source geometry, camera and render scripts. A worker builds and combines the gear meshes while the film plays. Qt lays out the hidden editor on the GUI thread. A second worker renders the fitted viewport and its shadow, depth and picking buffers into private memory. A change of screen scale or viewport size invalidates the prepared image. If the user skips before preparation finishes, a compact activity indicator replaces the film until the editor is ready. The editor takes input during a 185 ms dissolve from the final frame.
+A normal launch without arguments plays the silent five-second intro. The animation uses the orange Z and cyan triangle from the [Zerix icon](../assets/zerix.svg). The installed player reads `assets/zerix-intro.mjpg` and its frame offsets in `assets/zerix-intro.json`. Keep both files in the `assets/` directory next to the executable. Qt's JPEG image plugin decodes the frames. The Windows package includes `imageformats/qjpeg.dll` and its dependencies. The standalone MP4 is a separate Full HD download at 60 fps. The [motion project](https://github.com/amincugem3-tech/zirex/tree/v0.16.0-alpha.16/motion/intro) includes the source geometry, camera and render scripts. Qt creates the hidden editor, menus and tools while the film plays. It lays out the empty viewport and prepares the first frame before displaying the editor. A change of screen scale or viewport size invalidates the prepared image. If the user skips before preparation finishes, a compact activity indicator replaces the film until the editor is ready. The editor takes input during a 185 ms dissolve from the final frame.
 
 Run these checks from the repository root after installing the application.
 
@@ -118,7 +144,7 @@ QT_QPA_PLATFORM=offscreen ./out/Zerix --test-intro
 
 To export the example review sheet without navigating menus, use `QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --cameras camera-sheet.png`.
 
-The desktop check decodes all 150 frames, plays the movie, tries keyboard and mouse shortcuts, and checks missing and invalid input. It then builds the gear assembly on the startup worker and opens the real editor after both full playback and an early Escape. To save a still from the player, run `QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --intro intro.png`.
+The desktop check decodes all 150 frames, plays the movie, tries keyboard and mouse shortcuts, and checks missing and invalid input. It then checks that the empty assembly window was prepared during the film and opens after both full playback and an early Escape. To save a still from the player, run `QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --intro intro.png`.
 
 For a manual check, run `./out/Zerix` and press Esc or Space during playback. A click also skips the current play. In either editor, use **Help → Replay intro** to watch it again. The **Help → Show intro at startup** checkbox controls future launches. Windows users with animation effects disabled can still replay it manually.
 

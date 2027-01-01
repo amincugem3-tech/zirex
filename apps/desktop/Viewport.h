@@ -37,6 +37,12 @@ public:
     std::vector<QImage> renderShots(const std::vector<Shot>& shots) const;
     void restoreCamera(const CameraPose&, bool animated);
     bool cameraMoving() const;
+    // Studio styling is per-viewport. Inspection windows stay on the
+    // neutral diagnostic renderer and continue to use their own colour maps.
+    void setStudio(bool);
+    void setStudioLighting(bool);
+    void setOverlays(bool);
+    void setAnimating(bool);
     void setGrid(bool);
     void setWireframe(bool);
     void setPartVisible(bool);

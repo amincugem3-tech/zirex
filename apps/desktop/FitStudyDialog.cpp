@@ -551,7 +551,7 @@ class Panel final:public QDialog{
         for(const auto& item:source.parameters)if(item.expression.isEmpty())input->addItem(item.name,item.value);
         if(input->findText("clearance")>=0)input->setCurrentText("clearance");
         exampleButton->setEnabled(hasDemoPair&&input->findText("clearance")>=0);
-        exampleButton->setToolTip("Use the illustrative clearance sweep on File > Shaft and housing.");
+        exampleButton->setToolTip("Use the illustrative clearance sweep on File > Examples > Shaft and housing.");
         auto top=new QHBoxLayout;
         auto settingsButton=new QPushButton("Conditions…");
         limit->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
@@ -710,7 +710,7 @@ public:
 std::optional<Assembly> fitStudyDialog(QWidget* parent,const Assembly& a,const Build& model,int selected){
     try{
         if(std::none_of(a.parameters.begin(),a.parameters.end(),[](const auto& p){return p.expression.isEmpty();})){
-            QMessageBox::information(parent,"Fit study","Add an independent input with Ctrl+Shift+D, or open File > Shaft and housing.");
+            QMessageBox::information(parent,"Fit study","Add an independent input with Ctrl+Shift+D, or open File > Examples > Shaft and housing.");
             return {};
         }
         const auto rows=uniquePairs(a,model);

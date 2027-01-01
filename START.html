@@ -8,9 +8,27 @@ ol{list-style-type:persian}kbd{display:inline-block;max-width:100%;line-height:1
 @media (max-width:740px){.intro{grid-template-columns:1fr;gap:12px}.intro figure{max-width:420px;justify-self:center}}
 @media (max-width:500px){ol,ul{padding-inline-start:1.45em}header{gap:10px;font-size:15px}header b{font-size:13px;letter-spacing:1px}h1{font-size:26px}}
 </style>
-<main><header><img src="assets/zerix.png" alt=""><strong>راهنمای فارسی زریکس</strong><b>ZERIX 0.23</b></header>
+<main><header><img src="assets/zerix.png" alt=""><strong>راهنمای فارسی زریکس</strong><b>ZERIX 0.24</b></header>
 <h1>شروع کار با زریکس</h1>
-<p>در همین پوشه روی <kbd>Zerix.exe</kbd> دوبار کلیک کنید. در پنج ثانیهٔ اول، چرخ‌دنده‌ها و قطعات لوگو را در حال مونتاژ می‌بینید. زریکس هم‌زمان مدل و تصویر سه‌بعدی آن را آماده می‌کند. پس از آماده شدن محیط، <kbd>Workspace ready</kbd> در گوشهٔ تصویر ظاهر می‌شود. برای رد کردن آن روی تصویر کلیک کنید یا <kbd>Esc</kbd> یا <kbd>Space</kbd> را بزنید.</p>
+<p><bdi>Zerix 0.24.0 Alpha 24</bdi> برای <bdi>Windows 10 22H2 x64</bdi> و <bdi>Windows 11 x64</bdi> ساخته شده است. آزمون‌های این بسته در <bdi>Wine</bdi> انجام شده‌اند. اجرای مستقیم این نسخه روی هر دو ویندوز هنوز بررسی نشده است.</p>
+<p><a href="https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.24.0-win64.24/Zerix-windows-x64.zip">دانلود بستهٔ ویندوز</a> · <a href="https://github.com/amincugem3-tech/zirex/releases/tag/v0.24.0-alpha.24">صفحهٔ انتشار و هش فایل</a> · <a href="docs/studio.md">راهنمای فارسی استودیو</a></p>
+<h2 id="start">شروع با یک پروژهٔ خالی</h2>
+<p>بسته را کامل استخراج کنید و در همین پوشه روی <kbd>Zerix.exe</kbd> دوبار کلیک کنید. زریکس در پنج ثانیهٔ پخش ویدیوی آغازین، ابزارهای طراحی و نمای سه‌بعدی خالی را آماده می‌کند. با کلیک روی تصویر، <kbd>Esc</kbd> یا <kbd>Space</kbd> می‌توانید از ویدیو بگذرید. چرخ‌دنده‌های ویدیو وارد پروژهٔ شما نمی‌شوند.</p>
+<figure><img src="docs/start.png" alt="پنل شروع در محیط تیرهٔ استودیو روی مونتاژ خالی"></figure>
+<p>برای بستن پنل شروع روی <kbd>Empty workspace</kbd> یا علامت × بزنید یا <kbd>Esc</kbd> را فشار دهید. اگر نمی‌خواهید این پنل دوباره خودکار باز شود، پیش از بستن آن تیک <kbd>Show on startup</kbd> را بردارید. وقتی مونتاژ خالی است، می‌توانید از <kbd>Help → Start panel</kbd> پنل را دوباره باز کنید.</p>
+<p>برای رسم مقطع از <kbd>Start a sketch</kbd>، برای باز کردن پروژه از <kbd>Open design</kbd> و برای افزودن قطعهٔ آماده از <kbd>Import STEP</kbd> استفاده کنید. <kbd>Ctrl+N</kbd> یک مونتاژ خالی تازه می‌سازد.</p>
+<h2 id="studio">اولین قطعه را بسازید</h2>
+<ol>
+<li>در پنل <kbd>Create</kbd> سمت راست، <kbd>Plate</kbd> را بزنید. در <kbd>Design</kbd> طول و عرض را تغییر دهید و با <kbd>Preview</kbd> ظاهر قطعه را بررسی کنید.</li>
+<li>در بخش <kbd>Material</kbd>، از فهرست <kbd>Preset</kbd> گزینهٔ <kbd>Aluminium</kbd> را انتخاب کنید. رنگ و چگالی اسمی قطعه با هم تغییر می‌کنند. با انتخاب <kbd>Steel</kbd> تغییر جرم را بررسی کنید. برای محاسبات واقعی، چگالی را با مشخصات مادهٔ خود تطبیق دهید.</li>
+<li>با <kbd>Apply</kbd> تغییر را ثبت و با <kbd>Ctrl+S</kbd> مونتاژ را در یک فایل <bdi>.zasm</bdi> ذخیره کنید. <kbd>Ctrl+Z</kbd> آخرین تغییر ثبت‌شده را در همین جلسه برمی‌گرداند.</li>
+</ol>
+<p>با <kbd>Ctrl+1</kbd> تا <kbd>Ctrl+4</kbd> به‌ترتیب بین <kbd>Design</kbd> برای طراحی، <kbd>Inspect</kbd> برای بررسی، <kbd>Motion</kbd> برای حرکت و <kbd>Output</kbd> برای خروجی جابه‌جا شوید.</p>
+<ul>
+<li>برای پیدا کردن یک فرمان، <kbd>F3</kbd> یا <kbd>Ctrl+K</kbd> را بزنید. نام ابزار یا منو را وارد کنید و با جهت‌نماها و <kbd>Enter</kbd> فرمان را اجرا کنید. فقط فرمان‌های فعال در نتایج می‌آیند.</li>
+<li>با <kbd>Ctrl+Space</kbd> پنل‌ها و نوار ابزار را پنهان کنید و با همان میان‌بر به چیدمان قبل برگردید. <kbd>View → Studio lighting</kbd> نور استودیویی را در محیط تیره روشن و خاموش می‌کند.</li>
+<li>برای دیدن پشت یک قطعه، نام آن را در <kbd>Outliner</kbd> پیدا کنید و روی چشم کنار نامش بزنید. <kbd>H</kbd> قطعهٔ انتخابی را پنهان یا آشکار می‌کند. با <kbd>Alt+H</kbd> همهٔ قطعات را به نما برگردانید. پنهان کردن قطعه جرم مونتاژ را تغییر نمی‌دهد.</li>
+</ul>
 <section class="intro" aria-labelledby="intro">
 <div>
 <h2 id="intro">پخش دوباره یا خاموش کردن ویدیو</h2>
@@ -20,29 +38,29 @@ ol{list-style-type:persian}kbd{display:inline-block;max-width:100%;line-height:1
 <figure><img src="docs/intro.jpg" alt="چرخ‌دنده‌ها و اندازه‌گذاری در آغاز برنامه"><figcaption><a href="https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.16.0-win64.16/Zerix-intro.mp4">دانلود ویدیو از گیت‌هاب با فرمت MP4</a></figcaption></figure>
 </section>
 <h2>یک مجموعهٔ مکانیکی را امتحان کنید</h2>
-<p>زریکس با یک محرک شامل ۱۵ قطعه باز می‌شود. پخش ویدیوی آغازین، طراحی و بررسی قطعات به اینترنت و نصب برنامهٔ دیگری نیاز ندارد.</p>
-<figure><img src="docs/zerix.png" alt="چرخ‌دنده‌ها و پنل‌های زریکس"></figure>
+<p>از <kbd>File → Examples → Twin gear drive</kbd> محرک ۱۵ قطعه‌ای را باز کنید. نمونه‌ها اختیاری‌اند و از <kbd>Browse examples</kbd> در پنل شروع هم در دسترس‌اند. برای پخش ویدیوی آغازین، طراحی و بررسی قطعات به اینترنت یا نصب برنامهٔ دیگری نیاز ندارید.</p>
+<figure><img src="docs/studio.png" alt="نمونهٔ اختیاری چرخ‌دنده‌ها در استودیوی زریکس"></figure>
 <nav><a href="#fit-study">مقایسهٔ شش طرح</a> · <a href="#window">نقشهٔ دما و انتخاب قطر</a> · <a href="#fit">لقی شفت و سوراخ</a> · <a href="#delta">مقایسهٔ دو نسخه</a> · <a href="#caliper">کولیس و تلرانس</a> · <a href="#wall">ضخامت دیواره</a> · <a href="#draft">شیب خروج از قالب</a> · <a href="#cameras">دوربین و خروجی چندنما</a> · <a href="#audit">دو کشویی</a> · <a href="#guard">کشویی سریع</a> · <a href="#sweep">بررسی برخورد</a> · <a href="#sequence">ربات چهارمحوره</a> · <a href="#clip">خروجی متحرک</a> · <a href="#sheet">ورق‌کاری</a> · <a href="#sections">تحلیل مقطع</a> · <a href="#cuts">تاریخچهٔ عملیات</a> · <a href="#design">فرمول و مقایسه</a> · <a href="#ai">اتصال هوش مصنوعی</a> · <a href="#pattern">تکثیر قطعات</a> · <a href="#stage">حرکت و برخورد</a> · <a href="#mass">مرکز جرم</a> · <a href="#duct">ساخت مجرا</a> · <a href="#drive">چرخ‌دنده‌ها</a> · <a href="#sketch">رسم مقطع</a> · <a href="#export">ذخیره و خروجی</a></nav>
 <h2 id="fit-study">مقایسهٔ شش طرح و انتخاب اندازه</h2>
-<p>از <kbd>File → Shaft and housing</kbd> شروع کنید. با <kbd>Ctrl+Alt+B</kbd> پنجرهٔ مقایسه را باز کنید. روی <kbd>Use example</kbd> و سپس <kbd>Compare</kbd> بزنید. سه طرح هر دو حد لقی را در شرایط نمونه رعایت می‌کنند و در مونتاژ اسمی تداخل ندارند.</p>
+<p>از <kbd>File → Examples → Shaft and housing</kbd> شروع کنید. با <kbd>Ctrl+Alt+B</kbd> پنجرهٔ مقایسه را باز کنید. روی <kbd>Use example</kbd> و سپس <kbd>Compare</kbd> بزنید. سه طرح هر دو حد لقی را در شرایط نمونه رعایت می‌کنند و در مونتاژ اسمی تداخل ندارند.</p>
 <figure><img src="docs/fit-study.png" alt="مقطع مونتاژ، فاصله تا دو حد لقی و جرم شش طرح"></figure>
 <p>با <kbd>Nearest</kbd> طرح ۳ و با <kbd>Balanced</kbd> طرح ۴ را انتخاب کنید. قطر سوراخ در طرح ۴ فقط ۲ میکرومتر بیشتر است ولی فاصله از نزدیک‌ترین حد مجاز تقریباً سه برابر می‌شود. در <kbd>Conditions…</kbd> می‌توانید حدود ساخت، دما و لقی را تغییر دهید و محاسبه را تکرار کنید.</p>
 <p>برای اعمال طرح بررسی‌شده <kbd>Apply design</kbd> و برای بازگشت <kbd>Ctrl+Z</kbd> را بزنید. در تمرین آفلاین زیر، با جابه‌جایی لغزنده قطعات را جدا کنید و نمای سه‌بعدی هر طرح مجاز را بچرخانید. جداسازی نمایشی روی محاسبات تأثیری ندارد.</p>
-<p><a href="labs/fit-study/example/index.html">باز کردن تمرین سه‌بعدی فارسی</a> · <a href="labs/fit-study/example/option-3.zasm">کمترین تغییر</a> · <a href="labs/fit-study/example/option-4.zasm">بیشترین حاشیه</a> · <a href="labs/fit-study/example/balanced.step">خروجی STEP</a> · <a href="labs/fit-study/example/study.csv">نتیجهٔ محاسبه</a> · <a href="docs/fit-study-sheet.png">گزارش تصویری</a> · <a href="examples/fit-study.json">ورودی عامل</a> · <a href="https://github.com/amincugem3-tech/zirex/blob/v0.23.0-alpha.23/docs/fit-study.md">راهنمای محاسبه</a></p>
+<p><a href="labs/fit-study/example/index.html">باز کردن تمرین سه‌بعدی فارسی</a> · <a href="labs/fit-study/example/option-3.zasm">کمترین تغییر</a> · <a href="labs/fit-study/example/option-4.zasm">بیشترین حاشیه</a> · <a href="labs/fit-study/example/balanced.step">خروجی STEP</a> · <a href="labs/fit-study/example/study.csv">نتیجهٔ محاسبه</a> · <a href="docs/fit-study-sheet.png">گزارش تصویری</a> · <a href="examples/fit-study.json">ورودی عامل</a> · <a href="https://github.com/amincugem3-tech/zirex/blob/v0.24.0-alpha.24/docs/fit-study.md">راهنمای محاسبه</a></p>
 <h2 id="window">نقشهٔ دما و انتخاب قطر</h2>
-<p>از <kbd>File → Shaft and housing</kbd> شروع کنید. کلیدهای <kbd>Ctrl+Alt+F</kbd> را بزنید و جفت <kbd>Bearing housing + Output shaft</kbd> را انتخاب کنید. روی <kbd>Use example</kbd> و سپس <kbd>Thermal map…</kbd> بزنید. با ماوس یا کلیدهای جهت‌نما، دمای شفت و محفظه را جداگانه بررسی کنید. سطرهای پایین نقشه چهار حالت حدی را نشان می‌دهند.</p>
+<p>از <kbd>File → Examples → Shaft and housing</kbd> شروع کنید. کلیدهای <kbd>Ctrl+Alt+F</kbd> را بزنید و جفت <kbd>Bearing housing + Output shaft</kbd> را انتخاب کنید. روی <kbd>Use example</kbd> و سپس <kbd>Thermal map…</kbd> بزنید. با ماوس یا کلیدهای جهت‌نما، دمای شفت و محفظه را جداگانه بررسی کنید. سطرهای پایین نقشه چهار حالت حدی را نشان می‌دهند.</p>
 <figure><img src="docs/fit-window.png" alt="محدودهٔ مجاز لقی شعاعی، دمای قطعات و گام تغییر قطر"></figure>
 <p>در این مثال برای حداقل لقی ۰٫۱۳ و حداکثر ۰٫۱۸ میلی‌متر، زریکس افزایش ۱۴ میکرومتری قطر را پیشنهاد می‌دهد. گام تغییر قطر را از ۲ به ۱۰ میکرومتر برسانید. حالا با این گام هیچ قطری هر دو حد را رعایت نمی‌کند. نقشه فقط نتیجه را نشان می‌دهد. برای مقایسه، دو مدل مستقل تمرین را باز کنید.</p>
 <p><a href="labs/window/example/index.html">تمرین تعاملی انتخاب قطر</a> · <a href="labs/window/example/before.zasm">مدل اولیه</a> · <a href="labs/window/example/after.zasm">مدل اصلاح‌شده</a> · <a href="labs/window/example/after.step">هندسهٔ STEP</a> · <a href="labs/window/example/after.csv">جدول نتایج</a> · <a href="docs/fit-window-sheet.png">برگهٔ نقشه</a> · <a href="examples/window-settings.json">تنظیمات نمونه</a></p>
 <h2 id="fit">اثر دما و تلرانس ساخت روی لقی شفت</h2>
 <ol>
-<li>از <kbd>File → Shaft and housing</kbd> شروع کنید. کلیدهای <kbd>Ctrl+Alt+F</kbd> را بزنید یا از منوی <kbd>Analysis</kbd> گزینهٔ <kbd>Shaft &amp; bore fits…</kbd> را انتخاب کنید.</li>
+<li>از <kbd>File → Examples → Shaft and housing</kbd> شروع کنید. کلیدهای <kbd>Ctrl+Alt+F</kbd> را بزنید یا از منوی <kbd>Analysis</kbd> گزینهٔ <kbd>Shaft &amp; bore fits…</kbd> را انتخاب کنید.</li>
 <li>از فهرست جفت‌ها <kbd>Bearing housing + Output shaft</kbd> را انتخاب کنید. طول درگیری ۳۲ و لقی شعاعی اسمی ۰٫۱۵ میلی‌متر است. روی <kbd>Use example</kbd> بزنید تا حدود فرضی ساخت و شرایط دمایی بارگذاری شوند.</li>
 <li>روی نمودار حرکت کنید. خط نارنجی حداقل لقی لازم است. در این مثال شفت ۸۰ و محفظه ۲۰ درجه نسبت به دمای مبنا گرم‌تر می‌شوند. حدود ۸۴٪ مسیر، کمترین لقی به حد تعیین‌شده می‌رسد و سپس از آن کمتر می‌شود. مقطع سه‌بعدی هندسهٔ اولیه را نشان می‌دهد.</li>
 <li>عدد <kbd>ΔT</kbd> زیر <kbd>Shaft</kbd> را به ۴۰ تغییر دهید و <kbd>Enter</kbd> بزنید. کمترین لقی به ۰٫۱۳۴۸۲۲ میلی‌متر می‌رسد. گزینهٔ <kbd>Reset</kbd> تنظیمات را صفر می‌کند.</li>
 </ol>
 <figure><a href="docs/fit.png"><img src="docs/fit.png" alt="مقطع شفت و محفظه در کنار حدود قطر و نمودار لقی شعاعی"></a><figcaption>با <kbd>Export…</kbd> گزارش تصویری PNG، جدول CSV با ۲۱ گام تغییر دما یا فایل JSON بگیرید. محاسبه بر پایهٔ انبساط آزاد و ثابت ماندن محورهای قطعات است.</figcaption></figure>
-<p><a href="labs/fit/example/index.html">تمرین تعاملی فارسی</a> · <a href="labs/fit/example/housing.zasm">مونتاژ قابل ویرایش</a> · <a href="docs/fit-sheet.png">گزارش نمونه</a> · <a href="examples/fit-job.json">نمونهٔ عامل</a> · <a href="https://github.com/amincugem3-tech/zirex/blob/v0.23.0-alpha.23/docs/fit.md">راهنمای محاسبه</a></p>
+<p><a href="labs/fit/example/index.html">تمرین تعاملی فارسی</a> · <a href="labs/fit/example/housing.zasm">مونتاژ قابل ویرایش</a> · <a href="docs/fit-sheet.png">گزارش نمونه</a> · <a href="examples/fit-job.json">نمونهٔ عامل</a> · <a href="https://github.com/amincugem3-tech/zirex/blob/v0.24.0-alpha.24/docs/fit.md">راهنمای محاسبه</a></p>
 <h2 id="delta">تغییرات یک قطعه را در سه بُعد ببینید</h2>
 <ol>
 <li>از <kbd>File → Open</kbd> فایل <bdi>labs/delta/example/after.zasm</bdi> را باز کنید. با <kbd>Ctrl+Alt+R</kbd> یا <kbd>Analysis → Compare revisions…</kbd> به پنجرهٔ مقایسه بروید.</li>
@@ -51,7 +69,7 @@ ol{list-style-type:persian}kbd{display:inline-block;max-width:100%;line-height:1
 <li>برای مقایسهٔ قطعه‌هایی که در مونتاژ جای متفاوت دارند، <kbd>Local coordinates</kbd> را امتحان کنید. این گزینه جای‌گذاری مونتاژ را کنار می‌گذارد. وجه‌های بدون جفت را جداگانه بررسی کنید. تلرانس فقط برای اندازه‌های تطبیق‌یافته است.</li>
 </ol>
 <figure><a href="docs/delta.png"><img src="docs/delta.png" alt="مقایسهٔ دو نسخهٔ صفحهٔ یاتاقان و هفت تغییر خارج از تلرانس"></a><figcaption>با <kbd>Export…</kbd> برگهٔ PNG، جدول CSV، گزارش JSON یا صحنهٔ رنگی GLB بگیرید. برای ذخیرهٔ STEP، ابتدا <kbd>Added</kbd>، <kbd>Removed</kbd> یا <kbd>Common</kbd> را انتخاب کنید.</figcaption></figure>
-<p><a href="labs/delta/example/index.html">تمرین تعاملی آفلاین</a> · <a href="labs/delta/example/after.zasm">نسخهٔ جدید</a> · <a href="labs/delta/example/before.zasm">نسخهٔ قبلی</a> · <a href="docs/delta-sheet.png">برگهٔ نتیجه</a> · <a href="examples/delta-job.json">نمونهٔ عامل</a> · <a href="https://github.com/amincugem3-tech/zirex/blob/v0.23.0-alpha.23/docs/delta.md">راهنمای کامل</a></p>
+<p><a href="labs/delta/example/index.html">تمرین تعاملی آفلاین</a> · <a href="labs/delta/example/after.zasm">نسخهٔ جدید</a> · <a href="labs/delta/example/before.zasm">نسخهٔ قبلی</a> · <a href="docs/delta-sheet.png">برگهٔ نتیجه</a> · <a href="examples/delta-job.json">نمونهٔ عامل</a> · <a href="https://github.com/amincugem3-tech/zirex/blob/v0.24.0-alpha.24/docs/delta.md">راهنمای کامل</a></p>
 <h2 id="caliper">کولیس سه‌بعدی و کنترل تلرانس</h2>
 <ol>
 <li>از <kbd>File → Open</kbd> فایل <bdi>labs/caliper/example/housing-3.zasm</bdi> را باز کنید. در پنجرهٔ مونتاژ <kbd>Ctrl+Alt+M</kbd> بزنید یا از <kbd>Analysis → Face caliper…</kbd> استفاده کنید.</li>
@@ -59,11 +77,11 @@ ol{list-style-type:persian}kbd{display:inline-block;max-width:100%;line-height:1
 <li>گزینهٔ <kbd>Check tolerance</kbd> را روشن کنید. <kbd>Nominal</kbd> را روی ۳ و <kbd>Tolerance</kbd> را روی ۰٫۰۵ میلی‌متر بگذارید. فاصلهٔ ۳ میلی‌متری داخل بازه است. مقدار اسمی را به ۳٫۲ تغییر دهید تا اثر آن را روی نتیجه ببینید.</li>
 </ol>
 <figure><a href="docs/caliper.png"><img src="docs/caliper.png" alt="اندازه‌گیری دو سطح استوانه‌ای و بررسی تلرانس"></a><figcaption>با <kbd>Export…</kbd> تصویر، جدول CSV یا گزارش JSON بگیرید. فاصلهٔ صفر می‌تواند نشانهٔ تماس یا تقاطع باشد.</figcaption></figure>
-<p><a href="labs/caliper/example/index.html">تمرین تعاملی آفلاین</a> · <a href="labs/caliper/example/housing-3.zasm">محفظهٔ ۳ میلی‌متری</a> · <a href="docs/caliper-sheet.png">برگهٔ اندازه‌گیری</a> · <a href="examples/caliper-job.json">نمونهٔ اجرای خودکار</a> · <a href="https://github.com/amincugem3-tech/zirex/blob/v0.23.0-alpha.23/docs/caliper.md">راهنمای کامل</a></p>
+<p><a href="labs/caliper/example/index.html">تمرین تعاملی آفلاین</a> · <a href="labs/caliper/example/housing-3.zasm">محفظهٔ ۳ میلی‌متری</a> · <a href="docs/caliper-sheet.png">برگهٔ اندازه‌گیری</a> · <a href="examples/caliper-job.json">نمونهٔ اجرای خودکار</a> · <a href="https://github.com/amincugem3-tech/zirex/blob/v0.24.0-alpha.24/docs/caliper.md">راهنمای کامل</a></p>
 <p>برای بررسی با هوش مصنوعی، <kbd>zerix_live_faces</kbd> فهرست وجه‌ها را برمی‌گرداند. با <kbd>zerix_live_caliper</kbd> می‌توانید فاصله و نتیجهٔ تلرانس را روی همان ویرایش بررسی کنید. بعد از هر تغییر هندسه، شمارهٔ وجه‌ها را دوباره بخوانید.</p>
 <h2 id="wall">چه ضخامتی برای دیوارهٔ محفظه مناسب است؟</h2>
 <ol>
-<li>از <kbd>File → Sensor housing</kbd> محفظهٔ حسگر را باز کنید. با <kbd>Ctrl+Alt+W</kbd> یا <kbd>Analysis → Wall thickness…</kbd> نقشهٔ ضخامت را ببینید. دو حد را روی ۳ و ۷ میلی‌متر نگه دارید.</li>
+<li>از <kbd>File → Examples → Sensor housing</kbd> محفظهٔ حسگر را باز کنید. با <kbd>Ctrl+Alt+W</kbd> یا <kbd>Analysis → Wall thickness…</kbd> نقشهٔ ضخامت را ببینید. دو حد را روی ۳ و ۷ میلی‌متر نگه دارید.</li>
 <li>در کادر <kbd>Face</kbd> عدد ۱۲ را وارد کنید. خط روی بدنه کوتاه‌ترین نمونهٔ این وجه را تا وجه داخلی ۲۴ نشان می‌دهد. برای دیدن داخل قطعه از فهرست <kbd>Full part</kbd> یک مقطع را انتخاب کنید. با <kbd>Find minimum</kbd> به کمترین ضخامت اندازه‌گیری‌شده روی کل قطعه برگردید.</li>
 <li>قرمز یعنی نازک، فیروزه‌ای یعنی در بازه و آبی یعنی ضخیم. خاکستری نواحی بدون اندازهٔ قابل اتکا را نشان می‌دهد. حدهای بالا و پایین را تغییر دهید تا اثر آن‌ها را روی همین اندازه‌گیری‌ها ببینید.</li>
 </ol>
@@ -74,10 +92,10 @@ ol{list-style-type:persian}kbd{display:inline-block;max-width:100%;line-height:1
 <figure><a href="docs/surface-wall.png"><img src="docs/surface-wall.png" alt="مقایسهٔ مش با نقاط روی مدل اصلی CAD"></a><figcaption>کادر سبز برای مقایسه، نتیجهٔ مش را با همان حدها نشان می‌دهد. <a href="docs/surface-sizes.png">مقایسهٔ چهار اندازه روی سطوح CAD</a></figcaption></figure>
 <p>با <kbd>zerix_live_wall</kbd> دستیار می‌تواند روی مدل باز همین تحلیل را انجام دهد و با <kbd>image=true</kbd> برگهٔ رنگی بگیرد. در کار با فایل‌ها، ابزار <kbd>zerix_wall_variants</kbd> تا ۹ اندازه را بدون تغییر مدل اصلی مقایسه می‌کند.</p>
 <p>در <a href="labs/housing/example/index.html">تمرین تعاملی محفظه</a> چهار اندازه را روی مقطع واقعی مقایسه کنید. مدل‌های قبل و بعد با فرمت‌های <bdi>ZASM</bdi>، <bdi>STEP</bdi> و <bdi>GLB</bdi> همراه با جدول اندازه‌گیری‌ها در همان صفحه در دسترس‌اند.</p>
-<p><a href="examples/housing.zasm">مدل قابل‌ویرایش</a> · <a href="docs/wall-sheet.png">برگهٔ نمونه</a> · <a href="examples/wall-job.json">اجرای خودکار</a> · <a href="https://github.com/amincugem3-tech/zirex/blob/v0.23.0-alpha.23/docs/wall.md">روش اندازه‌گیری و محدودیت‌ها</a></p>
+<p><a href="examples/housing.zasm">مدل قابل‌ویرایش</a> · <a href="docs/wall-sheet.png">برگهٔ نمونه</a> · <a href="examples/wall-job.json">اجرای خودکار</a> · <a href="https://github.com/amincugem3-tech/zirex/blob/v0.24.0-alpha.24/docs/wall.md">روش اندازه‌گیری و محدودیت‌ها</a></p>
 <h2 id="draft">کدام قسمت قطعه در قالب گیر می‌کند؟</h2>
 <ol>
-<li>از <kbd>File → Panel grommet</kbd> محافظ کابل را باز کنید. <kbd>Ctrl+Alt+D</kbd> را بزنید یا از منوی <kbd>Analysis</kbd> گزینهٔ <kbd>Draft analysis…</kbd> را انتخاب کنید.</li>
+<li>از <kbd>File → Examples → Panel grommet</kbd> محافظ کابل را باز کنید. <kbd>Ctrl+Alt+D</kbd> را بزنید یا از منوی <kbd>Analysis</kbd> گزینهٔ <kbd>Draft analysis…</kbd> را انتخاب کنید.</li>
 <li>محور <kbd>Z</kbd> و آستانهٔ ۳ درجه را نگه دارید. مدل را بچرخانید و روی سطح قرمز در شیار کلیک کنید. لبهٔ روبه‌رو راه خروج را بسته است. برای دیدن سوراخ و شیار، مدل را از وسط برش بزنید.</li>
 <li>دیواره‌های نارنجی شیب کافی ندارند. رنگ‌های فیروزه‌ای و آبی نشان می‌دهند در نقاط نمونه، راه خروج به کدام سمت باز است. درصد بالای جدول سهم مجموع سطح نارنجی و قرمز از کل سطح قطعه است. برای مقایسه، محورهای <kbd>X</kbd> و <kbd>Y</kbd> را هم امتحان کنید.</li>
 <li>پنجره را ببندید و با <kbd>Ctrl+Shift+D</kbd> مقدار <bdi>nose_relief</bdi> را از ۱ به ۰٫۱ میلی‌متر تغییر دهید. <kbd>Apply changes</kbd> را بزنید. به تحلیل برگردید و با همان محور <kbd>Z</kbd> بررسی کنید کدام قسمت سر مخروطی نارنجی شده است.</li>
@@ -85,10 +103,10 @@ ol{list-style-type:persian}kbd{display:inline-block;max-width:100%;line-height:1
 <figure><a href="docs/draft.png"><img src="docs/draft.png" alt="سطوح محافظ کابل با چهار رنگ روی نقشهٔ شیب خروج از قالب"></a><figcaption>برش و چرخش، فقط نمایش را تغییر می‌دهند. اعداد برای کل قطعه محاسبه می‌شوند.</figcaption></figure>
 <p>از <kbd>Export…</kbd> برگهٔ تصویری <bdi>PNG</bdi> یا گزارش وجه‌ها را به صورت <bdi>CSV</bdi> یا <bdi>JSON</bdi> بگیرید. زریکس مسیر خروج را در نقاط نمونه روی همین قطعه بررسی می‌کند. مسیرهای باریک ممکن است از قلم بیفتند. پیش از ساخت، طرح قالب را جداگانه بررسی کنید.</p>
 <p>در <a href="labs/mold/example/index.html">گزارش فارسی تنظیم خودکار شیب</a> ببینید چرا کاهش شعاع ۰٫۲۷ میلی‌متر برای رسیدن به شیب بیش از ۳ درجه انتخاب شد. <a href="labs/mold/example/candidate.zasm">طرح پیشنهادی</a> را در زریکس باز کنید و روی وجه مخروطی کلیک کنید. شیار قرمز همچنان نیاز به بررسی دارد.</p>
-<p><a href="examples/mold.zasm">مدل قابل‌ویرایش</a> · <a href="docs/draft-sheet.png">برگهٔ نمونه</a> · <a href="examples/draft-job.json">مقایسهٔ سه محور با عامل</a> · <a href="https://github.com/amincugem3-tech/zirex/blob/v0.23.0-alpha.23/docs/draft.md">راهنمای کامل</a></p>
+<p><a href="examples/mold.zasm">مدل قابل‌ویرایش</a> · <a href="docs/draft-sheet.png">برگهٔ نمونه</a> · <a href="examples/draft-job.json">مقایسهٔ سه محور با عامل</a> · <a href="https://github.com/amincugem3-tech/zirex/blob/v0.24.0-alpha.24/docs/draft.md">راهنمای کامل</a></p>
 <h2 id="cameras">از مدل یک برگهٔ چندنما بگیرید</h2>
 <ol>
-<li>در مونتاژ چرخ‌دنده‌ها، <kbd>Ctrl+B</kbd> را بزنید، نام «نمای کلی» را وارد و ذخیره کنید.</li>
+<li>از <kbd>File → Examples → Twin gear drive</kbd> مونتاژ چرخ‌دنده‌ها را باز کنید. <kbd>Ctrl+B</kbd> را بزنید، نام «نمای کلی» را وارد و ذخیره کنید.</li>
 <li>مدل را بچرخانید و با چرخ ماوس به محل درگیری دندانه‌ها نزدیک شوید. این نما را هم با نام «جزئیات» ذخیره کنید.</li>
 <li>با <kbd>Alt+1</kbd> و <kbd>Alt+2</kbd> بین دو نما جابه‌جا شوید. فهرست کامل و گزینهٔ حذف را در <kbd>View → Camera bookmarks</kbd> ببینید.</li>
 <li>از <kbd>Export → Camera sheet…</kbd> تصویر PNG هر دو نما را بگیرید. می‌توانید تا ۹ نما را در یک برگه قرار دهید. دوربین‌ها با بستن مونتاژ پاک می‌شوند.</li>
@@ -97,26 +115,26 @@ ol{list-style-type:persian}kbd{display:inline-block;max-width:100%;line-height:1
 <h2 id="audit">اولین برخورد در کدام مسیر است؟</h2>
 <p>در <a href="labs/audit/index.html">گزارش تعاملی فارسی</a> جفت ۴ و ۵ را با جفت ۲ و ۳ مقایسه کنید. در هر مسیر، کشویی فقط شش میلی‌ثانیه با مانع درگیر است. برای یافتن اولین تماس، این بار جست‌وجو را روی چند جفت یک‌جا انجام دهید.</p>
 <ol>
-<li>از <kbd>File → Twin shuttle</kbd> شروع کنید. <kbd>Ctrl + Shift + J</kbd> را بزنید و <kbd>Motion audit…</kbd> را باز کنید.</li>
+<li>از <kbd>File → Examples → Twin shuttle</kbd> شروع کنید. <kbd>Ctrl + Shift + J</kbd> را بزنید و <kbd>Motion audit…</kbd> را باز کنید.</li>
 <li>گزینهٔ <kbd>Moving pairs</kbd> را نگه دارید. با آستانهٔ صفر و دقت ۰٫۱ میلی‌ثانیه <kbd>Run audit</kbd> را بزنید. از ۱۵ جفت ممکن، ۹ جفت حرکت نسبی دارند. با <kbd>First hit</kbd> اولین برخورد را در مسیر دوم، بین قطعه‌های ۴ و ۵ در حدود ۳۰۲ میلی‌ثانیه ببینید.</li>
 <li>در <kbd>Violations</kbd> جفت ۲ و ۳ را انتخاب کنید. این برخورد در حدود ۶۰۲ میلی‌ثانیه شروع می‌شود. برای دیدن اندازه‌گیری‌های این جفت <kbd>Check pair…</kbd> و سپس <kbd>Run guard</kbd> را بزنید.</li>
 <li>با <kbd>Close</kbd> به <kbd>Motion audit</kbd> برگردید. در <kbd>Cross groups</kbd> شناسه‌های <bdi>2,4</bdi> و <bdi>3,5</bdi> را در دو کادر وارد کنید. برای مقایسهٔ هر کشویی با هر دو مانع دوباره <kbd>Run audit</kbd> را بزنید. این بار چهار جفت بررسی می‌شود.</li>
 </ol>
 <figure><img src="docs/audit.png" alt="نتایج جست‌وجو و نمای مونتاژ دو کشویی در لحظهٔ برخورد"></figure>
 <p>با <kbd>Save JSON…</kbd> گزارش را ذخیره و در همان صفحهٔ تعاملی باز کنید. در حالت <kbd>All pairs</kbd> تماس‌های ثابت هم شمرده می‌شوند. اگر نتیجهٔ جفتی <bdi>Unresolved</bdi> باشد، فاصلهٔ آن هنوز تأیید نشده است.</p>
-<p><a href="examples/shuttle.glb">مدل متحرک</a> · <a href="labs/audit/shuttle-audit.json">گزارش نمونه</a> · <a href="examples/audit-job.json">نمونهٔ عامل</a> · <a href="https://github.com/amincugem3-tech/zirex/blob/v0.23.0-alpha.23/docs/audit.md">راهنمای کامل</a></p>
+<p><a href="examples/shuttle.glb">مدل متحرک</a> · <a href="labs/audit/shuttle-audit.json">گزارش نمونه</a> · <a href="examples/audit-job.json">نمونهٔ عامل</a> · <a href="https://github.com/amincugem3-tech/zirex/blob/v0.24.0-alpha.24/docs/audit.md">راهنمای کامل</a></p>
 <h2 id="guard">شش میلی‌ثانیه بین دو نمونه</h2>
 <p>در <a href="labs/guard/index.html">آزمایشگاه تعاملی فارسی</a> زمان را روی ۶۰۰، ۶۰۵ و ۶۱۰ میلی‌ثانیه قرار دهید. کشویی در دو سر این بازه با مانع فاصله دارد. در وسط آن حجم مشترک دو قطعه ۱۶۰ میلی‌متر مکعب است.</p>
 <ol>
-<li>از <kbd>File → Fast slider</kbd> شروع کنید. با <kbd>Ctrl + Shift + J</kbd> وارد استودیو شوید و <kbd>Clearance guard…</kbd> را بزنید.</li>
+<li>از <kbd>File → Examples → Fast slider</kbd> شروع کنید. با <kbd>Ctrl + Shift + J</kbd> وارد استودیو شوید و <kbd>Clearance guard…</kbd> را بزنید.</li>
 <li>قطعه‌های ۲ و ۳ را انتخاب کنید. فاصلهٔ هشدار را روی صفر و <kbd>Tolerance</kbd> را روی ۰٫۱ میلی‌ثانیه بگذارید. <kbd>Run guard</kbd> را بزنید.</li>
 <li>برای بازبینی آغاز برخورد، <kbd>First hit</kbd> و <kbd>Zoom near hit</kbd> را امتحان کنید. با کلیک روی سطرها وضعیت دو قطعه را ببینید. با <kbd>Go to … s</kbd> به همان زمان در استودیو برگردید.</li>
 </ol>
 <figure><img src="docs/guard.png" alt="جست‌وجوی اولین برخورد فک ربات با مانع"></figure>
 <p>برای بررسی رویدادی از گزارش مونتاژ، از <kbd>Check pair…</kbd> در پنجرهٔ <kbd>Motion scan…</kbd> استفاده کنید. وضعیت <kbd>Unresolved</kbd> یعنی نتیجه برای این جفت قطعی نیست. اگر سقف بررسی‌ها پر شده، <kbd>Budget</kbd> را افزایش دهید. فقط همان جفت و حرکت صلب بررسی می‌شود.</p>
-<p><a href="examples/dash.glb">مدل متحرک</a> · <a href="labs/guard/guard.json">گزارش مرجع</a> · <a href="https://github.com/amincugem3-tech/zirex/blob/v0.23.0-alpha.23/docs/guard.md">راهنمای کامل</a></p>
+<p><a href="examples/dash.glb">مدل متحرک</a> · <a href="labs/guard/guard.json">گزارش مرجع</a> · <a href="https://github.com/amincugem3-tech/zirex/blob/v0.24.0-alpha.24/docs/guard.md">راهنمای کامل</a></p>
 <h2 id="sweep">برخورد فک‌ها با مانع را پیدا کنید</h2>
-<p>از <kbd>File → SCARA fixture</kbd> شروع کنید. وقتی ربات در ابتدا و انتهای حرکت است، فک‌ها با مانع برخورد ندارند. برای دیدن آنچه در مسیر اتفاق می‌افتد، <kbd>Ctrl + Shift + J</kbd> و سپس <kbd>Motion scan…</kbd> را بزنید.</p>
+<p>از <kbd>File → Examples → SCARA fixture</kbd> شروع کنید. وقتی ربات در ابتدا و انتهای حرکت است، فک‌ها با مانع برخورد ندارند. برای دیدن آنچه در مسیر اتفاق می‌افتد، <kbd>Ctrl + Shift + J</kbd> و سپس <kbd>Motion scan…</kbd> را بزنید.</p>
 <ol>
 <li>مقدار <kbd>Samples</kbd> را روی ۴۱ و <kbd>Clearance</kbd> را روی ۴ میلی‌متر بگذارید و <kbd>Run sweep</kbd> را بزنید.</li>
 <li>از <kbd>All states</kbd> گزینهٔ <kbd>Interference</kbd> را انتخاب کنید. روی ردیف اول کلیک کنید. <kbd>Pair only</kbd> فقط فک و مانع را نشان می‌دهد. با <kbd>Go to 1.100 s</kbd> به آن لحظه در استودیو برگردید.</li>
@@ -124,23 +142,23 @@ ol{list-style-type:persian}kbd{display:inline-block;max-width:100%;line-height:1
 </ol>
 <figure><img src="docs/sweep.png" alt="چهار رویداد تداخل فک‌های ربات با جداکننده"></figure>
 <p>برای آزمون فاصلهٔ بیشتر از ۴ میلی‌متر، <a href="examples/fixture-selected.zasm">مانع ۴۰ میلی‌متری</a> را در زریکس باز کنید و ۱۲۱ نمونه بگیرید. در این نمونه‌ها هر دو فک دست‌کم ۵ میلی‌متر از مانع فاصله دارند. بررسی نمونه‌ای ممکن است برخورد بین دو لحظه را از دست بدهد.</p>
-<p><a href="examples/fixture.mp4">فیلم مقایسه</a> · <a href="examples/fixture-sweep.html">گزارش تعاملی اولیه</a> · <a href="examples/fixture-low-sweep.html">گزارش پس از کاهش ارتفاع</a> · <a href="examples/fixture-sweep.csv">جدول رویدادها</a> · <a href="https://github.com/amincugem3-tech/zirex/blob/v0.23.0-alpha.23/docs/sweep.md">راهنمای کامل</a></p>
+<p><a href="examples/fixture.mp4">فیلم مقایسه</a> · <a href="examples/fixture-sweep.html">گزارش تعاملی اولیه</a> · <a href="examples/fixture-low-sweep.html">گزارش پس از کاهش ارتفاع</a> · <a href="examples/fixture-sweep.csv">جدول رویدادها</a> · <a href="https://github.com/amincugem3-tech/zirex/blob/v0.24.0-alpha.24/docs/sweep.md">راهنمای کامل</a></p>
 <h2 id="sequence">چهار محور ربات را هم‌زمان حرکت دهید</h2>
-<p>از <kbd>File → SCARA robot</kbd> نمونه را باز کنید. با <kbd>Ctrl + Shift + J</kbd> به استودیوی حرکت بروید و <kbd>Play</kbd> را بزنید. بازوها گیره را به ایستگاه دوم می‌رسانند. محور عمودی در ثانیهٔ دوم پایین می‌آید و دوباره بالا می‌رود.</p>
+<p>از <kbd>File → Examples → SCARA robot</kbd> نمونه را باز کنید. با <kbd>Ctrl + Shift + J</kbd> به استودیوی حرکت بروید و <kbd>Play</kbd> را بزنید. بازوها گیره را به ایستگاه دوم می‌رسانند. محور عمودی در ثانیهٔ دوم پایین می‌آید و دوباره بالا می‌رود.</p>
 <figure><img src="docs/sequence.png" alt="ربات و چهار ردیف کنترل حرکت"></figure>
 <p>روی لوزی ردیف ۱۳ در زمان ۲ ثانیه کلیک کنید. مقدار <kbd>Joint value</kbd> را از <bdi>−35</bdi> به <bdi>−20</bdi> تغییر دهید. گیره در این ایستگاه ۱۵ میلی‌متر بالاتر می‌ماند. <kbd>Ctrl + Z</kbd> این تغییر را برمی‌گرداند.</p>
 <p>با <kbd>Save motion…</kbd> زمان‌بندی را در فایل <bdi>.zmotion</bdi> ذخیره کنید. دفعهٔ بعد همان مونتاژ را باز کنید و در استودیوی حرکت <kbd>Open…</kbd> را بزنید. <kbd>Save pose…</kbd> یک مونتاژ مستقل با وضعیت لحظهٔ انتخابی و <kbd>Export GLB…</kbd> یک صحنهٔ متحرک تولید می‌کند.</p>
 <p>برای بررسی فاصله‌ها <kbd>Trace…</kbd> را بزنید. مچ ۱۴، پایهٔ ۱ و ۸۱ نمونه را انتخاب کنید و <kbd>Run trace</kbd> را بزنید. از بین ردیف‌های نتیجه زمان ۱٫۱۵ ثانیه را انتخاب کنید و به همان لحظه برگردید. اندازه‌گیری در چند زمان ممکن است برخورد میان دو نمونه را نشان ندهد.</p>
 <p><b>مچ را با مختصات هدایت کنید.</b> <a href="labs/scara/index.html">آزمایشگاه فارسی ربات</a> را باز کنید. روی نقشه هدف را جابه‌جا کنید، نقطه را ثبت کنید و فایل حرکت را دریافت کنید. در همان پوشه، پروژه‌های آمادهٔ بلندر و FreeCAD به همراه <a href="labs/scara/links.svg">نقشهٔ دو بازو</a> قرار دارند.</p>
-<p><a href="examples/robot.mp4">فیلم چهارثانیه‌ای</a> · <a href="examples/trajectory.html">گزارش تعاملی فارسی مچ</a> · <a href="examples/robot.csv">جدول حرکت</a> · <a href="https://github.com/amincugem3-tech/zirex/blob/v0.23.0-alpha.23/docs/sequence.md">راهنمای کامل</a></p>
+<p><a href="examples/robot.mp4">فیلم چهارثانیه‌ای</a> · <a href="examples/trajectory.html">گزارش تعاملی فارسی مچ</a> · <a href="examples/robot.csv">جدول حرکت</a> · <a href="https://github.com/amincugem3-tech/zirex/blob/v0.24.0-alpha.24/docs/sequence.md">راهنمای کامل</a></p>
 <h2 id="clip">حرکت لولا را در بلندر ببینید</h2>
-<p>از <kbd>File → Linear stage</kbd> نمونه را باز کنید. <kbd>Ctrl + Shift + M</kbd> را بزنید و قطعهٔ <bdi>08 Pivot arm</bdi> را انتخاب کنید. با <kbd>Play</kbd> یا کشیدن نشانگر روی خط زمان، حرکت بازو و سه قطعهٔ متصل را ببینید.</p>
+<p>از <kbd>File → Examples → Linear stage</kbd> نمونه را باز کنید. <kbd>Ctrl + Shift + M</kbd> را بزنید و قطعهٔ <bdi>08 Pivot arm</bdi> را انتخاب کنید. با <kbd>Play</kbd> یا کشیدن نشانگر روی خط زمان، حرکت بازو و سه قطعهٔ متصل را ببینید.</p>
 <figure><img src="docs/motion.png" alt="خط زمان و جزئیات خروجی GLB"></figure>
 <p>برای حرکت رفت‌وبرگشت، <kbd>Out and back</kbd> و زمان ۴ ثانیه را انتخاب کنید و <kbd>Export GLB…</kbd> بزنید. در بلندر فایل را با <kbd>File → Import → glTF 2.0</kbd> باز کنید. در ۲۴ فریم بر ثانیه، مسیر از فریم ۰ تا ۹۶ ادامه دارد.</p>
 <p><a href="examples/hinge.mp4">تماشای نمونه بدون نصب بلندر</a> · <a href="examples/hinge.glb">صحنهٔ متحرک لولا</a> · <a href="examples/slider.glb">صحنهٔ کشویی</a></p>
 <p>فیلم با ابزار جداگانه از مدل متحرک تهیه شده است. زریکس مستقیماً فایل GLB تولید می‌کند. پیش از ساخت، لقی و برخورد را جداگانه بررسی کنید. نمونهٔ کشویی در انتهای مسیر با مانع تداخل دارد.</p>
 <h2 id="sheet">طول ورق خام را به دست بیاورید</h2>
-<p>از <kbd>File → Sheet metal rail</kbd> نمونهٔ چهارخم را باز کنید و <kbd>Ctrl + Shift + B</kbd> بزنید. برای افزودن ورق به طرح خودتان از <kbd>Insert → Sheet metal</kbd> استفاده کنید.</p>
+<p>از <kbd>File → Examples → Sheet metal rail</kbd> نمونهٔ چهارخم را باز کنید و <kbd>Ctrl + Shift + B</kbd> بزنید. برای افزودن ورق به طرح خودتان از <kbd>Insert → Sheet metal</kbd> استفاده کنید.</p>
 <figure><img src="docs/sheet-metal.png" alt="ویرایش ورق و محل خط‌های خم روی طرح تخت"></figure>
 <ol>
 <li>روی <kbd>B02</kbd> کلیک کنید. مقدار <kbd>Straight after</kbd> را از ۵۶ به ۶۶ میلی‌متر تغییر دهید. طول خام از ۱۸۶٫۴۱ به ۱۹۶٫۴۱ می‌رسد. با <kbd>3D view</kbd> شکل را ببینید و <kbd>Reset</kbd> را بزنید.</li>
@@ -148,10 +166,10 @@ ol{list-style-type:persian}kbd{display:inline-block;max-width:100%;line-height:1
 <li>با <kbd>Save DXF…</kbd> طرح تخت، با <kbd>Save SVG…</kbd> برگهٔ چاپی و با <kbd>Save CSV…</kbd> جدول را ذخیره کنید. فقط لایهٔ <bdi>CUT</bdi> مرز برش است. دو لایهٔ دیگر برای علامت‌گذاری هستند.</li>
 <li>با <kbd>Apply changes</kbd> و سپس <kbd>Ctrl + S</kbd> طرح را در قالب <bdi>.zasm</bdi> ذخیره کنید. برای باز کردن طرح‌های ورقی زریکس ۰٫۱۱ یا جدیدتر لازم است.</li>
 </ol>
-<p><a href="examples/sheet-lab.html">آزمایش تعاملی ضریب K</a> · <a href="examples/sheet.svg">نقشهٔ نمونه</a> · <a href="examples/sheet.csv">جدول خم‌ها</a> · <a href="https://github.com/amincugem3-tech/zirex/blob/v0.23.0-alpha.23/docs/sheet-metal.md">راهنما و اتصال هوش مصنوعی</a></p>
+<p><a href="examples/sheet-lab.html">آزمایش تعاملی ضریب K</a> · <a href="examples/sheet.svg">نقشهٔ نمونه</a> · <a href="examples/sheet.csv">جدول خم‌ها</a> · <a href="https://github.com/amincugem3-tech/zirex/blob/v0.24.0-alpha.24/docs/sheet-metal.md">راهنما و اتصال هوش مصنوعی</a></p>
 <p>این ابزار برای نوار با عرض و ضخامت ثابت و حداکثر ۱۲ خم موازی است. ترتیب پرس، حداقل شعاع مجاز، پهنای برش و برگشت فنری را جداگانه بررسی کنید.</p>
 <h2 id="sections">مقطع قطعه را ببینید و اندازه بگیرید</h2>
-<p>از <kbd>File → Machined plate</kbd> نمونهٔ صفحه با چهار پیچ را باز کنید. کلیدهای <kbd>Ctrl + Shift + K</kbd> را بزنید. محور <kbd>Z</kbd> را انتخاب کنید و ارتفاع را روی ۸ میلی‌متر بگذارید. دایره‌های رنگی مقطع پیچ‌ها هستند. روی هر سطر جدول کلیک کنید تا قطعهٔ مربوط در نقشه مشخص شود.</p>
+<p>از <kbd>File → Examples → Machined plate</kbd> نمونهٔ صفحه با چهار پیچ را باز کنید. کلیدهای <kbd>Ctrl + Shift + K</kbd> را بزنید. محور <kbd>Z</kbd> را انتخاب کنید و ارتفاع را روی ۸ میلی‌متر بگذارید. دایره‌های رنگی مقطع پیچ‌ها هستند. روی هر سطر جدول کلیک کنید تا قطعهٔ مربوط در نقشه مشخص شود.</p>
 <figure><img src="docs/section.png" alt="مقطع صفحه و چهار پیچ در ارتفاع ۸ میلی‌متر"></figure>
 <ol>
 <li>از <kbd>Scope</kbd> قطعهٔ <bdi>01 Milled base</bdi> را انتخاب کنید تا فقط صفحه اندازه‌گیری شود.</li>
@@ -162,7 +180,7 @@ ol{list-style-type:persian}kbd{display:inline-block;max-width:100%;line-height:1
 <p>در <a href="examples/section-study.html">گزارش تعاملی فارسی</a> روی یک میله یا ردیف کلیک کنید. <a href="examples/section-assembly.svg">برگهٔ نمونه</a> و <a href="examples/section-study.csv">جدول CSV</a> همراه برنامه هستند.</p>
 <p>هر قطعه در مجموع مساحت جداگانه شمرده می‌شود. در صورت تداخل، بخش مشترک بیش از یک بار در مجموع می‌آید. بین دو نمونه ممکن است تغییر باریکی دیده نشود. برای بررسی استحکام به تحلیل مستقل نیاز دارید.</p>
 <h2 id="cuts">یک صفحه بسازید و جای پیچ‌ها را تغییر دهید</h2>
-<p>از <kbd>File → Machined plate</kbd> نمونهٔ صفحه با چهار پیچ را باز کنید. روی قطعهٔ ۰۱ کلیک کنید و <kbd>Ctrl + Shift + H</kbd> را بزنید.</p>
+<p>از <kbd>File → Examples → Machined plate</kbd> نمونهٔ صفحه با چهار پیچ را باز کنید. روی قطعهٔ ۰۱ کلیک کنید و <kbd>Ctrl + Shift + H</kbd> را بزنید.</p>
 <figure><img src="docs/machining.png" alt="صفحهٔ نمونه با چهار پیچ متصل به سوراخ‌های نصب"></figure>
 <ol>
 <li>از ردیف دوم شیار <bdi>guide</bdi> را انتخاب کنید. در <kbd>Before selected</kbd> صفحه را قبل از شیار و در <kbd>Through selected</kbd> آن را بلافاصله پس از شیار ببینید. با <kbd>Full result</kbd> به نتیجهٔ کامل برگردید.</li>
@@ -172,10 +190,10 @@ ol{list-style-type:persian}kbd{display:inline-block;max-width:100%;line-height:1
 </ol>
 <figure><img src="docs/cuts.png" alt="پیش‌نمایش شیار و مشخصات برش در تاریخچه"></figure>
 <p>مقدار عمق صفر یعنی برش سرتاسری. عمق‌های دیگر از سطح بالایی اولیه اندازه‌گیری می‌شوند. اگر در یک حفرهٔ ۵ میلی‌متری سوراخی تا ۲ میلی‌متر پایین‌تر از کف می‌خواهید، مقدار عمق را ۷ بگذارید. نقشهٔ دوبعدی لایه‌ها مرز اسمی هر برش را نشان می‌دهد و برای کنترل مستقیم دستگاه CNC مناسب نیست.</p>
-<p>برای فرمان‌های عامل و مثال پایتون، <a href="https://github.com/amincugem3-tech/zirex/blob/v0.23.0-alpha.23/docs/machining.md">راهنمای طراحی صفحه</a> را بخوانید.</p>
+<p>برای فرمان‌های عامل و مثال پایتون، <a href="https://github.com/amincugem3-tech/zirex/blob/v0.24.0-alpha.24/docs/machining.md">راهنمای طراحی صفحه</a> را بخوانید.</p>
 <h2 id="design">چند قطعه را با یک اندازه تغییر دهید</h2>
 <ol>
-<li>از <kbd>File → Shaft and housing</kbd> نمونهٔ محور و محفظه را باز کنید. برای دیدن جدول فرمول‌ها <kbd>Ctrl + Shift + D</kbd> را بزنید.</li>
+<li>از <kbd>File → Examples → Shaft and housing</kbd> نمونهٔ محور و محفظه را باز کنید. برای دیدن جدول فرمول‌ها <kbd>Ctrl + Shift + D</kbd> را بزنید.</li>
 <li>در ستون <kbd>Value or formula</kbd> مقدار <bdi>shaft_d</bdi> را از ۲۴ به ۲۶ برسانید. قطر سوراخ محفظه و واشر به ۲۶٫۳ میلی‌متر می‌رسد. در این مثال لقی شعاعی ۰٫۱۵ است و دو برابر آن به قطر محور اضافه می‌شود.</li>
 <li>با <kbd>Apply changes</kbd> همهٔ اندازه‌ها را یکجا اعمال کنید. سپس <kbd>Ctrl + Z</kbd> را بزنید تا به محور ۲۴ میلی‌متری برگردید.</li>
 </ol>
@@ -184,12 +202,12 @@ ol{list-style-type:persian}kbd{display:inline-block;max-width:100%;line-height:1
 <p>با <kbd>Ctrl + Shift + V</kbd> جدول مقایسه را باز کنید. <bdi>clearance</bdi> را از <bdi>-0.1</bdi> تا <bdi>0.3</bdi> با ۵ نمونه تنظیم کنید. در <kbd>Inspect pair</kbd> قطعات ۰۱ و ۰۲ را بگذارید و <kbd>Run study</kbd> را بزنید. در ردیف اول تداخل و در ردیف دوم تماس دیده می‌شود. در سه ردیف بعد بین دو قطعه فاصله هست.</p>
 <figure><img src="docs/variants.png" alt="پنج نمونهٔ محاسبه‌شده و نمودار جرم"></figure>
 <p>روی یکی از نقاط نمودار کلیک کنید و پیش‌نمایش را ببینید. با <kbd>Save CSV…</kbd> جدول را ذخیره کنید یا با <kbd>Apply selected</kbd> انتخاب خود را به طرح انتقال دهید. برای بررسی بقیهٔ قطعات <kbd>Scan all</kbd> را بزنید. وضعیت یک جفت در چند نمونه، آزمون استحکام یا تلرانس ساخت نیست.</p>
-<p>برای ویرایش مجدد، فایل <bdi>.zasm</bdi> را نگه دارید. فرمول‌های پایه به نسخهٔ ۰٫۷ و تاریخچهٔ عملیات، قیدهای پیوندخورده یا بیش از ۲۰ پیوند روی یک قطعه به نسخهٔ ۰٫۸ یا جدیدتر نیاز دارند. <a href="https://github.com/amincugem3-tech/zirex/blob/v0.23.0-alpha.23/docs/parameters.md">راهنمای کامل و اتصال دستیار به جدول ابعاد</a></p>
+<p>برای ویرایش مجدد، فایل <bdi>.zasm</bdi> را نگه دارید. فرمول‌های پایه به نسخهٔ ۰٫۷ و تاریخچهٔ عملیات، قیدهای پیوندخورده یا بیش از ۲۰ پیوند روی یک قطعه به نسخهٔ ۰٫۸ یا جدیدتر نیاز دارند. <a href="https://github.com/amincugem3-tech/zirex/blob/v0.24.0-alpha.24/docs/parameters.md">راهنمای کامل و اتصال دستیار به جدول ابعاد</a></p>
 <h2 id="ai">یک دستیار هوش مصنوعی را وصل کنید</h2>
 <p>به برنامهٔ میزبانی نیاز دارید که اجرای سرور محلی <bdi>MCP</bdi> از طریق <bdi>stdio</bdi> را پشتیبانی کند. خود زریکس به شبکه، پایتون یا کلید API نیاز ندارد. میزبان می‌تواند داده‌های پروژه و تصویر را به سرویس مدل بفرستد. یک پوشهٔ جداگانه با فایل‌هایی که قصد اشتراکشان را دارید انتخاب کنید.</p>
 <h3>اشتراک زندهٔ مونتاژ باز</h3>
 <ol>
-<li>از <kbd>File → Linear stage</kbd> میز خطی را باز کنید. <kbd>Ctrl + Shift + L</kbd> را بزنید و با <kbd>Choose folder…</kbd> یک پوشهٔ خالی مخصوص پروژه انتخاب کنید.</li>
+<li>از <kbd>File → Examples → Linear stage</kbd> میز خطی را باز کنید. <kbd>Ctrl + Shift + L</kbd> را بزنید و با <kbd>Choose folder…</kbd> یک پوشهٔ خالی مخصوص پروژه انتخاب کنید.</li>
 <li>برای شروع، <kbd>Review proposals</kbd> را نگه دارید. <kbd>Start session</kbd> و سپس <kbd>Copy MCP config</kbd> را بزنید. با <kbd>Close</kbd> به طراحی برگردید. تا زمانی که کادر گفت‌وگو باز است فرمان‌های زنده متوقف می‌شوند.</li>
 <li>ورودی <bdi>zerix</bdi> را به <bdi>mcpServers</bdi> میزبان محلی اضافه کنید و اتصال را از نو اجرا کنید. شناسهٔ خصوصی جلسه را برای مدل نفرستید.</li>
 <li>از دستیار بخواهید نمای فعلی را بگیرد، روی کپی مونتاژ کشویی ۶ را به ۹۰ میلی‌متر برساند، فاصله تا مانع ۵ را اندازه بگیرد و نتیجه را برای بازبینی بفرستد. در نمونهٔ اصلی فاصله باید ۱۰ میلی‌متر باشد.</li>
@@ -197,9 +215,9 @@ ol{list-style-type:persian}kbd{display:inline-block;max-width:100%;line-height:1
 </ol>
 <figure><img src="docs/live.png" alt="نوار جلسهٔ زندهٔ زریکس بالای صفحهٔ طراحی"></figure>
 <p>در حالت <kbd>Read only</kbd> پیکربندی تولیدشده ۴۷ ابزار خواندنی دارد. با <kbd>zerix_live_draft</kbd> دستیار می‌تواند شیب خروج قطعهٔ انتخابی از قالب را بررسی کند و با گزینهٔ <kbd>image=true</kbd> برگهٔ رنگی بگیرد. در <kbd>Direct editing</kbd> دستیار می‌تواند مدل فعلی را تغییر دهد یا تاریخچهٔ مونتاژ را به عقب و جلو ببرد. اشتراک زنده به تغییرات ثبت‌شده با <kbd>Apply</kbd> که هنوز روی دیسک ذخیره نشده‌اند هم دسترسی می‌دهد.</p>
-<p>برای پایان جلسه <kbd>Stop sharing</kbd> را بزنید. باز کردن یک مونتاژ جدید ارتباط قبلی را می‌بندد. برای قطع دسترسی به فایل‌ها، اتصال زریکس را در میزبان هم ببندید. در هر جلسه شناسهٔ جدید و تنظیمات تازه دریافت می‌کنید. <a href="https://github.com/amincugem3-tech/zirex/blob/v0.23.0-alpha.23/docs/live.md">راهنمای جلسهٔ زنده</a> · <a href="schemas/tools-live-v1.json">۹۰ ابزار زنده و فایل</a></p>
+<p>برای پایان جلسه <kbd>Stop sharing</kbd> را بزنید. باز کردن یک مونتاژ جدید ارتباط قبلی را می‌بندد. برای قطع دسترسی به فایل‌ها، اتصال زریکس را در میزبان هم ببندید. در هر جلسه شناسهٔ جدید و تنظیمات تازه دریافت می‌کنید. <a href="https://github.com/amincugem3-tech/zirex/blob/v0.24.0-alpha.24/docs/live.md">راهنمای جلسهٔ زنده</a> · <a href="schemas/tools-live-v1.json">۹۰ ابزار زنده و فایل</a></p>
 <h3>اتصال از طریق فایل‌ها</h3>
-<ol><li>در زریکس از <kbd>File → Linear stage</kbd> میز خطی را باز کنید. دکمهٔ <kbd>AI</kbd> یا <kbd>Ctrl + Shift + A</kbd> را بزنید.</li>
+<ol><li>در زریکس از <kbd>File → Examples → Linear stage</kbd> میز خطی را باز کنید. دکمهٔ <kbd>AI</kbd> یا <kbd>Ctrl + Shift + A</kbd> را بزنید.</li>
 <li>با <kbd>Choose folder…</kbd> پوشهٔ اختصاصی را مشخص کنید. <kbd>New snapshot</kbd> یک فایل با نامی مانند <bdi>snapshot-001.zasm</bdi> می‌سازد. تغییرات ثبت‌شدهٔ مونتاژ در این کپی قرار می‌گیرند.</li>
 <li>برای رندر استودیویی مسیر بلندر نصب‌شده و برای خروجی تک‌قطعهٔ پارامتری <bdi>FCStd</bdi> مسیر <bdi>FreeCADCmd</bdi> را در همین پنجره تعیین کنید. هر دو اختیاری‌اند.</li>
 <li><kbd>Copy MCP config</kbd> را بزنید و ورودی <bdi>zerix</bdi> را به سرورهای MCP میزبان اضافه کنید. اگر میزبان ورودی‌های جداگانه دارد، مسیر <bdi>command</bdi> و فهرست <bdi>args</bdi> را از متن کپی‌شده بردارید. اتصال را در میزبان شروع کنید.</li>
@@ -211,13 +229,13 @@ ol{list-style-type:persian}kbd{display:inline-block;max-width:100%;line-height:1
 <h2>نمونهٔ طراحی خودکار</h2>
 <p>با <kbd>Open</kbd> فایل <bdi>examples/support.zasm</bdi> را باز کنید. این پایهٔ محور با رابط پایتون زریکس ساخته شده است. جرم آن با چگالی‌های نمونه ۳۷۵٫۳۸۸ گرم و فاصلهٔ قطعات ۰۳ و ۰۴ برابر ۰٫۱ میلی‌متر است. برای خروجی چندقطعه‌ای از <kbd>Export → 3MF assembly</kbd> استفاده کنید.</p>
 <figure><img src="docs/ai-support.png" alt="رندر پایهٔ محور با شش جزء در بلندر"></figure>
-<p><a href="https://github.com/amincugem3-tech/zirex/blob/v0.23.0-alpha.23/docs/ai.md">راهنمای اجرای محلی و برنامه‌نویسی</a> · <a href="schemas/tools-v1.json">فهرست ورودی ۷۵ ابزار فایل</a></p>
+<p><a href="https://github.com/amincugem3-tech/zirex/blob/v0.24.0-alpha.24/docs/ai.md">راهنمای اجرای محلی و برنامه‌نویسی</a> · <a href="schemas/tools-v1.json">فهرست ورودی ۷۵ ابزار فایل</a></p>
 <h2 id="pattern">تکثیر دایره‌ای پیچ و مهره</h2>
 <p>در پوشهٔ <bdi>examples</bdi> فایل <bdi>pattern-seed.zasm</bdi> را باز و پیچ ۰۴ را انتخاب کنید. <kbd>Ctrl + Shift + P</kbd> را بزنید. حالت <kbd>Circular</kbd>، تعداد ۶، مرکز صفر و گزینه‌های <kbd>Include attached parts</kbd> و <kbd>Space evenly over 360°</kbd> را انتخاب کنید. با <kbd>Apply pattern</kbd> پنج جفت پیچ و مهره به کوپلینگ اضافه می‌شوند. برای بررسی تداخل هر ۱۵ جزء <kbd>Scan all…</kbd> را بزنید.</p>
 <figure><img src="docs/pattern.png" alt="پیش‌نمایش تکثیر شش پیچ به فاصلهٔ ۶۰ درجه"></figure>
 <p>در حالت <kbd>Grid</kbd> تعداد ستون‌ها و ردیف‌ها شامل قطعهٔ اصلی است. مقدار X و Z به ازای هر ستون و Y به ازای هر ردیف تغییر می‌کند. کپی‌ها پس از ثبت به صورت مستقل قابل ویرایش‌اند. سقف مونتاژ ۹۶ قطعه است.</p>
 <h2 id="stage">کشویی در چه موقعیتی به مانع می‌رسد؟</h2>
-<p>از <kbd>File → Linear stage</kbd> میز خطی را باز کنید. قطعهٔ ۰۶ یعنی کشویی نارنجی را انتخاب کنید. با <kbd>Motion</kbd> حرکت آن و اجزای متصل به آن را ببینید. بار دوم، حرکت متوقف می‌شود و قطعات به جای اولیه برمی‌گردند. با انتخاب بازوی سبز، یعنی قطعهٔ ۰۸، همین کار را تکرار کنید. حرکت نمایشی در محل برخورد متوقف نمی‌شود.</p>
+<p>از <kbd>File → Examples → Linear stage</kbd> میز خطی را باز کنید. قطعهٔ ۰۶ یعنی کشویی نارنجی را انتخاب کنید. در <kbd>Motion</kbd> با <kbd>Play</kbd> حرکت آن و اجزای متصل به آن را ببینید. بار دوم، حرکت متوقف می‌شود و قطعات به جای اولیه برمی‌گردند. با انتخاب بازوی سبز، یعنی قطعهٔ ۰۸، همین کار را تکرار کنید. حرکت نمایشی در محل برخورد متوقف نمی‌شود.</p>
 <figure><img src="docs/stage.png" alt="میز خطی، بازوی گردان و کشویی"></figure>
 <ol><li>در <kbd>Analysis → Travel study…</kbd> گزینه‌های <kbd>Joint</kbd> و <kbd>Moving part</kbd> را روی ۰۶، <kbd>Reference</kbd> را روی ۰۵ و <kbd>Samples</kbd> را روی ۱۲ بگذارید.</li>
 <li>با <kbd>Run study</kbd> گزارش را باز کنید. در ۹۰ میلی‌متر، کشویی ۱۰ میلی‌متر تا مانع فاصله دارد. در ۱۰۰ میلی‌متر با مانع تماس دارد. در ۱۱۰ میلی‌متر، حدود ۶٬۹۶۱ میلی‌متر مکعب از حجم آن با مانع مشترک است.</li>
@@ -227,42 +245,42 @@ ol{list-style-type:persian}kbd{display:inline-block;max-width:100%;line-height:1
 <h2>تنظیم اتصال قطعات</h2>
 <p>در <kbd>Position</kbd> یک قطعهٔ بالاتر در فهرست را به عنوان مرجع انتخاب کنید. در حالت <kbd>Fixed anchors</kbd> نقطهٔ روی مرجع را از <kbd>Parent</kbd> و نقطهٔ روی قطعهٔ جاری را از <kbd>Child</kbd> تعیین کنید. در حالت <kbd>Hinge</kbd> مقدار حرکت به درجه و در <kbd>Slider</kbd> به میلی‌متر است. <kbd>Local axis</kbd> محور حرکت در دستگاه مختصات مرجع است. <kbd>Travel</kbd> باید بین <kbd>Minimum</kbd> و <kbd>Maximum</kbd> باشد. برای نمونه، روی بازوی ۰۸ مقدار ۴۲ را به ۹۰ تغییر دهید و <kbd>Preview</kbd> را بزنید.</p>
 <h2 id="mass">با جابه‌جایی کشویی، مرکز جرم چقدر تغییر می‌کند؟</h2>
-<p>میز خطی اولیه را دوباره از منوی <kbd>File</kbd> باز کنید. <kbd>Ctrl + Shift + G</kbd> یا <kbd>Analysis → Mass properties…</kbd> را بزنید. جرم قطعه‌ها به گرم و مختصات مرکز جرم نسبت به مبدأ مونتاژ به میلی‌متر نمایش داده می‌شوند. جرم کل تقریباً ۸۳۴٫۰۷ گرم است. با <kbd>Save JSON…</kbd> نتیجه را ذخیره کنید. مقدار <kbd>Travel</kbd> روی قطعهٔ ۰۶ را از ۲۸ به ۹۰ برسانید، تغییر را با <kbd>Apply</kbd> بپذیرید و گزارش تازه بگیرید. جرم ثابت می‌ماند و مختصهٔ X مرکز جرم بزرگ‌تر می‌شود.</p>
+<p>میز خطی اولیه را دوباره از <kbd>File → Examples → Linear stage</kbd> باز کنید. <kbd>Ctrl + Shift + G</kbd> یا <kbd>Analysis → Mass properties…</kbd> را بزنید. جرم قطعه‌ها به گرم و مختصات مرکز جرم نسبت به مبدأ مونتاژ به میلی‌متر نمایش داده می‌شوند. جرم کل تقریباً ۸۳۴٫۰۷ گرم است. با <kbd>Save JSON…</kbd> نتیجه را ذخیره کنید. مقدار <kbd>Travel</kbd> روی قطعهٔ ۰۶ را از ۲۸ به ۹۰ برسانید، تغییر را با <kbd>Apply</kbd> بپذیرید و گزارش تازه بگیرید. جرم ثابت می‌ماند و مختصهٔ X مرکز جرم بزرگ‌تر می‌شود.</p>
 <figure><img src="docs/mass.png" alt="ماتریس اینرسی، ممان‌های اصلی و سهم قطعات از جرم"></figure>
 <p>چگالی هر قطعه را در <kbd>Design</kbd> بررسی کنید. اگر اجسام هم‌پوشانی داشته باشند، حجم مشترک برای هر یک جداگانه شمرده می‌شود. در نتیجه پیش از اتکا به گزارش باید تداخل‌ها را بررسی کنید.</p>
 <h2 id="duct">یک مجرای تبدیل را بلندتر کنید</h2>
-<p>از <kbd>File → Transition duct</kbd> مجموعهٔ ۱۷ قطعه‌ای را باز کنید. در قطعهٔ ۰۲، ارتفاع <kbd>Height</kbd> را از ۷۶ به ۹۶ برسانید. با <kbd>Preview</kbd> می‌بینید که فلنج بالایی و شش پیچ آن با هم ۲۰ میلی‌متر بالا می‌روند. پایین نما گزینهٔ <kbd>X cut</kbd> را برای دیدن داخل مجرا انتخاب کنید.</p>
+<p>از <kbd>File → Examples → Transition duct</kbd> مجموعهٔ ۱۷ قطعه‌ای را باز کنید. در قطعهٔ ۰۲، ارتفاع <kbd>Height</kbd> را از ۷۶ به ۹۶ برسانید. با <kbd>Preview</kbd> می‌بینید که فلنج بالایی و شش پیچ آن با هم ۲۰ میلی‌متر بالا می‌روند. پایین نما گزینهٔ <kbd>X cut</kbd> را برای دیدن داخل مجرا انتخاب کنید.</p>
 <figure><img src="docs/duct.png" alt="تغییر مقطع و جابه‌جایی خروجی بین دو فلنج"></figure>
 <p>برای شروع یک قطعهٔ مشابه از <kbd>Insert → Loft</kbd> استفاده کنید. سه جفت قطر به ورودی، مقطع میانی و خروجی مربوط‌اند. <kbd>Wall inset</kbd> مقدار کاهش هر نیم‌قطر در سه مقطع برای ایجاد گذرگاه داخلی است. این مقدار ضخامت یکنواخت در راستای عمود بر دیواره را تضمین نمی‌کند. اگر مقدار صفر بگذارید، قطعه توپر می‌شود.</p>
 <h2 id="drive">حرکت و درگیری چرخ‌دنده‌ها</h2>
-<p>از منوی <kbd>File → Twin gear drive</kbd> محرک اولیه را باز کنید.</p>
-<ol><li><kbd>Motion</kbd> را بزنید تا حرکت دو چرخ‌دنده با نسبت ۳۰ به ۱۸ را ببینید. دوباره روی دکمه کلیک کنید تا مدل به موقعیت طراحی برگردد.</li>
+<p>از منوی <kbd>File → Examples → Twin gear drive</kbd> محرک اولیه را باز کنید.</p>
+<ol><li>در <kbd>Motion</kbd> روی <kbd>Play</kbd> بزنید تا حرکت دو چرخ‌دنده با نسبت ۳۰ به ۱۸ را ببینید. دوباره روی دکمه کلیک کنید تا مدل به موقعیت طراحی برگردد.</li>
 <li>از ستون سمت چپ قطعهٔ ۰۳ را انتخاب کنید. در <kbd>Inspect</kbd> قطعهٔ ۰۶ را برای مقایسه انتخاب کنید و <kbd>Check gap or interference</kbd> را بزنید. در وضعیت اولیه دو چرخ تماس دارند و حجم تداخل صفر است.</li>
 <li>قطعهٔ ۰۶ را انتخاب کنید. در <kbd>Position</kbd> چرخش Z در بخش <kbd>Rotation</kbd> را از ۱۰ درجه به صفر برسانید. <kbd>Preview</kbd> و سپس <kbd>Apply</kbd> را بزنید. حالا مقایسهٔ دو چرخ حدود ۲۹۸ میلی‌متر مکعب تداخل را نشان می‌دهد. با <kbd>Ctrl + Z</kbd> تغییر را برگردانید.</li></ol>
 <h2>کل مجموعه را یک‌جا بررسی کنید</h2>
-<p>روی <kbd>Scan all…</kbd> بزنید و حد ۰٫۲ میلی‌متر را بپذیرید. گزارش ۱۰۵ جفت قطعه را در نظر می‌گیرد. در مدل اولیه ۱۹ تماس و ۴ لقی نزدیک دیده می‌شود. در تصویر زیر زاویهٔ چرخ کوچک را صفر کرده‌ایم تا تداخل مشخص شود. با دوبار کلیک روی ردیف، هر دو شماره در بخش <kbd>Inspect</kbd> انتخاب می‌شوند. برای نگه داشتن گزارش، <kbd>Save CSV…</kbd> را بزنید.</p>
+<p>روی <kbd>Analysis → Scan all…</kbd> بزنید و حد ۰٫۲ میلی‌متر را بپذیرید. گزارش ۱۰۵ جفت قطعه را در نظر می‌گیرد. در مدل اولیه ۱۹ تماس و ۴ لقی نزدیک دیده می‌شود. در تصویر زیر زاویهٔ چرخ کوچک را صفر کرده‌ایم تا تداخل مشخص شود. با دوبار کلیک روی ردیف، هر دو شماره در بخش <kbd>Inspect</kbd> انتخاب می‌شوند. برای نگه داشتن گزارش، <kbd>Save CSV…</kbd> را بزنید.</p>
 <figure><img src="docs/scan.png" alt="تداخل دو چرخ در زاویهٔ صفر"></figure>
 <p>مقدار <kbd>Error</kbd> یعنی نتیجهٔ آن جفت نامشخص است. گزارش فقط موقعیت ثابت را بررسی می‌کند. برخورد حین حرکت و نیروی وارد بر قطعات محاسبه نمی‌شوند.</p>
 <h2 id="sketch">اندازهٔ یک نبشی را تغییر دهید</h2>
-<ol><li>از <kbd>File → Parametric bracket</kbd> نمونهٔ نبشی را باز کنید. از روی نوار ابزار <kbd>Sketch</kbd> را بزنید.</li>
+<ol><li>از <kbd>File → Examples → Parametric bracket</kbd> نمونهٔ نبشی را باز کنید. در <kbd>Design</kbd> روی <kbd>Sketch</kbd> بزنید.</li>
 <li>در سمت راست، ردیف سوم یعنی <kbd>Delta X</kbd> بین رأس‌های ۱ و ۲ را انتخاب کنید. مقدار پایین جدول را از ۶۰ به ۸۰ برسانید و <kbd>Update</kbd> را بزنید. دو رأس جابه‌جا می‌شوند و ضخامت بال‌ها ثابت می‌ماند.</li>
 <li><kbd>Use profile</kbd> و سپس <kbd>Apply</kbd> را بزنید. حالا با ارتفاع ۲۵، حجم قطعه ۲۷٬۵۰۰ میلی‌متر مکعب است. قیدها با <kbd>Ctrl+S</kbd> ذخیره می‌شوند. برای حفظ آن‌ها از نسخهٔ ۰٫۳ یا جدیدتر استفاده کنید.</li>
 <li>برای گرفتن نقشهٔ دوبعدی، <kbd>Export → Profile DXF…</kbd> را انتخاب کنید. صفر برای مرز اصلی، مقدار مثبت برای مرز بیرونی و مقدار منفی برای مرز داخلی است. این نقشه مسیر ماشین‌کاری تولید نمی‌کند.</li></ol>
 <p>در تصویر، مقطع پله‌ای دیگری را می‌بینید. با <kbd>Pin XY</kbd> مکان رأس را ثابت کنید و با <kbd>Auto H / V</kbd> به ضلع‌های نزدیک به افق یا عمود قید بدهید. برای تعیین اندازه، ضلع را انتخاب کنید و با <kbd>Length</kbd> و <kbd>Add</kbd> طول فعلی را ثبت کنید. برای تغییر آن <kbd>Update</kbd> را بزنید.</p>
 <figure><img src="docs/sketch.png" alt="اندازه‌گذاری مقطع پله‌ای در ویرایشگر اسکچ"></figure>
 <h2>رینگ بیرونی رولربرینگ را کامل کنید</h2>
-<p>از <kbd>File → Roller bearing</kbd> نمونهٔ ۱۴ قطعه‌ای را باز کنید. رینگ اول عمداً با زاویهٔ دوران ۲۷۶ درجه ساخته شده است. مقدار <kbd>Sweep</kbd> را ۳۶۰ قرار دهید و با <kbd>Preview</kbd> تغییر را ببینید. <kbd>Apply</kbd> تغییر را ثبت می‌کند. در <kbd>Insert → Lathe</kbd> می‌توانید مقطع تازه‌ای رسم کنید. در این پنجره X شعاع و Y ارتفاع روی محور Z است. محور دوران در X صفر قرار دارد.</p>
+<p>از <kbd>File → Examples → Roller bearing</kbd> نمونهٔ ۱۴ قطعه‌ای را باز کنید. رینگ اول عمداً با زاویهٔ دوران ۲۷۶ درجه ساخته شده است. مقدار <kbd>Sweep</kbd> را ۳۶۰ قرار دهید و با <kbd>Preview</kbd> تغییر را ببینید. <kbd>Apply</kbd> تغییر را ثبت می‌کند. در <kbd>Insert → Lathe</kbd> می‌توانید مقطع تازه‌ای رسم کنید. در این پنجره X شعاع و Y ارتفاع روی محور Z است. محور دوران در X صفر قرار دارد.</p>
 <figure><img src="docs/bearing.png" alt="رینگ و غلتک‌های نمونهٔ رولربرینگ"></figure>
 <h2>داخل مجموعه را ببینید</h2>
 <p>با کشیدن دکمهٔ چپ نما را بچرخانید و با دکمهٔ راست حرکت دهید. چرخ ماوس برای بزرگ‌نمایی است و کلید <kbd>F</kbd> کل مدل را در قاب جا می‌دهد. پایین پنجره، لغزندهٔ <kbd>Explode</kbd> اجزا را در ارتفاع از هم جدا می‌کند. گزینهٔ <kbd>X cut</kbd> را انتخاب کنید و با لغزندهٔ سمت راست محل برش را تعیین کنید. <kbd>Flip</kbd> سمت برش را عوض می‌کند. برش و جداسازی فقط روی نمایش اثر دارند.</p>
 <h2>یک قطعهٔ جدید بسازید</h2>
-<p><kbd>New</kbd> را بزنید و اولین قطعه را انتخاب کنید. برای رسم شکل دلخواه <kbd>Sketch</kbd> را انتخاب کنید. روی شبکه دست‌کم سه گوشه بگذارید تا چندضلعی شکل بگیرد. در جدول، مختصات را تنظیم کنید و شکل را بپذیرید. ارتفاع قطعه در <kbd>Design</kbd> قابل تغییر است.</p>
+<p>از <kbd>File → New</kbd> یک مونتاژ خالی بسازید. برای رسم شکل دلخواه روی <kbd>Sketch on XY plane</kbd> بزنید. روی شبکه دست‌کم سه گوشه بگذارید تا چندضلعی شکل بگیرد. در جدول، مختصات را تنظیم کنید و شکل را بپذیرید. ارتفاع قطعه در <kbd>Design</kbd> قابل تغییر است.</p>
 <p>با <kbd>Insert</kbd> قطعهٔ بعدی را اضافه کنید. در <kbd>Move</kbd> جای قطعه را نسبت به مبدأ، بالای قطعهٔ دیگر یا سوراخ فلنج تعیین کنید. با <kbd>Apply</kbd> تغییر را ثبت کنید. برای لغو ویرایش ثبت‌نشده <kbd>Reset</kbd> را بزنید.</p>
 <h2>نمونهٔ فلنج و لقی پیچ</h2>
-<p>از منوی <kbd>File → Flange coupling</kbd> مجموعهٔ فلنج را باز کنید. در <kbd>Inspect</kbd> قطعات ۰۴ و ۰۱ را مقایسه کنید. لقی شعاعی پیچ در سوراخ فلنج ۰٫۵ میلی‌متر است. در این نمونه پیچ و مهره رزوه ندارند.</p>
+<p>از منوی <kbd>File → Examples → Flange coupling</kbd> مجموعهٔ فلنج را باز کنید. در <kbd>Inspect</kbd> قطعات ۰۴ و ۰۱ را مقایسه کنید. لقی شعاعی پیچ در سوراخ فلنج ۰٫۵ میلی‌متر است. در این نمونه پیچ و مهره رزوه ندارند.</p>
 <figure><img src="docs/flange.png" alt="مونتاژ فلنج و محور"></figure>
 <h2 id="export">ذخیره، نقشه و رندر</h2>
-<p>برای حفظ مفصل‌ها و مقاطع جدید از زریکس ۰٫۴ یا جدیدتر استفاده کنید. با <kbd>Ctrl + S</kbd> مجموعه را در فایل <bdi>.zasm</bdi> ذخیره کنید. <kbd>Drawing</kbd> نقشهٔ A3 می‌سازد و <kbd>BOM</kbd> فهرست قطعات را به صورت CSV صادر می‌کند. برای انتقال هندسهٔ دقیق گزینهٔ <kbd>STEP</kbd> و برای انتقال رنگ و اجزای جداگانه، <kbd>Export → GLB</kbd> را انتخاب کنید.</p>
+<p>برای حفظ مفصل‌ها و مقاطع جدید از زریکس ۰٫۴ یا جدیدتر استفاده کنید. با <kbd>Ctrl + S</kbd> مجموعه را در فایل <bdi>.zasm</bdi> ذخیره کنید. در <kbd>Output</kbd>، گزینهٔ <kbd>Drawing</kbd> نقشهٔ A3 می‌سازد و <kbd>BOM</kbd> فهرست قطعات را به صورت CSV صادر می‌کند. برای انتقال هندسهٔ دقیق گزینهٔ <kbd>STEP</kbd> و برای انتقال رنگ و اجزای جداگانه، <kbd>Export → GLB</kbd> را انتخاب کنید.</p>
 <figure><img src="docs/drawing.png" alt="نقشهٔ مجموعه"></figure>
 <p>برای رندر استودیویی <kbd>Render</kbd> را بزنید و مسیر <bdi>blender.exe</bdi> نصب‌شده را انتخاب کنید. با <kbd>Export → Blender scene</kbd> صحنه‌ای با قطعات مجزا می‌گیرید.</p>
 <figure><img src="docs/drive.png" alt="رندر مجموعه در بلندر"></figure>
