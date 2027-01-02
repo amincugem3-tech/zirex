@@ -2,6 +2,7 @@
 #include "StudioStart.h"
 #include "MovePanel.h"
 #include "RotationPanel.h"
+#include "AlignmentPanel.h"
 #include "adapters/Rotation.h"
 #include "Commands.h"
 #include "Intro.h"
@@ -158,12 +159,13 @@ class Studio final : public QMainWindow {
     // The document and live session see only committed transforms.
     MovePanel* mover=new MovePanel;
     RotationPanel* rotator=new RotationPanel;
+    AlignmentPanel* aligner=new AlignmentPanel;
     TransformPanel* transform=nullptr;
     bool moving=false;
     // Sibling of the viewport so image exports and live captures stay clean.
     QFrame* rail=nullptr;
     QAction* railToggle=nullptr;
-    QToolButton *pointer=nullptr,*moveKey=nullptr,*rotateKey=nullptr;
+    QToolButton *pointer=nullptr,*moveKey=nullptr,*rotateKey=nullptr,*alignKey=nullptr;
     void positionRail(){
         if(!rail)return;
         const bool show=!data.parts.empty()&&railToggle->isChecked()&&!focusMode->isChecked()&&
@@ -174,6 +176,8 @@ class Studio final : public QMainWindow {
         const bool measuring=actions["Measure"]->isChecked();
         pointer->setChecked(!moving&&!measuring);
         moveKey->setChecked(moving&&transform==mover);rotateKey->setChecked(moving&&transform==rotator);
+        alignKey->setChecked(moving&&transform==aligner);
+        alignKey->setEnabled(moving?transform==aligner:actions["Align"]->isEnabled());
         moveKey->setEnabled(!moving||transform==mover);rotateKey->setEnabled(!moving||transform==rotator);
     }
     void createRail(QWidget* host){
@@ -195,13 +199,14 @@ class Studio final : public QMainWindow {
         });
         moveKey=add("Move    G","axes",[this]{if(moving)finishMove(false);else actions["Move"]->trigger();});
         rotateKey=add("Rotate    R","rotate",[this]{if(moving)finishMove(false);else actions["Rotate"]->trigger();});
+        alignKey=add("Align    A","align",[this]{if(moving)finishMove(false);else actions["Align"]->trigger();});
         auto line=new QFrame;line->setFixedHeight(1);
         line->setStyleSheet(art::isDark()?"background:#46505c;":"background:#bbc8d4;");layout->addWidget(line);
         for(auto name:{"Measure","Isolate","Fit"})layout->addWidget(shortcutButton(actions[name]));
         for(auto b:rail->findChildren<QToolButton*>()){
             b->setCursor(Qt::PointingHandCursor);b->setIconSize({19,19});b->setFixedSize(32,32);
         }
-        rail->setFixedSize(42,223);
+        rail->setFixedSize(42,258);
         connect(actions["Measure"],&QAction::toggled,this,[this]{positionRail();});
         view->installEventFilter(this);positionRail();
     }
@@ -217,7 +222,7 @@ class Studio final : public QMainWindow {
                 if(!moveDelay.isActive())moveDelay.start(16);
             }else previewMove();
         };
-        for(TransformPanel* panel:std::array<TransformPanel*,2>{mover,rotator}){
+        for(TransformPanel* panel:std::array<TransformPanel*,3>{mover,rotator,aligner}){
             panel->onPreview=schedule;
             panel->onCancel=[this]{safe([this]{finishMove(false);});};
             panel->onApply=[this]{safe([this]{finishMove(true);});};
@@ -240,6 +245,16 @@ class Studio final : public QMainWindow {
         if(!isolate->isChecked()&&hidden.contains(selected))
             throw std::runtime_error("Show the selected component first with H or Alt+H.");
         if(view->cameraMoving())throw std::runtime_error("Wait for the camera to stop before moving.");
+        if(tool==aligner){
+            if(isolate->isChecked()){message("Exit Isolate to pick an alignment reference.");return;}
+            bool available=false;
+            for(int i=0;i<int(data.parts.size());++i)
+                if(!hidden.contains(i)&&alignmentTarget(data,selected,i)){available=true;break;}
+            if(!available){
+                message("Choose a part with a visible reference outside its moving branch.");return;
+            }
+            aligner->setHiddenParts(hidden);
+        }
         if(explode->value())explode->setValue(0);
         actions["Measure"]->setChecked(false);
         tool->start(data,model,selected);transform=tool;
@@ -259,12 +274,14 @@ class Studio final : public QMainWindow {
         qApp->installEventFilter(this);view->setFocus();
         transform->handles(*view,data,model,model,selected);
         transform->result(model.poses.at(selected).origin);
-        message(transform==rotator?"Rotate    •    Drag a ring    •    X, Y, Z to select an axis    •    Enter to apply":
+        message(transform==aligner?aligner->status():transform==rotator?"Rotate    •    Drag a ring    •    X, Y, Z to select an axis    •    Enter to apply":
                 "Move    •    Drag X, Y or Z    •    Enter to apply    •    Esc to cancel");
     }
     void previewMove(){
         if(!moving)return;
         moveDelay.stop();
+        // Anchor the camera before the first alignment changes the scene bounds.
+        if(transform==aligner)aligner->handles(*view,data,model,model,selected);
         try{
             auto next=data;
             next.parts[selected]=transform->candidate(data,model,selected);
@@ -290,7 +307,7 @@ class Studio final : public QMainWindow {
                 rebuild(next,&model); // Retain the editor and its inputs on a rejected transform.
             }catch(const std::exception& e){transform->result({},QString::fromUtf8(e.what()));return;}
         }
-        const QString operation=transform==rotator?"Rotation":"Move";
+        const QString operation=transform==aligner?"Alignment":transform==rotator?"Rotation":"Move";
         transform=nullptr;
         qApp->removeEventFilter(this);moveDelay.stop();moving=false;view->clearMoveGizmo();
         for(auto action:pausedActions)action->setEnabled(true);
@@ -310,9 +327,11 @@ class Studio final : public QMainWindow {
             auto target=qobject_cast<QWidget*>(watched);
             auto key=static_cast<QKeyEvent*>(event);
             if(target&&target->window()==this){
-                if(transform==rotator&&target==view&&key->modifiers()==Qt::NoModifier&&
+                if((transform==rotator||transform==aligner)&&target==view&&key->modifiers()==Qt::NoModifier&&
                    key->key()>=Qt::Key_X&&key->key()<=Qt::Key_Z){
-                    rotator->selectAxis(key->key()-Qt::Key_X);return true;
+                    const int axis=key->key()-Qt::Key_X;
+                    if(transform==aligner)aligner->toggleAxis(axis);else rotator->selectAxis(axis);
+                    return true;
                 }
                 if(key->key()==Qt::Key_Escape){finishMove(false);return true;}
                 if(key->key()==Qt::Key_Return||key->key()==Qt::Key_Enter){
@@ -421,7 +440,7 @@ class Studio final : public QMainWindow {
             }
             group->addStretch();shelf->addWidget(pane);
         };
-        makeShelf(0,"Design",{{"Sketch","Sketch"},{"Move","Move"},{"Rotate","Rotate"},{"Pattern…","Pattern"},{"Design parameters…","Parameters"}});
+        makeShelf(0,"Design",{{"Sketch","Sketch"},{"Move","Move"},{"Rotate","Rotate"},{"Align","Align"},{"Pattern…","Pattern"},{"Design parameters…","Parameters"}});
         makeShelf(1,"Inspect",{{"Measure","Measure"},{"Scan all…","Scan"},{"Face caliper…","Caliper"},{"Wall thickness…","Wall"},{"Fit study…","Fits"}});
         makeShelf(2,"Motion",{{"Motion","Play"},{"Travel study…","Travel"},{"Motion studio…","Studio"},{"Motion clip…","Clip"}});
         makeShelf(3,"Output",{{"STEP","STEP"},{"GLB","GLB"},{"Drawing","Drawing"},{"BOM","BOM"},{"Render","Render"}});
@@ -437,7 +456,7 @@ class Studio final : public QMainWindow {
         auto space=new QWidget;space->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred);toolbar->addWidget(space);
         toolbar->addWidget(shortcutButton(leftToggle));toolbar->addWidget(shortcutButton(rightToggle));
         for(auto name:{"Save","Save as…","Rename assembly…","AI workspace…","Live session…","Pattern…","Sheet metal…",
-            "Feature history…","Design parameters…","Duplicate","Remove component","Move","Rotate","Isolate","Measure","Inspect",
+            "Feature history…","Design parameters…","Duplicate","Remove component","Move","Rotate","Align","Isolate","Measure","Inspect",
             "Scan all…","Motion","Travel study…","Compare variants…","Section properties…","Shaft && bore fits…",
             "Fit study…","Compare revisions…","Face caliper…","Wall thickness…","Draft analysis…","Mass properties…",
             "Show all components","Hide or show selected","Save current view…"})
@@ -648,6 +667,7 @@ class Studio final : public QMainWindow {
         tool(e,"Sketch","sketch","",[this]{if(!data.parts.empty()&&isProfile(draft.shape.kind))editProfile();else insert(Kind::Sketch);},true);
         tool(e,"Move","axes","G",[this]{beginMove();},true);
         tool(e,"Rotate","rotate","R",[this]{beginTransform(rotator);},true);
+        tool(e,"Align","align","A",[this]{beginTransform(aligner);},true);
         tool(v,"Fit","fit","F",[this]{view->fitAll();},true);
         for(QString name:{"Iso","Front","Right","Top","Back","Bottom","Left"})
             tool(v,name,"cube","",[this,name]{view->orient(name);});
@@ -723,9 +743,10 @@ class Studio final : public QMainWindow {
             if(!QFileInfo::exists(guide)||!QDesktopServices::openUrl(QUrl::fromLocalFile(guide)))
                 throw std::runtime_error("Open START.html in your extracted Zerix folder.");
         });
-        tool(help,"Assembly basics","measure","F1",[this]{QMessageBox::information(this,"Zerix 0.26   /   زریکس",
+        tool(help,"Assembly basics","measure","F1",[this]{QMessageBox::information(this,"Zerix 0.27   /   زریکس",
             "Insert a part or a custom XY sketch. Pick a component to edit it.\n"
             "G moves a component. R rotates it. Enter applies and Esc cancels.\n"
+            "A aligns a component to a second part. X, Y and Z toggle alignment axes.\n"
             "T shows or hides the viewport tools. X, Y and Z switch the rotation axis.\n"
             "Preview before applying. Ctrl+S saves the assembly as .zasm.\n\n"
             "Ctrl+B saves a camera for this session. Alt+1 through Alt+9 recall saved views.\n"
@@ -914,9 +935,15 @@ class Studio final : public QMainWindow {
         view->setDimensions(false);
         view->onStatus=[this](QString s){message(s);};
         view->onPick=[this](int face){
-            if(!face||busy||moving)return;
+            if(!face||busy||(moving&&transform!=aligner))return;
             for(int i=0;i<int(ranges.size());++i)if(face>=ranges[i].first&&face<=ranges[i].second){
-                safe([&]{select(i);});break;
+                safe([&]{
+                    if(transform!=aligner){select(i);return;}
+                    if(!aligner->pick(i)){
+                        previewMove();
+                        message("Pick a different component outside the moving branch.");
+                    }
+                });break;
             }
         };
         l->addWidget(motionTools());
@@ -1235,8 +1262,9 @@ class Studio final : public QMainWindow {
         tabs->setCurrentIndex(tab);
     }
     void buttons(){
-        const bool solid=!data.parts.empty();positionRail();
+        const bool solid=!data.parts.empty();
         for(auto a:needsModel)a->setEnabled(solid);
+        actions["Align"]->setEnabled(data.parts.size()>1);positionRail();
         if(solid)updateCameras();
         startAction->setEnabled(!solid);
         updateTransport();timeline->setEnabled(solid);
@@ -1757,7 +1785,7 @@ class Studio final : public QMainWindow {
                                {"perspective",pose.perspective}};
             return QJsonObject{{"selectedId",selected+1},{"selected",part},{"unsaved",id!=checkpoint},
                     {"bookmarks",bookmarks},{"cameraPose",camera},{"cameraMoving",view->cameraMoving()},
-                    {"pendingEdit",pending||moving},{"movePreview",transform==mover},{"rotationPreview",transform==rotator},{"motion",spin->isChecked()},{"ready",live.ready()},
+                    {"pendingEdit",pending||moving},{"movePreview",transform==mover},{"rotationPreview",transform==rotator},{"alignmentPreview",transform==aligner},{"motion",spin->isChecked()},{"ready",live.ready()},
                     {"canUndo",!undoStack.empty()&&!undoStack.back().data.parts.empty()},{"canRedo",!redoStack.empty()},
                     {"isolate",isolate->isChecked()},{"wire",wire->isChecked()},
                     {"dimensions",dimensions->isChecked()},{"explode",explode->value()}};
@@ -1825,7 +1853,7 @@ public:
         auto host=new QWidget;setCentralWidget(host);auto l=column(host,0);l->setSpacing(0);
         l->addWidget(live.banner());
         auto split=new QSplitter;split->setChildrenCollapsible(false);split->setHandleWidth(1);
-        inspector->addWidget(creation());inspector->addWidget(properties());inspector->addWidget(mover);inspector->addWidget(rotator);bindMove();
+        inspector->addWidget(creation());inspector->addWidget(properties());inspector->addWidget(mover);inspector->addWidget(rotator);inspector->addWidget(aligner);bindMove();
         leftPanel=explorer();rightPanel=inspector;
         split->addWidget(leftPanel);split->addWidget(scene());split->addWidget(rightPanel);
         split->setStretchFactor(0,0);split->setStretchFactor(1,1);split->setStretchFactor(2,0);
@@ -1836,7 +1864,7 @@ public:
         status->setTextFormat(Qt::PlainText);
         status->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Ignored);
         auto footer=row();footer->setSpacing(0);footer->addWidget(status,1);footer->addWidget(stats);stats->setObjectName("status");
-        footer->addWidget(text("ASSEMBLY    /    mm    /    0.26","status"));
+        footer->addWidget(text("ASSEMBLY    /    mm    /    0.27","status"));
         l->addLayout(footer);
         connect(&motion,&QTimer::timeout,this,[this]{try{advance();}catch(const std::exception& e){stopMotion();note(e.what(),true);}});
         bindLive();
@@ -1859,6 +1887,7 @@ public:
         try{if(mayLeave()){live.stop();ev->accept();}else ev->ignore();}
         catch(const std::exception& e){note(e.what(),true);ev->ignore();}
     }
+    void alignmentChecks();
     void rotationChecks();
     void moveChecks();
     void studioChecks(){
@@ -1912,7 +1941,8 @@ public:
         actions["New"]->trigger();check(data.parts.empty()&&data.parameters.empty()&&data.title==Assembly{}.title);
     }
     void picture(QString mode,QString output){
-        if(mode=="--rotate"){replace(stageDemo(),{},7);}
+        if(mode=="--align"){replace(stageDemo(),{},5);}
+        else if(mode=="--rotate"){replace(stageDemo(),{},7);}
         else if(mode=="--move"){replace(stageDemo(),{},5);}
         else if(mode=="--motion-space"){replace(robotDemo(),{},4);modes->button(2)->click();ruler->setValue(23);}
         else if(mode=="--blank"){welcome->hide();}
@@ -1922,6 +1952,12 @@ public:
             if(mode=="--compact")resize(1024,680);
         }
         show();qApp->processEvents();view->fitAll();qApp->processEvents();
+        if(mode=="--align"){
+            beginTransform(aligner);
+            aligner->pick(4);
+            aligner->findChild<QDoubleSpinBox*>("alignGapX")->setValue(-12);
+            qApp->processEvents();
+        }
         if(mode=="--rotate"){
             beginTransform(rotator);
             rotator->findChild<QComboBox*>("rotationSnap")->setCurrentIndex(4);
@@ -2099,6 +2135,88 @@ public:
     }
 };
 
+void Studio::alignmentChecks(){
+    auto check=[](bool ok,std::source_location line=std::source_location::current()){
+        if(!ok)throw std::runtime_error("Alignment check failed at "+std::to_string(line.line()));
+    };
+    auto close=[](double a,double b){return std::abs(a-b)<1.e-6;};
+    auto key=[this](int code){
+        QKeyEvent press(QEvent::KeyPress,code,Qt::NoModifier);
+        QApplication::sendEvent(view,&press);
+    };
+    auto mouse=[this](QEvent::Type kind,QPointF point,Qt::MouseButton button,Qt::MouseButtons buttons){
+        QMouseEvent event(kind,point,point,button,buttons,Qt::NoModifier);
+        QApplication::sendEvent(view,&event);
+    };
+    check(!actions["Align"]->isEnabled()&&!rail->isVisible());
+    replace(stageDemo(),{},5);qApp->processEvents();view->fitAll();
+    const auto initial=id;
+    const double travel=data.parts[5].travel;
+    auto origin=model.poses[5].origin,grip=model.poses[9].origin;
+    auto reference=model.poses[4].origin;
+    visibility(4);alignKey->click();check(moving&&!aligner->pick(4));
+    key(Qt::Key_Escape);visibility(4);
+    isolate->setChecked(true);actions["Align"]->trigger();check(!moving);isolate->setChecked(false);
+    alignKey->click();qApp->processEvents();
+    check(moving&&transform==aligner&&aligner->isVisible()&&!live.ready()&&alignKey->isChecked());
+    check(!actions["Save"]->isEnabled()&&!rotateKey->isEnabled()&&!moveKey->isEnabled());
+    check(!aligner->pick(5)&&!aligner->pick(6)&&!aligner->pick(9)&&aligner->reference()==-1);
+    key(Qt::Key_Return);check(moving&&id==initial);
+    auto gap=aligner->findChild<QDoubleSpinBox*>("alignGapX");
+    auto chooser=aligner->findChild<QComboBox*>("alignTarget");
+    auto active=aligner->findChild<QToolButton*>("alignX");
+    auto centers=aligner->findChild<QPushButton*>("alignPreset1");
+    auto stack=aligner->findChild<QPushButton*>("alignPreset2");
+    check(gap&&chooser&&active&&centers&&stack);
+    view->orient("Top");
+    chooser->setCurrentIndex(chooser->findData(4));
+    check(aligner->reference()==4&&aligner->modified()&&active->isChecked());
+    auto hit=view->alignmentTargetPoint();check(!hit.isNull());
+    key(Qt::Key_Escape);check(!moving&&view->alignmentTargetPoint().isNull()&&undoStack.empty());
+    // Select the same exposed stop through the real viewport pick buffer.
+    actions["Align"]->trigger();qApp->processEvents();
+    mouse(QEvent::MouseButtonPress,hit,Qt::LeftButton,Qt::LeftButton);
+    mouse(QEvent::MouseButtonRelease,hit,Qt::LeftButton,Qt::NoButton);
+    check(selected==5&&aligner->reference()==4&&aligner->modified());
+    key(Qt::Key_X);check(!aligner->hasAxes()&&!aligner->modified());
+    key(Qt::Key_Return);check(moving&&id==initial);
+    key(Qt::Key_X);gap->setValue(-72);check(!aligner->modified());
+    key(Qt::Key_Return);check(moving&&id==initial);
+    gap->setValue(-12);check(aligner->modified()&&close(model.poses[5].origin.x,origin.x));
+    auto diagram=aligner->findChild<QWidget*>("alignDiagram");
+    check(diagram&&diagram->isVisible());
+    auto scrub=[diagram](QEvent::Type type,int x,Qt::MouseButton button,Qt::MouseButtons held){
+        const QPointF at(x,40);
+        QMouseEvent event(type,at,at,button,held,Qt::ControlModifier);
+        QApplication::sendEvent(diagram,&event);
+    };
+    scrub(QEvent::MouseButtonPress,101,Qt::LeftButton,Qt::LeftButton);
+    scrub(QEvent::MouseMove,121,Qt::NoButton,Qt::LeftButton);
+    check(aligner->dragging()&&gap->value()>-12&&gap->value()==std::round(gap->value()));
+    QKeyEvent esc(QEvent::KeyPress,Qt::Key_Escape,Qt::NoModifier);
+    QApplication::sendEvent(diagram,&esc);
+    check(!aligner->dragging()&&close(gap->value(),-12)&&id==initial);
+    scrub(QEvent::MouseButtonPress,101,Qt::LeftButton,Qt::LeftButton);
+    scrub(QEvent::MouseButtonRelease,83,Qt::LeftButton,Qt::NoButton);
+    check(!aligner->dragging()&&gap->value()<-12);
+    gap->setValue(-12);
+    auto candidate=aligner->candidate(data,model,5);
+    check(close(candidate.offset.x-data.parts[5].offset.x,60.));
+    centers->click();check(aligner->findChild<QToolButton*>("alignY")->isChecked());
+    stack->click();check(!active->isChecked()&&aligner->findChild<QToolButton*>("alignZ")->isChecked());
+    pointer->click();check(!moving&&id==initial&&undoStack.empty()&&live.ready());
+    actions["Align"]->trigger();check(aligner->pick(4));
+    gap->setValue(-12);key(Qt::Key_Return);
+    check(!moving&&undoStack.size()==1&&live.ready()&&actions["Save"]->isEnabled());
+    check(close(model.world[4]->low.x-model.world[5]->high.x,12.));
+    check(close(model.poses[5].origin.x-origin.x,60.)&&close(model.poses[9].origin.x-grip.x,60.));
+    check(close(data.parts[5].travel,travel)&&close(model.poses[4].origin.x,reference.x));
+    history(false);check(id==initial&&close(model.poses[9].origin.x,grip.x));
+    history(true);check(close(model.world[4]->low.x-model.world[5]->high.x,12.));
+    history(false);focusMode->trigger();actions["Align"]->trigger();
+    check(aligner->pick(4));key(Qt::Key_Escape);check(!moving&&rightPanel->isHidden());
+    focusMode->trigger();actions["New"]->trigger();check(data.parts.empty()&&!actions["Align"]->isEnabled());
+}
 void Studio::rotationChecks(){
     auto check=[](bool ok,std::source_location line=std::source_location::current()){
         if(!ok)throw std::runtime_error("Rotation check failed at "+std::to_string(line.line()));
@@ -2284,6 +2402,7 @@ int liveFixture(const QString& folder,const QString& mode,const QString& picture
     int result=qApp->exec();
     ready.remove();return result;
 }
+void testAlignment(){Studio w({});w.show();qApp->processEvents();w.alignmentChecks();}
 void testRotation(){Studio w({});w.show();qApp->processEvents();w.rotationChecks();}
 void testMove(){Studio w({});w.show();qApp->processEvents();w.moveChecks();}
 void testStudio(){Studio w({});w.show();qApp->processEvents();w.studioChecks();}

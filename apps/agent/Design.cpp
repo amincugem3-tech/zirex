@@ -1,6 +1,7 @@
 #include "Agent.h"
 #include "adapters/Assembly.h"
 #include "adapters/Parameters.h"
+#include "adapters/Alignment.h"
 #include "adapters/Translation.h"
 #include "adapters/Rotation.h"
 #include <QFileInfo>
@@ -263,12 +264,35 @@ Vec triple(const QJsonValue& value) {
     return {a.at(0).toDouble(), a.at(1).toDouble(), a.at(2).toDouble()};
 }
 
+QString transformKey(const Json& args) {
+    QString key;
+    for (auto name : {"translation", "rotation", "alignment"}) {
+        if (!args.contains(name)) continue;
+        require(key.isEmpty(), "Send only one translation, rotation or alignment.");
+        key = name;
+    }
+    return key;
+}
+
+const QStringList planeNames{"min", "center", "max"};
+const QStringList alignmentAxes{"X", "Y", "Z"};
+
+Alignment alignmentRules(const Json& move) {
+    Alignment rules{};
+    for (int i=0; i<3; ++i) {
+        const auto& axis = alignmentAxes[i];
+        if (!move.contains(axis)) continue;
+        const auto row = move[axis].toObject();
+        rules[i] = {int(planeNames.indexOf(row["source"].toString())),
+                    int(planeNames.indexOf(row["target"].toString())), row["gapMm"].toDouble()};
+    }
+    return rules;
+}
+
 // Both preview and publication rebuild a private copy against the same
 // input. The existing definition fields still describe the original model.
-std::pair<Build, Json> transformComponent(Assembly& assembly, const Json& args) {
-    const bool rotate = args.contains("rotation");
-    require(!rotate || !args.contains("translation"), "Send either a rotation or a translation.");
-    const auto move = args[rotate ? "rotation" : "translation"].toObject();
+std::pair<Build, Json> transformComponent(Assembly& assembly, const QString& key, const Json& move,
+                                          bool preview) {
     const int index = move["id"].toInt()-1;
     const auto frame = move["frame"].toString("world");
     const auto before = rebuild(assembly);
@@ -278,7 +302,13 @@ std::pair<Build, Json> transformComponent(Assembly& assembly, const Json& args) 
     const auto xyz = [](Vec v) { return QJsonArray{v.x, v.y, v.z}; };
     Json summary{{"id", index+1}, {"frame", frame}, {"parentId", part.parent+1},
                  {"beforeParentOffsetMm", xyz(original)}};
-    if (rotate) {
+    Alignment rules{};
+    const int target = move["targetId"].toInt()-1;
+    if (key == "alignment") {
+        rules = alignmentRules(move);
+        part = alignedComponent(assembly,before,index,target,rules);
+        summary["targetId"] = target+1;
+    } else if (key == "rotation") {
         const auto pivot = move["pivot"].toString("attachment");
         const auto axis = move["axis"].toString();
         const int which = QStringList{"X","Y","Z"}.indexOf(axis);
@@ -310,7 +340,24 @@ std::pair<Build, Json> transformComponent(Assembly& assembly, const Json& args) 
         if (a.rotation != b.rotation || a.origin.x != b.origin.x ||
             a.origin.y != b.origin.y || a.origin.z != b.origin.z) moved.append(i+1);
     }
-    require(moved.contains(index+1), "Transform is too small to change this world pose.");
+    if (key == "alignment") {
+        summary["alreadyAligned"] = moved.empty();
+        for (int i=0; i<3; ++i) {
+            const auto& rule = rules[i];
+            if (rule.source < 0) continue;
+            const double from = alignmentPlane(*before.world[index],i,rule.source);
+            const double to = alignmentPlane(*before.world[target],i,rule.target);
+            const double placed = alignmentPlane(*after.world[index],i,rule.source);
+            summary[alignmentAxes[i]] = Json{
+                {"source", planeNames[rule.source]}, {"target", planeNames[rule.target]},
+                {"gapMm", rule.gap}, {"targetMm", to}, {"beforeSourceMm", from},
+                {"afterSourceMm", placed}, {"actualGapMm", placed-to}
+            };
+        }
+        require(preview || moved.contains(index+1), "The component is already aligned.");
+    } else {
+        require(moved.contains(index+1), "Transform is too small to change this world pose.");
+    }
     summary["movedIds"] = moved;
     summary["parentOffsetMm"] = xyz(part.offset);
     summary["beforeOriginMm"] = xyz(start);
@@ -334,10 +381,10 @@ Json definition(Context& ctx, const Json& args) {
     }
     Json result{{"title", assembly.title}, {"parts", parts}};
     if (!assembly.parameters.empty()) result["parameters"] = parameterRows(assembly);
-    if (args.contains("translation") || args.contains("rotation")) {
-        const auto key = args.contains("rotation") ? "rotation" : "translation";
-        require(!id || id == args[key].toObject()["id"].toInt(), "Use the same component ID for definition and transform.");
-        result[key] = transformComponent(assembly, args).second;
+    if (const auto key = transformKey(args); !key.isEmpty()) {
+        const auto move = args[key].toObject();
+        require(!id || id == move["id"].toInt(), "Use the same component ID for definition and transform.");
+        result[key] = transformComponent(assembly,key,move,true).second;
     }
     return result;
 }
@@ -460,12 +507,12 @@ Json design(Context& ctx, const Json& args) {
     require(file.endsWith(".zasm", Qt::CaseInsensitive), "Output must use .zasm.");
     const auto path = ctx.output(file);
     Assembly assembly = args.contains("input") ? load(ctx, args) : Assembly{};
-    if (args.contains("translation") || args.contains("rotation")) {
+    if (const auto key = transformKey(args); !key.isEmpty()) {
         require(!args.contains("parts") && !args.contains("remove") && !args.contains("title"),
                 "Send a transform separately from parts, remove and title.");
-        auto [built, summary] = transformComponent(assembly, args);
+        auto [built, summary] = transformComponent(assembly,key,args[key].toObject(),false);
         auto result = designStats(assemblyStats(assembly, built));
-        result[args.contains("rotation") ? "rotation" : "translation"] = summary;
+        result[key] = summary;
         saveAssembly(assembly, path);
         return result;
     }
@@ -551,15 +598,25 @@ void addDesign(Registry& r) {
         {"axis", str("Positive axis in the selected frame.", {"X", "Y", "Z"})},
         {"degrees", range(num("Signed right-handed angle. Exclude zero and multiples of 360."), -1e6, 1e6)}
     }, {"id", "axis", "degrees"});
-    r.add("zerix_definition", "Read editable assembly parameters, appearance and joints. IDs start at 1. Embedded STEP payloads are omitted. Preview one translation or rotation to get parent offset, world origins and movedIds. For rotation also returns worldPivotMm, worldAxis and anglesDeg. The parts array retains its original values. If supplied, id must match the transform ID.",
+    const auto axisRule = object({
+        {"source", str("Moving component world bounding plane.", planeNames)},
+        {"target", str("Reference component world bounding plane.", planeNames)},
+        {"gapMm", range(num("Signed source coordinate minus target coordinate in mm. Default 0."), -1e6, 1e6)}
+    }, {"source", "target"});
+    const auto alignment = object({
+        {"id", range(integer("One-based moving component ID. Descendants follow."), 1, limit)},
+        {"targetId", range(integer("Stationary reference component outside the moving subtree."), 1, limit)},
+        {"X", axisRule}, {"Y", axisRule}, {"Z", axisRule}
+    }, {"id", "targetId"});
+    r.add("zerix_definition", "Read editable assembly parameters, appearance and joints. IDs start at 1. Embedded STEP payloads are omitted. Preview one translation, rotation or alignment to get parent offset, world origins and movedIds. Alignment requires at least one of X, Y, Z and returns world bounding plane coordinates, actualGapMm per axis and alreadyAligned. For rotation also returns worldPivotMm, worldAxis and anglesDeg. The parts array retains its original values. If supplied, id must match the transform ID.",
           object({{"input", input}, {"id", range(integer("Optional component ID."), 1, limit)},
-                  {"translation", translation}, {"rotation", rotation}}, {"input"}),
+                  {"translation", translation}, {"rotation", rotation}, {"alignment", alignment}}, {"input"}),
           false, definition);
     r.add("zerix_design", "Build an editable assembly from ordered parts. Each needs shape.kind, copyId or import. See zerix_catalog for defaults. IDs, holes and vertices start at 1. Units are mm and degrees.",
           object({{"output", output}, {"title", nameField()}, {"parts", array(partSchema(false), 1, limit)}},
                  {"output", "parts"}), true, design);
-    r.add("zerix_edit", "Rebuild a new assembly copy. Patch by original id, append without id, remove by original IDs last. Earlier appended parents are numbered after original parts. Use zerix_configure for linked fields. Changing shape.kind resets shape defaults. Profile arrays replace the supplied field. Retained children require a retained parent. Alternatively send a translation or rotation as the only edit to move a component and its descendants. Use the inputSha256 from zerix_definition as expectedSha256.",
-          object({{"input", input}, {"output", output}, {"title", nameField()}, {"translation", translation}, {"rotation", rotation},
+    r.add("zerix_edit", "Rebuild a new assembly copy. Patch by original id, append without id, remove by original IDs last. Earlier appended parents are numbered after original parts. Use zerix_configure for linked fields. Changing shape.kind resets shape defaults. Profile arrays replace the supplied field. Retained children require a retained parent. Alternatively send a translation, rotation or alignment as the only edit to move a component and its descendants. Alignment translates world bounding planes on one or more axes X, Y, Z. Omitted axes stay fixed. Already aligned edits are rejected. Use the inputSha256 from zerix_definition as expectedSha256.",
+          object({{"input", input}, {"output", output}, {"title", nameField()}, {"translation", translation}, {"rotation", rotation}, {"alignment", alignment},
                   {"parts", array(partSchema(true), 1, limit)},
                   {"remove", array(range(integer(), 1, limit), 1, limit)}}, {"input", "output"}),
           true, design);

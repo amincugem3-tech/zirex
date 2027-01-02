@@ -1,6 +1,6 @@
 # Building and testing Zerix
 
-Zerix 0.26.0 uses C++20, Qt Widgets and Open CASCADE. Both the desktop editor and CLI rebuild exact geometry from dimensions. The viewport draws a tessellation in software. Two-point picking uses triangles, while assembly interference checks use the underlying solids. Single-part projects (`.zirex`) store parameters and edit history in SQLite. Assembly projects (`.zasm`) store the current components, parent relationships, offsets and embedded STEP geometry in JSON. Assembly undo history lasts for the session.
+Zerix 0.27.0 uses C++20, Qt Widgets and Open CASCADE. Both the desktop editor and CLI rebuild exact geometry from dimensions. The viewport draws a tessellation in software. Two-point picking uses triangles, while assembly interference checks use the underlying solids. Single-part projects (`.zirex`) store parameters and edit history in SQLite. Assembly projects (`.zasm`) store the current components, parent relationships, offsets and embedded STEP geometry in JSON. Assembly undo history lasts for the session.
 
 ## Linux build
 
@@ -25,12 +25,15 @@ Launch `./out/Zerix --no-intro` to skip the startup film once. Choose **Empty wo
 Run the [workspace](studio.md) and command search checks either with CTest or against the installed executable.
 
 ```sh
-ctest --test-dir build -R '^(studio-ui|command-search|move-ui|rotate-ui|agent-translation|agent-rotation)$' --output-on-failure
+ctest --test-dir build -R '^(studio-ui|command-search|move-ui|rotate-ui|align-ui|agent-alignment|agent-translation|agent-rotation)$' --output-on-failure
+QT_QPA_PLATFORM=offscreen ./out/Zerix --test-align
 QT_QPA_PLATFORM=offscreen ./out/Zerix --test-rotate
 QT_QPA_PLATFORM=offscreen ./out/Zerix --test-move
 QT_QPA_PLATFORM=offscreen ./out/Zerix --test-studio
 QT_QPA_PLATFORM=offscreen ./out/Zerix --test-commands
 ```
+
+The [alignment](align.md) test picks the stop, scrubs the gap and applies a 60 mm shift with five descendants. The [batch example](../examples/align-job.json) exports a 12 mm gap to STEP and GLB.
 
 The [rotation](rotate.md) test drags all three rings, checks cancellation, snapping, pivot invariance and undo. The [example batch](../examples/rotate-job.json) turns the stage arm by −45° about the world Z axis and exports the assembly to STEP and GLB.
 
@@ -39,6 +42,7 @@ The studio test inserts a plate and cylinder, crosses the empty state with undo 
 Capture the empty viewport and the sample views below. The `--studio` screenshot explicitly loads the gear example. The `--motion-space` screenshot loads the SCARA robot.
 
 ```sh
+QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --align align.png
 QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --rotate rotate.png
 QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --move move.png
 QT_QPA_PLATFORM=offscreen ./out/Zerix --screenshot --blank empty.png

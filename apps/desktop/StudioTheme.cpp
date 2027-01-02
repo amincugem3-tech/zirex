@@ -174,6 +174,11 @@ public:
         }else if(k=="out"){
             path({{4,12},{4,20},{20,20},{20,12}});pen(sky);
             line(12,15,12,3);path({{6,9},{12,3},{18,9}});
+        }else if(k=="align"){
+            pen(sky);line(3,3,3,21);line(21,3,21,21);
+            pen(ink);p.setBrush(wash);
+            p.drawRoundedRect(QRectF(6.5,4.5,11,5.5),1,1);
+            p.drawRoundedRect(QRectF(6.5,14,6.5,5.5),1,1);
         }else if(k=="rotate"){
             p.drawArc(QRectF(3,3,18,18),-41*16,277*16);
             path({{4,14},{6.8,19.6},{12,16.8}});pen(sky);

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(Zerix VERSION 0.26.0 LANGUAGES C CXX)
+project(Zerix VERSION 0.27.0 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -46,7 +46,7 @@ target_include_directories(zerix-live PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(zerix-live PUBLIC Qt6::Core Qt6::Network)
 add_executable(zerix-cli apps/cli/main.cpp)
 target_link_libraries(zerix-cli PRIVATE zirex-io)
-add_executable(Zerix WIN32 apps/desktop/RotationPanel.cpp apps/desktop/MovePanel.cpp apps/desktop/StudioTheme.cpp apps/desktop/Commands.cpp apps/desktop/StudioStart.cpp apps/desktop/main.cpp apps/desktop/Viewport.cpp apps/desktop/SketchPad.cpp apps/desktop/ScanReport.cpp
+add_executable(Zerix WIN32 apps/desktop/AlignmentPanel.cpp apps/desktop/RotationPanel.cpp apps/desktop/MovePanel.cpp apps/desktop/StudioTheme.cpp apps/desktop/Commands.cpp apps/desktop/StudioStart.cpp apps/desktop/main.cpp apps/desktop/Viewport.cpp apps/desktop/SketchPad.cpp apps/desktop/ScanReport.cpp
     apps/desktop/MotionDialog.cpp apps/desktop/SequenceDialog.cpp apps/desktop/TraceDialog.cpp apps/desktop/SweepDialog.cpp apps/desktop/GuardDialog.cpp apps/desktop/AuditDialog.cpp apps/desktop/SheetDialog.cpp apps/desktop/SectionDialog.cpp apps/desktop/SectionStudyDialog.cpp apps/desktop/MassReport.cpp apps/desktop/LiveSession.cpp apps/desktop/PatternDialog.cpp apps/desktop/ParametersDialog.cpp
     apps/desktop/VariantsDialog.cpp apps/desktop/CutsDialog.cpp apps/desktop/StudyReport.cpp apps/desktop/AgentView.cpp apps/desktop/AIWorkspace.cpp apps/desktop/AssemblyWindow.cpp apps/desktop/Intro.cpp apps/desktop/CameraSheet.cpp apps/desktop/DraftDialog.cpp apps/desktop/WallDialog.cpp apps/desktop/WallSizes.cpp apps/desktop/CaliperDialog.cpp apps/desktop/DeltaDialog.cpp apps/desktop/FitDialog.cpp apps/desktop/FitWindowDialog.cpp apps/desktop/FitStudyDialog.cpp)
 # Keep the IDE build tree and portable install on the same pair of movie files.
@@ -155,6 +155,8 @@ if(BUILD_TESTING)
                 "${CMAKE_CURRENT_SOURCE_DIR}/tests/agent_cuts.py" "$<TARGET_FILE:zerix-agent>")
             add_test(NAME agent-parameters COMMAND "${Python3_EXECUTABLE}"
                 "${CMAKE_CURRENT_SOURCE_DIR}/tests/agent_parameters.py" "$<TARGET_FILE:zerix-agent>")
+            add_test(NAME agent-alignment COMMAND "${Python3_EXECUTABLE}"
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/agent_alignment.py" "$<TARGET_FILE:zerix-agent>")
             add_test(NAME agent-rotation COMMAND "${Python3_EXECUTABLE}"
                 "${CMAKE_CURRENT_SOURCE_DIR}/tests/agent_rotation.py" "$<TARGET_FILE:zerix-agent>")
             add_test(NAME agent-translation COMMAND "${Python3_EXECUTABLE}"
@@ -195,10 +197,11 @@ if(BUILD_TESTING)
     add_test(NAME delta-ui COMMAND Zerix --test-delta)
     add_test(NAME fit-ui COMMAND Zerix --test-fit)
     add_test(NAME fit-window-ui COMMAND Zerix --test-fit-window)
+    add_test(NAME align-ui COMMAND Zerix --test-align)
     add_test(NAME rotate-ui COMMAND Zerix --test-rotate)
     add_test(NAME move-ui COMMAND Zerix --test-move)
     add_test(NAME studio-ui COMMAND Zerix --test-studio)
     add_test(NAME command-search COMMAND Zerix --test-commands)
     add_test(NAME fit-study-ui COMMAND Zerix --test-fit-study)
-    set_tests_properties(ui rotate-ui move-ui studio-ui command-search fit-study-ui fit-window-ui fit-ui delta-ui caliper-ui wall-ui draft-ui assembly-ui intro-player PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+    set_tests_properties(ui align-ui rotate-ui move-ui studio-ui command-search fit-study-ui fit-window-ui fit-ui delta-ui caliper-ui wall-ui draft-ui assembly-ui intro-player PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()

@@ -126,7 +126,7 @@ def archive(stage):
     manifest = stage / "SHA256SUMS.txt"
     manifest.write_text("\n".join(hashes) + "\n", encoding="utf-8")
     target = stage.parent / "Zerix-windows-x64.zip"
-    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as out:
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as out:
         for path in files + [manifest]:
             out.write(path, "Zerix/" + path.relative_to(stage).as_posix())
     with zipfile.ZipFile(target) as packed:
@@ -144,6 +144,7 @@ def main():
                        check=True)
         for file in ("Zerix.exe", "zerix-cli.exe", "zerix-agent.exe", "assets/zerix.png",
                      "assets/zerix-intro.mjpg", "assets/zerix-intro.json",
+                     "docs/align.md", "docs/align.jpg", "examples/align-job.json",
                      "docs/rotate.md", "docs/rotate.jpg", "examples/rotate-job.json",
                      "docs/move.md", "docs/move.png", "examples/move-job.json",
                      "labs/mold/example/index.html", "labs/mold/example/candidate.zasm",

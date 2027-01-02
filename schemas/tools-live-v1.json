@@ -87,10 +87,134 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "Read editable assembly parameters, appearance and joints. IDs start at 1. Embedded STEP payloads are omitted. Preview one translation or rotation to get parent offset, world origins and movedIds. For rotation also returns worldPivotMm, worldAxis and anglesDeg. The parts array retains its original values. If supplied, id must match the transform ID.",
+      "description": "Read editable assembly parameters, appearance and joints. IDs start at 1. Embedded STEP payloads are omitted. Preview one translation, rotation or alignment to get parent offset, world origins and movedIds. Alignment requires at least one of X, Y, Z and returns world bounding plane coordinates, actualGapMm per axis and alreadyAligned. For rotation also returns worldPivotMm, worldAxis and anglesDeg. The parts array retains its original values. If supplied, id must match the transform ID.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
+          "alignment": {
+            "additionalProperties": false,
+            "properties": {
+              "X": {
+                "additionalProperties": false,
+                "properties": {
+                  "gapMm": {
+                    "description": "Signed source coordinate minus target coordinate in mm. Default 0.",
+                    "maximum": 1000000,
+                    "minimum": -1000000,
+                    "type": "number"
+                  },
+                  "source": {
+                    "description": "Moving component world bounding plane.",
+                    "enum": [
+                      "min",
+                      "center",
+                      "max"
+                    ],
+                    "type": "string"
+                  },
+                  "target": {
+                    "description": "Reference component world bounding plane.",
+                    "enum": [
+                      "min",
+                      "center",
+                      "max"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "source",
+                  "target"
+                ],
+                "type": "object"
+              },
+              "Y": {
+                "additionalProperties": false,
+                "properties": {
+                  "gapMm": {
+                    "description": "Signed source coordinate minus target coordinate in mm. Default 0.",
+                    "maximum": 1000000,
+                    "minimum": -1000000,
+                    "type": "number"
+                  },
+                  "source": {
+                    "description": "Moving component world bounding plane.",
+                    "enum": [
+                      "min",
+                      "center",
+                      "max"
+                    ],
+                    "type": "string"
+                  },
+                  "target": {
+                    "description": "Reference component world bounding plane.",
+                    "enum": [
+                      "min",
+                      "center",
+                      "max"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "source",
+                  "target"
+                ],
+                "type": "object"
+              },
+              "Z": {
+                "additionalProperties": false,
+                "properties": {
+                  "gapMm": {
+                    "description": "Signed source coordinate minus target coordinate in mm. Default 0.",
+                    "maximum": 1000000,
+                    "minimum": -1000000,
+                    "type": "number"
+                  },
+                  "source": {
+                    "description": "Moving component world bounding plane.",
+                    "enum": [
+                      "min",
+                      "center",
+                      "max"
+                    ],
+                    "type": "string"
+                  },
+                  "target": {
+                    "description": "Reference component world bounding plane.",
+                    "enum": [
+                      "min",
+                      "center",
+                      "max"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "source",
+                  "target"
+                ],
+                "type": "object"
+              },
+              "id": {
+                "description": "One-based moving component ID. Descendants follow.",
+                "maximum": 96,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "targetId": {
+                "description": "Stationary reference component outside the moving subtree.",
+                "maximum": 96,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id",
+              "targetId"
+            ],
+            "type": "object"
+          },
           "expectedSha256": {
             "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
             "pattern": "^[0-9a-fA-F]{64}$",
@@ -613,10 +737,134 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "description": "Rebuild a new assembly copy. Patch by original id, append without id, remove by original IDs last. Earlier appended parents are numbered after original parts. Use zerix_configure for linked fields. Changing shape.kind resets shape defaults. Profile arrays replace the supplied field. Retained children require a retained parent. Alternatively send a translation or rotation as the only edit to move a component and its descendants. Use the inputSha256 from zerix_definition as expectedSha256.",
+      "description": "Rebuild a new assembly copy. Patch by original id, append without id, remove by original IDs last. Earlier appended parents are numbered after original parts. Use zerix_configure for linked fields. Changing shape.kind resets shape defaults. Profile arrays replace the supplied field. Retained children require a retained parent. Alternatively send a translation, rotation or alignment as the only edit to move a component and its descendants. Alignment translates world bounding planes on one or more axes X, Y, Z. Omitted axes stay fixed. Already aligned edits are rejected. Use the inputSha256 from zerix_definition as expectedSha256.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
+          "alignment": {
+            "additionalProperties": false,
+            "properties": {
+              "X": {
+                "additionalProperties": false,
+                "properties": {
+                  "gapMm": {
+                    "description": "Signed source coordinate minus target coordinate in mm. Default 0.",
+                    "maximum": 1000000,
+                    "minimum": -1000000,
+                    "type": "number"
+                  },
+                  "source": {
+                    "description": "Moving component world bounding plane.",
+                    "enum": [
+                      "min",
+                      "center",
+                      "max"
+                    ],
+                    "type": "string"
+                  },
+                  "target": {
+                    "description": "Reference component world bounding plane.",
+                    "enum": [
+                      "min",
+                      "center",
+                      "max"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "source",
+                  "target"
+                ],
+                "type": "object"
+              },
+              "Y": {
+                "additionalProperties": false,
+                "properties": {
+                  "gapMm": {
+                    "description": "Signed source coordinate minus target coordinate in mm. Default 0.",
+                    "maximum": 1000000,
+                    "minimum": -1000000,
+                    "type": "number"
+                  },
+                  "source": {
+                    "description": "Moving component world bounding plane.",
+                    "enum": [
+                      "min",
+                      "center",
+                      "max"
+                    ],
+                    "type": "string"
+                  },
+                  "target": {
+                    "description": "Reference component world bounding plane.",
+                    "enum": [
+                      "min",
+                      "center",
+                      "max"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "source",
+                  "target"
+                ],
+                "type": "object"
+              },
+              "Z": {
+                "additionalProperties": false,
+                "properties": {
+                  "gapMm": {
+                    "description": "Signed source coordinate minus target coordinate in mm. Default 0.",
+                    "maximum": 1000000,
+                    "minimum": -1000000,
+                    "type": "number"
+                  },
+                  "source": {
+                    "description": "Moving component world bounding plane.",
+                    "enum": [
+                      "min",
+                      "center",
+                      "max"
+                    ],
+                    "type": "string"
+                  },
+                  "target": {
+                    "description": "Reference component world bounding plane.",
+                    "enum": [
+                      "min",
+                      "center",
+                      "max"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "source",
+                  "target"
+                ],
+                "type": "object"
+              },
+              "id": {
+                "description": "One-based moving component ID. Descendants follow.",
+                "maximum": 96,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "targetId": {
+                "description": "Stationary reference component outside the moving subtree.",
+                "maximum": 96,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id",
+              "targetId"
+            ],
+            "type": "object"
+          },
           "expectedSha256": {
             "description": "Optional SHA-256 of input. A mismatch rejects the call before CAD processing.",
             "pattern": "^[0-9a-fA-F]{64}$",
@@ -6820,5 +7068,5 @@
       "name": "zerix_live_history"
     }
   ],
-  "version": "0.26.0"
+  "version": "0.27.0"
 }

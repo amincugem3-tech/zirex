@@ -454,6 +454,132 @@ struct RotationProjection {
     }
 };
 
+// A guide is a camera-space annotation. Its wire cages and translucent planes
+// never write to the face/depth buffers and are omitted from camera exports.
+struct AlignmentGuide {
+    Vec low,high,targetLow,targetHigh;
+    std::array<int,3> sourcePlanes,targetPlanes;
+    Vec delta;
+
+    // The original cage can move behind the eye after fitting a large change.
+    static bool projectable(const Camera& cam,Vec point){
+        return 1-dot(point-cam.center,cam.eye)*cam.invDistance>1.e-5;
+    }
+    QPointF targetPoint(const Camera& cam)const{
+        const Vec center=(targetLow+targetHigh)*.5;
+        return projectable(cam,center)?cam.project(center).p:QPointF{};
+    }
+    static QColor tint(QColor c,int alpha){c.setAlpha(alpha);return c;}
+
+    static void cage(QPainter& p,const Camera& cam,Vec lo,Vec hi,QColor accent,
+                     const std::array<int,3>& planes,bool ghost=false){
+        std::array<Vec,8> points;
+        std::array<QPointF,8> screen;
+        for(int i=0;i<8;++i){
+            points[i]={i&1?hi.x:lo.x,i&2?hi.y:lo.y,i&4?hi.z:lo.z};
+            if(!projectable(cam,points[i]))return;
+            screen[i]=cam.project(points[i]).p;
+        }
+        const QColor edge(11,23,34,145);
+        p.setBrush(Qt::NoBrush);
+        // Dim the back edges. Solid corner marks remain visible over similar
+        // material colours even when a selected plane is edge-on.
+        for(int i=0;i<8;++i)for(int axis=0;axis<3;++axis){
+            if(i&(1<<axis))continue;
+            const auto a=screen[i],b=screen[i|(1<<axis)];
+            const auto len=length(b-a);
+            if(len<.5)continue;
+            int front=0;
+            for(int j=0;j<3;++j)if(j!=axis)
+                front+=bool(i&(1<<j))==(dot(cam.eye,axes[j])>0);
+            if(ghost||!front){
+                p.setPen(QPen(tint(accent,ghost?100:138),1.,Qt::DashLine));p.drawLine(a,b);
+                continue;
+            }
+            p.setPen(QPen(tint(accent,155),1.));p.drawLine(a,b);
+            const QPointF d=(b-a)*std::min(.33,8./len);
+            p.setPen(QPen(edge,3.2));p.drawLine(a,a+d);p.drawLine(b,b-d);
+            p.setPen(QPen(accent,1.7));p.drawLine(a,a+d);p.drawLine(b,b-d);
+        }
+        if(ghost)return;
+        for(int axis=0;axis<3;++axis){
+            const int choice=planes[axis];
+            if(choice<0||choice>2)continue;
+            const int u=1<<((axis+1)%3),v=1<<((axis+2)%3);
+            const auto at=[&](Vec base){
+                const Vec shift=axes[axis]*(dot(hi-lo,axes[axis])*.5*choice);
+                return cam.project(base+shift).p;
+            };
+            QPolygonF plane;
+            for(int i:{0,u,u|v,v})plane<<at(points[i]);
+            p.setPen(QPen(edge,3.1,Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin));
+            p.setBrush(tint(accent,25));p.drawPolygon(plane);
+            p.setPen(QPen(accent,1.6,Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin));
+            p.setBrush(Qt::NoBrush);p.drawPolygon(plane);
+            if(std::abs(cross2(plane[1]-plane[0],plane[3]-plane[0]))<1200)continue;
+            p.setPen(QPen(tint(accent,175),1.,Qt::DashDotLine));
+            for(int bit:{u,v}){
+                const Vec start=(lo+points[bit])*.5;
+                p.drawLine(at(start),at(start+(points[(u|v)^bit]-lo)));
+            }
+        }
+    }
+    void draw(QPainter& p,const Camera& cam,QSize size,bool dark)const{
+        const QColor teal(dark?"#4fefd6":"#008375"),amber(dark?"#ffb453":"#c05c04");
+        const QColor ink("#16212c"),paper("#f7fbff");
+        const auto start=(low+high)*.5,finish=start+delta;
+        const auto dist=norm(delta);
+        p.save();
+        if(dist>1.e-8)cage(p,cam,low,high,dark?paper:ink,sourcePlanes,true);
+        cage(p,cam,targetLow,targetHigh,teal,targetPlanes);
+        cage(p,cam,low+delta,high+delta,amber,sourcePlanes);
+        if(projectable(cam,(targetLow+targetHigh)*.5)){
+            const auto t=targetPoint(cam);
+            p.setBrush(ink);p.setPen(QPen(teal,1.8));
+            p.drawPolygon(QPolygonF{t+QPointF(0,-5),t+QPointF(5,0),t+QPointF(0,5),t+QPointF(-5,0)});
+        }
+        if(projectable(cam,start)&&projectable(cam,finish)&&dist>1.e-8){
+            const auto a=cam.project(start).p,b=cam.project(finish).p;
+            const auto len=length(b-a);
+            if(len>=14){
+                const QPointF dir=(b-a)/len,wing=QPointF(-dir.y(),dir.x())*4.5;
+                const auto base=b-dir*std::min(12.,len*.5);
+                p.setPen(QPen(ink,4.4));p.drawLine(a,base);
+                p.setPen(QPen(paper,1.8));p.drawLine(a,base);
+                p.setPen(QPen(ink,1.5));p.setBrush(paper);
+                p.drawPolygon(QPolygonF{b,base+wing,base-wing});
+                p.drawEllipse(a,3.4,3.4);
+            }else{
+                p.setPen(QPen(ink,1.6));p.setBrush(paper);p.drawEllipse(b,4.,4.);
+            }
+            // A single dimension follows the displacement. For combined
+            // transforms give its 3D magnitude, not the foreshortened length.
+            int directions=0,axis=0;
+            for(int i=0;i<3;++i)if(std::abs(dot(delta,axes[i]))>1.e-8){++directions;axis=i;}
+            const auto value=directions==1?dot(delta,axes[axis]):dist;
+            const QString text=(directions==1?QString("Δ%1   ").arg(QChar('X'+axis)):"Δ   ")+
+                               (directions==1&&value>0?"+":"")+mm(value);
+            p.setFont(smallFont(p,12,true));
+            const auto w=p.fontMetrics().horizontalAdvance(text)+18.;
+            const auto mid=(a+b)*.5;
+            const QRectF viewport(QPointF(),size);
+            if(viewport.contains(mid)&&size.width()>w+40){
+                const double x=std::clamp(mid.x(),w*.5+8.,size.width()-w*.5-8.);
+                const double offset=std::clamp(std::abs(b.y()-a.y())*.5+38.,38.,90.);
+                double y=mid.y()-offset;
+                if(y<26||(y<130&&x+w*.5>size.width()-124))y=mid.y()+offset;
+                y=std::clamp(y,18.,size.height()-35.);
+                const QRectF box(x-w*.5,y-13,w,26);
+                p.setPen(QPen(ink,2.8));p.drawLine(mid,box.center());
+                p.setPen(QPen(paper,1.));p.drawLine(mid,box.center());
+                p.setBrush(ink);p.setPen(QPen(amber,1.2));p.drawRoundedRect(box,5,5);
+                p.setPen(paper);p.drawText(box,Qt::AlignCenter,text);
+            }
+        }
+        p.restore();
+    }
+};
+
 struct MoveGizmo {
     Vec center;
     std::array<Vec,3> directions;
@@ -519,11 +645,12 @@ struct Viewport::State {
     QPointF press,last;
     bool dragging=false, panning=false, dirty=true;
     std::optional<MoveGizmo> move;
+    std::optional<AlignmentGuide> alignment;
     bool consumedPress=false; // Also swallow a release after Escape or tool teardown.
     struct Frame { Vec low, high; };
     std::optional<Frame> moveFrame;
     void anchorFrame(){
-        if(move&&g)moveFrame=Frame{g->low,g->high};
+        if((move||alignment)&&g)moveFrame=Frame{g->low,g->high};
         else moveFrame.reset();
     }
     bool moving()const{return move&&move->drag>=0;}
@@ -1366,7 +1493,7 @@ void Viewport::setDimensions(bool enabled){d->dimensions=enabled;update();}
 void Viewport::setPerspective(bool enabled){cancelCameraMove();d->perspective=enabled;refresh();}
 
 void Viewport::setMoveGizmo(Vec worldCenter,std::array<Vec,3> worldUnitAxes,int activeAxis){
-    if(d->move&&d->move->rotation)clearMoveGizmo();
+    if(d->alignment||(d->move&&d->move->rotation))clearMoveGizmo();
     if(!d->move){
         d->move.emplace();
         d->anchorFrame();
@@ -1378,7 +1505,7 @@ void Viewport::setMoveGizmo(Vec worldCenter,std::array<Vec,3> worldUnitAxes,int 
     update();
 }
 void Viewport::setRotationGizmo(Vec pivot,std::array<Vec,3> basis,int active,double degrees){
-    if(d->move&&!d->move->rotation)clearMoveGizmo();
+    if(d->alignment||(d->move&&!d->move->rotation))clearMoveGizmo();
     if(!d->move){
         d->move.emplace();
         d->move->rotation.emplace();
@@ -1396,7 +1523,24 @@ QPointF Viewport::rotationHandle(int axis)const{
     if(axis<0||axis>=3||!d->showMove()||!d->move->rotation)return {};
     return d->move->rings(d->camera(size()),size()).rims[axis].handle;
 }
+void Viewport::setAlignmentGuide(Vec sourceLow,Vec sourceHigh,Vec targetLow,Vec targetHigh,
+                                 std::array<int,3> sourcePlanes,std::array<int,3> targetPlanes,Vec delta){
+    if(d->move)clearMoveGizmo();
+    const bool opening=!d->alignment;
+    d->alignment=AlignmentGuide{sourceLow,sourceHigh,targetLow,targetHigh,sourcePlanes,targetPlanes,delta};
+    if(opening)d->anchorFrame();
+    update();
+}
+QPointF Viewport::alignmentTargetPoint()const{
+    return d->alignment&&d->g&&d->visible&&!d->measuring?d->alignment->targetPoint(d->camera(size())):QPointF{};
+}
+void Viewport::clearAlignmentGuide(){
+    if(!d->alignment)return;
+    d->alignment.reset();d->moveFrame.reset();
+    refresh();
+}
 void Viewport::clearMoveGizmo(){
+    if(d->alignment)clearAlignmentGuide();
     if(!d->move)return;
     if(d->moving())d->dragging=false;
     d->move.reset();
@@ -1460,6 +1604,8 @@ void Viewport::leaveEvent(QEvent* e){
 void Viewport::paintEvent(QPaintEvent*) {
     QPainter p(this);
     d->paintScene(p,size(),devicePixelRatioF());
+    if(d->alignment&&d->g&&d->visible&&!d->measuring)
+        d->alignment->draw(p,d->camera(size()),size(),d->studio);
     if(d->overlays)d->drawOverlay(p,d->camera(size()),size());
     if(d->showMove()){
         const auto& move=*d->move;
@@ -1627,7 +1773,7 @@ void Viewport::keyPressEvent(QKeyEvent* e) {
         e->accept();return;
     }
     bool reverse=e->modifiers().testFlag(Qt::ControlModifier);
-    if(d->move&&reverse&&e->key()>=Qt::Key_1&&e->key()<=Qt::Key_4){e->accept();return;}
+    if((d->move||d->alignment)&&reverse&&e->key()>=Qt::Key_1&&e->key()<=Qt::Key_4){e->accept();return;}
     switch(e->key()) {
     case Qt::Key_0: orient("Iso");break;
     case Qt::Key_1: orient(reverse ? "Back":"Front");break;

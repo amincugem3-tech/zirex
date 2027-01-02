@@ -1,6 +1,6 @@
 # چرخش دقیق قطعه در زریکس
 
-[دانلود ویندوز](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.26.0-win64.26/Zerix-windows-x64.zip) · [فیلم تمرین](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.26.0-alpha.26/showcase/rotate/rotate.mp4) · [جابه‌جایی](move.md) · [اتصال‌ها](assembly.md)
+[دانلود ویندوز](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.27.0-win64.27/Zerix-windows-x64.zip) · [فیلم تمرین](https://github.com/amincugem3-tech/zirex/raw/refs/tags/v0.27.0-alpha.27/showcase/rotate/rotate.mp4) · [جابه‌جایی](move.md) · [اتصال‌ها](assembly.md)
 
 ## چرخاندن بازوی میز خطی
 
@@ -14,7 +14,7 @@
 
 ۴. با رها کردن ماوس، پیش‌نمایش باقی می‌ماند. موقعیت پیچ روی لولا ثابت می‌ماند و دسته در انتهای بازو جابه‌جا می‌شود. با **Enter** یا **Apply rotation** نتیجه را ثبت کنید. برای برگرداندن کل تغییر **Ctrl+Z** و برای اجرای دوباره **Ctrl+Y** را بزنید.
 
-۵. با **Ctrl+Shift+S** یک نسخهٔ قابل ویرایش با پسوند `.zasm` ذخیره کنید. برای بررسی نمونهٔ کامل، [فایل‌های مدل و خروجی‌های STEP و GLB](https://github.com/amincugem3-tech/zirex/tree/v0.26.0-alpha.26/showcase/rotate) در دسترس‌اند.
+۵. با **Ctrl+Shift+S** یک نسخهٔ قابل ویرایش با پسوند `.zasm` ذخیره کنید. برای بررسی نمونهٔ کامل، [فایل‌های مدل و خروجی‌های STEP و GLB](https://github.com/amincugem3-tech/zirex/tree/v0.27.0-alpha.27/showcase/rotate) در دسترس‌اند.
 
 ## محور و مرکز دوران را چطور انتخاب کنم؟
 

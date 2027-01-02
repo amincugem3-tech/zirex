@@ -1,0 +1,16 @@
+{
+  "steps": [
+    {"name":"zerix_sample","arguments":{"output":"stage.zasm","name":"stage"}},
+    {"name":"zerix_pair","arguments":{"input":"stage.zasm","a":6,"b":5}},
+    {"name":"zerix_definition","arguments":{"input":"stage.zasm","alignment":{"id":6,"targetId":5,"X":{"source":"max","target":"min","gapMm":-12}},"id":6}},
+    {"name":"zerix_edit","arguments":{"input":"stage.zasm","alignment":{"id":6,"targetId":5,"X":{"source":"max","target":"min","gapMm":-12}},"output":"aligned.zasm"}},
+    {"name":"zerix_pair","arguments":{"input":"aligned.zasm","a":6,"b":5}},
+    {"name":"zerix_definition","arguments":{"input":"stage.zasm","alignment":{"id":6,"targetId":5,"X":{"source":"max","target":"min","gapMm":0}},"id":6}},
+    {"name":"zerix_edit","arguments":{"input":"stage.zasm","alignment":{"id":6,"targetId":5,"X":{"source":"max","target":"min","gapMm":0}},"output":"contact.zasm"}},
+    {"name":"zerix_pair","arguments":{"input":"contact.zasm","a":6,"b":5}},
+    {"name":"zerix_definition","arguments":{"input":"stage.zasm","alignment":{"id":6,"targetId":5,"X":{"source":"max","target":"min","gapMm":2}},"id":6}},
+    {"name":"zerix_edit","arguments":{"input":"stage.zasm","alignment":{"id":6,"targetId":5,"X":{"source":"max","target":"min","gapMm":2}},"output":"overlap.zasm"}},
+    {"name":"zerix_pair","arguments":{"input":"overlap.zasm","a":6,"b":5}},
+    {"name":"zerix_scan","arguments":{"input":"aligned.zasm","limitMm":0.2}}
+  ]
+}

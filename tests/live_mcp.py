@@ -769,6 +769,29 @@ class LiveMCP(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(back["parameters"], original["parameters"])
             self.assertAlmostEqual(back["massG"], loaded["massG"])
 
+    async def test_alignment(self):
+        async with self.editor("edit") as token, self.connect(token) as client:
+            rev = (await self.call(client, "live_state"))["revision"]
+            initial = await self.snapshot(client, rev, "base.zasm", 28)
+            # Leave 12 mm between the carriage's right side and the right stop.
+            rules = dict(id=6, targetId=5, X=dict(source="max", target="min", gapMm=-12))
+            request = dict(input="base.zasm", expectedSha256=initial, alignment=rules)
+            async with self.connect(token, read_only=True) as reader:
+                preview = await self.call(reader, "definition", id=6, **request)
+            summary = preview["alignment"]
+            self.assertEqual(summary["worldDeltaMm"], [60, 0, 0])
+            self.assertEqual(summary["X"]["actualGapMm"], -12)
+            self.assertEqual(summary["movedIds"], [6, 7, 8, 9, 10, 11])
+            saved = await self.call(client, "edit", output="aligned.zasm", **request)
+            self.assertEqual(saved["alignment"], summary)
+            self.assertEqual((await self.call(client, "live_state"))["revision"], rev)
+            applied = await self.call(client, "live_propose", revision=rev, input=saved["output"],
+                                      expectedSha256=saved["sha256"], apply=True)
+            current = await self.snapshot(client, applied["revision"], "applied.zasm", 28)
+            self.assertEqual(current, saved["sha256"])
+            back = await self.call(client, "live_history", revision=applied["revision"], action="undo")
+            self.assertEqual(await self.snapshot(client, back["revision"], "undo.zasm", 28), initial)
+
     async def test_rotation(self):
         async with self.editor("edit") as token, self.connect(token) as client:
             rev = (await self.call(client, "live_state"))["revision"]

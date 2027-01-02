@@ -69,7 +69,12 @@ public:
     void setMoveGizmo(Vec worldCenter,std::array<Vec,3> worldUnitAxes,int activeAxis=-1);
     void setRotationGizmo(Vec worldPivot,std::array<Vec,3> worldUnitAxes,int activeAxis,double degrees);
     QPointF rotationHandle(int axis) const; // Logical pixels on the ring, null when unavailable.
-    void clearMoveGizmo(); // Clears either translation or rotation.
+    // World bounds before displacement. Per-axis planes: off, min, middle, max = -1, 0, 1, 2.
+    void setAlignmentGuide(Vec sourceLow,Vec sourceHigh,Vec targetLow,Vec targetHigh,
+                           std::array<int,3> sourcePlanes,std::array<int,3> targetPlanes,Vec delta);
+    QPointF alignmentTargetPoint() const; // Projected bounds center, not a face pick.
+    void clearAlignmentGuide();
+    void clearMoveGizmo(); // Clears the active transform overlay.
     QPointF moveHandle(int axis) const; // Logical pixels, null for a hidden or end-on axis.
     std::function<bool(int)> onMoveBegin; // X, Y, Z are 0, 1, 2.
     std::function<void(double)> onMoveDrag; // Signed mm or degrees from the original press.

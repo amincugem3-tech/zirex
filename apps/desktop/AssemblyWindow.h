@@ -6,6 +6,7 @@ QMainWindow* startupAssemblyWindow();
 QMainWindow* assemblyWindow(const QString& path={});
 void launchPart(const QString& path={});
 void testAssemblyWindow();
+void testAlignment();
 void testRotation();
 void testMove();
 void testStudio();
